@@ -3,7 +3,11 @@ import { revalidatePath } from 'next/cache';
 import crypto from 'crypto';
 import prisma from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
-import { validateBody, AdminProductUpdateSchema } from '@/lib/validation';
+import {
+  validateBody,
+  AdminProductCreateSchema,
+  AdminProductUpdateSchema,
+} from '@/lib/validation';
 import { ALL_CATEGORIES, normalizeCategoryName } from '@/lib/categories';
 import catalogProducts from '@/lib/data/products.json';
 import {
@@ -22,17 +26,78 @@ function slugifyCategory(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
+const ADMIN_PRODUCT_SOURCE = 'ADMIN';
+const IDEMPOTENCY_TTL_MS = 5 * 60 * 1000;
+const recentCreateIdempotency = new Map<string, { productId: string; createdAt: number }>();
+const inFlightCreateKeys = new Set<string>();
+
+function pruneExpiredIdempotencyEntries(now: number) {
+  for (const [key, entry] of recentCreateIdempotency.entries()) {
+    if (now - entry.createdAt > IDEMPOTENCY_TTL_MS) {
+      recentCreateIdempotency.delete(key);
+    }
+  }
+}
+
+async function resolveAdminProductCategory(rawCategory: string) {
+  const normalizedCategory = normalizeCategoryName(rawCategory) || rawCategory.trim();
+  const matchedCat = await prisma.category.findFirst({
+    where: { name: { equals: normalizedCategory, mode: 'insensitive' } },
+    select: { id: true, name: true },
+  });
+  return {
+    categoryName: matchedCat?.name || normalizedCategory,
+    categoryId: matchedCat?.id || null,
+  };
+}
+
+function resolveProductImageFields(
+  dataImages: string[] | undefined,
+  dataImageUrl: string | null | undefined,
+  existingImages: string[] = [],
+  existingImageUrl: string | null = null
+) {
+  let nextImages = existingImages;
+  let nextImageUrl = existingImageUrl;
+
+  if (dataImages !== undefined) {
+    nextImages = Array.from(new Set(dataImages.map((u) => u.trim()).filter(Boolean)));
+    nextImageUrl = nextImages[0] || (dataImageUrl ? dataImageUrl.trim() : null) || null;
+  } else if (dataImageUrl !== undefined) {
+    nextImageUrl = dataImageUrl ? dataImageUrl.trim() : null;
+    nextImages = nextImageUrl
+      ? Array.from(new Set([nextImageUrl, ...existingImages.filter((u) => u !== existingImageUrl)]))
+      : [];
+  }
+
+  return { nextImages, nextImageUrl };
+}
+
+function revalidateStorefrontForProduct(productId: string, categoryName?: string | null) {
+  invalidateCatalogCache();
+  try {
+    revalidatePath('/shop');
+    revalidatePath(`/products/${productId}`);
+    if (categoryName) {
+      revalidatePath(`/wholesale/${slugifyCategory(categoryName)}`);
+    }
+  } catch {}
+}
+
 function buildAdminProductDto(p: Record<string, unknown>, inDb: boolean) {
   const sellingPriceINR = normalizeProductBasePriceToINR(p);
   const mrpINR = normalizeProductMrpToINR(p);
   const rawImages = Array.isArray(p.images) ? (p.images as unknown[]).filter((x): x is string => typeof x === 'string' && Boolean(x)) : [];
-  const primaryImg = (p.imageUrl as string) || (p.image as string) || rawImages[0] || '/og-image.jpg';
-  const galleryImages = Array.from(
-    new Set([primaryImg, ...rawImages].filter((x) => typeof x === 'string' && x.trim().length > 0))
-  );
+  const rawPrimary = (p.imageUrl as string) || (p.image as string) || rawImages[0] || '';
+  const primaryImg = rawPrimary || '/og-image.jpg';
+  const galleryImages = rawPrimary
+    ? Array.from(
+        new Set([rawPrimary, ...rawImages].filter((x) => typeof x === 'string' && x.trim().length > 0))
+      )
+    : [];
 
   const sellerObj = p.seller as { brandName?: string } | null | undefined;
-  const sourceStr = typeof p.source === 'string' ? p.source : (inDb ? 'ADMIN' : 'EKORA_OFFICIAL');
+  const sourceStr = typeof p.source === 'string' ? p.source : (inDb ? ADMIN_PRODUCT_SOURCE : 'EKORA_OFFICIAL');
 
   return {
     id: String(p.id),
@@ -47,6 +112,10 @@ function buildAdminProductDto(p: Record<string, unknown>, inDb: boolean) {
       : p.inStock !== false && !p.isQuoteOnly,
     stock: typeof p.stock === 'number' ? p.stock : p.inStock === false ? 0 : 500,
     moq: (p.moq as number) || 1,
+    lengthCm: typeof p.lengthCm === 'number' ? p.lengthCm : null,
+    breadthCm: typeof p.breadthCm === 'number' ? p.breadthCm : null,
+    heightCm: typeof p.heightCm === 'number' ? p.heightCm : null,
+    weightKg: typeof p.weightKg === 'number' ? p.weightKg : null,
     sellingPriceINR,
     mrpINR,
     imageUrl: primaryImg,
@@ -56,8 +125,11 @@ function buildAdminProductDto(p: Record<string, unknown>, inDb: boolean) {
       sellerObj?.brandName ||
       (sourceStr === 'CATALOG' || sourceStr === 'EKORA_OFFICIAL' || !inDb
         ? 'Ekora Official'
+        : sourceStr === ADMIN_PRODUCT_SOURCE
+        ? 'Ekora Admin'
         : sourceStr || 'Admin'),
     inDb,
+    createdAt: p.createdAt ? new Date(p.createdAt as string | Date).toISOString() : null,
     updatedAt: p.updatedAt ? new Date(p.updatedAt as string | Date).toISOString() : null,
   };
 }
@@ -271,6 +343,158 @@ export async function handleGetAdminManageProductById(_req: NextRequest, { param
 }
 
 // ---------------------------------------------------------------------------
+// POST /api/admin/product-management/products
+// ---------------------------------------------------------------------------
+export async function handlePostAdminManageProduct(req: NextRequest) {
+  let activeTitleLock: string | null = null;
+  let activeIdemLock: string | null = null;
+
+  try {
+    const admin = await requireAdmin();
+
+    const rawBody = await req.json().catch(() => ({}));
+    const validation = validateBody(AdminProductCreateSchema, rawBody);
+    if (!validation.success) {
+      return NextResponse.json({ error: validation.error }, { status: 400 });
+    }
+    const data = validation.data;
+
+    const now = Date.now();
+    pruneExpiredIdempotencyEntries(now);
+
+    const idemKey = data.idempotencyKey?.trim();
+    if (idemKey) {
+      if (recentCreateIdempotency.has(idemKey)) {
+        const prev = recentCreateIdempotency.get(idemKey)!;
+        return NextResponse.json(
+          {
+            error: 'This product submission was already processed.',
+            duplicate: true,
+            existingProductId: prev.productId,
+          },
+          { status: 409 }
+        );
+      }
+      if (inFlightCreateKeys.has(idemKey)) {
+        return NextResponse.json(
+          { error: 'Submission is already in progress. Please wait.' },
+          { status: 409 }
+        );
+      }
+      inFlightCreateKeys.add(idemKey);
+      activeIdemLock = idemKey;
+    }
+
+    const titleLockKey = `title:${data.title.toLowerCase()}`;
+    if (inFlightCreateKeys.has(titleLockKey)) {
+      return NextResponse.json(
+        { error: `A product named "${data.title}" is already being created.` },
+        { status: 409 }
+      );
+    }
+    inFlightCreateKeys.add(titleLockKey);
+    activeTitleLock = titleLockKey;
+
+    const existingDuplicate = await prisma.product.findFirst({
+      where: { title: { equals: data.title, mode: 'insensitive' } },
+      select: { id: true, title: true },
+    });
+    if (existingDuplicate) {
+      return NextResponse.json(
+        {
+          error: `A product named "${existingDuplicate.title}" already exists (ID: ${existingDuplicate.id}). Please edit the existing product or use a distinct name.`,
+          duplicate: true,
+          existingProductId: existingDuplicate.id,
+        },
+        { status: 409 }
+      );
+    }
+
+    const storedSellingPrice = convertINRToProductStorageUnit(data.sellingPrice, ADMIN_PRODUCT_SOURCE);
+    if (storedSellingPrice <= 0) {
+      return NextResponse.json({ error: 'Selling price must be at least ₹1.' }, { status: 400 });
+    }
+    const storedMrp =
+      data.mrp !== undefined && data.mrp !== null
+        ? convertINRToProductStorageUnit(data.mrp, ADMIN_PRODUCT_SOURCE)
+        : null;
+
+    const { categoryName, categoryId } = await resolveAdminProductCategory(data.category);
+    const { nextImages, nextImageUrl } = resolveProductImageFields(data.images, data.imageUrl);
+
+    const nextStatus =
+      (data.status as ProductStatus | undefined) ??
+      (data.isActive === false ? ProductStatus.DRAFT : ProductStatus.PUBLISHED);
+    const nextIsActive =
+      data.isActive !== undefined ? data.isActive : nextStatus === ProductStatus.PUBLISHED;
+    const nextStock = data.stock ?? 0;
+
+    const created = await prisma.product.create({
+      data: {
+        title: data.title,
+        description: data.description?.trim() || null,
+        category: categoryName,
+        categoryId,
+        price: storedSellingPrice,
+        customerPrice: storedSellingPrice,
+        mrp: storedMrp,
+        stock: nextStock,
+        moq: data.moq ?? 1,
+        lengthCm: data.lengthCm ?? null,
+        breadthCm: data.breadthCm ?? null,
+        heightCm: data.heightCm ?? null,
+        weightKg: data.weightKg ?? null,
+        isActive: nextIsActive,
+        status: nextStatus,
+        supplierAvailable: nextIsActive && nextStock > 0,
+        imageUrl: nextImageUrl,
+        images: nextImages,
+        sellerId: null,
+        createdByAdminId: admin.userId || null,
+        source: ADMIN_PRODUCT_SOURCE,
+        adminManaged: true,
+        classificationConfidence: categoryId ? 'HIGH' : 'LOW',
+        classificationStatus: categoryId ? 'CLASSIFIED' : 'NEEDS_REVIEW',
+        lockedFields: ['title', 'price', 'customerPrice', 'mrp', 'category', 'imageUrl'],
+      },
+      include: { seller: { select: { id: true, brandName: true } } },
+    });
+
+    if (idemKey) {
+      recentCreateIdempotency.set(idemKey, { productId: created.id, createdAt: Date.now() });
+    }
+
+    await logAudit(admin.userId!, 'ADMIN_CREATE_PRODUCT', created.id, {
+      title: created.title,
+      sellingPriceINR: data.sellingPrice,
+      mrpINR: data.mrp ?? null,
+      stock: created.stock,
+      category: created.category,
+      isActive: created.isActive,
+      status: created.status,
+    });
+
+    revalidateStorefrontForProduct(created.id, created.category);
+
+    return NextResponse.json(
+      {
+        success: true,
+        product: buildAdminProductDto(created as unknown as Record<string, unknown>, true),
+      },
+      { status: 201 }
+    );
+  } catch (error: unknown) {
+    console.error('Admin create product error:', error);
+    const authRes = handleAuthError(error);
+    if (authRes) return authRes;
+    return NextResponse.json({ error: 'Failed to create product' }, { status: 500 });
+  } finally {
+    if (activeTitleLock) inFlightCreateKeys.delete(activeTitleLock);
+    if (activeIdemLock) inFlightCreateKeys.delete(activeIdemLock);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // PATCH /api/admin/product-management/products/:id
 // ---------------------------------------------------------------------------
 export async function handlePatchAdminManageProduct(req: NextRequest, { params }: RouteContext) {
@@ -361,24 +585,13 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
       product.source
     );
 
-    const normalizedCategory = normalizeCategoryName(data.category) || data.category.trim();
-    const matchedCat = await prisma.category.findFirst({
-      where: { name: { equals: normalizedCategory, mode: 'insensitive' } },
-      select: { id: true, name: true },
-    });
-
-    let nextImages = product.images || [];
-    let nextImageUrl = product.imageUrl;
-
-    if (data.images !== undefined) {
-      nextImages = Array.from(new Set(data.images.map((u) => u.trim()).filter(Boolean)));
-      nextImageUrl = nextImages[0] || data.imageUrl || null;
-    } else if (data.imageUrl !== undefined) {
-      nextImageUrl = data.imageUrl ? data.imageUrl.trim() : null;
-      nextImages = nextImageUrl
-        ? Array.from(new Set([nextImageUrl, ...(product.images || []).filter((u) => u !== product.imageUrl)]))
-        : [];
-    }
+    const { categoryName, categoryId } = await resolveAdminProductCategory(data.category);
+    const { nextImages, nextImageUrl } = resolveProductImageFields(
+      data.images,
+      data.imageUrl,
+      product.images || [],
+      product.imageUrl
+    );
 
     const nextIsActive =
       data.isActive !== undefined
@@ -401,13 +614,18 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
       data: {
         title: data.title,
         description: data.description !== undefined ? (data.description?.trim() || null) : product.description,
-        category: matchedCat?.name || normalizedCategory,
-        categoryId: matchedCat?.id || product.categoryId,
+        category: categoryName,
+        categoryId: categoryId || product.categoryId,
         price: storedSellingPrice,
         customerPrice: storedSellingPrice,
         mrp: storedMrp,
         wholesaleTiers: updatedTiers,
         stock: nextStock,
+        ...(data.moq !== undefined ? { moq: data.moq } : {}),
+        ...(data.lengthCm !== undefined ? { lengthCm: data.lengthCm } : {}),
+        ...(data.breadthCm !== undefined ? { breadthCm: data.breadthCm } : {}),
+        ...(data.heightCm !== undefined ? { heightCm: data.heightCm } : {}),
+        ...(data.weightKg !== undefined ? { weightKg: data.weightKg } : {}),
         isActive: nextIsActive,
         status: nextStatus,
         supplierAvailable: nextIsActive && nextStock > 0,
@@ -432,14 +650,7 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
       status: updated.status,
     });
 
-    invalidateCatalogCache();
-    try {
-      revalidatePath('/shop');
-      revalidatePath(`/products/${product.id}`);
-      if (updated.category) {
-        revalidatePath(`/wholesale/${slugifyCategory(updated.category)}`);
-      }
-    } catch {}
+    revalidateStorefrontForProduct(product.id, updated.category);
 
     return NextResponse.json({
       success: true,

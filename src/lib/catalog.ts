@@ -16,13 +16,32 @@ export interface CatalogFacets {
 let cachedCatalog: NormalizedProduct[] | null = null;
 let cachedFacets: CatalogFacets | null = null;
 
-// DB overlay cache: refreshed every 60s or immediately on admin product edit
-let cachedDbRows: any[] | null = null;
-let cachedDbRowsAt = 0;
+// DB overlay cache stored on globalThis so /api/* route handlers and /shop Server Components
+// share the same cache & invalidation state across Next.js route chunks.
+const globalForCatalogCache = globalThis as unknown as {
+  __ekoraCatalogDbCache?: {
+    rows: any[] | null;
+    at: number;
+    inflight: Promise<any[]> | null;
+  };
+};
+
+function getDbCacheState() {
+  if (!globalForCatalogCache.__ekoraCatalogDbCache) {
+    globalForCatalogCache.__ekoraCatalogDbCache = {
+      rows: null,
+      at: 0,
+      inflight: null,
+    };
+  }
+  return globalForCatalogCache.__ekoraCatalogDbCache;
+}
 
 export function invalidateCatalogCache() {
-  cachedDbRows = null;
-  cachedDbRowsAt = 0;
+  const state = getDbCacheState();
+  state.rows = null;
+  state.at = 0;
+  state.inflight = null;
 }
 
 export function normalizeProductCore(text: string): string {
@@ -107,65 +126,74 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
   const now = Date.now();
   let dbRows: any[] = [];
 
-  if (!cachedDbRows || now - cachedDbRowsAt > 60_000) {
+  const dbCache = getDbCacheState();
+
+  if (!dbCache.rows || now - dbCache.at > 60_000) {
     try {
-      const fetched = await Promise.race([
-        prisma.product.findMany({
-          where: {
-            OR: [
-              { adminManaged: true },
-              { source: "ADMIN" },
-              { source: "CATALOG" },
-              { source: "EKORA_OFFICIAL" },
-              {
-                AND: [
-                  { status: ProductStatus.PUBLISHED },
-                  { isActive: true },
-                  { sellerId: { not: null } },
-                  { seller: { accountStatus: "ACTIVE" } },
-                ],
-              },
-            ],
-          },
-          select: {
-            id: true,
-            title: true,
-            description: true,
-            price: true,
-            customerPrice: true,
-            mrp: true,
-            imageUrl: true,
-            images: true,
-            category: true,
-            stock: true,
-            status: true,
-            isActive: true,
-            source: true,
-            adminManaged: true,
-            wholesaleTiers: true,
-            sellerId: true,
-            categoryRef: { select: { name: true } },
-            seller: { select: { accountStatus: true } },
-          },
-          orderBy: { updatedAt: "desc" },
-        }),
-        new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error("DB timeout")), 1800)
-        ),
-      ]);
+      if (!dbCache.inflight) {
+        const timeoutMs = process.env.NEXT_PHASE === "phase-production-build" ? 2000 : 8000;
+        dbCache.inflight = Promise.race([
+          prisma.product.findMany({
+            where: {
+              OR: [
+                { adminManaged: true },
+                { source: "ADMIN" },
+                { source: "CATALOG" },
+                { source: "EKORA_OFFICIAL" },
+                {
+                  AND: [
+                    { status: ProductStatus.PUBLISHED },
+                    { isActive: true },
+                    { sellerId: { not: null } },
+                    { seller: { accountStatus: "ACTIVE" } },
+                  ],
+                },
+              ],
+            },
+            select: {
+              id: true,
+              title: true,
+              description: true,
+              price: true,
+              customerPrice: true,
+              mrp: true,
+              imageUrl: true,
+              images: true,
+              category: true,
+              stock: true,
+              status: true,
+              isActive: true,
+              source: true,
+              adminManaged: true,
+              wholesaleTiers: true,
+              sellerId: true,
+              categoryRef: { select: { name: true } },
+              seller: { select: { accountStatus: true } },
+            },
+            orderBy: { updatedAt: "desc" },
+          }),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error("DB timeout")), timeoutMs)
+          ),
+        ]).finally(() => {
+          dbCache.inflight = null;
+        });
+      }
+
+      const fetched = await dbCache.inflight;
 
       if (Array.isArray(fetched)) {
         dbRows = fetched;
-        cachedDbRows = dbRows;
-        cachedDbRowsAt = now;
+        dbCache.rows = dbRows;
+        dbCache.at = Date.now();
       }
     } catch (_err) {
-      if (cachedDbRows) {
-        dbRows = cachedDbRows;
+      if (dbCache.rows) {
+        dbRows = dbCache.rows;
       }
     }
   } else {
-    dbRows = cachedDbRows;
+    dbRows = dbCache.rows;
   }
 
   if (dbRows.length === 0) {

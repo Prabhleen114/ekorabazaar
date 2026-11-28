@@ -380,6 +380,29 @@ vi.mock('@/lib/db', () => {
         });
       }),
       findUnique: vi.fn().mockImplementation(async ({ where }: any) => mockState.products.get(where.id) || null),
+      findFirst: vi.fn().mockImplementation(async ({ where }: any = {}) => {
+        const targetTitle = where?.title?.equals?.toLowerCase();
+        if (targetTitle) {
+          return (
+            Array.from(mockState.products.values()).find(
+              (p) => (p.title || '').toLowerCase() === targetTitle
+            ) || null
+          );
+        }
+        return null;
+      }),
+      create: vi.fn().mockImplementation(async ({ data }: any) => {
+        const id = data.id || `prod-admin-${mockState.products.size + 1}`;
+        const row = {
+          id,
+          ...data,
+          seller: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        };
+        mockState.products.set(id, row);
+        return row;
+      }),
       groupBy: vi.fn().mockResolvedValue([
         { category: 'Candle Waxes & Additives', _count: { _all: 1 } },
         { category: 'Candle Jars & Containers', _count: { _all: 1 } },
@@ -413,6 +436,8 @@ import {
 import {
   handleGetAdminProductCategories,
   handleGetAdminManageProducts,
+  handleGetAdminManageProductById,
+  handlePostAdminManageProduct,
   handlePatchAdminManageProduct,
   handlePostAdminUploadImage,
 } from '@/server/api/handlers/admin-products';
@@ -822,6 +847,157 @@ describe('Ekora Admin Portal Enhancements — Full End-to-End Verification', () 
       const uploadJson = await uploadRes.json();
       expect(uploadJson.success).toBe(true);
       expect(uploadJson.url).toContain('supabase.co');
+    });
+
+    it('creates a new ADMIN product with INR pricing, category relation, duplicate protection, and auth isolation', async () => {
+      // Unauthenticated -> 401
+      (getSession as any).mockResolvedValue(null);
+      const unauthRes = await handlePostAdminManageProduct(
+        makeReq('/api/admin/product-management/products', 'POST', {
+          title: 'Unauthorized Product',
+          category: 'Candle Waxes & Additives',
+          sellingPrice: 550,
+          stock: 10,
+        })
+      );
+      expect(unauthRes.status).toBe(401);
+
+      // Customer -> 403
+      (getSession as any).mockResolvedValue({ userId: 'cust-1', role: 'CUSTOMER' });
+      const custRes = await handlePostAdminManageProduct(
+        makeReq('/api/admin/product-management/products', 'POST', {
+          title: 'Customer Hack Product',
+          category: 'Candle Waxes & Additives',
+          sellingPrice: 550,
+          stock: 10,
+        })
+      );
+      expect(custRes.status).toBe(403);
+
+      // Seller -> 403
+      (getSession as any).mockResolvedValue({ userId: 'seller-u1', role: 'SELLER', sellerId: 'seller-1' });
+      const sellerRes = await handlePostAdminManageProduct(
+        makeReq('/api/admin/product-management/products', 'POST', {
+          title: 'Seller Hack Product',
+          category: 'Candle Waxes & Additives',
+          sellingPrice: 550,
+          stock: 10,
+        })
+      );
+      expect(sellerRes.status).toBe(403);
+
+      // Admin validation errors -> 400
+      (getSession as any).mockResolvedValue({ userId: 'admin-1', role: 'ADMIN' });
+      const badMrpRes = await handlePostAdminManageProduct(
+        makeReq('/api/admin/product-management/products', 'POST', {
+          title: 'Bad MRP Product',
+          category: 'Candle Waxes & Additives',
+          sellingPrice: 550,
+          mrp: 450,
+          stock: 5,
+        })
+      );
+      expect(badMrpRes.status).toBe(400);
+
+      const negStockRes = await handlePostAdminManageProduct(
+        makeReq('/api/admin/product-management/products', 'POST', {
+          title: 'Bad Stock Product',
+          category: 'Candle Waxes & Additives',
+          sellingPrice: 550,
+          stock: -1,
+        })
+      );
+      expect(negStockRes.status).toBe(400);
+
+      // Admin creates a DRAFT product -> stored in integer Rupees (550), linked to categoryId
+      const createRes = await handlePostAdminManageProduct(
+        makeReq('/api/admin/product-management/products', 'POST', {
+          title: 'Admin Test Soy Blend',
+          category: 'Candle Waxes & Additives',
+          sellingPrice: 550,
+          mrp: 650,
+          stock: 25,
+          moq: 2,
+          lengthCm: 10,
+          breadthCm: 8,
+          heightCm: 5,
+          weightKg: 0.5,
+          description: 'Clean test wax\n\nFeatures:\n- Eco friendly',
+          status: 'DRAFT',
+          isActive: false,
+          images: ['https://test.supabase.co/storage/v1/object/public/product-images/admin/test.png'],
+          idempotencyKey: 'idem-create-1',
+        })
+      );
+      expect(createRes.status).toBe(201);
+      const createJson = await createRes.json();
+      expect(createJson.success).toBe(true);
+      expect(createJson.product.title).toBe('Admin Test Soy Blend');
+      expect(createJson.product.sellingPriceINR).toBe(550);
+      expect(createJson.product.mrpINR).toBe(650);
+      expect(createJson.product.status).toBe('DRAFT');
+      expect(createJson.product.isLiveOnStorefront).toBe(false);
+      expect(createJson.product.moq).toBe(2);
+      expect(createJson.product.lengthCm).toBe(10);
+
+      const dbCreated = mockState.products.get(createJson.product.id);
+      expect(dbCreated.price).toBe(550);
+      expect(dbCreated.customerPrice).toBe(550);
+      expect(dbCreated.mrp).toBe(650);
+      expect(dbCreated.source).toBe('ADMIN');
+      expect(dbCreated.adminManaged).toBe(true);
+      expect(dbCreated.categoryId).toBe('cat-1');
+      expect(normalizeProductBasePriceToINR(dbCreated)).toBe(550);
+      expect(calculateItemPrice(dbCreated, 1)).toBe(550);
+
+      // Duplicate idempotencyKey -> 409
+      const dupIdemRes = await handlePostAdminManageProduct(
+        makeReq('/api/admin/product-management/products', 'POST', {
+          title: 'Admin Test Soy Blend Different Title',
+          category: 'Candle Waxes & Additives',
+          sellingPrice: 550,
+          stock: 25,
+          idempotencyKey: 'idem-create-1',
+        })
+      );
+      expect(dupIdemRes.status).toBe(409);
+
+      // Duplicate title (case-insensitive) -> 409
+      const dupTitleRes = await handlePostAdminManageProduct(
+        makeReq('/api/admin/product-management/products', 'POST', {
+          title: 'admin test soy blend',
+          category: 'Candle Waxes & Additives',
+          sellingPrice: 550,
+          stock: 25,
+          idempotencyKey: 'idem-create-2',
+        })
+      );
+      expect(dupTitleRes.status).toBe(409);
+
+      // Fetch by ID & publish via PATCH
+      const detailRes = await handleGetAdminManageProductById(
+        makeReq(`/api/admin/product-management/products/${createJson.product.id}`),
+        ctx({ id: createJson.product.id })
+      );
+      expect(detailRes.status).toBe(200);
+      expect((await detailRes.json()).product.sellingPriceINR).toBe(550);
+
+      const publishRes = await handlePatchAdminManageProduct(
+        makeReq(`/api/admin/product-management/products/${createJson.product.id}`, 'PATCH', {
+          title: 'Admin Test Soy Blend',
+          category: 'Candle Waxes & Additives',
+          sellingPrice: 550,
+          mrp: 650,
+          stock: 25,
+          status: 'PUBLISHED',
+          isActive: true,
+        }),
+        ctx({ id: createJson.product.id })
+      );
+      expect(publishRes.status).toBe(200);
+      const publishedDto = (await publishRes.json()).product;
+      expect(publishedDto.status).toBe('PUBLISHED');
+      expect(publishedDto.isLiveOnStorefront).toBe(true);
     });
   });
 });

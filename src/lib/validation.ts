@@ -172,13 +172,26 @@ export const UpdateLeadSchema = z.object({
 const isValidImageRef = (val: string) =>
   val.startsWith('/') || /^https?:\/\//i.test(val)
 
-export const AdminProductUpdateSchema = z.object({
+const optionalDimensionField = z
+  .number()
+  .finite()
+  .positive('Dimension/weight must be greater than 0')
+  .max(100000)
+  .optional()
+  .nullable()
+
+const AdminProductBaseSchema = z.object({
   title: z.string().trim().min(1, 'Product name is required').max(300),
   description: z.string().max(10000).optional().nullable(),
   category: z.string().trim().min(1, 'Category is required').max(150),
   sellingPrice: z.number().finite().positive('Selling price must be greater than ₹0'),
   mrp: z.number().finite().positive('MRP must be greater than ₹0').optional().nullable(),
   stock: z.number().int().min(0, 'Stock cannot be negative').optional(),
+  moq: z.number().int().min(1, 'MOQ must be at least 1').max(10000).optional(),
+  lengthCm: optionalDimensionField,
+  breadthCm: optionalDimensionField,
+  heightCm: optionalDimensionField,
+  weightKg: optionalDimensionField,
   isActive: z.boolean().optional(),
   status: z.enum(['DRAFT', 'PENDING_APPROVAL', 'PUBLISHED', 'REJECTED']).optional(),
   imageUrl: z
@@ -194,10 +207,27 @@ export const AdminProductUpdateSchema = z.object({
     )
     .max(15)
     .optional(),
-}).refine(
-  (data) => data.mrp === undefined || data.mrp === null || data.mrp >= data.sellingPrice,
-  { message: 'MRP must be greater than or equal to Selling Price', path: ['mrp'] }
+})
+
+const mrpNotBelowSellingPrice = (data: { mrp?: number | null; sellingPrice: number }) =>
+  data.mrp === undefined || data.mrp === null || data.mrp >= data.sellingPrice
+
+const mrpRefinementOptions = {
+  message: 'MRP must be greater than or equal to Selling Price',
+  path: ['mrp'],
+}
+
+export const AdminProductUpdateSchema = AdminProductBaseSchema.refine(
+  mrpNotBelowSellingPrice,
+  mrpRefinementOptions
 )
+
+export const AdminProductCreateSchema = AdminProductBaseSchema.extend({
+  stock: z.number().int().min(0, 'Stock cannot be negative').default(0),
+  moq: z.number().int().min(1, 'MOQ must be at least 1').max(10000).default(1),
+  status: z.enum(['DRAFT', 'PUBLISHED']).optional(),
+  idempotencyKey: z.string().trim().max(128).optional(),
+}).refine(mrpNotBelowSellingPrice, mrpRefinementOptions)
 
 // --- Product Reviews ---
 export const CreateReviewSchema = z.object({
