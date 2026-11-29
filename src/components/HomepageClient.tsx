@@ -484,6 +484,31 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
               First time? Starter kits
             </Link>
           </div>
+
+          {/* Quick Studio Tools Bar */}
+          <div className="pt-2 flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-[#5C534B]">
+            <span className="font-bold text-[#A8520F] uppercase tracking-wider text-[11px] shrink-0">
+              Free Maker Resources:
+            </span>
+            <Link
+              href="/formulations"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#D5CDBF] hover:border-[#A8520F] hover:text-[#A8520F] transition-all shadow-xs"
+            >
+              <span>🧪 Formulations</span>
+            </Link>
+            <Link
+              href="/guides"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#D5CDBF] hover:border-[#A8520F] hover:text-[#A8520F] transition-all shadow-xs"
+            >
+              <span>📖 Sourcing Guides</span>
+            </Link>
+            <Link
+              href="/tools/fragrance-load-calculator"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-300/80 hover:bg-amber-100/80 text-amber-950 font-semibold transition-all shadow-xs"
+            >
+              <span>⚖️ Fragrance Calculator</span>
+            </Link>
+          </div>
         </div>
 
         {/* Pulse Stat Cards */}
@@ -1518,6 +1543,159 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
         </div>
       </section>
 
+      {/* ── 10.1 The Maker Academy & Free Studio Resources ── */}
+      <section
+        id="academy-tools"
+        style={{
+          background: "#FAF8F4",
+          borderTop: "1px solid #E8E2D9",
+          borderBottom: "1px solid #E8E2D9",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1360px",
+            margin: "0 auto",
+            padding: "clamp(40px, 6vw, 72px) clamp(16px, 4vw, 40px)",
+            boxSizing: "border-box",
+            display: "flex",
+            flexDirection: "column",
+            gap: "32px",
+          }}
+        >
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+            <span
+              style={{
+                fontSize: "12px",
+                fontWeight: 700,
+                letterSpacing: "0.12em",
+                textTransform: "uppercase",
+                color: "#A8520F",
+              }}
+            >
+              The Maker Academy &bull; Free Studio Resources
+            </span>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <h2
+                  style={{
+                    margin: 0,
+                    fontFamily: "'Playfair Display', Georgia, serif",
+                    fontWeight: 600,
+                    fontSize: "clamp(26px, 3.5vw, 42px)",
+                    lineHeight: 1.15,
+                    color: "#1A1613",
+                  }}
+                >
+                  Master recipes, testing guides &amp; free studio calculators
+                </h2>
+                <p style={{ margin: "8px 0 0", fontSize: "16px", color: "#5C534B", maxWidth: "680px", lineHeight: 1.55 }}>
+                  Everything you need to formulate, calculate, and batch-produce candles, soaps, and perfumes with professional consistency.
+                </p>
+              </div>
+              <Link
+                href="/formulations"
+                className="hidden md:inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#A8520F] hover:text-[#8f440b] shrink-0"
+              >
+                <span>View all formulations &rarr;</span>
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Card 1: Master Formulations */}
+            <div className="bg-white border border-[#E8E2D9] rounded-2xl p-6 sm:p-7 flex flex-col justify-between hover:shadow-md transition-shadow group">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 rounded-xl bg-amber-50 text-[#A8520F] flex items-center justify-center font-bold text-2xl group-hover:bg-[#A8520F] group-hover:text-white transition-colors">
+                    🧪
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#A8520F] bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200/60">
+                    20+ Formulations
+                  </span>
+                </div>
+                <div>
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-900 mb-2 group-hover:text-[#A8520F] transition-colors">
+                    Master Formulations
+                  </h3>
+                  <p className="text-sm text-stone-600 leading-relaxed m-0">
+                    Production-grade, batch-tested recipes for soy candles, melt &amp; pour soaps, hair serums, and fine fragrances with exact percentage breakdowns and pour temperatures.
+                  </p>
+                </div>
+              </div>
+              <div className="pt-6 mt-6 border-t border-stone-100">
+                <Link
+                  href="/formulations"
+                  className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#A8520F] hover:underline"
+                >
+                  <span>Explore Master Recipes &rarr;</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Card 2: Sourcing & Quality Guides */}
+            <div className="bg-white border border-[#E8E2D9] rounded-2xl p-6 sm:p-7 flex flex-col justify-between hover:shadow-md transition-shadow group">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center font-bold text-2xl group-hover:bg-[#1A1613] group-hover:text-white transition-colors">
+                    📖
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-stone-600 bg-stone-100 px-2.5 py-1 rounded-full border border-stone-200">
+                    Quality Specs
+                  </span>
+                </div>
+                <div>
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-900 mb-2 group-hover:text-[#A8520F] transition-colors">
+                    Sourcing &amp; Quality Guides
+                  </h3>
+                  <p className="text-sm text-stone-600 leading-relaxed m-0">
+                    Critical specifications and test benchmarks: 99% heavy metal test certificates for gypsum, IFRA compliance standards, and wax melt point comparisons.
+                  </p>
+                </div>
+              </div>
+              <div className="pt-6 mt-6 border-t border-stone-100">
+                <Link
+                  href="/guides"
+                  className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#A8520F] hover:underline"
+                >
+                  <span>Read Sourcing Guides &rarr;</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Card 3: Fragrance Load Calculator */}
+            <div className="bg-white border border-[#E8E2D9] rounded-2xl p-6 sm:p-7 flex flex-col justify-between hover:shadow-md transition-shadow group relative overflow-hidden">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-2xl group-hover:bg-emerald-700 group-hover:text-white transition-colors">
+                    ⚖️
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                    100% Free Tool
+                  </span>
+                </div>
+                <div>
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-900 mb-2 group-hover:text-emerald-700 transition-colors">
+                    Fragrance Load Calculator
+                  </h3>
+                  <p className="text-sm text-stone-600 leading-relaxed m-0">
+                    Never guess your fragrance grams again. Enter your target batch weight and desired fragrance percentage (6%–12%) for instant, precise wax and oil grams.
+                  </p>
+                </div>
+              </div>
+              <div className="pt-6 mt-6 border-t border-stone-100">
+                <Link
+                  href="/tools/fragrance-load-calculator"
+                  className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-800 hover:underline"
+                >
+                  <span>Launch Free Calculator &rarr;</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ── 11. SEO & FAQ Accordion ── */}
       <section className="max-w-6xl mx-auto px-4 md:px-6 py-12" aria-labelledby="aeo-faq-heading">
         <h2 id="aeo-faq-heading" className="sr-only">
@@ -1570,16 +1748,25 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
             </Link>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "14px" }}>
-            <strong style={{ color: "#fff", marginBottom: "6px" }}>Learn &amp; sell</strong>
-            <Link href="/about" className="hover:text-white" style={{ padding: "6px 0", textDecoration: "none" }}>
-              Learn
+            <strong style={{ color: "#fff", marginBottom: "6px" }}>The Academy &amp; Tools</strong>
+            <Link href="/formulations" className="hover:text-white" style={{ padding: "4px 0", textDecoration: "none" }}>
+              Master Formulations
+            </Link>
+            <Link href="/guides" className="hover:text-white" style={{ padding: "4px 0", textDecoration: "none" }}>
+              Sourcing &amp; Quality Guides
+            </Link>
+            <Link href="/tools/fragrance-load-calculator" className="hover:text-white" style={{ padding: "4px 0", textDecoration: "none" }}>
+              Fragrance Load Calculator
+            </Link>
+            <Link href="/about" className="hover:text-white" style={{ padding: "4px 0", textDecoration: "none" }}>
+              About Ekora
             </Link>
             <a
               href="https://wa.me/919041500605?text=Hi%20Ekora!%20I'm%20interested%20in%20becoming%20a%20supplier."
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-white"
-              style={{ padding: "6px 0", textDecoration: "none" }}
+              style={{ padding: "4px 0", textDecoration: "none" }}
             >
               Become a supplier
             </a>

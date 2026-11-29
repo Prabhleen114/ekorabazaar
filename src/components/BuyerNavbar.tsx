@@ -11,6 +11,10 @@ import {
   MapPin,
   LogOut,
   Phone,
+  ChevronDown,
+  FlaskConical,
+  BookOpen,
+  Calculator,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import NavbarSearchBox from "./NavbarSearchBox";
@@ -20,6 +24,7 @@ import { getGuestCart } from "@/lib/guest-cart";
 export default function BuyerNavbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [academyMenuOpen, setAcademyMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [cartCount, setCartCount] = useState(0);
 
@@ -437,16 +442,26 @@ export default function BuyerNavbar() {
                   <Link
                     href="/formulations"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="text-xs uppercase tracking-widest font-bold text-[#1A1613] py-2 border-b border-[#E8E2D9]"
+                    className="text-xs uppercase tracking-widest font-bold text-[#1A1613] py-2 border-b border-[#E8E2D9] flex items-center justify-between"
                   >
-                    The Academy &bull; Formulations
+                    <span>The Academy &bull; Formulations</span>
+                    <span className="text-[10px] text-[#A8520F] font-semibold">Recipes &rarr;</span>
+                  </Link>
+                  <Link
+                    href="/guides"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="text-xs uppercase tracking-widest font-bold text-[#1A1613] py-2 border-b border-[#E8E2D9] flex items-center justify-between"
+                  >
+                    <span>Sourcing &amp; Quality Guides</span>
+                    <span className="text-[10px] text-stone-500 font-normal">Specs &rarr;</span>
                   </Link>
                   <Link
                     href="/tools/fragrance-load-calculator"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="text-xs uppercase tracking-widest font-bold text-[#1A1613] py-2 border-b border-[#E8E2D9]"
+                    className="text-xs uppercase tracking-widest font-bold text-[#1A1613] py-2 border-b border-[#E8E2D9] flex items-center justify-between"
                   >
-                    Fragrance Load Calculator
+                    <span>Fragrance Load Calculator</span>
+                    <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">Free Tool</span>
                   </Link>
                   <Link
                     href="/about"
@@ -676,9 +691,11 @@ export default function BuyerNavbar() {
         >
           New arrivals
         </Link>
+
+        {/* Quick Direct Links for Wide Desktops */}
         <Link
-          href="/about"
-          className="hover:text-[#A8520F] transition-colors"
+          href="/formulations"
+          className="hidden xl:inline-flex hover:text-[#A8520F] transition-colors"
           style={{
             fontSize: "13px",
             fontWeight: 700,
@@ -689,8 +706,133 @@ export default function BuyerNavbar() {
             color: "#1A1613",
           }}
         >
-          Learn
+          Formulations
         </Link>
+        <Link
+          href="/tools/fragrance-load-calculator"
+          className="hidden 2xl:inline-flex hover:text-[#A8520F] transition-colors"
+          style={{
+            fontSize: "13px",
+            fontWeight: 700,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            padding: "16px 0",
+            textDecoration: "none",
+            color: "#1A1613",
+          }}
+        >
+          Calculator
+        </Link>
+
+        {/* The Academy Dropdown Menu (Formulations, Sourcing Guides, Fragrance Calculator) */}
+        <div
+          className="relative ml-auto"
+          onMouseEnter={() => setAcademyMenuOpen(true)}
+          onMouseLeave={() => setAcademyMenuOpen(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setAcademyMenuOpen((prev) => !prev)}
+            aria-expanded={academyMenuOpen}
+            className="flex items-center gap-1.5 py-4 text-[13px] font-bold tracking-[0.08em] uppercase text-[#1A1613] hover:text-[#A8520F] transition-colors cursor-pointer bg-transparent border-none"
+          >
+            <span>The Academy</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                academyMenuOpen ? "rotate-180 text-[#A8520F]" : ""
+              }`}
+            />
+          </button>
+
+          <AnimatePresence>
+            {academyMenuOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                transition={{ duration: 0.15, ease: "easeOut" }}
+                className="absolute right-0 top-full w-84 bg-white rounded-xl shadow-xl border border-[#E8E2D9] p-3 z-50 flex flex-col gap-1.5"
+              >
+                <div className="px-3 py-2 border-b border-stone-100 mb-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#A8520F] block">
+                    Makers Studio Resources
+                  </span>
+                  <p className="text-xs text-stone-500 m-0 leading-tight">
+                    Master recipes, testing specs &amp; interactive tools
+                  </p>
+                </div>
+
+                <Link
+                  href="/formulations"
+                  onClick={() => setAcademyMenuOpen(false)}
+                  className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#FAF8F4] transition-colors group"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center shrink-0 text-[#A8520F] group-hover:bg-[#A8520F] group-hover:text-white transition-colors">
+                    <FlaskConical className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-stone-900 group-hover:text-[#A8520F] transition-colors block">
+                      Master Formulations &bull; Academy
+                    </span>
+                    <span className="text-[11px] text-stone-500 leading-tight block">
+                      Tested recipes for candles, soaps &amp; skincare
+                    </span>
+                  </div>
+                </Link>
+
+                <Link
+                  href="/guides"
+                  onClick={() => setAcademyMenuOpen(false)}
+                  className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#FAF8F4] transition-colors group"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-stone-100 flex items-center justify-center shrink-0 text-stone-700 group-hover:bg-[#A8520F] group-hover:text-white transition-colors">
+                    <BookOpen className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-stone-900 group-hover:text-[#A8520F] transition-colors block">
+                      Sourcing &amp; Quality Guides
+                    </span>
+                    <span className="text-[11px] text-stone-500 leading-tight block">
+                      Purity benchmarks, wax melt temps &amp; specs
+                    </span>
+                  </div>
+                </Link>
+
+                <Link
+                  href="/tools/fragrance-load-calculator"
+                  onClick={() => setAcademyMenuOpen(false)}
+                  className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#FAF8F4] transition-colors group"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                    <Calculator className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-stone-900 group-hover:text-emerald-700 transition-colors block flex items-center gap-1.5">
+                      <span>Fragrance Load Calculator</span>
+                      <span className="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-1.5 py-0.2 rounded-full uppercase tracking-wider">
+                        Free
+                      </span>
+                    </span>
+                    <span className="text-[11px] text-stone-500 leading-tight block">
+                      Interactive batch calculator for fragrance % &amp; grams
+                    </span>
+                  </div>
+                </Link>
+
+                <div className="border-t border-stone-100 pt-1.5 mt-1">
+                  <Link
+                    href="/about"
+                    onClick={() => setAcademyMenuOpen(false)}
+                    className="text-[11px] font-semibold text-stone-500 hover:text-stone-900 px-3 py-1 flex items-center justify-between"
+                  >
+                    <span>About Ekora Factory Direct</span>
+                    <span>&rarr;</span>
+                  </Link>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </nav>
 
       {/* Dimmed Backdrop Scrim on Mobile */}
