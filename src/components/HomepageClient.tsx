@@ -54,9 +54,11 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
   useEffect(() => {
     updateCartCount();
     const handleCartUpdate = () => updateCartCount();
+    window.addEventListener("cart-updated", handleCartUpdate);
     window.addEventListener("cart_updated", handleCartUpdate);
     window.addEventListener("storage", handleCartUpdate);
     return () => {
+      window.removeEventListener("cart-updated", handleCartUpdate);
       window.removeEventListener("cart_updated", handleCartUpdate);
       window.removeEventListener("storage", handleCartUpdate);
     };

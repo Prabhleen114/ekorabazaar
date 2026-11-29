@@ -24,6 +24,7 @@ import TopUtilityBar from "./TopUtilityBar";
 import { DEPARTMENTS, DISCIPLINE_HUBS } from "@/lib/taxonomy";
 import NavbarSearchBox from "./NavbarSearchBox";
 import CartIcon from "./CartIcon";
+import { getGuestCart } from "@/lib/guest-cart";
 
 type NavMenu = "craft" | "departments" | "academy" | "profile" | null;
 
@@ -32,8 +33,8 @@ export default function BuyerNavbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<NavMenu>(null);
   const hoverTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const [mobileSectionOpen, setMobileSectionOpen] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<any>(null);
+  const [cartCount, setCartCount] = useState(0);
 
   useEffect(() => {
     // Check auth
@@ -43,6 +44,28 @@ export default function BuyerNavbar() {
         if (data?.user) setCurrentUser(data.user);
       })
       .catch(() => {});
+  }, []);
+
+  // Sync cart count across guest and customer sessions
+  useEffect(() => {
+    const syncCart = () => {
+      try {
+        const guestItems = getGuestCart();
+        const count = guestItems.reduce((acc, item) => acc + item.quantity, 0);
+        setCartCount(count);
+      } catch (_) {}
+    };
+
+    syncCart();
+    window.addEventListener("cart-updated", syncCart);
+    window.addEventListener("cart_updated", syncCart);
+    window.addEventListener("storage", syncCart);
+
+    return () => {
+      window.removeEventListener("cart-updated", syncCart);
+      window.removeEventListener("cart_updated", syncCart);
+      window.removeEventListener("storage", syncCart);
+    };
   }, []);
 
   const handleNavbarLogout = async () => {
@@ -55,7 +78,7 @@ export default function BuyerNavbar() {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 8);
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -112,12 +135,12 @@ export default function BuyerNavbar() {
             : "bg-white border-b border-stone-200/70"
         }`}
       >
-        <div className="max-w-[1400px] mx-auto px-4 md:px-6 lg:px-12 h-14 md:h-20 flex items-center justify-between relative">
+        <div className="max-w-[1400px] mx-auto px-4 md:px-6 lg:px-12 py-2 md:py-0 md:h-20 flex flex-wrap md:flex-nowrap items-center justify-between gap-y-2 relative">
           {/* Left: Brand Logo */}
-          <div className="shrink-0 flex justify-start items-center min-w-[140px] md:min-w-[170px]">
+          <div className="shrink-0 flex justify-start items-center">
             <Link
               href="/"
-              className="flex items-center group py-2"
+              className="flex items-center group py-1"
               onClick={() => {
                 setMobileMenuOpen(false);
                 closeMenu();
@@ -130,7 +153,7 @@ export default function BuyerNavbar() {
                 height={38}
                 priority
                 className="object-contain mix-blend-multiply group-hover:opacity-90 transition-opacity"
-                style={{ height: "38px", width: "auto" }}
+                style={{ height: "36px", width: "auto" }}
               />
             </Link>
           </div>
@@ -319,8 +342,11 @@ export default function BuyerNavbar() {
           </nav>
 
           {/* Right: Search, Cart, Profile & Mobile Hamburger */}
-          <div className="flex-1 flex justify-end items-center space-x-3 sm:space-x-5">
-            <NavbarSearchBox />
+          <div className="flex items-center space-x-2 sm:space-x-4 md:space-x-5 ml-auto md:ml-0">
+            {/* Desktop Autocomplete Search Box (hidden on mobile row 1) */}
+            <div className="hidden md:block">
+              <NavbarSearchBox />
+            </div>
 
             {/* Profile Dropdown */}
             <div
@@ -462,13 +488,20 @@ export default function BuyerNavbar() {
 
             <CartIcon />
 
+            {/* Mobile Hamburger Toggle Button */}
             <button
-              className="md:hidden p-2 text-stone-700 hover:text-stone-950 focus:outline-none flex items-center justify-center min-w-[44px] min-h-[44px]"
+              className="md:hidden p-2 text-stone-700 hover:text-stone-950 focus:outline-none flex items-center justify-center min-w-[44px] min-h-[44px] -mr-1"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="w-6 h-6 text-[#1A1613]" /> : <Menu className="w-6 h-6 text-[#1A1613]" />}
             </button>
+          </div>
+
+          {/* Row 2 Mobile: Dedicated Full-Width Autocomplete Search Box */}
+          <div className="w-full md:hidden order-3 pb-1">
+            <NavbarSearchBox isMobile />
           </div>
         </div>
 
@@ -593,6 +626,190 @@ export default function BuyerNavbar() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Unified Mobile Menu Drawer */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              className="md:hidden border-t border-[#E8E2D9] bg-[#FAF8F4] px-4 py-5 shadow-lg max-h-[calc(100vh-140px)] overflow-y-auto overscroll-contain"
+            >
+              <div className="flex flex-col gap-2.5">
+                {/* Quick Cart */}
+                <Link
+                  href="/cart"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-xs uppercase tracking-widest font-bold text-[#A8520F] py-2 flex items-center justify-between border-b border-[#E8E2D9]"
+                >
+                  <span>My Cart ({cartCount})</span>
+                  <span className="flex items-center gap-1 font-bold">
+                    View <ArrowRight className="w-3.5 h-3.5 inline" />
+                  </span>
+                </Link>
+
+                {/* All Wholesale Products */}
+                <Link
+                  href="/shop"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-xs uppercase tracking-widest font-bold text-[#A8520F] py-2 flex items-center justify-between border-b border-[#E8E2D9]"
+                >
+                  <span>All Wholesale Products</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+
+                {/* Direct Craft Studio Categories */}
+                <Link
+                  href="/shop?discipline=candle-studio"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-xs uppercase tracking-widest font-bold text-[#1A1613] hover:text-[#A8520F] py-2 border-b border-[#E8E2D9] transition-colors"
+                >
+                  Candles
+                </Link>
+                <Link
+                  href="/shop?discipline=soap-atelier"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-xs uppercase tracking-widest font-bold text-[#1A1613] hover:text-[#A8520F] py-2 border-b border-[#E8E2D9] transition-colors"
+                >
+                  Soap &amp; Bath
+                </Link>
+                <Link
+                  href="/shop?category=Fragrance%20Oils"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-xs uppercase tracking-widest font-bold text-[#1A1613] hover:text-[#A8520F] py-2 border-b border-[#E8E2D9] transition-colors"
+                >
+                  Perfume &amp; Oils
+                </Link>
+                <Link
+                  href="/shop?category=Eco-Resin%20%26%20Stone%20Moulds"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-xs uppercase tracking-widest font-bold text-[#1A1613] hover:text-[#A8520F] py-2 border-b border-[#E8E2D9] transition-colors"
+                >
+                  Moulds
+                </Link>
+                <Link
+                  href="/shop?department=Vessels%20%26%20Packaging%20Studio"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-xs uppercase tracking-widest font-bold text-[#1A1613] hover:text-[#A8520F] py-2 border-b border-[#E8E2D9] transition-colors"
+                >
+                  Jars &amp; Packing
+                </Link>
+                <Link
+                  href="/classes"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-xs uppercase tracking-widest font-bold text-[#A8520F] py-2 border-b border-[#E8E2D9]"
+                >
+                  Starter Kits
+                </Link>
+                <Link
+                  href="/shop?sort=new"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-xs uppercase tracking-widest font-bold text-[#1A1613] hover:text-[#A8520F] py-2 border-b border-[#E8E2D9] transition-colors"
+                >
+                  New Arrivals
+                </Link>
+
+                {/* Academy & Tools */}
+                <Link
+                  href="/formulations"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-xs uppercase tracking-widest font-bold text-[#1A1613] hover:text-[#A8520F] py-2 border-b border-[#E8E2D9] transition-colors"
+                >
+                  The Academy &bull; Formulations
+                </Link>
+                <Link
+                  href="/guides"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-xs uppercase tracking-widest font-bold text-[#1A1613] hover:text-[#A8520F] py-2 border-b border-[#E8E2D9] transition-colors"
+                >
+                  Sourcing &amp; Buying Guides
+                </Link>
+                <Link
+                  href="/tools/fragrance-load-calculator"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-xs uppercase tracking-widest font-bold text-[#1A1613] hover:text-[#A8520F] py-2 border-b border-[#E8E2D9] transition-colors"
+                >
+                  Fragrance Load Calculator
+                </Link>
+                <Link
+                  href="/sell/platform"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-xs uppercase tracking-widest font-bold text-[#1A1613] hover:text-[#A8520F] py-2 border-b border-[#E8E2D9] transition-colors"
+                >
+                  Sell With Us
+                </Link>
+
+                {/* User Account / Profile Section */}
+                <div className="pt-2 mt-1 border-t border-[#E8E2D9] space-y-2">
+                  {currentUser ? (
+                    <>
+                      <div className="px-1 py-1 text-xs text-stone-600 font-sans">
+                        Signed in as <strong className="text-stone-900 font-sans">{currentUser.email}</strong>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 pt-1">
+                        <Link
+                          href="/account?tab=orders"
+                          className="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-[#E8E2D9] text-xs font-semibold text-stone-800 hover:text-amber-700 transition-colors"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          <Package className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <span>My Orders</span>
+                        </Link>
+                        <Link
+                          href="/account?tab=addresses"
+                          className="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-[#E8E2D9] text-xs font-semibold text-stone-800 hover:text-amber-700 transition-colors"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          <MapPin className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <span>Addresses</span>
+                        </Link>
+                      </div>
+                      <button
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          handleNavbarLogout();
+                        }}
+                        className="text-xs font-semibold text-red-600 hover:text-red-700 py-1.5 flex items-center gap-1.5"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        Sign Out
+                      </button>
+                    </>
+                  ) : (
+                    <div className="pt-1">
+                      <Link
+                        href="/login"
+                        className="w-full inline-flex items-center justify-center bg-stone-900 hover:bg-black text-white rounded-xl py-3 text-xs font-bold uppercase tracking-wider transition-colors shadow-sm"
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        Login / Sign Up
+                      </Link>
+                    </div>
+                  )}
+
+                  {/* Direct WhatsApp Concierge */}
+                  <div className="pt-2">
+                    <a
+                      href="https://wa.me/919041500605?text=Hi%20Ekora!%20I%20have%20a%20question%20about%20raw%20materials."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200/80 text-emerald-800 text-xs font-bold transition-colors"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      <span className="flex items-center gap-2">
+                        <Phone className="w-3.5 h-3.5 text-emerald-600" />
+                        Chat on WhatsApp
+                      </span>
+                      <span className="text-[10px] font-normal text-emerald-700">Factory Support &rarr;</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* Dimmed Backdrop Scrim (Dims page content underneath when mega menu is open) */}
@@ -609,192 +826,17 @@ export default function BuyerNavbar() {
         )}
       </AnimatePresence>
 
-      {/* Full-Screen Mobile Menu Drawer */}
+      {/* Mobile Drawer Dimmed Backdrop */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed inset-0 z-40 bg-white pt-20 px-4 md:hidden flex flex-col overflow-y-auto"
-          >
-            <div className="flex flex-col gap-4 flex-1 pb-12">
-
-              {/* Mobile Craft Studios */}
-              <div className="border-b border-stone-200 pb-4">
-                <button
-                  onClick={() => setMobileSectionOpen(mobileSectionOpen === "crafts" ? null : "crafts")}
-                  className="w-full flex items-center justify-between text-lg font-bold font-serif text-stone-900 py-2"
-                >
-                  <span className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-amber-600" />
-                    Craft Studios
-                  </span>
-                  <ChevronDown className={`w-4 h-4 transition-transform text-stone-400 ${mobileSectionOpen === "crafts" ? "rotate-180 text-amber-600" : ""}`} />
-                </button>
-                {mobileSectionOpen === "crafts" && (
-                  <div className="mt-2 space-y-2 pl-4 border-l-2 border-amber-500/40">
-                    {DISCIPLINE_HUBS.map((hub) => (
-                      <Link
-                        key={hub.id}
-                        href={`/shop?discipline=${hub.id}`}
-                        className="flex items-center gap-2.5 text-sm font-medium text-stone-700 hover:text-amber-700 py-1.5"
-                        onClick={() => setMobileMenuOpen(false)}
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-600/80 shrink-0" />
-                        <span>{hub.name}</span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Mobile Departments */}
-              <div className="border-b border-stone-200 pb-4">
-                <button
-                  onClick={() => setMobileSectionOpen(mobileSectionOpen === "departments" ? null : "departments")}
-                  className="w-full flex items-center justify-between text-lg font-bold font-serif text-stone-900 py-2"
-                >
-                  <span>Departments</span>
-                  <ChevronDown className={`w-4 h-4 transition-transform text-stone-400 ${mobileSectionOpen === "departments" ? "rotate-180 text-amber-600" : ""}`} />
-                </button>
-                {mobileSectionOpen === "departments" && (
-                  <div className="mt-2 space-y-3 pl-4 border-l-2 border-stone-200">
-                    {DEPARTMENTS.map((dept) => (
-                      <div key={dept.name} className="py-1">
-                        <Link
-                          href={`/shop?department=${encodeURIComponent(dept.name)}`}
-                          className="text-sm font-bold text-stone-900 hover:text-amber-700 block mb-1.5"
-                          onClick={() => setMobileMenuOpen(false)}
-                        >
-                          {dept.name}
-                        </Link>
-                        <div className="flex flex-wrap gap-1.5">
-                          {dept.subcategories.map((sub) => {
-                            const isSubOption = sub === "Skin Safe Fragrances";
-                            return (
-                              <Link
-                                key={sub}
-                                href={`/shop?category=${encodeURIComponent(sub)}`}
-                                className={`text-[11px] ${
-                                  isSubOption
-                                    ? "bg-amber-50 text-amber-900 border border-amber-200/80 font-medium"
-                                    : "bg-stone-100 text-stone-700 hover:bg-stone-200"
-                                } px-2 py-0.5 rounded-md transition-colors inline-flex items-center gap-1`}
-                                onClick={() => setMobileMenuOpen(false)}
-                              >
-                                {isSubOption && <span className="text-[9px] text-amber-700 font-mono">↳</span>}
-                                <span>{sub}</span>
-                              </Link>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <Link
-                href="/shop"
-                className="text-lg font-bold font-serif text-stone-900 hover:text-amber-700 transition-colors py-2 flex items-center"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Browse All Products
-              </Link>
-              <Link
-                href="/shop?sort=new"
-                className="text-lg font-bold font-serif text-stone-900 hover:text-amber-700 transition-colors py-2 flex items-center"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                New Arrivals
-              </Link>
-              <Link
-                href="/formulations"
-                className="text-lg font-bold font-serif text-stone-900 hover:text-amber-700 transition-colors py-2 flex items-center"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                The Academy &bull; Formulations
-              </Link>
-              <Link
-                href="/guides"
-                className="text-lg font-bold font-serif text-stone-900 hover:text-amber-700 transition-colors py-2 flex items-center"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Sourcing &amp; Buying Guides
-              </Link>
-              <Link
-                href="/tools/fragrance-load-calculator"
-                className="text-lg font-bold font-serif text-stone-900 hover:text-amber-700 transition-colors py-2 flex items-center"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Fragrance Load Calculator
-              </Link>
-              <Link
-                href="/sell/platform"
-                className="text-lg font-bold font-serif text-stone-900 hover:text-amber-700 transition-colors py-2 flex items-center"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Sell With Us
-              </Link>
-
-              {/* Mobile Account / Profile Section */}
-              <div className="border-t border-stone-200 pt-4 mt-2 space-y-2">
-                {currentUser ? (
-                  <>
-                    <div className="px-1 py-1 text-xs text-stone-500 font-sans">
-                      Signed in as <strong className="text-stone-900 font-sans">{currentUser.email}</strong>
-                    </div>
-                    <Link
-                      href="/account?tab=orders"
-                      className="text-base font-semibold text-stone-800 hover:text-amber-700 transition-colors py-1 flex items-center gap-2"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      <Package className="w-4 h-4 text-amber-600" />
-                      My Orders
-                    </Link>
-                    <Link
-                      href="/account?tab=addresses"
-                      className="text-base font-semibold text-stone-800 hover:text-amber-700 transition-colors py-1 flex items-center gap-2"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      <MapPin className="w-4 h-4 text-amber-600" />
-                      Saved Addresses
-                    </Link>
-                    <Link
-                      href="/account?tab=profile"
-                      className="text-base font-semibold text-stone-800 hover:text-amber-700 transition-colors py-1 flex items-center gap-2"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      <User className="w-4 h-4 text-amber-600" />
-                      Personal Details
-                    </Link>
-                    <button
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        handleNavbarLogout();
-                      }}
-                      className="text-sm font-semibold text-red-600 hover:text-red-700 py-1 flex items-center gap-2"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      Sign Out
-                    </button>
-                  </>
-                ) : (
-                  <div className="flex gap-2">
-                    <Link
-                      href="/login"
-                      className="flex-1 text-center bg-stone-900 text-white rounded-xl py-3 text-xs font-bold uppercase tracking-wider hover:bg-stone-800 transition-colors"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      Login / Sign Up
-                    </Link>
-                  </div>
-                )}
-              </div>
-            </div>
-          </motion.div>
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 top-[120px] bg-stone-950/30 backdrop-blur-xs z-40 md:hidden"
+            onClick={() => setMobileMenuOpen(false)}
+          />
         )}
       </AnimatePresence>
     </>

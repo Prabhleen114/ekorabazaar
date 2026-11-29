@@ -52,10 +52,12 @@ export default function CartIcon() {
     }
     
     window.addEventListener('cart-updated', handleCartUpdate)
+    window.addEventListener('cart_updated', handleCartUpdate)
     window.addEventListener('storage', handleStorage)
     
     return () => {
       window.removeEventListener('cart-updated', handleCartUpdate)
+      window.removeEventListener('cart_updated', handleCartUpdate)
       window.removeEventListener('storage', handleStorage)
     }
   }, [])

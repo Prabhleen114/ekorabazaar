@@ -192,10 +192,12 @@ export default function MiniCartDrawer() {
 
     window.addEventListener("open-mini-cart", handleOpen);
     window.addEventListener("cart-updated", handleCartUpdate);
+    window.addEventListener("cart_updated", handleCartUpdate);
 
     return () => {
       window.removeEventListener("open-mini-cart", handleOpen);
       window.removeEventListener("cart-updated", handleCartUpdate);
+      window.removeEventListener("cart_updated", handleCartUpdate);
     };
   }, [loadCartData]);
 

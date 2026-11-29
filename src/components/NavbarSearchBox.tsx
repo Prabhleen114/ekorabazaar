@@ -40,7 +40,13 @@ const DEFAULT_TRENDING: SuggestionItem[] = [
   { type: "trending", label: "Mica Powder Pigments", href: "/shop?category=Colourants+%26+Pigments", badge: "Bulk" }
 ];
 
-export default function NavbarSearchBox() {
+export default function NavbarSearchBox({
+  isMobile = false,
+  className = "",
+}: {
+  isMobile?: boolean;
+  className?: string;
+} = {}) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
@@ -175,8 +181,11 @@ export default function NavbarSearchBox() {
   const showDropdown = isOpen && (isFocused || query.trim().length > 0);
 
   return (
-    <div ref={containerRef} className="relative w-full sm:w-auto">
-      <form onSubmit={handleSubmit} className="flex items-center relative">
+    <div
+      ref={containerRef}
+      className={`relative ${isMobile ? "w-full" : "w-full sm:w-auto"} ${className}`}
+    >
+      <form onSubmit={handleSubmit} className="flex items-center relative w-full">
         <input
           ref={inputRef}
           type="text"
@@ -187,13 +196,17 @@ export default function NavbarSearchBox() {
             setIsFocused(true);
             setIsOpen(true);
           }}
-          placeholder="Search materials, moulds, scents..."
+          placeholder="Search for wax, moulds, perfume oil..."
           autoComplete="off"
           aria-label="Search wholesale products"
           aria-expanded={showDropdown}
           aria-haspopup="listbox"
           aria-autocomplete="list"
-          className="bg-stone-50/90 hover:bg-stone-100/80 border border-stone-200/90 focus:bg-white focus:border-amber-600 focus:ring-2 focus:ring-amber-500/15 rounded-full pl-4 pr-16 py-2 text-xs md:text-sm font-medium text-stone-900 placeholder:text-stone-400 focus:outline-none w-52 md:w-64 lg:w-72 xl:w-80 transition-all duration-300 focus:w-72 md:focus:w-80 lg:focus:w-96"
+          className={
+            isMobile
+              ? "bg-[#F5F2EC] hover:bg-stone-100/90 border border-[#E8E2D9] focus:bg-white focus:border-[#A8520F] focus:ring-2 focus:ring-[#A8520F]/15 rounded-full pl-4 pr-16 py-2.5 text-sm font-medium text-stone-900 placeholder:text-stone-400 focus:outline-none transition-all duration-200 w-full h-11"
+              : "bg-stone-50/90 hover:bg-stone-100/80 border border-stone-200/90 focus:bg-white focus:border-amber-600 focus:ring-2 focus:ring-amber-500/15 rounded-full pl-4 pr-16 py-2 text-xs md:text-sm font-medium text-stone-900 placeholder:text-stone-400 focus:outline-none w-52 md:w-64 lg:w-72 xl:w-80 transition-all duration-300 focus:w-72 md:focus:w-80 lg:focus:w-96"
+          }
         />
 
         {/* Clear input button */}
@@ -226,7 +239,11 @@ export default function NavbarSearchBox() {
         <div
           role="listbox"
           aria-label="Search suggestions"
-          className="absolute top-full mt-2 left-0 sm:-right-8 md:right-0 min-w-[320px] md:min-w-[380px] bg-white rounded-2xl border border-brand-linen shadow-2xl z-50 overflow-hidden"
+          className={
+            isMobile
+              ? "absolute top-full mt-2 left-0 right-0 w-full bg-white rounded-2xl border border-stone-200 shadow-2xl z-50 overflow-hidden max-h-[60vh] overflow-y-auto"
+              : "absolute top-full mt-2 left-0 sm:-right-8 md:right-0 min-w-[320px] md:min-w-[380px] bg-white rounded-2xl border border-brand-linen shadow-2xl z-50 overflow-hidden max-h-[70vh] overflow-y-auto"
+          }
         >
           {/* State 1: Empty or short query -> Show Trending B2B Searches */}
           {query.trim().length < MIN_CHARS && (
