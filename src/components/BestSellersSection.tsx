@@ -1,0 +1,329 @@
+"use client";
+
+import { useState, useEffect, useRef } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { getAndIncrementVisitCount, seededShuffle } from "@/lib/visit-tracker";
+import { Flame, Sparkles, ChevronLeft, ChevronRight, Droplet, Layers } from "lucide-react";
+import QuickAddButton from "@/components/QuickAddButton";
+
+export interface BestSellerProduct {
+  id: string;
+  name: string;
+  type: "fragrance" | "mould";
+  category: string;
+  price: number;
+  image: string;
+  badge: string;
+  inStock: boolean;
+  minQty?: number;
+}
+
+const BEST_SELLERS_CATALOG: BestSellerProduct[] = [
+  {
+    id: "491",
+    name: "Ladoo Sweet Mithai Fragrance Oil (Skin & Candle Safe)",
+    type: "fragrance",
+    category: "Fragrance Oils",
+    price: 109,
+    image: "/images/products/Ladoo Sweet Mithai.webp",
+    badge: "Festive Favorite",
+    inStock: true,
+  },
+  {
+    id: "9acfb08b-5fc5-45be-b0ff-d2050b4380da",
+    name: "Merigold / Dahlia Bloom Flower Candle Mould (WCM798)",
+    type: "mould",
+    category: "Candle & Pillar Moulds",
+    price: 69,
+    image: "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/image_1200x1200_6f4c120d-b7dd-403a-b1ff-b8fbdc7d9de2.webp?v=1770833433",
+    badge: "From ₹69",
+    inStock: true,
+  },
+  {
+    id: "492",
+    name: "Pure Desire Luxury Candle Grade Fragrance Oil",
+    type: "fragrance",
+    category: "Fragrance Oils",
+    price: 109,
+    image: "/images/products/Pure Desire.webp",
+    badge: "High Hot-Throw",
+    inStock: true,
+  },
+  {
+    id: "3",
+    name: "Concrete Water Ripple Oval Gypsum Tray Silicone Mould",
+    type: "mould",
+    category: "Eco-Resin & Stone Moulds",
+    price: 375,
+    image: "https://jindeal.com/wp-content/uploads/2026/07/O1CN01xhIghS1P7hbFTRcuc_2968401794-0-cib-247x296.jpg",
+    badge: "Studio Essential",
+    inStock: true,
+  },
+  {
+    id: "493",
+    name: "Lavender Vanilla Fragrance Oil (IFRA Certified)",
+    type: "fragrance",
+    category: "Fragrance Oils",
+    price: 109,
+    image: "/images/products/Lavender Vanilla.webp",
+    badge: "Relaxing Floral",
+    inStock: true,
+  },
+  {
+    id: "12ce8854-50b1-4a00-b5d2-44d7510a17f0",
+    name: "Artisan Hand-Made Soap Bar Mould (SSM220)",
+    type: "mould",
+    category: "Soap & Bar Moulds",
+    price: 38,
+    image: "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/51SOKZUhmVL.jpg?v=1734695146",
+    badge: "From ₹38",
+    inStock: true,
+  },
+  {
+    id: "4",
+    name: "6-Cavity Dinosaur Silicone Mould for Cake, Soap & Candle",
+    type: "mould",
+    category: "Eco-Resin & Stone Moulds",
+    price: 310,
+    image: "https://jindeal.com/wp-content/uploads/2023/12/H4bde33fada414cf3870573720a0792aaP.jpg_720x720q50-247x296.jpg",
+    badge: "Top Rated Mould",
+    inStock: true,
+  },
+];
+
+export default function BestSellersSection() {
+  const [items, setItems] = useState<BestSellerProduct[]>(BEST_SELLERS_CATALOG);
+  const [activeTab, setActiveTab] = useState<"all" | "fragrance" | "moulds">("all");
+  const [visitCount, setVisitCount] = useState<number>(1);
+  const [isPaused, setIsPaused] = useState(false);
+  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
+  const autoRotateTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const sliderRef = useRef<HTMLDivElement>(null);
+
+  // 1. Visit-Count tracking & deterministic shuffle on mount
+  useEffect(() => {
+    const visits = getAndIncrementVisitCount();
+    setVisitCount(visits);
+    if (visits > 1) {
+      // Re-order catalog items based on user's visit seed
+      const shuffled = seededShuffle(BEST_SELLERS_CATALOG, visits);
+      setItems(shuffled);
+    }
+  }, []);
+
+  // 2. Filter by tab
+  const displayedItems = items.filter((item) => {
+    if (activeTab === "fragrance") return item.type === "fragrance";
+    if (activeTab === "moulds") return item.type === "mould";
+    return true;
+  });
+
+  // 3. Auto-rotation timer (cycles every 4.5 seconds, pauses when touched/hovered)
+  useEffect(() => {
+    if (isPaused || displayedItems.length <= 1) return;
+
+    autoRotateTimerRef.current = setInterval(() => {
+      setCurrentSlideIndex((prev) => (prev + 1) % displayedItems.length);
+      // Auto-scroll slider track smoothly
+      if (sliderRef.current) {
+        const itemWidth = 260; // Card width approx
+        const maxScroll = sliderRef.current.scrollWidth - sliderRef.current.clientWidth;
+        const targetScroll = ((currentSlideIndex + 1) * itemWidth) % (maxScroll + itemWidth);
+        sliderRef.current.scrollTo({ left: targetScroll, behavior: "smooth" });
+      }
+    }, 4500);
+
+    return () => {
+      if (autoRotateTimerRef.current) clearInterval(autoRotateTimerRef.current);
+    };
+  }, [isPaused, displayedItems.length, currentSlideIndex]);
+
+  const handlePrev = () => {
+    if (sliderRef.current) {
+      sliderRef.current.scrollBy({ left: -280, behavior: "smooth" });
+    }
+  };
+
+  const handleNext = () => {
+    if (sliderRef.current) {
+      sliderRef.current.scrollBy({ left: 280, behavior: "smooth" });
+    }
+  };
+
+  return (
+    <section
+      aria-label="Best Sellers Fragrance Oils and Moulds"
+      className="py-10 sm:py-14 bg-[#FAF7F2] border-b border-[#E8E2D9] w-full overflow-hidden"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onTouchStart={() => setIsPaused(true)}
+      onTouchEnd={() => setIsPaused(false)}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 sm:mb-8 gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-[0.14em] text-[#A8520F] mb-1.5">
+              <Flame className="w-4 h-4 text-amber-600 animate-pulse shrink-0" />
+              <span>Best Sellers · Fragrance Oils &amp; Moulds</span>
+              {visitCount > 1 && (
+                <span className="hidden sm:inline-flex items-center gap-1 bg-amber-100/90 text-amber-900 text-xs px-2.5 py-0.5 rounded-full font-medium tracking-normal normal-case">
+                  <Sparkles className="w-3 h-3 text-amber-700" />
+                  Freshly shuffled for Visit #{visitCount}
+                </span>
+              )}
+            </div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#1A1613] tracking-tight">
+              Top Studio Fragrances &amp; Precision Moulds
+            </h2>
+            <p className="text-sm sm:text-base text-[#5C534B] mt-1.5 max-w-2xl leading-relaxed">
+              Tested for high cold &amp; hot scent throw and tear-resistant detail casting. Auto-rotating selection updated per visit.
+            </p>
+          </div>
+
+          {/* Controls: Category Filter Tabs & Navigation Arrows */}
+          <div className="flex items-center justify-between sm:justify-end gap-3 flex-wrap">
+            <div className="inline-flex items-center p-1 bg-[#ECE7DC] rounded-xl border border-[#DFD8CC]">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("all");
+                  setCurrentSlideIndex(0);
+                }}
+                className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all min-h-[40px] flex items-center gap-1.5 ${
+                  activeTab === "all"
+                    ? "bg-[#1A1613] text-[#FAF8F4] shadow-xs"
+                    : "text-[#5C534B] hover:text-[#1A1613]"
+                }`}
+              >
+                <span>All Best Sellers</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("fragrance");
+                  setCurrentSlideIndex(0);
+                }}
+                className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all min-h-[40px] flex items-center gap-1.5 ${
+                  activeTab === "fragrance"
+                    ? "bg-[#1A1613] text-[#FAF8F4] shadow-xs"
+                    : "text-[#5C534B] hover:text-[#1A1613]"
+                }`}
+              >
+                <Droplet className="w-3.5 h-3.5 text-amber-600" />
+                <span>Fragrance Oils</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("moulds");
+                  setCurrentSlideIndex(0);
+                }}
+                className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all min-h-[40px] flex items-center gap-1.5 ${
+                  activeTab === "moulds"
+                    ? "bg-[#1A1613] text-[#FAF8F4] shadow-xs"
+                    : "text-[#5C534B] hover:text-[#1A1613]"
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5 text-blue-600" />
+                <span>Moulds</span>
+              </button>
+            </div>
+
+            {/* Prev / Next Arrows */}
+            <div className="hidden sm:flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handlePrev}
+                aria-label="Previous best seller"
+                className="w-10 h-10 rounded-full border border-[#D9D1C3] bg-white text-[#1A1613] hover:bg-[#1A1613] hover:text-white transition-colors flex items-center justify-center shadow-xs"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleNext}
+                aria-label="Next best seller"
+                className="w-10 h-10 rounded-full border border-[#D9D1C3] bg-white text-[#1A1613] hover:bg-[#1A1613] hover:text-white transition-colors flex items-center justify-center shadow-xs"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Scrollable / Auto-Rotating Products Track */}
+        <div
+          ref={sliderRef}
+          className="flex gap-4 sm:gap-6 overflow-x-auto pb-4 pt-1 scroll-smooth snap-x snap-mandatory no-scrollbar"
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+        >
+          {displayedItems.map((item, idx) => (
+            <div
+              key={item.id}
+              className="w-[240px] sm:w-[260px] md:w-[280px] shrink-0 snap-start bg-white border border-[#E8E2D9] rounded-2xl overflow-hidden hover:border-[#1A1613] hover:shadow-md transition-all duration-300 flex flex-col justify-between group"
+            >
+              {/* Product Image & Badges */}
+              <Link href={`/products/${item.id}`} className="block relative aspect-square w-full bg-[#F5F2EC] overflow-hidden">
+                <Image
+                  src={item.image}
+                  alt={item.name}
+                  fill
+                  sizes="(max-width: 640px) 240px, (max-width: 1024px) 260px, 280px"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 items-start">
+                  <span className="bg-[#1A1613] text-[#FAF8F4] text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded shadow-xs">
+                    {item.badge}
+                  </span>
+                  {item.type === "fragrance" && (
+                    <span className="bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-semibold px-2 py-0.5 rounded">
+                      Candle &amp; Soap Safe
+                    </span>
+                  )}
+                  {item.type === "mould" && (
+                    <span className="bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-semibold px-2 py-0.5 rounded">
+                      Precision Silicone
+                    </span>
+                  )}
+                </div>
+              </Link>
+
+              {/* Product Info */}
+              <div className="p-4 flex-1 flex flex-col justify-between">
+                <div>
+                  <span className="text-xs uppercase font-bold tracking-wider text-[#A8520F] block mb-1">
+                    {item.category}
+                  </span>
+                  <Link
+                    href={`/products/${item.id}`}
+                    className="text-sm sm:text-base font-semibold text-[#1A1613] group-hover:text-amber-800 line-clamp-2 leading-snug"
+                  >
+                    {item.name}
+                  </Link>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-[#F0ECE1] flex items-center justify-between gap-2">
+                  <div>
+                    <span className="text-xs text-[#7A7067] block">From</span>
+                    <span className="text-base sm:text-lg font-bold text-[#1A1613]">
+                      ₹{item.price.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                  <QuickAddButton
+                    productId={item.id}
+                    productName={item.name}
+                    basePrice={item.price}
+                    category={item.category}
+                    inStock={item.inStock}
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

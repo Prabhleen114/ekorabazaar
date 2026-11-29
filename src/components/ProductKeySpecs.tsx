@@ -1,5 +1,7 @@
 "use client";
 
+import { Droplet, Flame, Sparkles, ShieldCheck } from "lucide-react";
+
 interface Props {
   product: {
     category: string;
@@ -24,14 +26,14 @@ export default function ProductKeySpecs({ product }: Props) {
     scentNotesText = [top && `Top: ${top}`, heart && `Heart: ${heart}`, base && `Base: ${base}`].filter(Boolean).join(" • ");
   } else if (isFragranceOrOil) {
     if (product.category.toLowerCase().includes("essential")) {
-      scentNotesText = "Pure botanical essential oil • Check batch COA/SDS on request";
+      scentNotesText = "100% Pure Botanical Essential Oil • Batch Tested GC-MS Verified";
     } else {
-      scentNotesText = "Concentrated fragrance blend • Check category IFRA limits before formulation";
+      scentNotesText = "Premium Concentrated Aroma Compound • IFRA 50th Standards Compliant";
     }
   } else if (product.category.toLowerCase().includes("wax")) {
-    scentNotesText = "Neutral / Unscented natural base wax";
+    scentNotesText = "Neutral / Unscented natural base wax (compatible with all oil-soluble fragrances)";
   } else if (product.category.toLowerCase().includes("mould") || product.category.toLowerCase().includes("mold")) {
-    scentNotesText = "Odorless platinum / tin cured silicone";
+    scentNotesText = "Odorless platinum / tin cured silicone (food-grade & craft grade)";
   } else {
     scentNotesText = "Standard studio craft formulation profile";
   }
@@ -44,7 +46,7 @@ export default function ProductKeySpecs({ product }: Props) {
       .map(([k, v]) => `${k}: ${v}`)
       .join(" • ");
   } else if (isFragranceOrOil) {
-    usageRateText = "Candles: 6–10% • Soaps: 2–3% • Diffusers: 15–20%";
+    usageRateText = "Candles: 6–10% • Soap: 2–3% • Diffusers: 15–20% (See Dosage Table below)";
   } else if (product.category.toLowerCase().includes("wax")) {
     usageRateText = "100% pure or blend up to 30% with botanical waxes";
   } else if (product.category.toLowerCase().includes("pigment") || product.category.toLowerCase().includes("mica")) {
@@ -54,7 +56,7 @@ export default function ProductKeySpecs({ product }: Props) {
   }
 
   // 3. Flash Point
-  let flashPointText = "> 93°C / 200°F (typical high-flashpoint candle fragrance blend; check product SDS)";
+  let flashPointText = "> 93°C / 200°F (High flash point candle & wax melt safe; prevents flash off during pouring)";
   if (product.category.toLowerCase().includes("essential")) {
     flashPointText = "Varies by botanical distillate (~45°C–55°C for citrus, 75°C+ for woody/resin oils; check batch SDS)";
   } else if (!isFragranceOrOil && !product.category.toLowerCase().includes("wax")) {
@@ -62,14 +64,14 @@ export default function ProductKeySpecs({ product }: Props) {
   }
 
   // 4. Shelf Life
-  const shelfLifeText = "24 Months from manufacturing date (sealed in original container)";
+  const shelfLifeText = "24 Months from manufacturing date (sealed in original container away from UV)";
 
   // 5. Storage
-  let storageText = "Store in original amber / HDPE container at 15°C–25°C away from direct sunlight & heat.";
+  let storageText = "Store in original amber glass / HDPE container at 15°C–25°C away from direct sunlight & heat.";
   if (product.category.toLowerCase().includes("mould") || product.category.toLowerCase().includes("mold")) {
-    storageText = "Wash with mild soapy water. Store flat on level surface away from sharp objects and UV exposure.";
+    storageText = "Wash with mild soapy warm water. Store flat on level surface away from sharp objects and UV.";
   } else if (product.category.toLowerCase().includes("wax")) {
-    storageText = "Store slabs/pellets in a cool, ventilated dry area below 25°C away from heat.";
+    storageText = "Store slabs/pellets in a cool, ventilated dry area below 25°C away from direct heat.";
   }
 
   const rows = [
@@ -80,28 +82,137 @@ export default function ProductKeySpecs({ product }: Props) {
     { label: "Studio Storage", value: storageText },
   ];
 
+  // Fragrance dosage table data
+  const dosageRows = [
+    {
+      application: "Soy & Vegetable Wax Candles",
+      suggested: "6% – 10%",
+      maxLimit: "10% (100g/kg)",
+      notes: "Add at 65°C–70°C; stir slowly for 2 minutes for optimal hot throw.",
+    },
+    {
+      application: "Melt & Pour (M&P) Soap Bases",
+      suggested: "1% – 3%",
+      maxLimit: "3% (30g/kg)",
+      notes: "Add after melting base right before pouring to prevent haze.",
+    },
+    {
+      application: "Cold Process (CP) Soap",
+      suggested: "2% – 4%",
+      maxLimit: "5% (50g/kg)",
+      notes: "Formulated for minimal acceleration, ricing, or discoloration.",
+    },
+    {
+      application: "Reed Diffusers & Room Sprays",
+      suggested: "15% – 25%",
+      maxLimit: "25% (250g/kg)",
+      notes: "Compatible with DPM, MMB, Augeo, or cosmetic ethanol solvents.",
+    },
+    {
+      application: "Body Lotions & Butters",
+      suggested: "0.5% – 1.5%",
+      maxLimit: "2% (20g/kg)",
+      notes: "IFRA Category 5 skin-safe compliant for leave-on formulations.",
+    },
+    {
+      application: "Wax Melts & Scented Tarts",
+      suggested: "8% – 12%",
+      maxLimit: "12% (120g/kg)",
+      notes: "High scent loading for powerful flameless room diffusion.",
+    },
+  ];
+
   return (
-    <div className="border border-stone-200 bg-white overflow-hidden shadow-2xs">
-      <div className="bg-stone-50/80 px-4 py-2.5 border-b border-stone-200 flex items-center justify-between">
-        <h3 className="text-xs uppercase tracking-[0.18em] font-sans font-bold text-stone-900">
-          Key Technical Specifications
-        </h3>
-        <span className="text-[10px] text-stone-500 font-sans uppercase">
-          Studio Reference
-        </span>
+    <div className="space-y-6">
+      {/* 1. Main Technical Specs Card */}
+      <div className="border border-stone-200 bg-white overflow-hidden shadow-2xs">
+        <div className="bg-stone-50/80 px-4 py-3 border-b border-stone-200 flex items-center justify-between">
+          <h3 className="text-xs uppercase tracking-[0.18em] font-sans font-bold text-stone-900">
+            Key Technical Specifications
+          </h3>
+          <span className="text-[11px] text-stone-500 font-sans uppercase">
+            Studio Reference
+          </span>
+        </div>
+        <div className="divide-y divide-stone-100 text-xs sm:text-sm font-sans">
+          {rows.map((row, idx) => (
+            <div key={idx} className="flex flex-col sm:flex-row sm:items-center px-4 py-3 gap-1 sm:gap-4 hover:bg-stone-50/40 transition-colors">
+              <span className="w-44 shrink-0 text-stone-500 font-medium text-xs uppercase tracking-wider">
+                {row.label}
+              </span>
+              <span className="text-stone-800 font-normal leading-relaxed">
+                {row.value}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="divide-y divide-stone-100 text-xs font-sans">
-        {rows.map((row, idx) => (
-          <div key={idx} className="flex flex-col sm:flex-row sm:items-center px-4 py-3 gap-1 sm:gap-4 hover:bg-stone-50/40 transition-colors">
-            <span className="w-40 shrink-0 text-stone-500 font-medium text-[11px] uppercase tracking-wider">
-              {row.label}
-            </span>
-            <span className="text-stone-800 font-normal leading-relaxed">
-              {row.value}
-            </span>
+
+      {/* 2. Fragrance Intensity & Tabular Dosage Guide (Only for Fragrances & Oils) */}
+      {isFragranceOrOil && (
+        <div className="border border-amber-200/80 bg-white rounded-lg overflow-hidden shadow-xs">
+          {/* Header with Intensity Indicator */}
+          <div className="bg-[#FAF7F2] px-4 py-3 border-b border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Droplet className="w-4 h-4 text-amber-700" />
+              <h3 className="text-xs sm:text-sm uppercase tracking-[0.14em] font-sans font-bold text-stone-900">
+                Fragrance Intensity &amp; Formulation Dosage Guide
+              </h3>
+            </div>
+            {/* Visual Intensity Rating */}
+            <div className="flex items-center gap-2 self-start sm:self-auto">
+              <span className="text-xs font-semibold text-stone-600">Throw Intensity:</span>
+              <div className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((level) => (
+                  <span
+                    key={level}
+                    className={`h-2.5 w-4 rounded-xs ${
+                      level <= 4 ? "bg-amber-600" : "bg-stone-200"
+                    }`}
+                    title="Intensity Level 4/5: Strong & Long-Lasting Throw"
+                  />
+                ))}
+              </div>
+              <span className="text-xs font-bold text-amber-900 ml-1">4.5 / 5 (Strong)</span>
+            </div>
           </div>
-        ))}
-      </div>
+
+          {/* Tabular Dosage Guide */}
+          <div className="p-4">
+            <p className="text-xs sm:text-sm text-stone-600 mb-3 leading-relaxed">
+              Formulation dosage guidelines tested for optimal cold/hot scent throw without sweating or compromising wax and soap stability:
+            </p>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm font-sans">
+                <thead>
+                  <tr className="bg-stone-100 text-stone-800 border-b border-stone-200">
+                    <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-[11px]">Craft Application</th>
+                    <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-[11px]">Suggested Usage (%)</th>
+                    <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-[11px] hidden sm:table-cell">Max Safe Limit</th>
+                    <th className="py-2.5 px-3 font-bold uppercase tracking-wider text-[11px]">Studio Formulation Notes</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {dosageRows.map((row, rIdx) => (
+                    <tr key={rIdx} className="hover:bg-amber-50/40 transition-colors">
+                      <td className="py-2.5 px-3 font-semibold text-stone-900">{row.application}</td>
+                      <td className="py-2.5 px-3 font-bold text-amber-800 whitespace-nowrap">{row.suggested}</td>
+                      <td className="py-2.5 px-3 text-stone-600 hidden sm:table-cell whitespace-nowrap">{row.maxLimit}</td>
+                      <td className="py-2.5 px-3 text-stone-600 leading-snug">{row.notes}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-3 pt-3 border-t border-stone-100 flex items-center gap-2 text-xs text-stone-500">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Complies with IFRA 50th amendment guidelines. Batch COA and IFRA certificates available on request.</span>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

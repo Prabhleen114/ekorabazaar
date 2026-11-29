@@ -10,6 +10,9 @@ import ProductImageClient from "@/components/ProductImageClient";
 import QuickAddButton from "@/components/QuickAddButton";
 import HomepageFaqAccordion from "@/components/HomepageFaqAccordion";
 import { normalizeTierPriceToRupees } from "@/lib/pricing";
+import BestSellersSection from "@/components/BestSellersSection";
+import WhySourceFromEkora from "@/components/WhySourceFromEkora";
+import { X, Search } from "lucide-react";
 
 interface TrendingProduct {
   id: string | number;
@@ -125,7 +128,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
       tab: "Candles",
       name: "Candles",
       tagline: "Start your own candle brand.",
-      price: "Moulds from ₹249",
+      price: "Moulds from ₹69 · Wax from ₹70",
       bg: "#FBE3C4",
       cta: "See candle supplies",
       href: "/shop?discipline=candle-studio",
@@ -143,7 +146,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
       tab: "Soap & bath",
       name: "Soap & Bath",
       tagline: "Pour it, set it, sell it.",
-      price: "Moulds from ₹249",
+      price: "Moulds from ₹38 · Bases from ₹225",
       bg: "#F9D9D6",
       cta: "See soap supplies",
       href: "/shop?discipline=soap-atelier",
@@ -161,7 +164,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
       tab: "Stone & décor",
       name: "Stone & Concrete Décor",
       tagline: "Make pots, trays and décor pieces.",
-      price: "Gypsum ₹110/kg",
+      price: "Gypsum ₹110/kg · Moulds from ₹35",
       bg: "#E4E0D8",
       cta: "See stone supplies",
       href: "/shop?category=Eco-Resin%20%26%20Stone%20Moulds",
@@ -177,7 +180,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
       tab: "Resin art",
       name: "Resin Art",
       tagline: "Keep flowers and memories forever.",
-      price: "Moulds from ₹249",
+      price: "Moulds from ₹35 · Pigments from ₹27",
       bg: "#D6E8F2",
       cta: "See resin supplies",
       href: "/shop?category=Eco-Resin%20%26%20Stone%20Moulds",
@@ -192,7 +195,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
       tab: "Perfume & attar",
       name: "Perfume & Attar",
       tagline: "Fill your own bottle with your own scent.",
-      price: "Oils from ₹199",
+      price: "Oils from ₹109 · Bottles from ₹10",
       bg: "#E8DDF3",
       cta: "See perfume supplies",
       href: "/shop?department=Aromatics%20%26%20Botanicals%20Studio",
@@ -209,7 +212,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
       tab: "Chocolate",
       name: "Chocolate & Sweets",
       tagline: "Shape treats people remember.",
-      price: "Moulds from ₹249",
+      price: "Moulds from ₹69 · Flavours from ₹130",
       bg: "#EBD5C3",
       cta: "See sweets supplies",
       href: "/shop?category=Culinary%20%26%20Fondant%20Moulds",
@@ -225,7 +228,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
       tab: "Hair & skin",
       name: "Hair & Skin Care",
       tagline: "Make your own creams, oils and shampoos.",
-      price: "Bases from ₹299",
+      price: "Bases from ₹60 · Jars from ₹10",
       bg: "#DDEBD3",
       cta: "See care supplies",
       href: "/shop?department=Personal%20Care%20%26%20Cosmetic%20Studio",
@@ -242,7 +245,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
       tab: "Room scents",
       name: "Room Fragrance",
       tagline: "Make every home smell lovely.",
-      price: "Bottles from ₹149",
+      price: "Diffusers from ₹15 · Oils from ₹109",
       bg: "#FCEFC2",
       cta: "See room scent supplies",
       href: "/shop?category=Diffuser%20Bottles%20%26%20Accessories",
@@ -258,7 +261,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
       tab: "Jars & packing",
       name: "Jars & Packing",
       tagline: "Make it look ready to sell.",
-      price: "170+ products to choose from",
+      price: "Boxes & Jars from ₹5",
       bg: "#D9E7E4",
       cta: "See all packing",
       href: "/shop?department=Vessels%20%26%20Packaging%20Studio",
@@ -421,51 +424,56 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
         {/* Search bar */}
         <form
           onSubmit={handleSearchSubmit}
-          className="w-full md:w-auto order-3 md:order-none"
+          className="w-full md:w-auto order-3 md:order-none transition-all focus-within:ring-2 focus-within:ring-[#1A1613] focus-within:border-[#1A1613]"
           style={{
-            flex: "1 1 360px",
+            flex: "1 1 380px",
             minWidth: 0,
             display: "flex",
             alignItems: "center",
             gap: "10px",
-            background: "#F5F2EC",
-            border: "1px solid #E8E2D9",
+            background: "#FFFFFF",
+            border: "1.5px solid #D5CDBF",
             borderRadius: "999px",
-            padding: "0 18px",
+            padding: "0 14px 0 18px",
             height: "48px",
             boxSizing: "border-box",
+            boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
           }}
         >
-          <svg
-            aria-hidden="true"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#6B625A"
-            strokeWidth="1.8"
-            strokeLinecap="round"
+          <button
+            type="submit"
+            aria-label="Submit search"
+            className="p-1 text-[#6B625A] hover:text-[#1A1613] transition-colors flex items-center justify-center shrink-0 cursor-pointer"
           >
-            <circle cx="11" cy="11" r="7"></circle>
-            <path d="M20 20l-3.5-3.5"></path>
-          </svg>
+            <Search className="w-5 h-5 text-[#5C534B]" />
+          </button>
           <input
-            type="search"
+            type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="Search products"
-            placeholder="Search for wax, moulds, perfume oil…"
+            aria-label="Search wholesale products"
+            placeholder="Search soy wax, silicone moulds, IFRA fragrance oils…"
             style={{
               flex: 1,
               minWidth: 0,
               border: 0,
               background: "transparent",
               fontFamily: "inherit",
-              fontSize: "15px",
+              fontSize: "16px",
               color: "#1A1613",
               outline: "none",
             }}
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              aria-label="Clear search text"
+              className="w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center text-stone-500 hover:text-stone-900 transition-colors shrink-0 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </form>
 
         {/* Right Actions: Account, Cart, Mobile Menu */}
@@ -958,6 +966,56 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
         </Link>
       </nav>
 
+      {/* ── 3.1 Mobile Category Quick Navigation ── */}
+      <nav
+        className="flex md:hidden overflow-x-auto py-2.5 px-4 gap-2 bg-white border-b border-[#E8E2D9] no-scrollbar scroll-smooth"
+        aria-label="Mobile quick categories"
+        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+      >
+        <Link
+          href="/shop"
+          className="shrink-0 bg-[#1A1613] text-white text-xs font-bold px-3.5 py-2 rounded-full flex items-center gap-1.5 shadow-2xs"
+        >
+          All Shop
+        </Link>
+        <Link
+          href="/shop?category=Fragrance%20Oils"
+          className="shrink-0 bg-[#F5F2EC] text-[#1A1613] border border-[#E8E2D9] text-xs font-semibold px-3.5 py-2 rounded-full hover:border-[#1A1613]"
+        >
+          Fragrance Oils (from ₹109)
+        </Link>
+        <Link
+          href="/shop?category=Eco-Resin%20%26%20Stone%20Moulds"
+          className="shrink-0 bg-[#F5F2EC] text-[#1A1613] border border-[#E8E2D9] text-xs font-semibold px-3.5 py-2 rounded-full hover:border-[#1A1613]"
+        >
+          Silicone Moulds (from ₹35)
+        </Link>
+        <Link
+          href="/shop?discipline=candle-studio"
+          className="shrink-0 bg-[#F5F2EC] text-[#1A1613] border border-[#E8E2D9] text-xs font-semibold px-3.5 py-2 rounded-full hover:border-[#1A1613]"
+        >
+          Candle Wax &amp; Wicks
+        </Link>
+        <Link
+          href="/shop?discipline=soap-atelier"
+          className="shrink-0 bg-[#F5F2EC] text-[#1A1613] border border-[#E8E2D9] text-xs font-semibold px-3.5 py-2 rounded-full hover:border-[#1A1613]"
+        >
+          Soap Bases
+        </Link>
+        <Link
+          href="/shop?q=gypsum"
+          className="shrink-0 bg-[#F5F2EC] text-[#1A1613] border border-[#E8E2D9] text-xs font-semibold px-3.5 py-2 rounded-full hover:border-[#1A1613]"
+        >
+          Gypsum ₹110/kg
+        </Link>
+        <Link
+          href="/shop?department=Vessels%20%26%20Packaging%20Studio"
+          className="shrink-0 bg-[#F5F2EC] text-[#1A1613] border border-[#E8E2D9] text-xs font-semibold px-3.5 py-2 rounded-full hover:border-[#1A1613]"
+        >
+          Packaging (from ₹5)
+        </Link>
+      </nav>
+
       {/* ── 4. Hero Section ── */}
       <section
         style={{
@@ -1201,6 +1259,12 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
           </div>
         </div>
       </div>
+
+      {/* ── 5.1 Best Sellers Section (Fragrance Oils & Moulds with Repeat Visit Auto-Shuffle) ── */}
+      <BestSellersSection />
+
+      {/* ── 5.2 Why Source from Ekora? ── */}
+      <WhySourceFromEkora />
 
       {/* ── 6. Swipe Collection Showcase ── */}
       <section
@@ -1772,21 +1836,21 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
             boxSizing: "border-box",
           }}
         >
-          <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-            <strong style={{ fontSize: "15px" }}>Straight from the factory</strong>
-            <span style={{ fontSize: "13px", color: "#6B625A" }}>1,200+ makers already buy this way</span>
+          <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
+            <strong style={{ fontSize: "16px", color: "#1A1613" }}>100% Transit Damage Guarantee</strong>
+            <span style={{ fontSize: "14px", color: "#5C534B" }}>Hassle-free replacement with uncut unboxing video</span>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-            <strong style={{ fontSize: "15px" }}>Factory price, no middleman</strong>
-            <span style={{ fontSize: "13px", color: "#6B625A" }}>No extra charges added on top</span>
+          <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
+            <strong style={{ fontSize: "16px", color: "#1A1613" }}>GST Invoiced &amp; B2B Input Credit</strong>
+            <span style={{ fontSize: "14px", color: "#5C534B" }}>Registered tax invoice dispatched with every batch</span>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-            <strong style={{ fontSize: "15px" }}>Safe, certified perfume oils</strong>
-            <span style={{ fontSize: "13px", color: "#6B625A" }}>Made to meet safety standards</span>
+          <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
+            <strong style={{ fontSize: "16px", color: "#1A1613" }}>IFRA Certified &amp; Lab Tested</strong>
+            <span style={{ fontSize: "14px", color: "#5C534B" }}>Skin-safe fragrance compounds &amp; pure waxes</span>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-            <strong style={{ fontSize: "15px" }}>Safety-tested gypsum</strong>
-            <span style={{ fontSize: "13px", color: "#6B625A" }}>Just ₹110 per kg</span>
+          <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
+            <strong style={{ fontSize: "16px", color: "#1A1613" }}>Direct Factory Sourcing Desk</strong>
+            <span style={{ fontSize: "14px", color: "#5C534B" }}>WhatsApp assistance on +91 9041500605</span>
           </div>
         </div>
       </section>

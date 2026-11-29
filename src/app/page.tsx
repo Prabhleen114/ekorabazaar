@@ -16,6 +16,34 @@ export const metadata: Metadata = {
 
 export default function BuyerHomePage() {
   const faqSchema = generateFaqSchema(HOMEPAGE_FAQS);
+
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Ekora Bazaar",
+    "url": "https://ekorabazaar.in",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://ekorabazaar.in/shop?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
+  };
+
+  const organizationSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Ekora Bazaar",
+    "url": "https://ekorabazaar.in",
+    "logo": "https://ekorabazaar.in/images/rectangle%20logo%20ekora%20bazaar.jpeg",
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "telephone": "+91-9041500605",
+      "contactType": "customer service",
+      "areaServed": "IN",
+      "availableLanguage": ["en", "hi"]
+    }
+  };
+
   const trendingProductIds = ["790", "904", "907", "905"];
   const trendingProducts = trendingProductIds
     .map((id) => (catalogProducts as any[]).find((p) => String(p.id) === id))
@@ -36,7 +64,7 @@ export default function BuyerHomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serialize(faqSchema, { isJSON: true }) }}
+        dangerouslySetInnerHTML={{ __html: serialize([websiteSchema, organizationSchema, faqSchema], { isJSON: true }) }}
       />
       <HomepageClient trendingProducts={trendingProducts} />
     </>

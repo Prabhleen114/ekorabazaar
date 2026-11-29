@@ -183,9 +183,20 @@ export default function NavbarSearchBox({
   return (
     <div
       ref={containerRef}
-      className={`relative ${isMobile ? "w-full" : "w-full sm:w-auto"} ${className}`}
+      className={`relative w-full ${className}`}
     >
-      <form onSubmit={handleSubmit} className="flex items-center relative w-full">
+      <form
+        onSubmit={handleSubmit}
+        className="flex items-center relative w-full bg-white border-[1.5px] border-[#D5CDBF] rounded-full px-3.5 md:px-4 h-11 md:h-12 shadow-[0_1px_3px_rgba(0,0,0,0.04)] focus-within:ring-2 focus-within:ring-[#1A1613] focus-within:border-[#1A1613] transition-all"
+      >
+        <button
+          type="submit"
+          aria-label="Submit search"
+          className="p-1 text-[#6B625A] hover:text-[#1A1613] transition-colors flex items-center justify-center shrink-0 cursor-pointer -ml-0.5 mr-2"
+        >
+          <Search className="w-4 h-4 md:w-5 md:h-5 text-[#5C534B]" />
+        </button>
+
         <input
           ref={inputRef}
           type="text"
@@ -196,17 +207,13 @@ export default function NavbarSearchBox({
             setIsFocused(true);
             setIsOpen(true);
           }}
-          placeholder="Search for wax, moulds, perfume oil..."
+          placeholder="Search soy wax, silicone moulds, IFRA fragrance oils…"
           autoComplete="off"
           aria-label="Search wholesale products"
           aria-expanded={showDropdown}
           aria-haspopup="listbox"
           aria-autocomplete="list"
-          className={
-            isMobile
-              ? "bg-[#F5F2EC] hover:bg-stone-100/90 border border-[#E8E2D9] focus:bg-white focus:border-[#A8520F] focus:ring-2 focus:ring-[#A8520F]/15 rounded-full pl-4 pr-16 py-2.5 text-sm font-medium text-stone-900 placeholder:text-stone-400 focus:outline-none transition-all duration-200 w-full h-11"
-              : "bg-stone-50/90 hover:bg-stone-100/80 border border-stone-200/90 focus:bg-white focus:border-amber-600 focus:ring-2 focus:ring-amber-500/15 rounded-full pl-4 pr-16 py-2 text-xs md:text-sm font-medium text-stone-900 placeholder:text-stone-400 focus:outline-none w-52 md:w-64 lg:w-72 xl:w-80 transition-all duration-300 focus:w-72 md:focus:w-80 lg:focus:w-96"
-          }
+          className="flex-1 min-w-0 border-0 bg-transparent text-[14px] md:text-[15px] text-[#1A1613] placeholder:text-stone-400 focus:outline-none"
         />
 
         {/* Clear input button */}
@@ -218,20 +225,12 @@ export default function NavbarSearchBox({
               setSuggestions([]);
               inputRef.current?.focus();
             }}
-            className="absolute right-8 text-stone-400 hover:text-stone-700 transition-colors p-1"
+            className="w-7 h-7 rounded-full hover:bg-stone-100 flex items-center justify-center text-stone-500 hover:text-stone-900 transition-colors shrink-0 cursor-pointer ml-1"
             aria-label="Clear search"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         )}
-
-        <button
-          type="submit"
-          className="absolute right-2.5 text-stone-400 hover:text-amber-600 transition-colors p-1"
-          aria-label="Submit search"
-        >
-          <Search className="w-4 h-4" />
-        </button>
       </form>
 
       {/* Rich Autocomplete Dropdown */}
@@ -239,11 +238,7 @@ export default function NavbarSearchBox({
         <div
           role="listbox"
           aria-label="Search suggestions"
-          className={
-            isMobile
-              ? "absolute top-full mt-2 left-0 right-0 w-full bg-white rounded-2xl border border-stone-200 shadow-2xl z-50 overflow-hidden max-h-[60vh] overflow-y-auto"
-              : "absolute top-full mt-2 left-0 sm:-right-8 md:right-0 min-w-[320px] md:min-w-[380px] bg-white rounded-2xl border border-brand-linen shadow-2xl z-50 overflow-hidden max-h-[70vh] overflow-y-auto"
-          }
+          className="absolute top-full mt-2 left-0 right-0 w-full min-w-full bg-white rounded-2xl border border-stone-200 shadow-2xl z-50 overflow-hidden max-h-[60vh] overflow-y-auto"
         >
           {/* State 1: Empty or short query -> Show Trending B2B Searches */}
           {query.trim().length < MIN_CHARS && (
