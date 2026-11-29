@@ -106,16 +106,45 @@ export default function MiniCartDrawer() {
       let currentItems: CartDrawerItem[] = [];
 
       if (res.status === 401 || res.status === 403) {
-        // Guest cart
+        // Hydrate guest cart from /api/cart/guest so unit prices always match DB/checkout
         const guest = getGuestCart();
-        currentItems = guest.map((g, idx) => ({
-          id: g.productId + "-" + idx,
-          productId: g.productId,
-          title: g.title || "Wholesale Item",
-          price: g.basePrice || 0,
-          quantity: g.quantity,
-          image: g.imageUrl || "/placeholder-product.svg",
-        }));
+        if (guest.length > 0) {
+          let hydratedFromServer = false;
+          try {
+            const guestRes = await fetch("/api/cart/guest", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ items: guest }),
+              cache: "no-store",
+            });
+            if (guestRes.ok) {
+              const guestData = await guestRes.json();
+              currentItems = (guestData.items || [])
+                .filter((item: any) => item.isAvailable !== false)
+                .map((item: any) => ({
+                  id: item.id,
+                  productId: item.productId || item.product?.id,
+                  title: item.product?.title || item.title || "Wholesale Item",
+                  price: item.effectivePrice ?? 0,
+                  quantity: item.quantity,
+                  image: item.product?.imageUrl || item.image || "/placeholder-product.svg",
+                }));
+              hydratedFromServer = true;
+            }
+          } catch (_) {
+            // Fallback only if network request fails
+          }
+          if (!hydratedFromServer) {
+            currentItems = guest.map((g, idx) => ({
+              id: g.productId + "-" + idx,
+              productId: g.productId,
+              title: g.title || "Wholesale Item",
+              price: g.basePrice || 0,
+              quantity: g.quantity,
+              image: g.imageUrl || "/placeholder-product.svg",
+            }));
+          }
+        }
       } else if (res.ok) {
         const data = await res.json();
         currentItems = (data.items || []).map((item: any) => ({
@@ -621,7 +650,7 @@ export default function MiniCartDrawer() {
                         <div className="flex justify-between text-stone-500">
                           <span>Delivery</span>
                           <span className="font-semibold text-stone-900">
-                            ₹{(quote?.shipping || 90).toLocaleString("en-IN")}
+                            ₹{(quote?.shipping ?? 90).toLocaleString("en-IN")}
                           </span>
                         </div>
                       </div>

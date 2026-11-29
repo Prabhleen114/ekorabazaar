@@ -172,6 +172,62 @@ export function normalizeTierPriceToINR(rawTierPrice: number, basePriceINR: numb
   return rawTierPrice;
 }
 
+export interface NormalizedWholesaleTier {
+  minQty: number;
+  maxQty: number | null;
+  price: number;
+  discountPct: number;
+  [key: string]: any;
+}
+
+/**
+ * Resolves authoritative quantity tiers (in INR) solely from the database product record.
+ * - If valid DB `wholesaleTiers` exist, normalizes and returns them.
+ * - If DB `wholesaleTiers` are null/empty, returns a single base tier at DB `basePriceINR`
+ *   without inventing discounts or falling back to stale static catalog tiers.
+ */
+export function resolveDbProductTiersToINR(
+  product: any,
+  basePriceINR?: number
+): NormalizedWholesaleTier[] {
+  if (!product) return [];
+  const effectiveBase =
+    basePriceINR !== undefined && !isNaN(basePriceINR) && basePriceINR > 0
+      ? basePriceINR
+      : normalizeProductBasePriceToINR(product);
+
+  if (!effectiveBase || isNaN(effectiveBase) || effectiveBase <= 0) {
+    return [];
+  }
+
+  const moq = Math.max(1, Number(product.moq) || 1);
+  const rawDbTiers = product.wholesaleTiers;
+
+  if (Array.isArray(rawDbTiers) && rawDbTiers.length > 0) {
+    const validTiers = rawDbTiers
+      .filter((t: any) => t && Number(t.price) > 0)
+      .map((t: any) => {
+        const tierINR = normalizeTierPriceToINR(Number(t.price), effectiveBase);
+        const roundedINR = tierINR % 1 === 0 ? tierINR : Number(tierINR.toFixed(2));
+        return {
+          ...t,
+          minQty: Number(t.minQty) || moq,
+          maxQty: t.maxQty !== null && t.maxQty !== undefined ? Number(t.maxQty) : null,
+          price: roundedINR,
+          discountPct: typeof t.discountPct === 'number' ? t.discountPct : 0,
+        };
+      })
+      .filter((t) => t.price > 0)
+      .sort((a, b) => a.minQty - b.minQty);
+
+    if (validTiers.length > 0) {
+      return validTiers;
+    }
+  }
+
+  return [{ minQty: moq, maxQty: null, price: effectiveBase, discountPct: 0 }];
+}
+
 /**
  * Normalizes a raw wholesale tier price to integer paise.
  * Handles backward compatibility where base price may be passed in paise.

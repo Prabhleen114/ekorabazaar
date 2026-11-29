@@ -3,7 +3,7 @@ import React from "react";
 import Link from "next/link";
 import ProductImageClient from "@/components/ProductImageClient";
 import { ALL_CATEGORIES } from "@/lib/categories";
-import { calculateItemPrice, normalizeTierPriceToRupees, normalizeProductMrpToINR } from "@/lib/pricing";
+import { calculateItemPrice, normalizeTierPriceToINR, normalizeProductMrpToINR } from "@/lib/pricing";
 
 export type ProductCardItem = {
   id: string;
@@ -45,16 +45,16 @@ export default function ProductCard({ product, index = 0, priority = false }: { 
   const mrpINR = normalizeProductMrpToINR(product);
   const showMrp = !isEffectivelyZero && mrpINR !== null && mrpINR > rawEffective;
 
-  // Derive bulk tier price safely:
+  // Derive bulk tier price safely using canonical INR base price:
   let bulkTierPriceFormatted: string | null = null;
-  const productTiers = product.wholesaleTiers || product.variants;
   if (!isEffectivelyZero && !hasVariants && product.wholesaleTiers && Array.isArray(product.wholesaleTiers) && product.wholesaleTiers.length > 1) {
-    const validTiers = product.wholesaleTiers.filter((t: any) => t && Number(t.price) > 0);
+    const validTiers = product.wholesaleTiers
+      .filter((t: any) => t && Number(t.price) > 0)
+      .sort((a: any, b: any) => (Number(a.minQty) || 1) - (Number(b.minQty) || 1));
     if (validTiers.length > 1) {
       const lastTier = validTiers[validTiers.length - 1];
       const rawTierPrice = Number(lastTier.price);
-      // Unit normalization: safely convert raw tier price to Rupees
-      const tierInRupees = normalizeTierPriceToRupees(rawTierPrice, rawEffective);
+      const tierInRupees = normalizeTierPriceToINR(rawTierPrice, rawEffective);
       if (tierInRupees > 0 && tierInRupees < rawEffective) {
         bulkTierPriceFormatted = tierInRupees >= 1
           ? (tierInRupees % 1 === 0 ? tierInRupees.toLocaleString('en-IN') : tierInRupees.toFixed(2))

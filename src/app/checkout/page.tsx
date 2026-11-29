@@ -13,10 +13,12 @@ import StockReservationTimer from "@/components/StockReservationTimer"
 import WhatsAppCheckoutAssistant from "@/components/WhatsAppCheckoutAssistant"
 import CouponSection, { AppliedCoupon } from "@/components/CouponSection"
 import { IS_CHECKOUT_PAUSED, CHECKOUT_PAUSED_MESSAGE } from "@/config/checkout-protection"
+import type { PricingQuote } from "@/lib/pricing/pricing-engine"
 
 export default function CheckoutPage() {
   const [items, setItems] = useState<any[]>([])
   const [total, setTotal] = useState(0)
+  const [quote, setQuote] = useState<PricingQuote | null>(null)
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null)
   const [addresses, setAddresses] = useState<any[]>([])
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null)
@@ -71,39 +73,81 @@ export default function CheckoutPage() {
     }
   }, [])
 
-  // Re-validate applied coupon whenever total changes
-  useEffect(() => {
-    if (appliedCoupon && total > 0) {
-      fetch('/api/coupons/validate', {
+  const syncQuote = async (currentItems: Array<{ productId?: string; id?: string; quantity?: number }>, couponCode?: string | null) => {
+    if (!currentItems || currentItems.length === 0) {
+      setQuote(null)
+      return
+    }
+    try {
+      const res = await fetch('/api/checkout/quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: appliedCoupon.code, subtotalPaise: Math.round(total * 100) })
+        body: JSON.stringify({
+          items: currentItems.map((i) => ({
+            productId: String(i.productId || i.id),
+            quantity: i.quantity || 1,
+          })),
+          couponCode: couponCode || undefined,
+        }),
       })
-        .then(res => res.json())
-        .then(data => {
+      if (res.ok) {
+        const data = await res.json()
+        if (data.quote) setQuote(data.quote)
+      }
+    } catch {
+      // Non-blocking quote fallback
+    }
+  }
+
+  // Re-validate applied coupon and refresh quote whenever total or item count changes
+  useEffect(() => {
+    if (items.length === 0) return
+    let active = true
+    const run = async () => {
+      let nextCouponCode: string | null = null
+      if (appliedCoupon && total > 0) {
+        try {
+          const res = await fetch('/api/coupons/validate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: appliedCoupon.code, subtotalPaise: Math.round(total * 100) }),
+          })
+          const data = await res.json()
+          if (!active) return
           if (data.valid && data.coupon) {
             const updated: AppliedCoupon = {
               code: data.coupon.code,
               discountAmountPaise: data.coupon.discountAmountPaise,
               discountAmountRupees: data.coupon.discountAmountRupees,
-              description: data.coupon.description
+              description: data.coupon.description,
             }
             setAppliedCoupon(updated)
             sessionStorage.setItem('ekora_applied_coupon', JSON.stringify(updated))
+            nextCouponCode = updated.code
           } else {
             setAppliedCoupon(null)
             sessionStorage.removeItem('ekora_applied_coupon')
           }
-        })
-        .catch(() => {})
+        } catch {
+          // Keep current quote if coupon re-check fails
+        }
+      }
+      if (active) {
+        await syncQuote(items, nextCouponCode)
+      }
     }
-  }, [total])
+    void run()
+    return () => {
+      active = false
+    }
+  }, [total, items.length])
 
   const handleApplyCoupon = (coupon: AppliedCoupon) => {
     setAppliedCoupon(coupon)
     if (typeof window !== 'undefined') {
       sessionStorage.setItem('ekora_applied_coupon', JSON.stringify(coupon))
     }
+    syncQuote(items, coupon.code)
   }
 
   const handleRemoveCoupon = () => {
@@ -111,6 +155,7 @@ export default function CheckoutPage() {
     if (typeof window !== 'undefined') {
       sessionStorage.removeItem('ekora_applied_coupon')
     }
+    syncQuote(items, null)
   }
 
   const fetchData = async () => {
@@ -539,22 +584,28 @@ export default function CheckoutPage() {
             <div className="border-t border-brand-linen pt-4 mb-6 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-brand-charcoal/70">Subtotal</span>
-                  <span className="font-semibold">₹{total.toLocaleString('en-IN')}</span>
+                  <span className="font-semibold">₹{(quote?.eligibleSubtotal ?? total).toLocaleString('en-IN')}</span>
                 </div>
-                {appliedCoupon && (
+                {quote && quote.tierDiscount > 0 && (
                   <div className="flex justify-between text-sm text-emerald-700 font-semibold">
-                    <span>Coupon Discount ({appliedCoupon.code})</span>
-                    <span>-₹{appliedCoupon.discountAmountRupees.toLocaleString('en-IN')}</span>
+                    <span>Milestone Discount{quote.tierRewardDescription ? ` (${quote.tierRewardDescription})` : ''}</span>
+                    <span>-₹{quote.tierDiscount.toLocaleString('en-IN')}</span>
+                  </div>
+                )}
+                {((quote && quote.couponDiscount > 0) || (!quote && appliedCoupon)) && (
+                  <div className="flex justify-between text-sm text-emerald-700 font-semibold">
+                    <span>Coupon Discount ({quote?.couponCode || appliedCoupon?.code})</span>
+                    <span>-₹{(quote ? quote.couponDiscount : (appliedCoupon?.discountAmountRupees || 0)).toLocaleString('en-IN')}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-sm">
                   <span className="text-brand-charcoal/70">Delivery</span>
-                  <span className="font-semibold">₹{TEMP_FLAT_SHIPPING_CHARGE.toLocaleString('en-IN')}</span>
+                  <span className="font-semibold">₹{(quote?.shipping ?? TEMP_FLAT_SHIPPING_CHARGE).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-lg font-bold pt-2 border-t border-brand-linen">
                   <span>Total</span>
                   <span>
-                    ₹{Math.max(0, total - (appliedCoupon?.discountAmountRupees || 0) + TEMP_FLAT_SHIPPING_CHARGE).toLocaleString('en-IN')}
+                    ₹{(quote?.grandTotal ?? Math.max(0, total - (appliedCoupon?.discountAmountRupees || 0) + TEMP_FLAT_SHIPPING_CHARGE)).toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
@@ -574,7 +625,7 @@ export default function CheckoutPage() {
             <div className="mt-4">
               <WhatsAppCheckoutAssistant
                 itemCount={items.length}
-                totalAmount={Math.max(0, total - (appliedCoupon?.discountAmountRupees || 0) + TEMP_FLAT_SHIPPING_CHARGE)}
+                totalAmount={quote?.grandTotal ?? Math.max(0, total - (appliedCoupon?.discountAmountRupees || 0) + TEMP_FLAT_SHIPPING_CHARGE)}
                 location="checkout_page"
                 variant="card"
               />

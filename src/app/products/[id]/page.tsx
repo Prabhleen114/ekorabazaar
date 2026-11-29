@@ -22,7 +22,7 @@ import { getPublicProductReviews } from "@/lib/reviews-server";
 import catalogProducts from "@/lib/data/products.json";
 import { getPostsByCategory } from "@/lib/blog";
 import { isDeprecatedProductId, getCanonicalProductId } from "@/lib/product-redirects";
-import { normalizeTierPriceToRupees, normalizeProductBasePriceToINR, normalizeTierPriceToINR, normalizeProductMrpToINR } from "@/lib/pricing";
+import { normalizeProductBasePriceToINR, normalizeTierPriceToINR, normalizeProductMrpToINR, resolveDbProductTiersToINR } from "@/lib/pricing";
 
 // On-demand revalidation via revalidatePath on product updates, approvals, price changes & stock decrements
 
@@ -91,35 +91,21 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
       const category = product.category || catalogItem?.category || "General Silicone Moulds";
       const department = getDepartmentForCategory(category) || catalogItem?.department || "Precision Studio Moulds";
 
-      const dbValidTiers = Array.isArray(product.wholesaleTiers)
-        ? (product.wholesaleTiers as any[])
-            .filter((t: any) => t && Number(t.price) > 0)
-            .map(t => ({
-              ...t,
-              price: normalizeTierPriceToINR(Number(t.price), effectivePrice),
-              minQty: Number(t.minQty) || product.moq || 1
-            }))
+      // DB is the single source of truth for pricing & tiers:
+      // - If DB wholesaleTiers exist, use them
+      // - If DB wholesaleTiers are null/empty, use DB base price without falling back to stale JSON tiers
+      // - Never override DB price with unsupported static JSON variants
+      const isQuoteOnly =
+        product.price <= 0 ||
+        (product.customerPrice !== null && product.customerPrice <= 0) ||
+        product.stock <= 0 ||
+        effectivePrice <= 0;
+
+      const tiers = isQuoteOnly ? [] : resolveDbProductTiersToINR(product, effectivePrice);
+
+      const variants = Array.isArray((product.wholesaleTiers as any)?.variants)
+        ? (product.wholesaleTiers as any).variants
         : [];
-
-      const catalogValidTiers = !isAdminManaged && Array.isArray(catalogItem?.tiers)
-        ? (catalogItem.tiers as any[])
-            .filter((t: any) => t && Number(t.price) > 0)
-            .map((t: any) => ({
-              ...t,
-              price: normalizeTierPriceToINR(Number(t.price), effectivePrice),
-              minQty: Number(t.minQty) || product.moq || 1
-            }))
-        : [];
-
-      const tiers = dbValidTiers.length > 0
-        ? dbValidTiers
-        : (catalogValidTiers.length > 0
-            ? catalogValidTiers
-            : (effectivePrice > 0 ? [{ price: effectivePrice, minQty: product.moq || 1, maxQty: null, discountPct: 0 }] : []));
-
-      const variants = Array.isArray(catalogItem?.variants) && catalogItem.variants.length > 0
-        ? catalogItem.variants
-        : (Array.isArray((product.wholesaleTiers as any)?.variants) ? (product.wholesaleTiers as any).variants : []);
 
       const colors = Array.isArray(catalogItem?.colors) && catalogItem.colors.length > 0
         ? catalogItem.colors
@@ -130,8 +116,6 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
         : (!isAdminManaged && Array.isArray(catalogItem?.images) && catalogItem.images.length > 0
             ? catalogItem.images
             : [imageUrl]);
-
-      const isQuoteOnly = (!isAdminManaged && (catalogItem?.isQuoteOnly === true || catalogItem?.inStock === false)) || product.price <= 0 || product.stock <= 0 || effectivePrice <= 0;
 
       return {
         rawProduct: product,
@@ -145,13 +129,13 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
         price: effectivePrice,
         mrp: mrpINR,
         moq: product.moq || 1,
-        tiers: isQuoteOnly ? [] : tiers,
+        tiers,
         variants,
         colors,
         description: product.description || catalogItem?.description || "",
         supplierName: product.seller?.brandName || "Verified Ekora Supplier",
         sellerId: product.sellerId,
-        inStock: product.stock > 0 && (isAdminManaged || (catalogItem?.inStock !== false && !catalogItem?.isQuoteOnly)) && effectivePrice > 0,
+        inStock: product.stock > 0 && !isQuoteOnly && effectivePrice > 0,
         isQuoteOnly,
         fragranceNotes: (!isAdminManaged && (catalogItem as any)?.fragranceNotes) || null,
         usageLevels: (!isAdminManaged && (catalogItem as any)?.usageLevels) || null
@@ -179,7 +163,7 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
       : (validCatalogTiers.length > 0
           ? validCatalogTiers.map((t: any) => ({
               ...t,
-              price: normalizeTierPriceToRupees(Number(t.price), Math.round(priceVal * 100)),
+              price: normalizeTierPriceToINR(Number(t.price), priceVal),
               minQty: Number(t.minQty) || item.moq || 1
             }))
           : (priceVal > 0 ? [{ price: priceVal, minQty: item.moq || 1, maxQty: null, discountPct: 0 }] : []));

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import ProductImageClient from '@/components/ProductImageClient'
 import { ALL_CATEGORIES } from '@/lib/categories'
 import { X, Upload, Plus, Trash2 } from 'lucide-react'
-import { normalizeTierPriceToRupees, normalizeProductBasePriceToINR } from '@/lib/pricing'
+import { normalizeTierPriceToINR, normalizeProductBasePriceToINR } from '@/lib/pricing'
 
 export default function SellerProductForm({ initialData = null }: { initialData?: any }) {
   const router = useRouter()
@@ -14,7 +14,8 @@ export default function SellerProductForm({ initialData = null }: { initialData?
   const [title, setTitle] = useState(initialData?.title || '')
   const [description, setDescription] = useState(initialData?.description || '')
   const [category, setCategory] = useState(initialData?.category || ALL_CATEGORIES[0].id)
-  const [price, setPrice] = useState(initialData ? normalizeProductBasePriceToINR(initialData).toString() : '')
+  const initialBasePriceINR = initialData ? normalizeProductBasePriceToINR(initialData) : 0
+  const [price, setPrice] = useState(initialData ? initialBasePriceINR.toString() : '')
   const [stock, setStock] = useState(initialData?.stock?.toString() || '0')
   const [moq, setMoq] = useState(initialData?.moq?.toString() || '1')
 
@@ -25,7 +26,7 @@ export default function SellerProductForm({ initialData = null }: { initialData?
     (initialData?.wholesaleTiers || []).map((t: any) => ({
       ...t,
       price: t.price != null && Number(t.price) > 0
-        ? normalizeTierPriceToRupees(Number(t.price), initialData?.price || 0).toString()
+        ? normalizeTierPriceToINR(Number(t.price), initialBasePriceINR).toString()
         : ''
     }))
   )

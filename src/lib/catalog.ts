@@ -4,7 +4,11 @@ import { getDepartmentForCategory } from "@/lib/taxonomy";
 import { normalizeCategoryName } from "@/lib/categories";
 import catalogProducts from "@/lib/data/products.json";
 import { NormalizedProduct } from "@/lib/product-filters";
-import { normalizeTierPriceToRupees, normalizeProductBasePriceToINR, normalizeTierPriceToINR, normalizeProductMrpToINR } from "@/lib/pricing";
+import {
+  normalizeProductBasePriceToINR,
+  normalizeProductMrpToINR,
+  resolveDbProductTiersToINR,
+} from "@/lib/pricing";
 
 export interface CatalogFacets {
   departments: Record<string, number>;
@@ -21,8 +25,9 @@ let cachedFacets: CatalogFacets | null = null;
 const globalForCatalogCache = globalThis as unknown as {
   __ekoraCatalogDbCache?: {
     rows: any[] | null;
+    unpublishedIds: Set<string> | null;
     at: number;
-    inflight: Promise<any[]> | null;
+    inflight: Promise<{ rows: any[]; unpublishedIds: Set<string> }> | null;
   };
 };
 
@@ -30,6 +35,7 @@ function getDbCacheState() {
   if (!globalForCatalogCache.__ekoraCatalogDbCache) {
     globalForCatalogCache.__ekoraCatalogDbCache = {
       rows: null,
+      unpublishedIds: null,
       at: 0,
       inflight: null,
     };
@@ -40,6 +46,7 @@ function getDbCacheState() {
 export function invalidateCatalogCache() {
   const state = getDbCacheState();
   state.rows = null;
+  state.unpublishedIds = null;
   state.at = 0;
   state.inflight = null;
 }
@@ -125,52 +132,58 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
   const { catalog: baseCatalog, facets: baseFacets } = getSingletonCatalog();
   const now = Date.now();
   let dbRows: any[] = [];
+  let unpublishedIds = new Set<string>();
 
   const dbCache = getDbCacheState();
 
-  if (!dbCache.rows || now - dbCache.at > 60_000) {
+  if (!dbCache.rows || !dbCache.unpublishedIds || now - dbCache.at > 60_000) {
     try {
       if (!dbCache.inflight) {
-        const timeoutMs = process.env.NEXT_PHASE === "phase-production-build" ? 2000 : 8000;
+        const timeoutMs = process.env.NEXT_PHASE === "phase-production-build" ? 2000 : 12000;
         dbCache.inflight = Promise.race([
-          prisma.product.findMany({
-            where: {
-              OR: [
-                { adminManaged: true },
-                { source: "ADMIN" },
-                { source: "CATALOG" },
-                { source: "EKORA_OFFICIAL" },
-                {
-                  AND: [
-                    { status: ProductStatus.PUBLISHED },
-                    { isActive: true },
-                    { sellerId: { not: null } },
-                    { seller: { accountStatus: "ACTIVE" } },
-                  ],
-                },
-              ],
-            },
-            select: {
-              id: true,
-              title: true,
-              description: true,
-              price: true,
-              customerPrice: true,
-              mrp: true,
-              imageUrl: true,
-              images: true,
-              category: true,
-              stock: true,
-              status: true,
-              isActive: true,
-              source: true,
-              adminManaged: true,
-              wholesaleTiers: true,
-              sellerId: true,
-              categoryRef: { select: { name: true } },
-              seller: { select: { accountStatus: true } },
-            },
-            orderBy: { updatedAt: "desc" },
+          Promise.all([
+            prisma.product.findMany({
+              where: {
+                status: ProductStatus.PUBLISHED,
+                isActive: true,
+              },
+              select: {
+                id: true,
+                title: true,
+                description: true,
+                price: true,
+                customerPrice: true,
+                mrp: true,
+                moq: true,
+                imageUrl: true,
+                images: true,
+                category: true,
+                stock: true,
+                status: true,
+                isActive: true,
+                source: true,
+                adminManaged: true,
+                wholesaleTiers: true,
+                sellerId: true,
+                categoryRef: { select: { name: true } },
+                seller: { select: { accountStatus: true } },
+              },
+              orderBy: { updatedAt: "desc" },
+            }),
+            prisma.product.findMany({
+              where: {
+                OR: [{ status: { not: ProductStatus.PUBLISHED } }, { isActive: false }],
+              },
+              select: { id: true, status: true, isActive: true },
+            }),
+          ]).then(([pubRows, nonPubRows]) => {
+            const unpubSet = new Set<string>();
+            for (const row of nonPubRows || []) {
+              if (row && (row.status !== ProductStatus.PUBLISHED || row.isActive === false)) {
+                unpubSet.add(String(row.id));
+              }
+            }
+            return { rows: pubRows || [], unpublishedIds: unpubSet };
           }),
           new Promise<never>((_, reject) =>
             setTimeout(() => reject(new Error("DB timeout")), timeoutMs)
@@ -182,21 +195,25 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
 
       const fetched = await dbCache.inflight;
 
-      if (Array.isArray(fetched)) {
-        dbRows = fetched;
+      if (fetched && Array.isArray(fetched.rows)) {
+        dbRows = fetched.rows;
+        unpublishedIds = fetched.unpublishedIds;
         dbCache.rows = dbRows;
+        dbCache.unpublishedIds = unpublishedIds;
         dbCache.at = Date.now();
       }
     } catch (_err) {
-      if (dbCache.rows) {
+      if (dbCache.rows && dbCache.unpublishedIds) {
         dbRows = dbCache.rows;
+        unpublishedIds = dbCache.unpublishedIds;
       }
     }
   } else {
     dbRows = dbCache.rows;
+    unpublishedIds = dbCache.unpublishedIds;
   }
 
-  if (dbRows.length === 0) {
+  if (dbRows.length === 0 && unpublishedIds.size === 0) {
     return { catalog: [...baseCatalog], facets: baseFacets };
   }
 
@@ -211,6 +228,10 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
   for (const baseProd of baseCatalog) {
     const idStr = String(baseProd.id);
     baseIds.add(idStr);
+    if (unpublishedIds.has(idStr)) {
+      // Excluded from storefront when unpublished or deactivated by admin
+      continue;
+    }
     const dbRow = dbMap.get(idStr);
 
     if (!dbRow) {
@@ -239,21 +260,9 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
     const dbImages = Array.isArray(dbRow.images) ? dbRow.images.filter(Boolean) : [];
     const image = dbRow.imageUrl || dbImages[0] || baseProd.image;
 
-    const dbTiers = Array.isArray(dbRow.wholesaleTiers)
-      ? (dbRow.wholesaleTiers as any[])
-          .filter((t: any) => t && Number(t.price) > 0)
-          .map((t: any) => ({
-            ...t,
-            price: normalizeTierPriceToINR(Number(t.price), effectivePriceINR),
-            minQty: Number(t.minQty) || 1,
-          }))
-      : [];
-
-    const tiers = isQuoteOnly
-      ? []
-      : dbTiers.length > 0
-      ? dbTiers
-      : baseProd.tiers || [];
+    // DB-backed product: DB price & DB wholesaleTiers are strictly authoritative.
+    // Never fall back to stale static JSON tiers or JSON variant prices.
+    const tiers = isQuoteOnly ? [] : resolveDbProductTiersToINR(dbRow, effectivePriceINR);
 
     const tagsArr = Array.isArray(baseProd.tags) ? baseProd.tags : [];
     const searchText = `${title} ${cat} ${dept} ${tagsArr.join(" ")} ${desc} ${idStr}`.toLowerCase();
@@ -270,6 +279,7 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
       bulkDiscountAvailable: isQuoteOnly ? false : tiers.length > 1,
       description: desc,
       tiers,
+      variants: [],
       isQuoteOnly,
       _isNormalized: true,
       _searchText: searchText,
@@ -286,8 +296,18 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
       (!p.sellerId || p.seller?.accountStatus === "ACTIVE");
     if (!isPublishedAndActive) continue;
 
-    // Only append seller/admin/adminManaged rows not already represented in baseCatalog
-    if (!p.sellerId && p.source !== "ADMIN" && !p.adminManaged) continue;
+    // Include published active seller, admin, scraper, catalog, official, and adminManaged products not in baseCatalog
+    if (
+      !p.sellerId &&
+      p.source !== "ADMIN" &&
+      p.source !== "SCRAPER" &&
+      p.source !== "SELLER" &&
+      p.source !== "CATALOG" &&
+      p.source !== "EKORA_OFFICIAL" &&
+      !p.adminManaged
+    ) {
+      continue;
+    }
 
     const effectivePriceINR = normalizeProductBasePriceToINR(p);
     const mrpINR = normalizeProductMrpToINR(p);
@@ -298,6 +318,7 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
     const searchText = `${p.title || ""} ${cat} ${dept} ${desc} ${idStr}`.toLowerCase();
     const dbImages = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
     const image = p.imageUrl || dbImages[0] || "/og-image.jpg";
+    const tiers = isQuoteOnly ? [] : resolveDbProductTiersToINR(p, effectivePriceINR);
 
     extraDbProducts.push({
       id: idStr,
@@ -309,21 +330,11 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
       mrp: mrpINR,
       image,
       inStock: p.stock > 0 && !isQuoteOnly,
-      bulkDiscountAvailable: isQuoteOnly
-        ? false
-        : Array.isArray(p.wholesaleTiers) && (p.wholesaleTiers as any[]).length > 0,
+      bulkDiscountAvailable: isQuoteOnly ? false : tiers.length > 1,
       maxDiscount: 0,
       description: desc,
       tags: [],
-      tiers: isQuoteOnly
-        ? []
-        : ((p.wholesaleTiers as any[]) || [])
-            .filter((t: any) => t && Number(t.price) > 0)
-            .map((t: any) => ({
-              ...t,
-              price: normalizeTierPriceToINR(Number(t.price), effectivePriceINR),
-              minQty: Number(t.minQty) || 1,
-            })),
+      tiers,
       isQuoteOnly,
       _isNormalized: true,
       _searchText: searchText,
