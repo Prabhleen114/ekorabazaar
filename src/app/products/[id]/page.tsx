@@ -321,6 +321,9 @@ export default async function ProductDetailsPage({ params }: Props) {
             productName={displayProduct.name}
             category={displayProduct.category}
           />
+          <p className="mt-2.5 text-[12px] leading-snug text-stone-500 font-sans">
+            * Images are for illustration purposes only. Actual product size may vary.
+          </p>
         </div>
 
         {/* RIGHT COLUMN: Conversion Buy Flow, Key Specs & Technical Accordions */}
