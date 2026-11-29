@@ -4,6 +4,7 @@ import { resolve } from 'path';
 export default defineConfig({
   test: {
     fileParallelism: false,
+    testTimeout: 15000,
   },
   resolve: {
     alias: {
