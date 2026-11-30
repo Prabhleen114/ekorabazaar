@@ -238,23 +238,49 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
       where.stock = { lte: 0 };
     }
 
+    const shouldIncludeJson =
+      (statusFilter === 'ALL' || statusFilter === 'ACTIVE') &&
+      (sourceFilter === 'ALL' || sourceFilter === 'EKORA_OFFICIAL');
+
+    if (!shouldIncludeJson) {
+      const [dbRows, total] = await Promise.all([
+        prisma.product.findMany({
+          where,
+          include: {
+            seller: { select: { id: true, brandName: true } },
+          },
+          orderBy: [{ adminManaged: 'desc' }, { updatedAt: 'desc' }],
+          skip: (page - 1) * limit,
+          take: limit,
+        }),
+        prisma.product.count({ where }),
+      ]);
+      const products = dbRows.map((p) =>
+        buildAdminProductDto(p as unknown as Record<string, unknown>, true)
+      );
+      return NextResponse.json({
+        products,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
+        },
+      });
+    }
+
     const dbRows = await prisma.product.findMany({
       where,
       include: {
         seller: { select: { id: true, brandName: true } },
       },
       orderBy: [{ adminManaged: 'desc' }, { updatedAt: 'desc' }],
-      take: 2500,
     });
 
     const dbDtos = dbRows.map((p) => buildAdminProductDto(p as unknown as Record<string, unknown>, true));
 
     // Include catalog JSON items not yet persisted in DB when applicable
     const jsonDtos: ReturnType<typeof buildAdminProductDto>[] = [];
-    const shouldIncludeJson =
-      (statusFilter === 'ALL' || statusFilter === 'ACTIVE') &&
-      (sourceFilter === 'ALL' || sourceFilter === 'EKORA_OFFICIAL');
-
     if (shouldIncludeJson) {
       const existingDbIds = new Set(
         (await prisma.product.findMany({ select: { id: true } })).map((r) => String(r.id))
@@ -569,6 +595,24 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
         },
         include: { seller: { select: { id: true, brandName: true } } },
       });
+    }
+
+    const duplicateTitle = await prisma.product.findFirst({
+      where: {
+        id: { not: product.id },
+        title: { equals: data.title, mode: 'insensitive' },
+      },
+      select: { id: true, title: true },
+    });
+    if (duplicateTitle) {
+      return NextResponse.json(
+        {
+          error: `Another product named "${duplicateTitle.title}" already exists (ID: ${duplicateTitle.id}). Please choose a distinct name.`,
+          duplicate: true,
+          existingProductId: duplicateTitle.id,
+        },
+        { status: 409 }
+      );
     }
 
     const oldSellingPriceINR = normalizeProductBasePriceToINR(product);

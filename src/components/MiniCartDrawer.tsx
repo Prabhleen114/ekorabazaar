@@ -36,6 +36,8 @@ import { PricingQuote } from "@/lib/pricing/pricing-engine";
 interface CartDrawerItem {
   id: string;
   productId: string;
+  variantLabel?: string;
+  packagingUnit?: string;
   title: string;
   price: number;
   quantity: number;
@@ -76,6 +78,7 @@ export default function MiniCartDrawer() {
           body: JSON.stringify({
             items: currentItems.map((item) => ({
               productId: item.productId,
+              variantLabel: (item as any).variantLabel || undefined,
               title: item.title,
               price: item.price,
               quantity: item.quantity,
@@ -124,6 +127,8 @@ export default function MiniCartDrawer() {
                 .map((item: any) => ({
                   id: item.id,
                   productId: item.productId || item.product?.id,
+                  variantLabel: item.variantLabel || undefined,
+                  packagingUnit: item.packagingUnit || undefined,
                   title: item.product?.title || item.title || "Wholesale Item",
                   price: item.effectivePrice ?? 0,
                   quantity: item.quantity,
@@ -136,8 +141,10 @@ export default function MiniCartDrawer() {
           }
           if (!hydratedFromServer) {
             currentItems = guest.map((g, idx) => ({
-              id: g.productId + "-" + idx,
+              id: g.productId + (g.variantLabel ? "-" + g.variantLabel : "") + "-" + idx,
               productId: g.productId,
+              variantLabel: g.variantLabel || undefined,
+              packagingUnit: g.variantLabel || undefined,
               title: g.title || "Wholesale Item",
               price: g.basePrice || 0,
               quantity: g.quantity,
@@ -150,6 +157,8 @@ export default function MiniCartDrawer() {
         currentItems = (data.items || []).map((item: any) => ({
           id: item.id,
           productId: item.productId || item.product?.id,
+          variantLabel: item.variantLabel || undefined,
+          packagingUnit: item.packagingUnit || undefined,
           title: item.product?.title || item.title || "Wholesale Item",
           price: item.effectivePrice ?? item.price,
           quantity: item.quantity,
@@ -201,19 +210,24 @@ export default function MiniCartDrawer() {
     };
   }, [loadCartData]);
 
-  const handleUpdateQty = async (productId: string, newQty: number) => {
+  const handleUpdateQty = async (productId: string, newQty: number, variantLabel?: string) => {
     if (newQty <= 0) {
-      removeGuestCartItem(productId);
+      removeGuestCartItem(productId, variantLabel);
       try {
         await fetch(`/api/cart?productId=${encodeURIComponent(productId)}`, { method: "DELETE" });
       } catch (_) {}
     } else {
-      updateGuestCartItemQty(productId, newQty);
+      updateGuestCartItemQty(productId, newQty, variantLabel);
       try {
         await fetch("/api/cart", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ productId, quantity: newQty, update: true }),
+          body: JSON.stringify({
+            productId,
+            quantity: newQty,
+            update: true,
+            ...(variantLabel ? { variantLabel } : {}),
+          }),
         });
       } catch (_) {}
     }
@@ -389,13 +403,13 @@ export default function MiniCartDrawer() {
                               {item.title}
                             </h4>
                             <p className="text-xs font-sans text-stone-500 mt-0.5">
-                              ₹{item.price.toLocaleString("en-IN")}
+                              ₹{item.price.toLocaleString("en-IN")} / {item.packagingUnit || item.variantLabel || "unit"}
                             </p>
                             <div className="flex items-center gap-2 mt-1.5">
                               <div className="flex items-center border border-stone-300 rounded h-6.5 bg-white shadow-2xs">
                                 <button
                                   type="button"
-                                  onClick={() => handleUpdateQty(item.productId, item.quantity - 1)}
+                                  onClick={() => handleUpdateQty(item.productId, item.quantity - 1, item.variantLabel)}
                                   className="w-6 h-full flex items-center justify-center text-stone-600 hover:bg-stone-100"
                                   aria-label="Decrease quantity"
                                 >
@@ -410,7 +424,7 @@ export default function MiniCartDrawer() {
                                 </span>
                                 <button
                                   type="button"
-                                  onClick={() => handleUpdateQty(item.productId, item.quantity + 1)}
+                                  onClick={() => handleUpdateQty(item.productId, item.quantity + 1, item.variantLabel)}
                                   className="w-6 h-full flex items-center justify-center text-stone-600 hover:bg-stone-100"
                                   aria-label="Increase quantity"
                                 >

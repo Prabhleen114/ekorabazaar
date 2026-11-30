@@ -4,6 +4,7 @@ import { useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { motion, type Variants } from 'motion/react'
+import { sanitizeRedirectPath } from '@/lib/redirect'
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" width="1em" height="1em" {...props}>
@@ -35,7 +36,8 @@ function SignupForm() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const searchParams = useSearchParams()
-  const redirectTo = searchParams.get('redirect')
+  const rawRedirect = searchParams.get('redirect')
+  const redirectTo = sanitizeRedirectPath(rawRedirect, '')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -84,7 +86,7 @@ function SignupForm() {
           console.error('Guest cart sync error:', syncErr)
         }
 
-        const destination = redirectTo || data.redirectUrl || '/'
+        const destination = sanitizeRedirectPath(redirectTo || data.redirectUrl, '/')
         window.location.href = destination
       }
     } catch (err: any) {

@@ -1,7 +1,15 @@
 import { NextResponse } from 'next/server';
+import crypto from 'crypto';
 import prisma from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
-import { calculateItemPrice, normalizeProductBasePriceToINR, inrToPaise, TEMP_FLAT_SHIPPING_CHARGE } from '@/lib/pricing';
+import { getSession, signOrderAccessToken, verifyOrderAccessToken } from '@/lib/session';
+import { rateLimit, getClientIp } from '@/lib/rate-limit';
+import { calculateItemPrice, inrToPaise, normalizeProductBasePriceToINR } from '@/lib/pricing';
+import { resolveLineItemPricing } from '@/lib/variants';
+import {
+  CART_VARIANTS_COOKIE,
+  readCartVariantsCookie,
+} from '@/lib/cart-variants-cookie';
 import { razorpay, verifyRazorpaySignature } from '@/lib/razorpay';
 import {
   PaymentType,
@@ -17,8 +25,77 @@ import { IS_CHECKOUT_PAUSED, CHECKOUT_PAUSED_MESSAGE } from '@/config/checkout-p
 import { computePricingQuote, CartLineItem, CouponInput } from '@/lib/pricing/pricing-engine';
 import { getActiveCheckoutTiers, getCheckoutConfig } from '@/lib/checkout-config';
 import { logCheckoutEvent } from '@/lib/checkout-events';
-import { logPaymentAttempt, logApiError, logPurchase, logPaymentFail } from '@/lib/server-ci';
-import { upsertOrderLead, markCustomerLeadsConverted, captureAbandonedCheckoutLead } from '@/lib/leads-server';
+import { logPaymentAttempt, logApiError, logPaymentFail } from '@/lib/server-ci';
+import { upsertOrderLead, captureAbandonedCheckoutLead } from '@/lib/leads-server';
+import { invalidateCatalogCache } from '@/lib/catalog';
+import {
+  finalizeRazorpayPaymentTx,
+  runPostOrderCaptureSideEffects,
+  PaymentVerificationError,
+} from '@/lib/checkout-finalizer';
+
+class InsufficientStockError extends Error {
+  status: number;
+  constructor(message: string) {
+    super(message);
+    this.status = 409;
+    this.name = 'InsufficientStockError';
+  }
+}
+
+class CheckoutValidationError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+    this.name = 'CheckoutValidationError';
+  }
+}
+
+const CATALOG_ITEMS = catalogProducts as unknown as Array<Record<string, unknown>>;
+
+function findCheckoutCatalogItem(productId: string): Record<string, unknown> | null {
+  return CATALOG_ITEMS.find((p) => String(p.id) === String(productId)) || null;
+}
+
+async function loadCheckoutVariantDbMap(
+  productIds: string[],
+  existingProducts: Array<Record<string, unknown> | null | undefined> = []
+): Promise<Map<string, Record<string, unknown>>> {
+  const map = new Map<string, Record<string, unknown>>();
+  for (const p of existingProducts) {
+    if (p && p.id) {
+      map.set(String(p.id), p);
+    }
+  }
+  const linkedIds = new Set<string>();
+  for (const pId of productIds) {
+    const cat = findCheckoutCatalogItem(pId);
+    if (cat && Array.isArray(cat.variants)) {
+      for (const v of cat.variants as Array<Record<string, unknown>>) {
+        if (v?.id) {
+          const vid = String(v.id);
+          if (!map.has(vid)) {
+            linkedIds.add(vid);
+          }
+        }
+      }
+    }
+  }
+  if (linkedIds.size > 0) {
+    try {
+      const variantRows = await prisma.product.findMany({
+        where: { id: { in: Array.from(linkedIds) } },
+      });
+      for (const row of variantRows) {
+        map.set(String(row.id), row as unknown as Record<string, unknown>);
+      }
+    } catch (err) {
+      console.warn('Variant DB lookup fallback in checkout:', err);
+    }
+  }
+  return map;
+}
 
 // ---------------------------------------------------------------------------
 // 1. POST /api/checkout/quote
@@ -35,11 +112,12 @@ export async function handleQuote(req: Request) {
 
     const body = await req.json();
     const { items = [], couponCode, pointsRequested = 0, sessionId } = body;
+    const cookieVariants = readCartVariantsCookie(req);
 
     const tiers = await getActiveCheckoutTiers();
     const config = await getCheckoutConfig();
 
-    // Resolve live prices from database to prevent client tampering
+    // Resolve live prices from database + variant rules to prevent client tampering
     const resolvedItems: CartLineItem[] = [];
     const productIds = (items as any[]).map((i) => String(i.productId || i.id));
 
@@ -54,35 +132,59 @@ export async function handleQuote(req: Request) {
       }
     }
 
+    const variantDbMap = await loadCheckoutVariantDbMap(
+      productIds,
+      dbProducts as unknown as Array<Record<string, unknown>>
+    );
+
     for (const item of items as any[]) {
       const pId = String(item.productId || item.id);
       const qty = Math.max(1, Number(item.quantity) || 1);
       const isGift = Boolean(item.isGift);
+      const variantLabel =
+        typeof item.variantLabel === 'string' && item.variantLabel.trim()
+          ? item.variantLabel.trim()
+          : cookieVariants[pId] || null;
 
-      const product = dbProducts.find((p) => p.id === pId);
+      const product = dbProducts.find((p) => String(p.id) === pId) || null;
+      const catalogItem = findCheckoutCatalogItem(pId);
 
       if (product) {
-        const livePriceINR = calculateItemPrice(product, qty);
+        const pricing = resolveLineItemPricing({
+          product: product as unknown as Record<string, unknown>,
+          catalogItem,
+          variantLabel,
+          quantity: qty,
+          variantDbMap,
+        });
         resolvedItems.push({
           productId: pId,
-          title: product.title || product.name || 'Item',
-          price: livePriceINR,
+          title: pricing.displayTitle || product.title || product.name || 'Item',
+          price: pricing.unitPriceINR,
           quantity: qty,
           image: product.imageUrl || product.image,
           isGift,
           excludedFromTiers: Boolean(product.excludedFromTiers),
         });
-      } else if (item.price !== undefined) {
-        // Fallback for items with price passed
-        resolvedItems.push({
-          productId: pId,
-          title: item.title || 'Item',
-          price: Number(item.price),
+      } else if (catalogItem) {
+        const pricing = resolveLineItemPricing({
+          product: null,
+          catalogItem,
+          variantLabel,
           quantity: qty,
-          image: item.image,
-          isGift,
-          excludedFromTiers: false,
+          variantDbMap,
         });
+        if (pricing.unitPriceINR > 0) {
+          resolvedItems.push({
+            productId: pId,
+            title: pricing.displayTitle || String(catalogItem.name || catalogItem.title || 'Item'),
+            price: pricing.unitPriceINR,
+            quantity: qty,
+            image: String(catalogItem.image || catalogItem.imageUrl || ''),
+            isGift,
+            excludedFromTiers: false,
+          });
+        }
       }
     }
 
@@ -163,7 +265,7 @@ export async function handleQuote(req: Request) {
     });
   } catch (error: any) {
     console.error('Checkout Quote Error:', error);
-    return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to calculate quote' }, { status: 500 });
   }
 }
 
@@ -178,7 +280,7 @@ export async function handleRecommendations(req: Request) {
     const cartProductIds = cartIdsRaw ? cartIdsRaw.split(',').filter(Boolean) : [];
 
     // 1. Fetch active recommendation rules from DB if present
-    let recConsequents: Array<{ productId: string; score: number }> = [];
+    const recConsequents: Array<{ productId: string; score: number }> = [];
     try {
       const activeState = await (prisma as any).recModelState.findUnique({
         where: { id: 1 },
@@ -286,7 +388,6 @@ export async function handleRecommendations(req: Request) {
 // 3. POST /api/checkout/create-order
 // ---------------------------------------------------------------------------
 export async function handleCreateOrder(req: Request) {
-  // EMERGENCY CIRCUIT BREAKER: Block checkout while pricing pipeline is undergoing verification
   if (IS_CHECKOUT_PAUSED) {
     return NextResponse.json({ error: CHECKOUT_PAUSED_MESSAGE }, { status: 503 });
   }
@@ -294,10 +395,19 @@ export async function handleCreateOrder(req: Request) {
   const startTime = Date.now();
   let userId: string | null = null;
   try {
+    const ip = getClientIp(req);
+    const limitResult = rateLimit(`create-order:${ip}`, { limit: 15, windowMs: 60000 });
+    if (!limitResult.success) {
+      return NextResponse.json(
+        { error: `Too many checkout attempts. Please wait ${limitResult.reset} seconds.` },
+        { status: 429, headers: { 'Retry-After': String(limitResult.reset) } }
+      );
+    }
+
     try {
       const session = await requireAuth();
       userId = session.userId;
-    } catch (e) {
+    } catch {
       // Guest checkout flow
     }
 
@@ -306,141 +416,195 @@ export async function handleCreateOrder(req: Request) {
     if (!validation.success) {
       return NextResponse.json({ error: validation.error }, { status: 400 });
     }
-    const { items, addressId, guestAddress, couponCode } = validation.data;
+    const { items, addressId, guestAddress, couponCode, pointsRequested = 0 } = validation.data;
 
-    let addressSnapshot = null;
+    let addressSnapshot: any = null;
     let customerPhone = '';
     let customerName = 'Guest Customer';
+    let customerEmail = '';
 
     if (addressId && userId) {
       const address = await prisma.address.findUnique({ where: { id: addressId } });
       if (!address || address.userId !== userId) {
         return NextResponse.json({ error: 'Invalid delivery address.' }, { status: 400 });
       }
-      addressSnapshot = address; // Capture immutable snapshot
+      addressSnapshot = address;
+      customerPhone = address.phone || '';
+      customerName = address.name || 'Customer';
     } else if (guestAddress) {
-      addressSnapshot = { ...guestAddress, id: 'guest_' + Date.now() };
+      addressSnapshot = { ...guestAddress, id: `guest_addr_${crypto.randomUUID()}` };
       customerPhone = guestAddress.phone;
       customerName = guestAddress.name || guestAddress.fullName || 'Guest Customer';
     } else {
       return NextResponse.json({ error: 'A delivery address is required.' }, { status: 400 });
     }
 
-    // Generate a guest userId if they are not logged in
-    const finalUserId = userId || `guest_${Date.now()}`;
+    const customer = userId
+      ? await prisma.user.findUnique({
+          where: { id: userId },
+          select: { name: true, email: true, phone: true },
+        })
+      : null;
 
-    // Step 1: Validate inventory, product status, and seller status transactionally
-    // We cannot trust frontend prices or seller IDs
-    let totalAmount = 0;
-    let validOrderItems: any[] = [];
+    if (customer) {
+      customerEmail = customer.email || '';
+      customerPhone = customerPhone || customer.phone || '';
+      customerName = customer.name || customerName;
+    }
 
-    await prisma.$transaction(async (tx) => {
-      for (const item of items) {
-        let product = await tx.product.findUnique({
-          where: { id: item.productId },
-          include: { seller: true },
-        });
+    const cookieVariants = readCartVariantsCookie(req);
+    const normalizedRequestedItems = items.map((it) => ({
+      productId: String(it.productId),
+      quantity: it.quantity,
+      variantLabel:
+        typeof it.variantLabel === 'string' && it.variantLabel.trim()
+          ? it.variantLabel.trim()
+          : cookieVariants[String(it.productId)] || null,
+    }));
 
-        if (!product) {
-          const catalogItem = (catalogProducts as any[]).find(
-            (p) => String(p.id) === String(item.productId)
+    const qtyByProductId = new Map<string, number>();
+    for (const item of normalizedRequestedItems) {
+      qtyByProductId.set(item.productId, (qtyByProductId.get(item.productId) || 0) + item.quantity);
+    }
+    const sortedProductIds = Array.from(qtyByProductId.keys()).sort();
+
+    let totalAmountPaise = 0;
+    const validOrderItems: Array<{
+      productId: string;
+      sellerId: string | null;
+      productNameSnapshot: string;
+      priceSnapshot: number;
+      quantity: number;
+      subtotal: number;
+    }> = [];
+    let materializedFromCatalog = false;
+
+    const existingDbProducts = await prisma.product.findMany({
+      where: { id: { in: sortedProductIds } },
+      include: { seller: true },
+    });
+    const dbProductMap = new Map(existingDbProducts.map((p) => [p.id, p]));
+    const variantDbMap = await loadCheckoutVariantDbMap(
+      sortedProductIds,
+      existingDbProducts as unknown as Array<Record<string, unknown>>
+    );
+
+    for (const item of normalizedRequestedItems) {
+      let product = dbProductMap.get(item.productId);
+      const catalogItem = findCheckoutCatalogItem(item.productId);
+
+      if (!product) {
+        if (
+          catalogItem &&
+          !catalogItem.isQuoteOnly &&
+          Number(catalogItem.price) > 0 &&
+          catalogItem.inStock !== false
+        ) {
+          const officialUser = await prisma.user.upsert({
+            where: { email: 'official@ekorabazaar.in' },
+            update: {},
+            create: { email: 'official@ekorabazaar.in', role: 'SELLER' },
+          });
+          const officialSeller = await prisma.seller.upsert({
+            where: { id: 'EKO-OFFICIAL-01' },
+            update: {},
+            create: {
+              id: 'EKO-OFFICIAL-01',
+              userId: officialUser.id,
+              brandName: 'Ekora Official Supplier',
+              accountStatus: 'ACTIVE',
+              applicationStatus: 'APPROVED',
+            },
+          });
+          const rawPricePaise = Math.round(
+            (typeof catalogItem.price === 'number'
+              ? catalogItem.price
+              : parseFloat(String(catalogItem.price || '0'))) * 100
           );
-          if (
-            catalogItem &&
-            !catalogItem.isQuoteOnly &&
-            catalogItem.price > 0 &&
-            catalogItem.inStock !== false
-          ) {
-            const officialUser = await tx.user.upsert({
-              where: { email: 'official@ekorabazaar.in' },
-              update: {},
-              create: { email: 'official@ekorabazaar.in', role: 'SELLER' },
-            });
-            const officialSeller = await tx.seller.upsert({
-              where: { id: 'EKO-OFFICIAL-01' },
-              update: {},
-              create: {
-                id: 'EKO-OFFICIAL-01',
-                userId: officialUser.id,
-                brandName: 'Ekora Official Supplier',
-                accountStatus: 'ACTIVE',
-                applicationStatus: 'APPROVED',
-              },
-            });
-            const rawPricePaise = Math.round(
-              (typeof catalogItem.price === 'number'
-                ? catalogItem.price
-                : parseFloat(catalogItem.price || '0')) * 100
-            );
-            product = await tx.product.upsert({
-              where: { id: String(catalogItem.id) },
-              update: {},
-              create: {
-                id: String(catalogItem.id),
-                title: catalogItem.name || 'Untitled Product',
-                price: rawPricePaise,
-                customerPrice: rawPricePaise,
-                stock: 500,
-                status: ProductStatus.PUBLISHED,
-                sellerId: officialSeller.id,
-                source: 'EKORA_OFFICIAL',
-                category: catalogItem.category || 'General Silicone Moulds',
-                imageUrl: catalogItem.image || '/og-image.jpg',
-                wholesaleTiers: (catalogItem.tiers || []).map((t: any) => ({
+          product = await prisma.product.upsert({
+            where: { id: String(catalogItem.id) },
+            update: {},
+            create: {
+              id: String(catalogItem.id),
+              title: String(catalogItem.name || 'Untitled Product'),
+              description: String(catalogItem.description || ''),
+              price: rawPricePaise,
+              customerPrice: rawPricePaise,
+              stock: 500,
+              status: ProductStatus.PUBLISHED,
+              sellerId: officialSeller.id,
+              source: 'EKORA_OFFICIAL',
+              category: String(catalogItem.category || 'General Silicone Moulds'),
+              imageUrl: String(catalogItem.image || '/og-image.jpg'),
+              wholesaleTiers: (Array.isArray(catalogItem.tiers) ? catalogItem.tiers : []).map(
+                (t: Record<string, unknown>) => ({
                   ...t,
                   price: Math.round((Number(t.price) || 0) * 100),
-                })),
-              },
-              include: { seller: true },
-            });
-          }
+                })
+              ),
+            },
+            include: { seller: true },
+          });
+          dbProductMap.set(product.id, product);
+          materializedFromCatalog = true;
         }
-
-        if (!product) {
-          throw new Error(`Product not found.`);
-        }
-
-        if (product.status !== ProductStatus.PUBLISHED || product.isActive === false) {
-          throw new Error(`Product "${product.title}" is no longer available.`);
-        }
-
-        if (product.seller && product.seller.accountStatus !== SellerAccountStatus.ACTIVE) {
-          throw new Error(`Seller for product "${product.title}" is currently inactive.`);
-        }
-
-        if (product.stock < item.quantity) {
-          throw new Error(
-            `Insufficient stock for "${product.title}". Only ${product.stock} available.`
-          );
-        }
-
-        // STRICT PRICE RULE: Always resolve price from backend logic
-        const unitPriceINR = calculateItemPrice(product, item.quantity);
-        if (unitPriceINR <= 0) {
-          throw new Error(`Product "${product.title}" is quotation only.`);
-        }
-        const unitPricePaise = inrToPaise(unitPriceINR);
-        const itemSubtotalPaise = unitPricePaise * item.quantity;
-
-        // Atomically decrement inventory to guarantee no oversell
-        await tx.product.update({
-          where: { id: product.id },
-          data: { stock: { decrement: item.quantity } },
-        });
-
-        totalAmount += itemSubtotalPaise;
-
-        validOrderItems.push({
-          productId: product.id,
-          productNameSnapshot: product.title,
-          priceSnapshot: unitPricePaise,
-          quantity: item.quantity,
-          subtotal: itemSubtotalPaise,
-        });
       }
-    });
 
-    // Step 2: Validate Coupon if provided
+      if (!product) {
+        throw new CheckoutValidationError(404, 'Product not found.');
+      }
+      if (product.status !== ProductStatus.PUBLISHED || product.isActive === false) {
+        throw new CheckoutValidationError(400, `Product "${product.title}" is no longer available.`);
+      }
+      if (product.seller && product.seller.accountStatus !== SellerAccountStatus.ACTIVE) {
+        throw new CheckoutValidationError(400, `Seller for product "${product.title}" is currently inactive.`);
+      }
+
+      const requiredTotalQty = qtyByProductId.get(product.id) || item.quantity;
+      if (product.stock < requiredTotalQty) {
+        throw new InsufficientStockError(
+          `Insufficient stock for "${product.title}". Only ${product.stock} available.`
+        );
+      }
+
+      const pricing = resolveLineItemPricing({
+        product: product as unknown as Record<string, unknown>,
+        catalogItem,
+        variantLabel: item.variantLabel,
+        quantity: item.quantity,
+        variantDbMap,
+      });
+
+      if (pricing.matchedVariant && pricing.matchedVariant.inStock === false) {
+        throw new InsufficientStockError(
+          `Selected option "${pricing.matchedVariant.size}" for "${product.title}" is currently out of stock.`
+        );
+      }
+
+      const unitPriceINR = pricing.unitPriceINR;
+      const snapshotTitle = pricing.displayTitle || product.title;
+      if (unitPriceINR <= 0) {
+        throw new CheckoutValidationError(400, `Product "${product.title}" is quotation only.`);
+      }
+      const unitPricePaise = inrToPaise(unitPriceINR);
+      const itemSubtotalPaise = unitPricePaise * item.quantity;
+
+      totalAmountPaise += itemSubtotalPaise;
+
+      validOrderItems.push({
+        productId: product.id,
+        sellerId: product.sellerId || null,
+        productNameSnapshot: snapshotTitle,
+        priceSnapshot: unitPricePaise,
+        quantity: item.quantity,
+        subtotal: itemSubtotalPaise,
+      });
+    }
+
+    if (materializedFromCatalog) {
+      invalidateCatalogCache();
+    }
+
     let appliedCoupon: any = null;
     let couponForQuote: CouponInput | null = null;
 
@@ -451,8 +615,24 @@ export async function handleCreateOrder(req: Request) {
         return NextResponse.json({ error: 'Invalid coupon code.' }, { status: 400 });
       }
 
+      const customerUsageFilters: any[] = [];
+      if (userId) customerUsageFilters.push({ userId });
+      if (customerEmail) customerUsageFilters.push({ customerEmail });
+      if (customerPhone) customerUsageFilters.push({ customerPhone });
+
+      const usageCountForCustomer =
+        customerUsageFilters.length > 0
+          ? await prisma.couponUsage.count({
+              where: {
+                couponId: coupon.id,
+                OR: customerUsageFilters,
+              },
+            })
+          : 0;
+
       const eligibility = validateCouponEligibility(coupon as any, {
-        subtotalPaise: totalAmount,
+        subtotalPaise: totalAmountPaise,
+        usageCountForCustomer,
       });
 
       if (!eligibility.valid) {
@@ -476,14 +656,31 @@ export async function handleCreateOrder(req: Request) {
       };
     }
 
-    // Step 2.5: Evaluate checkout tiers and compute official quote
+    let userPointsBalance = 0;
+    if (userId && pointsRequested > 0) {
+      try {
+        const ledgerRows = await prisma.ekoraPointsLedger.findMany({
+          where: {
+            userId,
+            status: 'available',
+            remaining: { gt: 0 },
+            OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+          },
+          select: { remaining: true },
+        });
+        userPointsBalance = ledgerRows.reduce((sum, r) => sum + (r.remaining || 0), 0);
+      } catch {
+        userPointsBalance = 0;
+      }
+    }
+
     const tiers = await getActiveCheckoutTiers();
     const checkoutConfig = await getCheckoutConfig();
 
     const itemsForQuote: CartLineItem[] = validOrderItems.map((vi) => ({
       productId: vi.productId,
       title: vi.productNameSnapshot,
-      price: vi.priceSnapshot / 100, // INR
+      price: vi.priceSnapshot / 100,
       quantity: vi.quantity,
     }));
 
@@ -492,49 +689,87 @@ export async function handleCreateOrder(req: Request) {
       tiers,
       config: checkoutConfig,
       coupon: couponForQuote,
-      pointsRequested: 0,
-      userPointsBalance: 0,
+      pointsRequested: userId ? pointsRequested : 0,
+      userPointsBalance,
     });
 
-    // Translate quote into strict integer paise
     const finalAmountPaise = Math.round(pricingQuote.grandTotal * 100);
     const subtotalPaise = Math.round(pricingQuote.eligibleSubtotal * 100);
-    const totalDiscountPaise = Math.round((pricingQuote.tierDiscount + pricingQuote.couponDiscount) * 100);
+    const totalDiscountPaise = Math.round(
+      (pricingQuote.tierDiscount + pricingQuote.couponDiscount + pricingQuote.points.pointsDiscount) * 100
+    );
     const taxPaise = Math.round(pricingQuote.tax * 100);
     const shippingChargePaise = Math.round(pricingQuote.shipping * 100);
 
-    // Create Razorpay Order
-    if (!razorpay) {
-      throw new Error('Payment gateway is not configured.');
+    if (finalAmountPaise < 100) {
+      return NextResponse.json(
+        { error: 'Payable total must be at least ₹1.00.' },
+        { status: 400 }
+      );
     }
 
-    const options = {
-      amount: finalAmountPaise, // strictly in integer paise
-      currency: 'INR',
-      receipt: `order_${finalUserId.substring(0, 8)}_${Date.now()}`,
-    };
+    if (!razorpay) {
+      console.error('Checkout Create Order: Payment gateway is not configured');
+      return NextResponse.json({ error: 'Payment gateway is temporarily unavailable.' }, { status: 503 });
+    }
 
-    const rzpOrder = await razorpay.orders.create(options);
+    const receiptUserRef = (userId || 'guest').substring(0, 8);
+    const rzpOrder = await razorpay.orders.create({
+      amount: finalAmountPaise,
+      currency: 'INR',
+      receipt: `order_${receiptUserRef}_${Date.now()}`,
+    });
     const rzpOrderId = rzpOrder.id;
 
-    // Create Internal Order, OrderItems, and Payment record atomically
-    const [createdOrder, createdPayment] = await prisma.$transaction(async (tx) => {
-      let actualUserId = finalUserId;
+    const guestId = userId ? null : `guest_${crypto.randomUUID()}`;
+    const finalUserId = userId || guestId!;
 
-      // If this is a guest, we need a user record for relations
-      if (!userId) {
-        const guestEmail = `guest_${Date.now()}@ekorabazaar.in`;
-        const guestUser = await tx.user.create({
+    const [createdOrder, createdPayment] = await prisma.$transaction(async (tx) => {
+      for (const productId of sortedProductIds) {
+        const decQty = qtyByProductId.get(productId)!;
+        const decResult = await tx.product.updateMany({
+          where: {
+            id: productId,
+            status: ProductStatus.PUBLISHED,
+            isActive: true,
+            stock: { gte: decQty },
+          },
           data: {
-            email: guestEmail,
-            name: customerName,
-            phone: customerPhone,
-            role: 'CUSTOMER',
-            id: finalUserId,
+            stock: { decrement: decQty },
           },
         });
-        actualUserId = guestUser.id;
+        if (decResult.count === 0) {
+          throw new InsufficientStockError(
+            'One or more items just went out of stock. Please review your cart and try again.'
+          );
+        }
       }
+
+      if (pricingQuote.couponApplied && appliedCoupon) {
+        const freshCoupon = await tx.coupon.findUnique({ where: { id: appliedCoupon.id } });
+        if (
+          !freshCoupon ||
+          freshCoupon.status !== 'ACTIVE' ||
+          (freshCoupon.maxUsageLimit && freshCoupon.usageCount >= freshCoupon.maxUsageLimit)
+        ) {
+          throw new CheckoutValidationError(400, 'This coupon is no longer available.');
+        }
+      }
+
+      if (guestId) {
+        await tx.user.create({
+          data: {
+            id: guestId,
+            email: `${guestId}@guest.ekorabazaar.local`,
+            name: customerName,
+            phone: customerPhone || null,
+            role: 'CUSTOMER',
+          },
+        });
+      }
+
+      const appliedCouponId = pricingQuote.couponApplied ? appliedCoupon?.id || null : null;
+      const appliedCouponCodeStr = pricingQuote.couponApplied ? pricingQuote.couponCode || null : null;
 
       const order = await tx.order.create({
         data: {
@@ -542,8 +777,8 @@ export async function handleCreateOrder(req: Request) {
           total: finalAmountPaise,
           subtotal: subtotalPaise,
           discount: totalDiscountPaise,
-          couponCode: pricingQuote.couponCode || null,
-          couponId: appliedCoupon?.id || null,
+          couponCode: appliedCouponCodeStr,
+          couponId: appliedCouponId,
           eligibleSubtotal: pricingQuote.eligibleSubtotal,
           tierId: pricingQuote.tierId,
           tierDiscount: pricingQuote.tierDiscount,
@@ -559,12 +794,16 @@ export async function handleCreateOrder(req: Request) {
           items: {
             create: validOrderItems,
           },
+          statusHistory: {
+            create: {
+              status: OrderStatus.PAYMENT_PENDING,
+            },
+          },
         },
       });
 
-      // Record adjustment rows for tier discount and gift
       if (pricingQuote.tierDiscount > 0) {
-        await (tx as any).orderAdjustment
+        await tx.orderAdjustment
           .create({
             data: {
               orderId: order.id,
@@ -576,7 +815,7 @@ export async function handleCreateOrder(req: Request) {
           .catch(() => {});
       }
       if (pricingQuote.gift.eligible && pricingQuote.gift.sku) {
-        await (tx as any).orderAdjustment
+        await tx.orderAdjustment
           .create({
             data: {
               orderId: order.id,
@@ -591,7 +830,7 @@ export async function handleCreateOrder(req: Request) {
 
       const payment = await tx.payment.create({
         data: {
-          userId: actualUserId,
+          userId: finalUserId,
           orderId: order.id,
           amount: finalAmountPaise,
           currency: 'INR',
@@ -601,35 +840,28 @@ export async function handleCreateOrder(req: Request) {
         },
       });
 
-      // Cart clearing moved to successful payment verification (verify route)
       return [order, payment];
     });
 
-    const customer = userId
-      ? await prisma.user.findUnique({
-          where: { id: userId },
-          select: { name: true, email: true, phone: true },
-        })
-      : null;
+    const orderAccessToken = await signOrderAccessToken(createdOrder.id);
 
-    // Customer Intelligence: log payment attempt
     logPaymentAttempt({
       orderId: createdOrder.id,
       amount: finalAmountPaise,
       customerId: finalUserId,
     }).catch(() => {});
 
-    // Automatically track incomplete checkout in Leads
     upsertOrderLead(createdOrder.id).catch(() => {});
 
     return NextResponse.json({
       success: true,
       orderId: createdOrder.id,
+      orderAccessToken,
       paymentId: createdPayment.id,
       razorpayOrderId: rzpOrderId,
       amount: finalAmountPaise,
       discount: totalDiscountPaise,
-      couponCode: appliedCoupon?.code || null,
+      couponCode: pricingQuote.couponApplied ? appliedCoupon?.code || null : null,
       customer: {
         name: (addressSnapshot as any)?.name || customer?.name || customerName,
         email: customer?.email || '',
@@ -638,22 +870,28 @@ export async function handleCreateOrder(req: Request) {
     });
   } catch (error: any) {
     console.error('Create Checkout Order Error:', error);
-    if (error.message === 'UNAUTHORIZED') {
+    if (error instanceof InsufficientStockError) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
+    }
+    if (error instanceof CheckoutValidationError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    if (error?.message === 'UNAUTHORIZED') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Extract actual error from Razorpay SDK if available
-    const errorMsg = error.error?.description || error.message || 'Internal Server Error';
     logApiError({
       route: '/api/checkout/create-order',
       status: 500,
       latencyMs: Date.now() - startTime,
-      errorMessage: errorMsg,
+      errorMessage: error?.error?.description || error?.message || 'Internal Server Error',
       customerId: userId,
     }).catch(() => {});
 
-    // Return standard error to client
-    return NextResponse.json({ error: errorMsg }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Unable to initiate checkout. Please try again.' },
+      { status: 500 }
+    );
   }
 }
 
@@ -680,7 +918,6 @@ export async function handleConfirmPayment(req: Request) {
       );
     }
 
-    // 1. Signature Verification
     const isValid = verifyRazorpaySignature(
       razorpayOrderId,
       razorpayPaymentId,
@@ -691,156 +928,60 @@ export async function handleConfirmPayment(req: Request) {
       return NextResponse.json({ error: 'Invalid payment signature.' }, { status: 400 });
     }
 
-    // 2. Transactional Update & Inventory Protection
-    const result = await prisma.$transaction(async (tx) => {
-      // Find the payment and lock it
-      const payment = await tx.payment.findUnique({
-        where: { razorpayOrderId },
-        include: { order: { include: { items: true } } },
-      });
+    const result = await prisma.$transaction((tx) =>
+      finalizeRazorpayPaymentTx(tx, {
+        razorpayOrderId,
+        razorpayPaymentId,
+        expectedUserId: userId,
+      })
+    );
 
-      if (!payment || !payment.order) {
-        throw new Error('Payment or Order record not found.');
-      }
-
-      if (userId && payment.userId !== userId && !payment.userId.startsWith('guest_')) {
-        throw new Error('Unauthorized payment manipulation.');
-      }
-
-      if (payment.status === PaymentStatus.CAPTURED) {
-        return { alreadyVerified: true, orderId: payment.orderId, userId: payment.userId };
-      }
-
-      // Optimistic lock: attempt to transition status from PENDING to CAPTURED
-      const paymentUpdateResult = await tx.payment.updateMany({
-        where: { id: payment.id, status: PaymentStatus.PENDING },
-        data: {
-          status: PaymentStatus.CAPTURED,
-          razorpayPaymentId,
-        },
-      });
-
-      if (paymentUpdateResult.count === 0) {
-        // Another process (e.g., webhook) already verified this payment concurrently.
-        return { alreadyVerified: true, orderId: payment.orderId, userId: payment.userId };
-      }
-
-      // Mark Order as PAID
-      await tx.order.update({
-        where: { id: payment.orderId! },
-        data: {
-          status: OrderStatus.PAID,
-          paymentStatus: PaymentStatus.CAPTURED,
-        },
-      });
-
-      // Record coupon usage and increment usage count atomically upon verified payment
-      if (payment.order.couponId) {
-        try {
-          const existingUsage = await tx.couponUsage.findUnique({
-            where: { orderId: payment.orderId! },
-          });
-          if (!existingUsage) {
-            const customer = await tx.user.findUnique({
-              where: { id: payment.userId },
-              select: { email: true, phone: true },
-            });
-            const addressSnapshot = payment.order.addressSnapshot as any;
-            await tx.couponUsage.create({
-              data: {
-                couponId: payment.order.couponId,
-                orderId: payment.orderId!,
-                userId: payment.userId,
-                customerEmail: customer?.email || addressSnapshot?.email || null,
-                customerPhone: customer?.phone || addressSnapshot?.phone || null,
-                discountApplied: payment.order.discount || 0,
-              },
-            });
-            await tx.coupon.update({
-              where: { id: payment.order.couponId },
-              data: { usageCount: { increment: 1 } },
-            });
-          }
-        } catch (couponErr) {
-          console.error('Failed to record coupon usage in confirm-payment:', couponErr);
-        }
-      }
-
-      // Clear the purchased items from the customer's cart now that payment is verified
-      if (userId) {
-        try {
-          const cart = await tx.cart.findUnique({ where: { userId } });
-          if (cart) {
-            await tx.cartItem.deleteMany({
-              where: {
-                cartId: cart.id,
-                productId: { in: payment.order.items.map((i) => i.productId) },
-              },
-            });
-          }
-        } catch (err) {
-          console.error('Failed to clear cart items after payment verification', err);
-        }
-      }
-
-      return { alreadyVerified: false, orderId: payment.orderId, userId: payment.userId };
-    });
-
-    // 3. Ensure Admin Notification Email is sent & mark matching leads converted
-    if (result.orderId) {
-      markCustomerLeadsConverted({
-        orderId: result.orderId,
-        customerId: userId || result.userId,
-      }).catch(() => {});
-
-      try {
-        const { ensureAdminNotification } = await import('@/lib/email');
-        await ensureAdminNotification(result.orderId);
-      } catch (emailErr) {
-        console.error('Failed to dynamically import email lib:', emailErr);
-      }
-
-      // 4. Log purchase event into Customer Intelligence Layer
-      try {
-        logPurchase({
-          orderId: result.orderId,
-          amount: 0,
-          itemCount: 1,
-          customerId: userId || result.userId,
-          source: 'website',
-        }).catch(() => {});
-        await prisma.event.create({
-          data: {
-            userId: userId || result.userId,
-            sessionId: 'checkout_' + result.orderId,
-            eventName: 'purchase',
-            metadata: {
-              orderId: result.orderId,
-              razorpayOrderId,
-              razorpayPaymentId,
-            },
-          },
-        });
-      } catch (eventErr) {
-        // Non-blocking telemetry
-      }
+    if (!result.found) {
+      return NextResponse.json({ error: 'Payment or Order record not found.' }, { status: 404 });
     }
 
-    return NextResponse.json({
+    await runPostOrderCaptureSideEffects({
+      result,
+      razorpayOrderId,
+      razorpayPaymentId,
+      source: 'website',
+    });
+
+    const orderAccessToken = result.orderId
+      ? await signOrderAccessToken(result.orderId)
+      : undefined;
+
+    const res = NextResponse.json({
       success: true,
       message: 'Checkout payment verified.',
       orderId: result.orderId,
+      orderAccessToken,
     });
+    res.cookies.set(CART_VARIANTS_COOKIE, '{}', {
+      path: '/',
+      httpOnly: false,
+      sameSite: 'lax',
+      maxAge: 0,
+    });
+    return res;
   } catch (error: any) {
     console.error('Verify Checkout Payment Error:', error);
-    if (error.message === 'UNAUTHORIZED' || error.message === 'Unauthorized payment manipulation.') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (
+      error instanceof PaymentVerificationError ||
+      error?.message === 'UNAUTHORIZED' ||
+      error?.message === 'Unauthorized payment manipulation.'
+    ) {
+      const status = error instanceof PaymentVerificationError ? error.status : 401;
+      return NextResponse.json({ error: error.message || 'Unauthorized' }, { status });
     }
     logPaymentFail({
-      errorCode: error.message || 'INTERNAL_ERROR',
+      errorCode: 'CONFIRM_PAYMENT_ERROR',
       customerId: null,
     }).catch(() => {});
-    return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Unable to verify payment. Please contact support if amount was debited.' },
+      { status: 500 }
+    );
   }
 }
 
@@ -861,7 +1002,6 @@ export async function handleCallback(req: Request) {
       );
     }
 
-    // 1. Signature Verification
     const isValid = verifyRazorpaySignature(
       razorpayOrderId,
       razorpayPaymentId,
@@ -875,95 +1015,40 @@ export async function handleCallback(req: Request) {
       );
     }
 
-    // 2. Transactional Update & Inventory Protection
-    const result = await prisma.$transaction(async (tx) => {
-      const payment = await tx.payment.findUnique({
-        where: { razorpayOrderId },
-        include: { order: { include: { items: true } } },
-      });
+    const result = await prisma.$transaction((tx) =>
+      finalizeRazorpayPaymentTx(tx, {
+        razorpayOrderId,
+        razorpayPaymentId,
+      })
+    );
 
-      if (!payment || !payment.order) {
-        throw new Error('Payment or Order record not found.');
-      }
+    if (!result.found) {
+      return NextResponse.redirect(
+        new URL('/checkout?error=Payment+record+not+found', req.url),
+        303
+      );
+    }
 
-      if (payment.status === PaymentStatus.CAPTURED) {
-        return { alreadyVerified: true, orderId: payment.orderId, userId: payment.userId };
-      }
+    if (result.paymentType === PaymentType.SELLER_ONBOARDING) {
+      return NextResponse.redirect(
+        new URL('/sell/start-selling?payment=success', req.url),
+        303
+      );
+    }
 
-      const paymentUpdateResult = await tx.payment.updateMany({
-        where: { id: payment.id, status: PaymentStatus.PENDING },
-        data: {
-          status: PaymentStatus.CAPTURED,
-          razorpayPaymentId,
-        },
-      });
-
-      if (paymentUpdateResult.count === 0) {
-        return { alreadyVerified: true, orderId: payment.orderId, userId: payment.userId };
-      }
-
-      await tx.order.update({
-        where: { id: payment.orderId! },
-        data: {
-          status: OrderStatus.PAID,
-          paymentStatus: PaymentStatus.CAPTURED,
-        },
-      });
-
-      // Clear the cart securely using the payment's userId
-      try {
-        const cart = await tx.cart.findUnique({ where: { userId: payment.userId } });
-        if (cart) {
-          await tx.cartItem.deleteMany({
-            where: {
-              cartId: cart.id,
-              productId: { in: payment.order.items.map((i) => i.productId) },
-            },
-          });
-        }
-      } catch (err) {
-        console.error('Failed to clear cart items after payment verification', err);
-      }
-
-      return { alreadyVerified: false, orderId: payment.orderId, userId: payment.userId };
+    await runPostOrderCaptureSideEffects({
+      result,
+      razorpayOrderId,
+      razorpayPaymentId,
+      source: 'checkout_callback',
     });
 
-    // 3. Ensure Admin Notification Email is sent & mark matching leads converted
-    if (result.orderId) {
-      markCustomerLeadsConverted({
-        orderId: result.orderId,
-        customerId: result.userId,
-      }).catch(() => {});
-    }
-    if (result.orderId && !result.alreadyVerified) {
-      try {
-        const { ensureAdminNotification } = await import('@/lib/email');
-        await ensureAdminNotification(result.orderId);
-      } catch (emailErr) {
-        console.error('Failed to dynamically import email lib:', emailErr);
-      }
+    const token = result.orderId ? await signOrderAccessToken(result.orderId) : '';
+    const successUrl = new URL('/checkout/success', req.url);
+    if (result.orderId) successUrl.searchParams.set('orderId', result.orderId);
+    if (token) successUrl.searchParams.set('token', token);
 
-      try {
-        await prisma.event.create({
-          data: {
-            userId: result.userId,
-            sessionId: 'checkout_callback_' + result.orderId,
-            eventName: 'purchase',
-            metadata: {
-              orderId: result.orderId,
-              razorpayOrderId,
-              razorpayPaymentId,
-            },
-          },
-        });
-      } catch (eventErr) {}
-    }
-
-    // Success! Redirect to dedicated order confirmation page
-    return NextResponse.redirect(
-      new URL(`/checkout/success?orderId=${result.orderId}`, req.url),
-      303
-    );
+    return NextResponse.redirect(successUrl, 303);
   } catch (error: any) {
     console.error('Razorpay Callback Error:', error);
     return NextResponse.redirect(
@@ -982,9 +1067,11 @@ export async function handleGetOrderSummary(req: Request) {
   try {
     const url = new URL(req.url);
     const orderId = url.searchParams.get('orderId');
+    const accessToken = url.searchParams.get('token');
     if (!orderId) {
       return NextResponse.json({ error: 'orderId is required' }, { status: 400 });
     }
+
     const order = await prisma.order.findUnique({
       where: { id: orderId },
       include: { items: true },
@@ -992,6 +1079,22 @@ export async function handleGetOrderSummary(req: Request) {
     if (!order) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
+
+    const session = await getSession();
+    const isOwnerOrAdmin =
+      Boolean(session?.userId) &&
+      (session!.userId === order.customerId || session!.role === 'ADMIN');
+    const hasValidToken = accessToken
+      ? (await verifyOrderAccessToken(accessToken, order.id)) === order.id
+      : false;
+
+    if (!isOwnerOrAdmin && !hasValidToken) {
+      return NextResponse.json(
+        { error: 'Unauthorized to view this order summary' },
+        { status: 401 }
+      );
+    }
+
     const serializedOrder = {
       id: order.id,
       total: order.total,
@@ -1002,17 +1105,18 @@ export async function handleGetOrderSummary(req: Request) {
       status: order.status,
       paymentStatus: order.paymentStatus,
       addressSnapshot: order.addressSnapshot as any,
-      items: order.items.map((item) => ({
-        id: item.id,
-        productNameSnapshot: item.productNameSnapshot,
-        quantity: item.quantity,
-        priceSnapshot: item.priceSnapshot,
-        subtotal: item.subtotal,
-      })),
+        items: order.items.map((item) => ({
+          id: item.id,
+          productNameSnapshot: item.productNameSnapshot,
+          quantity: item.quantity,
+          priceSnapshot: item.priceSnapshot,
+          subtotal: item.subtotal,
+        })),
     };
     return NextResponse.json({ order: serializedOrder });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message || 'Internal server error' }, { status: 500 });
+    console.error('Order summary error:', err);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
 
@@ -1021,6 +1125,12 @@ export async function handleGetOrderSummary(req: Request) {
 // ---------------------------------------------------------------------------
 export async function handleCheckoutAbandon(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const limitResult = rateLimit(`abandon:${ip}`, { limit: 20, windowMs: 60000 });
+    if (!limitResult.success) {
+      return NextResponse.json({ success: false, skipped: true }, { status: 429 });
+    }
+
     let userId: string | null = null;
     try {
       const session = await requireAuth();
@@ -1029,24 +1139,25 @@ export async function handleCheckoutAbandon(req: Request) {
       // Guest checkout abandon
     }
 
-    const body = await req.json().catch(() => ({}));
-    const {
-      sessionKey,
-      customerName,
-      customerEmail,
-      customerPhone,
-      items = [],
-      totalINR = 0,
-      reason,
-    } = body;
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ success: true, skipped: true });
+    }
+    const sessionKey = typeof body.sessionKey === 'string' ? body.sessionKey.trim().slice(0, 128) : '';
+    const customerName = typeof body.customerName === 'string' ? body.customerName.trim().slice(0, 120) : undefined;
+    const customerEmail = typeof body.customerEmail === 'string' ? body.customerEmail.trim().slice(0, 254) : undefined;
+    const customerPhone = typeof body.customerPhone === 'string' ? body.customerPhone.trim().slice(0, 20) : undefined;
+    const items = Array.isArray(body.items) ? body.items : [];
+    const totalINR = Number(body.totalINR) || 0;
+    const reason = typeof body.reason === 'string' ? body.reason.trim().slice(0, 250) : undefined;
 
-    if (!Array.isArray(items) || items.length === 0) {
+    if (items.length === 0) {
       return NextResponse.json({ success: true, skipped: true });
     }
 
     const safeSessionKey =
-      (typeof sessionKey === 'string' && sessionKey.trim()) ||
-      (userId ? `user_${userId}` : customerPhone ? `phone_${String(customerPhone).trim()}` : '');
+      sessionKey ||
+      (userId ? `user_${userId}` : customerPhone ? `phone_${customerPhone}` : '');
 
     if (!safeSessionKey) {
       return NextResponse.json({ success: true, skipped: true });
@@ -1061,12 +1172,12 @@ export async function handleCheckoutAbandon(req: Request) {
     }
 
     const resolvedItems = items.slice(0, 50).map((it: any) => {
-      const qty = Math.max(1, Number(it.quantity) || 1);
+      const qty = Math.max(1, Math.min(500, Math.floor(Number(it.quantity) || 1)));
       const unitINR = Math.max(0, Number(it.price ?? it.effectivePrice ?? 0));
       const unitPaise = Math.round(unitINR * 100);
       return {
-        productId: String(it.productId || it.id || ''),
-        productName: String(it.title || it.productName || 'Product'),
+        productId: String(it.productId || it.id || '').slice(0, 100),
+        productName: String(it.title || it.productName || 'Product').slice(0, 200),
         quantity: qty,
         unitPricePaise: unitPaise,
         subtotalPaise: unitPaise * qty,
@@ -1074,8 +1185,8 @@ export async function handleCheckoutAbandon(req: Request) {
     });
 
     const computedTotalPaise =
-      totalINR > 0
-        ? Math.round(Number(totalINR) * 100)
+      totalINR > 0 && Number.isFinite(totalINR)
+        ? Math.round(totalINR * 100)
         : resolvedItems.reduce((sum: number, i: any) => sum + i.subtotalPaise, 0);
 
     await captureAbandonedCheckoutLead({
@@ -1086,7 +1197,7 @@ export async function handleCheckoutAbandon(req: Request) {
       customerPhone: customerPhone || userRecord?.phone || null,
       items: resolvedItems,
       orderValuePaise: computedTotalPaise,
-      reason: typeof reason === 'string' ? reason : undefined,
+      reason,
     });
 
     return NextResponse.json({ success: true });

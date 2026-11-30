@@ -1,9 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import bcrypt from 'bcrypt';
-import { getSession, createSession, clearSession, encrypt } from '@/lib/session';
+import {
+  getSession,
+  createSession,
+  clearSession,
+  encrypt,
+  signPasswordResetToken,
+  verifyPasswordResetToken,
+} from '@/lib/session';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 import { validateBody, SignupSchema } from '@/lib/validation';
+import { sanitizeRedirectPath } from '@/lib/redirect';
+import crypto from 'crypto';
+import { Resend } from 'resend';
 
 export async function handleMe(_req: NextRequest) {
   try {
@@ -84,15 +94,16 @@ export async function handleLogin(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
-    const { email, password } = body;
+    const rawBody = await req.json().catch(() => null);
+    const rawEmail = typeof rawBody?.email === 'string' ? rawBody.email.trim().toLowerCase() : '';
+    const password = typeof rawBody?.password === 'string' ? rawBody.password : '';
 
-    if (!email || !password) {
-      return NextResponse.json({ error: 'Email and password are required' }, { status: 400 });
+    if (!rawEmail || !password || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail) || password.length > 256) {
+      return NextResponse.json({ error: 'Valid email and password are required' }, { status: 400 });
     }
 
     const user = await prisma.user.findUnique({
-      where: { email },
+      where: { email: rawEmail },
       include: { seller: true },
     });
 
@@ -206,9 +217,34 @@ export async function handleSignup(req: NextRequest) {
   }
 }
 
-export async function handleLogout() {
+export async function handleLogout(req?: NextRequest) {
   await clearSession();
-  return NextResponse.json({ success: true, redirectUrl: '/' });
+  const origin = req ? getAuthOrigin(req) : '';
+  const isProd = process.env.NODE_ENV === 'production';
+  const response = NextResponse.json({ success: true, redirectUrl: '/' });
+
+  response.cookies.set('session', '', {
+    expires: new Date(0),
+    maxAge: 0,
+    httpOnly: true,
+    secure: isProd,
+    sameSite: 'lax',
+    path: '/',
+  });
+
+  if (isProd || origin.includes('ekorabazaar.in')) {
+    response.cookies.set('session', '', {
+      domain: '.ekorabazaar.in',
+      expires: new Date(0),
+      maxAge: 0,
+      httpOnly: true,
+      secure: isProd,
+      sameSite: 'lax',
+      path: '/',
+    });
+  }
+
+  return response;
 }
 
 /**
@@ -313,7 +349,7 @@ export async function handleGoogle(req: NextRequest) {
     }
 
     const { searchParams } = new URL(req.url);
-    const redirectTo = searchParams.get('redirect') || '/';
+    const redirectTo = sanitizeRedirectPath(searchParams.get('redirect'), '/');
 
     const origin = getAuthOrigin(req);
     const redirectUri = getOAuthRedirectUri(origin);
@@ -404,15 +440,8 @@ export async function handleGoogleCallback(req: NextRequest) {
     if (stateParam) {
       try {
         const decoded = JSON.parse(Buffer.from(stateParam, 'base64url').toString('utf8'));
-        if (
-          decoded &&
-          decoded.redirect &&
-          typeof decoded.redirect === 'string' &&
-          decoded.redirect.startsWith('/') &&
-          !decoded.redirect.startsWith('//') &&
-          !decoded.redirect.includes('\\')
-        ) {
-          redirectTo = decoded.redirect;
+        if (decoded && typeof decoded.redirect === 'string') {
+          redirectTo = sanitizeRedirectPath(decoded.redirect, '/');
         }
         if (
           decoded &&
@@ -608,5 +637,139 @@ export async function handleGoogleCallback(req: NextRequest) {
         : 'auth_internal_error';
 
     return NextResponse.redirect(new URL(`/login?error=${safeErrorParam}&stage=${currentStage}`, origin));
+  }
+}
+
+function getPasswordFingerprint(passwordHash: string | null | undefined): string {
+  return crypto
+    .createHash('sha256')
+    .update(passwordHash || 'oauth-only-account')
+    .digest('hex')
+    .slice(0, 16);
+}
+
+export async function handleForgotPassword(req: NextRequest) {
+  try {
+    const ip = getClientIp(req);
+    const limitResult = rateLimit(`forgot-pw:${ip}`, { limit: 5, windowMs: 15 * 60 * 1000 });
+    if (!limitResult.success) {
+      return NextResponse.json(
+        { error: `Too many password reset requests. Please try again in ${limitResult.reset} seconds.` },
+        { status: 429, headers: { 'Retry-After': String(limitResult.reset) } }
+      );
+    }
+
+    const rawBody = await req.json().catch(() => null);
+    const email = typeof rawBody?.email === 'string' ? rawBody.email.trim().toLowerCase() : '';
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 });
+    }
+
+    const genericSuccess = NextResponse.json({
+      success: true,
+      message: 'If an account exists for this email, password reset instructions have been sent.',
+    });
+
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, email: true, name: true, passwordHash: true },
+    });
+
+    if (!user) {
+      return genericSuccess;
+    }
+
+    const token = await signPasswordResetToken(user.id, getPasswordFingerprint(user.passwordHash));
+    const origin = getAuthOrigin(req);
+    const resetLink = `${origin}/forgot-password?token=${encodeURIComponent(token)}`;
+
+    const resendApiKey = process.env.RESEND_API_KEY;
+    if (resendApiKey) {
+      try {
+        const resend = new Resend(resendApiKey);
+        const fromEmail = process.env.RESEND_FROM_EMAIL || 'Ekora Bazaar <orders@ekorabazaar.in>';
+        const safeName = (user.name || 'Maker').replace(/[<>&"']/g, '');
+        const { error: sendError } = await resend.emails.send({
+          from: fromEmail,
+          to: [user.email],
+          subject: 'Reset your Ekora Bazaar password',
+          html: `<div style="font-family:sans-serif;max-width:520px;margin:0 auto;color:#1f2937;">
+            <h2>Reset Your Password</h2>
+            <p>Hi ${safeName},</p>
+            <p>Click the link below to set a new password for your Ekora Bazaar account. This link expires in 15 minutes.</p>
+            <p style="margin:24px 0;"><a href="${resetLink}" style="background:#111827;color:#ffffff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:600;">Reset Password</a></p>
+            <p style="font-size:12px;color:#6b7280;">If you did not request a password reset, you can safely ignore this email.</p>
+          </div>`,
+        });
+        if (sendError) {
+          console.error('[Password Reset] Resend delivery failed:', sendError);
+        }
+      } catch (err) {
+        console.error('[Password Reset] Email dispatch error:', err);
+      }
+    } else {
+      console.warn('[Password Reset] RESEND_API_KEY not configured; email could not be sent.');
+    }
+
+    return genericSuccess;
+  } catch (error) {
+    console.error('Forgot Password Error:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}
+
+export async function handleResetPassword(req: NextRequest) {
+  try {
+    const ip = getClientIp(req);
+    const limitResult = rateLimit(`reset-pw:${ip}`, { limit: 10, windowMs: 15 * 60 * 1000 });
+    if (!limitResult.success) {
+      return NextResponse.json(
+        { error: `Too many attempts. Please try again in ${limitResult.reset} seconds.` },
+        { status: 429, headers: { 'Retry-After': String(limitResult.reset) } }
+      );
+    }
+
+    const rawBody = await req.json().catch(() => null);
+    const token = typeof rawBody?.token === 'string' ? rawBody.token.trim() : '';
+    const newPassword = typeof rawBody?.newPassword === 'string' ? rawBody.newPassword : '';
+
+    if (!token) {
+      return NextResponse.json({ error: 'Reset token is required.' }, { status: 400 });
+    }
+    if (newPassword.length < 8 || newPassword.length > 256) {
+      return NextResponse.json({ error: 'New password must be between 8 and 256 characters.' }, { status: 400 });
+    }
+
+    const verified = await verifyPasswordResetToken(token);
+    if (!verified) {
+      return NextResponse.json({ error: 'Invalid or expired reset link. Please request a new one.' }, { status: 400 });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: verified.userId },
+      select: { id: true, passwordHash: true },
+    });
+
+    if (!user) {
+      return NextResponse.json({ error: 'Invalid or expired reset link.' }, { status: 400 });
+    }
+
+    const currentFp = getPasswordFingerprint(user.passwordHash);
+    const fpBufA = Buffer.from(currentFp);
+    const fpBufB = Buffer.from(verified.pwFp);
+    if (fpBufA.length !== fpBufB.length || !crypto.timingSafeEqual(fpBufA, fpBufB)) {
+      return NextResponse.json({ error: 'This reset link has already been used or invalidated.' }, { status: 400 });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash },
+    });
+
+    return NextResponse.json({ success: true, message: 'Password updated successfully.' });
+  } catch (error) {
+    console.error('Reset Password Error:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

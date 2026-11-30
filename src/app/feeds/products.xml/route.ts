@@ -48,6 +48,7 @@ function resolveFeedImageUrl(rawImg: string | null | undefined): string {
 
 export async function GET() {
   const seenIds = new Set<string>();
+  const excludedDbIds = new Set<string>();
   const feedItems: Array<{
     id: string;
     title: string;
@@ -63,10 +64,7 @@ export async function GET() {
   try {
     const dbProducts = await prisma.product.findMany({
       where: {
-        status: ProductStatus.PUBLISHED,
-        isActive: true,
-        price: { gt: 0 },
-        OR: [{ sellerId: null }, { seller: { accountStatus: "ACTIVE" } }],
+        OR: [{ sellerId: null }, { sellerId: { not: null } }],
       },
       select: {
         id: true,
@@ -76,20 +74,34 @@ export async function GET() {
         price: true,
         customerPrice: true,
         source: true,
+        status: true,
+        isActive: true,
         stock: true,
         imageUrl: true,
-        seller: { select: { brandName: true } },
+        sellerId: true,
+        seller: { select: { brandName: true, accountStatus: true } },
       },
       orderBy: [{ stock: "desc" }, { updatedAt: "desc" }],
     });
 
     for (const p of dbProducts) {
-      if (isDeprecatedProductId(p.id)) continue;
+      if (isDeprecatedProductId(p.id)) {
+        excludedDbIds.add(String(p.id));
+        continue;
+      }
       const canonicalId = getCanonicalProductId(p.id);
-      if (seenIds.has(canonicalId)) continue;
+      const isLivePublic =
+        p.status === ProductStatus.PUBLISHED &&
+        p.isActive !== false &&
+        (p.sellerId === null || p.seller?.accountStatus === "ACTIVE");
 
       const priceInr = normalizeProductBasePriceToINR(p);
-      if (priceInr <= 0) continue;
+      if (!isLivePublic || priceInr <= 0) {
+        excludedDbIds.add(String(p.id));
+        excludedDbIds.add(canonicalId);
+        continue;
+      }
+      if (seenIds.has(canonicalId)) continue;
 
       seenIds.add(canonicalId);
       const rawBrand = p.seller?.brandName;
@@ -133,7 +145,7 @@ export async function GET() {
     const pid = String(item.id);
     if (isDeprecatedProductId(pid)) continue;
     const canonicalId = getCanonicalProductId(pid);
-    if (seenIds.has(canonicalId)) continue;
+    if (seenIds.has(canonicalId) || excludedDbIds.has(pid) || excludedDbIds.has(canonicalId)) continue;
 
     const rawPrice = typeof item.price === "number" ? item.price : parseFloat(item.price || "0");
     if (isNaN(rawPrice) || rawPrice <= 0 || item.isQuoteOnly === true) continue;

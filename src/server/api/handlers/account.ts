@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { requireCustomer } from '@/lib/auth';
+import { validateBody, AddressSchema } from '@/lib/validation';
 import { RouteContext } from '../types';
 
 export async function handleGetAccountOrders(_req: NextRequest) {
@@ -65,18 +66,26 @@ export async function handleGetAddresses(_req: NextRequest) {
 export async function handlePostAddress(req: NextRequest) {
   try {
     const session = await requireCustomer();
-    const body = await req.json();
-    const { name, phone, line1, line2, city, state, pincode, country = 'India', setDefault } = body;
+    const rawBody = await req.json().catch(() => null);
+    const validation = validateBody(AddressSchema, rawBody);
+    if (!validation.success) {
+      return NextResponse.json({ error: validation.error }, { status: 400 });
+    }
+    const { name, phone, line1, line2, city, state, pincode } = validation.data;
+    const country = typeof rawBody?.country === 'string' && rawBody.country.trim()
+      ? rawBody.country.trim().slice(0, 80)
+      : 'India';
+    const setDefault = rawBody?.setDefault === true || rawBody?.isDefault === true;
 
-    if (!name || !phone || !line1 || !city || !state || !pincode) {
+    if (!name.trim() || !line1.trim()) {
       return NextResponse.json(
-        { error: 'Name, phone, line1, city, state and pincode are required' },
+        { error: 'Name and address line 1 are required' },
         { status: 400 }
       );
     }
 
     const existingCount = await prisma.address.count({ where: { userId: session.userId } });
-    const isDefault = setDefault === true || existingCount === 0;
+    const isDefault = setDefault || existingCount === 0;
 
     if (isDefault) {
       await prisma.address.updateMany({
@@ -88,13 +97,13 @@ export async function handlePostAddress(req: NextRequest) {
     const address = await prisma.address.create({
       data: {
         userId: session.userId,
-        name,
-        phone,
-        line1,
-        line2,
-        city,
-        state,
-        pincode,
+        name: name.trim().slice(0, 120),
+        phone: phone.trim().slice(0, 15),
+        line1: line1.trim().slice(0, 250),
+        line2: line2 ? line2.trim().slice(0, 250) : null,
+        city: city.trim().slice(0, 100),
+        state: state.trim().slice(0, 100),
+        pincode: pincode.trim(),
         country,
         isDefault,
       },
@@ -114,33 +123,51 @@ export async function handlePatchAddress(req: NextRequest, { params }: RouteCont
   try {
     const session = await requireCustomer();
     const { id } = await params;
-    const body = await req.json();
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== 'object') {
+      return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+    }
 
     const existing = await prisma.address.findUnique({ where: { id } });
     if (!existing || existing.userId !== session.userId) {
       return NextResponse.json({ error: 'Address not found' }, { status: 404 });
     }
 
-    if (body.isDefault === true) {
+    const merged = {
+      name: rawBody.name ?? existing.name,
+      phone: rawBody.phone ?? existing.phone,
+      line1: rawBody.line1 ?? existing.line1,
+      line2: rawBody.line2 !== undefined ? rawBody.line2 : existing.line2,
+      city: rawBody.city ?? existing.city,
+      state: rawBody.state ?? existing.state,
+      pincode: rawBody.pincode ?? existing.pincode,
+    };
+    const validation = validateBody(AddressSchema, merged);
+    if (!validation.success) {
+      return NextResponse.json({ error: validation.error }, { status: 400 });
+    }
+
+    if (rawBody.isDefault === true) {
       await prisma.address.updateMany({
         where: { userId: session.userId },
         data: { isDefault: false },
       });
     }
 
-    const { name, phone, line1, line2, city, state, pincode, country, isDefault } = body;
     const address = await prisma.address.update({
       where: { id },
       data: {
-        ...(name !== undefined && { name }),
-        ...(phone !== undefined && { phone }),
-        ...(line1 !== undefined && { line1 }),
-        ...(line2 !== undefined && { line2 }),
-        ...(city !== undefined && { city }),
-        ...(state !== undefined && { state }),
-        ...(pincode !== undefined && { pincode }),
-        ...(country !== undefined && { country }),
-        ...(isDefault !== undefined && { isDefault }),
+        ...(rawBody.name !== undefined && { name: validation.data.name.trim().slice(0, 120) }),
+        ...(rawBody.phone !== undefined && { phone: validation.data.phone.trim().slice(0, 15) }),
+        ...(rawBody.line1 !== undefined && { line1: validation.data.line1.trim().slice(0, 250) }),
+        ...(rawBody.line2 !== undefined && {
+          line2: validation.data.line2 ? validation.data.line2.trim().slice(0, 250) : null,
+        }),
+        ...(rawBody.city !== undefined && { city: validation.data.city.trim().slice(0, 100) }),
+        ...(rawBody.state !== undefined && { state: validation.data.state.trim().slice(0, 100) }),
+        ...(rawBody.pincode !== undefined && { pincode: validation.data.pincode.trim() }),
+        ...(typeof rawBody.country === 'string' && { country: rawBody.country.trim().slice(0, 80) || 'India' }),
+        ...(typeof rawBody.isDefault === 'boolean' && { isDefault: rawBody.isDefault }),
       },
     });
     return NextResponse.json({ address });

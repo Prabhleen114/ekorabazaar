@@ -7,6 +7,7 @@ import OrderSuccessClient from './OrderSuccessClient';
 function OrderSuccessContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get('orderId');
+  const token = searchParams.get('token');
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | undefined>(undefined);
@@ -18,7 +19,12 @@ function OrderSuccessContent() {
       return;
     }
 
-    fetch(`/api/checkout/order-summary?orderId=${encodeURIComponent(orderId)}`)
+    const params = new URLSearchParams({ orderId });
+    if (token) {
+      params.set('token', token);
+    }
+
+    fetch(`/api/checkout/order-summary?${params.toString()}`)
       .then(async (res) => {
         if (!res.ok) {
           const data = await res.json().catch(() => ({}));
@@ -39,7 +45,7 @@ function OrderSuccessContent() {
       .finally(() => {
         setLoading(false);
       });
-  }, [orderId]);
+  }, [orderId, token]);
 
   if (loading) {
     return (

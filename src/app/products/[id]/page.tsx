@@ -22,7 +22,8 @@ import { getPublicProductReviews } from "@/lib/reviews-server";
 import catalogProducts from "@/lib/data/products.json";
 import { getPostsByCategory } from "@/lib/blog";
 import { isDeprecatedProductId, getCanonicalProductId } from "@/lib/product-redirects";
-import { normalizeProductBasePriceToINR, normalizeTierPriceToINR, normalizeProductMrpToINR, resolveDbProductTiersToINR } from "@/lib/pricing";
+import { normalizeProductBasePriceToINR, normalizeProductMrpToINR } from "@/lib/pricing";
+import { resolveProductVariantsAndUnit, type ProductVariantNormalized } from "@/lib/variants";
 
 // On-demand revalidation via revalidatePath on product updates, approvals, price changes & stock decrements
 
@@ -39,7 +40,8 @@ export interface ProductDetailView {
   mrp?: number | null;
   moq: number;
   tiers: any[];
-  variants?: any[];
+  variants?: ProductVariantNormalized[];
+  packagingUnit?: string | null;
   colors?: any[];
   description: string;
   supplierName: string;
@@ -91,21 +93,58 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
       const category = product.category || catalogItem?.category || "General Silicone Moulds";
       const department = getDepartmentForCategory(category) || catalogItem?.department || "Precision Studio Moulds";
 
-      // DB is the single source of truth for pricing & tiers:
-      // - If DB wholesaleTiers exist, use them
-      // - If DB wholesaleTiers are null/empty, use DB base price without falling back to stale JSON tiers
-      // - Never override DB price with unsupported static JSON variants
+      // Authoritative resolution across all 5 sources:
+      // - DB Product.price & DB wholesaleTiers always govern the default base offer
+      // - Real multi-size / pack variants from catalogItem or DB object are preserved cleanly
+      // - Linked variant product IDs (e.g. SELLER / SCRAPER consolidated groups) read live DB price/stock
       const isQuoteOnly =
         product.price <= 0 ||
         (product.customerPrice !== null && product.customerPrice <= 0) ||
         product.stock <= 0 ||
         effectivePrice <= 0;
 
-      const tiers = isQuoteOnly ? [] : resolveDbProductTiersToINR(product, effectivePrice);
-
-      const variants = Array.isArray((product.wholesaleTiers as any)?.variants)
-        ? (product.wholesaleTiers as any).variants
+      const variantDbMap = new Map<string, Record<string, unknown>>();
+      const rawJsonVariantIds = Array.isArray(catalogItem?.variants)
+        ? Array.from(
+            new Set(
+              (catalogItem.variants as Array<Record<string, unknown>>)
+                .map((v) => (v?.id ? String(v.id) : null))
+                .filter((vid): vid is string => Boolean(vid && vid !== product.id))
+            )
+          )
         : [];
+      if (rawJsonVariantIds.length > 0) {
+        const linkedVariantRows = await prisma.product.findMany({
+          where: { id: { in: rawJsonVariantIds } },
+          select: {
+            id: true,
+            price: true,
+            customerPrice: true,
+            source: true,
+            stock: true,
+            moq: true,
+            status: true,
+            isActive: true,
+            wholesaleTiers: true,
+          },
+        }).catch(() => []);
+        for (const vr of linkedVariantRows) {
+          variantDbMap.set(String(vr.id), vr as unknown as Record<string, unknown>);
+        }
+      }
+
+      const {
+        tiers: resolvedTiers,
+        variants: resolvedVariants,
+        packagingUnit,
+      } = resolveProductVariantsAndUnit({
+        product: product as unknown as Record<string, unknown>,
+        catalogItem: catalogItem as unknown as Record<string, unknown> | null,
+        variantDbMap,
+      });
+
+      const tiers = isQuoteOnly ? [] : resolvedTiers;
+      const variants = resolvedVariants;
 
       const colors = Array.isArray(catalogItem?.colors) && catalogItem.colors.length > 0
         ? catalogItem.colors
@@ -131,6 +170,7 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
         moq: product.moq || 1,
         tiers,
         variants,
+        packagingUnit,
         colors,
         description: product.description || catalogItem?.description || "",
         supplierName: product.seller?.brandName || "Verified Ekora Supplier",
@@ -156,22 +196,21 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
     const isQuoteOnly = item.isQuoteOnly === true || isNaN(priceVal) || priceVal <= 0 || item.inStock === false;
     const category = item.category || "General Silicone Moulds";
     const department = item.department || getDepartmentForCategory(category) || "Precision Studio Moulds";
-    const rawCatalogTiers = Array.isArray(item.tiers) ? item.tiers : [];
-    const validCatalogTiers = rawCatalogTiers.filter((t: any) => t && Number(t.price) > 0);
-    const tiers = isQuoteOnly
-      ? []
-      : (validCatalogTiers.length > 0
-          ? validCatalogTiers.map((t: any) => ({
-              ...t,
-              price: normalizeTierPriceToINR(Number(t.price), priceVal),
-              minQty: Number(t.minQty) || item.moq || 1
-            }))
-          : (priceVal > 0 ? [{ price: priceVal, minQty: item.moq || 1, maxQty: null, discountPct: 0 }] : []));
+    const {
+      tiers: resolvedCatalogTiers,
+      variants: resolvedCatalogVariants,
+      packagingUnit: catalogPackagingUnit,
+    } = resolveProductVariantsAndUnit({
+      product: null,
+      catalogItem: item as unknown as Record<string, unknown>,
+    });
+    const tiers = isQuoteOnly ? [] : resolvedCatalogTiers;
 
     const fakePrismaProduct: any = {
       id: String(item.id),
       title: item.name || "Untitled Product",
       category,
+      source: "CATALOG",
       price: Math.round(priceVal * 100),
       customerPrice: Math.round(priceVal * 100),
       imageUrl: item.image || "/og-image.jpg",
@@ -199,7 +238,8 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
       price: priceVal,
       moq: item.moq || 1,
       tiers,
-      variants: Array.isArray((item as any).variants) ? (item as any).variants : [],
+      variants: resolvedCatalogVariants,
+      packagingUnit: catalogPackagingUnit,
       colors: Array.isArray((item as any).colors) ? (item as any).colors : [],
       description: item.description || "",
       supplierName: "Ekora Official Supplier",
@@ -251,6 +291,7 @@ export default async function ProductDetailsPage({ params }: Props) {
     price: productData.price,
     tiers: productData.tiers,
     variants: productData.variants,
+    packagingUnit: productData.packagingUnit,
     colors: productData.colors,
     description: productData.description,
     fragranceNotes: productData.fragranceNotes,
@@ -407,6 +448,7 @@ export default async function ProductDetailsPage({ params }: Props) {
             mrp={productData.mrp}
             tiers={displayProduct.tiers}
             variants={displayProduct.variants}
+            packagingUnit={displayProduct.packagingUnit}
             colors={displayProduct.colors}
             moq={productData.moq}
             category={displayProduct.category}

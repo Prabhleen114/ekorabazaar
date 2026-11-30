@@ -85,6 +85,7 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           items: currentItems.map((i) => ({
             productId: String(i.productId || i.id),
+            variantLabel: (i as any).variantLabel || undefined,
             quantity: i.quantity || 1,
           })),
           couponCode: couponCode || undefined,
@@ -320,7 +321,11 @@ export default function CheckoutPage() {
       apiCreateRoute: '/api/checkout/create-order',
       apiVerifyRoute: '/api/checkout/confirm-payment',
       createPayload: { 
-        items: items.map(i => ({ productId: String(i.productId), quantity: i.quantity })),
+        items: items.map(i => ({
+          productId: String(i.productId),
+          quantity: i.quantity,
+          ...(i.variantLabel ? { variantLabel: i.variantLabel } : {}),
+        })),
         ...(selectedAddressId.startsWith('guest_')
           ? { guestAddress: formattedGuestAddress }
           : { addressId: selectedAddressId }),
@@ -365,7 +370,10 @@ export default function CheckoutPage() {
 
         // 150ms buffer ensures the analytics beacon is fully transmitted before page unmounts
         setTimeout(() => {
-          router.push(`/checkout/success?orderId=${data.orderId}`);
+          const tokenParam = data.orderAccessToken
+            ? `&token=${encodeURIComponent(data.orderAccessToken)}`
+            : '';
+          router.push(`/checkout/success?orderId=${encodeURIComponent(data.orderId)}${tokenParam}`);
         }, 150);
       }
     })
@@ -563,7 +571,7 @@ export default function CheckoutPage() {
                   <div className="flex-1 pr-2 min-w-0">
                     <p className="font-medium line-clamp-2 break-words">{item.product.title}</p>
                     <p className="text-gray-500 text-xs mt-0.5">
-                      Qty: {item.quantity} &bull; ₹{item.effectivePrice.toLocaleString('en-IN')} per unit
+                      Qty: {item.quantity} &bull; ₹{item.effectivePrice.toLocaleString('en-IN')} / {item.packagingUnit || item.variantLabel || 'unit'}
                     </p>
                   </div>
                   <div className="font-semibold shrink-0">₹{(item.effectivePrice * item.quantity).toLocaleString('en-IN')}</div>

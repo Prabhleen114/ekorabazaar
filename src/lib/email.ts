@@ -68,6 +68,16 @@ export async function ensureAdminNotification(orderId: string) {
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const ADMIN_ORDER_EMAIL = process.env.ADMIN_ORDER_EMAIL || 'salesekora@gmail.com';
+const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'Ekora Bazaar Orders <orders@ekorabazaar.in>';
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 export async function sendAdminOrderNotification(order: any, payment: any) {
   if (!resend) {
@@ -77,33 +87,46 @@ export async function sendAdminOrderNotification(order: any, payment: any) {
 
   const subject = `New Paid Order — #${order.id}`;
 
-  const itemsHtml = order.items.map((item: any) => `
+  const itemsHtml = (order.items || []).map((item: any) => {
+    const title = item.productNameSnapshot || item.productName || item.productId || 'Product';
+    const unitPricePaise = Number(item.priceSnapshot ?? item.price ?? 0);
+    const lineSubtotalPaise = Number(item.subtotal ?? unitPricePaise * (item.quantity || 1));
+    return `
     <tr>
-      <td style="padding: 8px; border-bottom: 1px solid #eee;">${item.productName || item.productId}</td>
-      <td style="padding: 8px; border-bottom: 1px solid #eee;">${item.quantity}</td>
-      <td style="padding: 8px; border-bottom: 1px solid #eee;">₹${(item.price / 100).toFixed(2)}</td>
-      <td style="padding: 8px; border-bottom: 1px solid #eee;">₹${((item.price * item.quantity) / 100).toFixed(2)}</td>
+      <td style="padding: 8px; border-bottom: 1px solid #eee;">${escapeHtml(title)}</td>
+      <td style="padding: 8px; border-bottom: 1px solid #eee;">${Number(item.quantity || 1)}</td>
+      <td style="padding: 8px; border-bottom: 1px solid #eee;">₹${(unitPricePaise / 100).toFixed(2)}</td>
+      <td style="padding: 8px; border-bottom: 1px solid #eee;">₹${(lineSubtotalPaise / 100).toFixed(2)}</td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 
-  const customerName = order.addressSnapshot?.name || order.customer?.name || 'Guest';
-  const customerEmail = order.customer?.email || 'N/A';
-  const customerPhone = order.addressSnapshot?.phone || 'N/A';
+  const customerNameRaw = order.addressSnapshot?.name || order.customer?.name || 'Guest';
+  const customerPhoneRaw = order.addressSnapshot?.phone || 'N/A';
+  const customerName = escapeHtml(customerNameRaw);
+  const customerEmail = escapeHtml(order.customer?.email || 'N/A');
+  const customerPhone = escapeHtml(customerPhoneRaw);
 
   const address = order.addressSnapshot ? `
     <p>
-      ${order.addressSnapshot.name}<br/>
-      ${order.addressSnapshot.line1} ${order.addressSnapshot.line2 ? '<br/>' + order.addressSnapshot.line2 : ''}<br/>
-      ${order.addressSnapshot.city}, ${order.addressSnapshot.state} ${order.addressSnapshot.pincode}<br/>
-      ${order.addressSnapshot.country}<br/>
-      Phone: ${order.addressSnapshot.phone}
+      ${escapeHtml(order.addressSnapshot.name || customerNameRaw)}<br/>
+      ${escapeHtml(order.addressSnapshot.line1 || order.addressSnapshot.addressLine1 || '')} ${order.addressSnapshot.line2 ? '<br/>' + escapeHtml(order.addressSnapshot.line2) : ''}<br/>
+      ${escapeHtml(order.addressSnapshot.city || '')}, ${escapeHtml(order.addressSnapshot.state || '')} ${escapeHtml(order.addressSnapshot.pincode || '')}<br/>
+      ${escapeHtml(order.addressSnapshot.country || 'India')}<br/>
+      Phone: ${escapeHtml(order.addressSnapshot.phone || customerPhoneRaw)}
     </p>
   ` : '<p>No delivery address provided.</p>';
+
+  const safeOrderId = escapeHtml(order.id);
+  const safeCouponCode = order.couponCode ? escapeHtml(order.couponCode) : '';
+  const safeRzpOrderId = escapeHtml(payment?.razorpayOrderId || 'N/A');
+  const safeRzpPaymentId = escapeHtml(payment?.razorpayPaymentId || 'N/A');
+  const safeCurrency = escapeHtml(payment?.currency || 'INR');
 
   const htmlContent = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
       <h2 style="color: #4a5568;">New Paid Order</h2>
-      <p><strong>Order ID:</strong> ${order.id}</p>
+      <p><strong>Order ID:</strong> ${safeOrderId}</p>
       <p><strong>Date:</strong> ${new Date(order.createdAt).toLocaleString()}</p>
       <p><strong>Status:</strong> <span style="color: green; font-weight: bold;">PAID</span></p>
 
@@ -132,7 +155,7 @@ export async function sendAdminOrderNotification(order: any, payment: any) {
         <tfoot>
           ${order.discount > 0 ? `
           <tr>
-            <td colspan="3" style="text-align: right; padding: 8px; color: green; font-weight: bold;">Coupon Discount ${order.couponCode ? `(${order.couponCode})` : ''}:</td>
+            <td colspan="3" style="text-align: right; padding: 8px; color: green; font-weight: bold;">Coupon Discount ${safeCouponCode ? `(${safeCouponCode})` : ''}:</td>
             <td style="padding: 8px; color: green; font-weight: bold;">-₹${(order.discount / 100).toFixed(2)}</td>
           </tr>
           ` : ''}
@@ -146,9 +169,9 @@ export async function sendAdminOrderNotification(order: any, payment: any) {
       <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;" />
 
       <h3>Payment Details</h3>
-      <p><strong>Razorpay Order ID:</strong> ${payment.razorpayOrderId || 'N/A'}</p>
-      <p><strong>Razorpay Payment ID:</strong> ${payment.razorpayPaymentId || 'N/A'}</p>
-      <p><strong>Currency:</strong> ${payment.currency || 'INR'}</p>
+      <p><strong>Razorpay Order ID:</strong> ${safeRzpOrderId}</p>
+      <p><strong>Razorpay Payment ID:</strong> ${safeRzpPaymentId}</p>
+      <p><strong>Currency:</strong> ${safeCurrency}</p>
       
       <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;" />
 
@@ -158,12 +181,16 @@ export async function sendAdminOrderNotification(order: any, payment: any) {
   `;
 
   try {
-    const data = await resend.emails.send({
-      from: 'Ekora Bazaar Orders <ekorabazaar@gmail.com>', // User needs to verify this domain in Resend
+    const { data, error } = await resend.emails.send({
+      from: RESEND_FROM_EMAIL,
       to: [ADMIN_ORDER_EMAIL],
       subject: subject,
       html: htmlContent,
     });
+    if (error || !data?.id) {
+      console.error('Resend rejected admin order notification:', error);
+      return false;
+    }
     return data;
   } catch (error) {
     console.error("Failed to send admin order notification:", error);

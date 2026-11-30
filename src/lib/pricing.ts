@@ -35,7 +35,12 @@ export function normalizeProductBasePriceToINR(product: any): number {
   }
 
   // 2. Cross-reference with wholesale tiers if present (deterministic ground truth)
-  const rawTiers = product.wholesaleTiers || product.tiers;
+  const rawTiersContainer = product.wholesaleTiers || product.tiers;
+  const rawTiers = Array.isArray(rawTiersContainer)
+    ? rawTiersContainer
+    : (rawTiersContainer && typeof rawTiersContainer === "object" && Array.isArray(rawTiersContainer.tiers))
+    ? rawTiersContainer.tiers
+    : null;
   if (Array.isArray(rawTiers) && rawTiers.length > 0) {
     const firstTierPrice = Number(rawTiers[0]?.price ?? rawTiers[0]?.priceINR);
     if (!isNaN(firstTierPrice) && firstTierPrice > 0) {
@@ -201,7 +206,12 @@ export function resolveDbProductTiersToINR(
   }
 
   const moq = Math.max(1, Number(product.moq) || 1);
-  const rawDbTiers = product.wholesaleTiers;
+  const rawDbContainer = product.wholesaleTiers;
+  const rawDbTiers = Array.isArray(rawDbContainer)
+    ? rawDbContainer
+    : (rawDbContainer && typeof rawDbContainer === "object" && Array.isArray(rawDbContainer.tiers))
+    ? rawDbContainer.tiers
+    : null;
 
   if (Array.isArray(rawDbTiers) && rawDbTiers.length > 0) {
     const validTiers = rawDbTiers
@@ -271,7 +281,12 @@ export function calculateItemPrice(
 
   let effectivePriceINR = basePriceINR;
 
-  const rawTiers = product.wholesaleTiers || product.tiers;
+  const rawTiersContainer = product.wholesaleTiers || product.tiers;
+  const rawTiers = Array.isArray(rawTiersContainer)
+    ? rawTiersContainer
+    : (rawTiersContainer && typeof rawTiersContainer === "object" && Array.isArray(rawTiersContainer.tiers))
+    ? rawTiersContainer.tiers
+    : null;
   if (Array.isArray(rawTiers) && rawTiers.length > 0) {
     // 1. Filter out invalid/zero tiers and normalize all tier prices to INR (Rupees)
     const validTiers = rawTiers

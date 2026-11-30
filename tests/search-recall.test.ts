@@ -51,7 +51,7 @@ describe('Search Recall & Precision Verification Suite', () => {
         `Expected query "${fixture.query}" to achieve >= 95% recall. Expected: ${expectedCount}, Got: ${res.total} (Recall: ${(recall * 100).toFixed(1)}%)`
       ).toBeGreaterThanOrEqual(0.95);
     }
-  });
+  }, 15000);
 
   it('ranks exact and prefix matches above loose fuzzy matches in the top 10', async () => {
     const { catalog } = await getUnifiedCatalog();

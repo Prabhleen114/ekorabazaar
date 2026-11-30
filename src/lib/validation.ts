@@ -4,6 +4,7 @@ import { z } from 'zod'
 export const AddToCartSchema = z.object({
   productId: z.union([z.string(), z.number()]).transform(val => String(val)),
   quantity: z.number().int().min(1, 'Quantity must be at least 1').max(500, 'Maximum 500 units per item'),
+  variantLabel: z.string().trim().max(120).optional().nullable(),
 })
 
 export const UpdateCartItemSchema = z.object({
@@ -39,12 +40,14 @@ export const CreateOrderSchema = z.object({
   items: z.array(z.object({
     productId: z.union([z.string(), z.number()]).transform(val => String(val)),
     quantity: z.number().int().min(1).max(500),
+    variantLabel: z.string().trim().max(120).optional().nullable(),
   })).min(1, 'At least one item required').max(50, 'Maximum 50 items per order'),
   addressId: z.string().optional().nullable(),
   guestAddress: AddressSchema.optional().nullable(),
   gstin: z.string().optional().nullable(),
   businessName: z.string().optional().nullable(),
   couponCode: z.string().trim().max(50).optional().nullable(),
+  pointsRequested: z.number().int().min(0).max(100000).optional().default(0),
 })
 
 // --- Coupons ---

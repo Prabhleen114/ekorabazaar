@@ -151,9 +151,15 @@ export default function AdminCouponsPage() {
     }
   };
 
+  const toLocalDateTimeInputValue = (value: Date | string): string => {
+    const d = typeof value === 'string' ? new Date(value) : value;
+    if (isNaN(d.getTime())) return '';
+    const offsetMs = d.getTimezoneOffset() * 60_000;
+    return new Date(d.getTime() - offsetMs).toISOString().slice(0, 16);
+  };
+
   const openCreateModal = () => {
-    const now = new Date();
-    const todayStr = now.toISOString().slice(0, 16);
+    const todayStr = toLocalDateTimeInputValue(new Date());
     setFormData({
       code: '',
       description: '',
@@ -183,8 +189,8 @@ export default function AdminCouponsPage() {
           : String(c.discountValue / 100),
       minOrderAmount: String(c.minOrderAmountRupees),
       maxDiscountAmount: c.maxDiscountAmountRupees ? String(c.maxDiscountAmountRupees) : '',
-      startDate: c.startDate ? c.startDate.slice(0, 16) : '',
-      expiryDate: c.expiryDate ? c.expiryDate.slice(0, 16) : '',
+      startDate: c.startDate ? toLocalDateTimeInputValue(c.startDate) : '',
+      expiryDate: c.expiryDate ? toLocalDateTimeInputValue(c.expiryDate) : '',
       maxUsageLimit: c.maxUsageLimit ? String(c.maxUsageLimit) : '',
       perCustomerLimit: String(c.perCustomerLimit || 1),
       status: c.dbStatus === 'ARCHIVED' ? 'PAUSED' : c.dbStatus

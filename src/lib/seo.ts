@@ -127,7 +127,11 @@ export function generateProductSchema(
     }
     const finalSeller = computedSeller;
   const basePrice = normalizeProductBasePriceToINR(product);
-  const isAvailable = (product.stock > 0 || product.inStock !== false) && basePrice > 0;
+  const hasExplicitStock = typeof product.stock === 'number';
+  const isAvailable =
+    (hasExplicitStock ? product.stock > 0 : product.inStock !== false) &&
+    product.isActive !== false &&
+    basePrice > 0;
 
   const returnPolicy = {
     "@type": "MerchantReturnPolicy",

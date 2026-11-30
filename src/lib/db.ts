@@ -50,12 +50,19 @@ function getPrismaClient(): PrismaClient {
     const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build' || process.env.npm_lifecycle_event === 'build'
     const maxPoolSize = isBuildPhase ? 1 : 2
 
+    const sslCa = process.env.DATABASE_SSL_CA?.replace(/\\n/g, '\n')
+    const sslConfig = isLocalhost
+      ? false
+      : sslCa
+      ? { ca: sslCa, rejectUnauthorized: true }
+      : { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED === 'true' }
+
     const pool = new pg.Pool({
       connectionString: finalConnectionString,
       max: maxPoolSize,
       connectionTimeoutMillis: 20000,
       idleTimeoutMillis: 30000,
-      ssl: isLocalhost ? false : { rejectUnauthorized: false }
+      ssl: sslConfig
     })
     const adapter = new PrismaPg(pool)
     globalForPrisma.prisma = new PrismaClient({ adapter })
@@ -72,7 +79,7 @@ const prisma = new Proxy({} as PrismaClient, {
       return undefined; // Bypass promise resolution checks
     }
     const client = getPrismaClient();
-    const value = (client as any)[prop];
+    const value = Reflect.get(client, prop, client);
     if (typeof value === 'function') {
       return value.bind(client);
     }

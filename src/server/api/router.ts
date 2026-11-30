@@ -26,7 +26,7 @@ export function registerRoutes(routes: RouteDefinition[]) {
 function matchRoute(
   routeSegments: string[],
   reqSegments: string[]
-): { match: boolean; params: Record<string, string> } {
+): { match: boolean; params: Record<string, string>; malformed?: boolean } {
   if (routeSegments.length !== reqSegments.length) {
     return { match: false, params: {} };
   }
@@ -37,7 +37,11 @@ function matchRoute(
     const uSeg = reqSegments[i];
 
     if (rSeg.startsWith(':')) {
-      params[rSeg.slice(1)] = decodeURIComponent(uSeg);
+      try {
+        params[rSeg.slice(1)] = decodeURIComponent(uSeg);
+      } catch {
+        return { match: false, params: {}, malformed: true };
+      }
     } else if (rSeg !== uSeg) {
       return { match: false, params: {} };
     }
@@ -55,7 +59,13 @@ export async function handleApiRequest(
   let pathMatchedOtherMethod = false;
 
   for (const route of compiledRoutes) {
-    const { match, params } = matchRoute(route.segments, reqSegments);
+    const { match, params, malformed } = matchRoute(route.segments, reqSegments);
+    if (malformed) {
+      return NextResponse.json(
+        { error: 'Malformed URL path encoding' },
+        { status: 400 }
+      );
+    }
     if (match) {
       if (route.method === method) {
         const context: RouteContext = {

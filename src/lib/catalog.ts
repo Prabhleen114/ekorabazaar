@@ -7,8 +7,11 @@ import { NormalizedProduct } from "@/lib/product-filters";
 import {
   normalizeProductBasePriceToINR,
   normalizeProductMrpToINR,
-  resolveDbProductTiersToINR,
 } from "@/lib/pricing";
+import {
+  extractPackagingUnitFromProduct,
+  resolveProductVariantsAndUnit,
+} from "@/lib/variants";
 
 export interface CatalogFacets {
   departments: Record<string, number>;
@@ -114,6 +117,7 @@ export function getSingletonCatalog(): { catalog: NormalizedProduct[]; facets: C
       maxDiscount: isQuoteOnly ? 0 : (p.maxDiscount ?? 0),
       description: desc,
       tags: tagsArr,
+      packagingUnit: extractPackagingUnitFromProduct(null, p, Array.isArray(p.variants) ? p.variants : []),
       tiers: isQuoteOnly ? [] : (Array.isArray(p.tiers) ? p.tiers : []),
       variants: Array.isArray(p.variants) ? p.variants : [],
       isQuoteOnly,
@@ -260,9 +264,18 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
     const dbImages = Array.isArray(dbRow.images) ? dbRow.images.filter(Boolean) : [];
     const image = dbRow.imageUrl || dbImages[0] || baseProd.image;
 
-    // DB-backed product: DB price & DB wholesaleTiers are strictly authoritative.
-    // Never fall back to stale static JSON tiers or JSON variant prices.
-    const tiers = isQuoteOnly ? [] : resolveDbProductTiersToINR(dbRow, effectivePriceINR);
+    // DB-backed product: DB price & DB wholesaleTiers govern base offer,
+    // while valid multi-size/pack variants and packaging units remain preserved.
+    const {
+      tiers: resolvedTiers,
+      variants: resolvedVariants,
+      packagingUnit,
+    } = resolveProductVariantsAndUnit({
+      product: dbRow as Record<string, unknown>,
+      catalogItem: baseProd as unknown as Record<string, unknown>,
+      variantDbMap: dbMap as unknown as Map<string, Record<string, unknown>>,
+    });
+    const tiers = isQuoteOnly ? [] : resolvedTiers;
 
     const tagsArr = Array.isArray(baseProd.tags) ? baseProd.tags : [];
     const searchText = `${title} ${cat} ${dept} ${tagsArr.join(" ")} ${desc} ${idStr}`.toLowerCase();
@@ -278,8 +291,9 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
       inStock: dbRow.stock > 0 && !isQuoteOnly,
       bulkDiscountAvailable: isQuoteOnly ? false : tiers.length > 1,
       description: desc,
+      packagingUnit,
       tiers,
-      variants: [],
+      variants: resolvedVariants,
       isQuoteOnly,
       _isNormalized: true,
       _searchText: searchText,
@@ -318,7 +332,15 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
     const searchText = `${p.title || ""} ${cat} ${dept} ${desc} ${idStr}`.toLowerCase();
     const dbImages = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
     const image = p.imageUrl || dbImages[0] || "/og-image.jpg";
-    const tiers = isQuoteOnly ? [] : resolveDbProductTiersToINR(p, effectivePriceINR);
+    const {
+      tiers: resolvedExtraTiers,
+      variants: resolvedExtraVariants,
+      packagingUnit: extraPackagingUnit,
+    } = resolveProductVariantsAndUnit({
+      product: p as Record<string, unknown>,
+      catalogItem: null,
+    });
+    const tiers = isQuoteOnly ? [] : resolvedExtraTiers;
 
     extraDbProducts.push({
       id: idStr,
@@ -334,15 +356,35 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
       maxDiscount: 0,
       description: desc,
       tags: [],
+      packagingUnit: extraPackagingUnit,
       tiers,
+      variants: resolvedExtraVariants,
       isQuoteOnly,
       _isNormalized: true,
       _searchText: searchText,
     } as any);
   }
 
+  const mergedCatalog = [...extraDbProducts, ...mergedBaseCatalog];
+  const deptCounts: Record<string, number> = {};
+  const catCounts: Record<string, number> = {};
+  const discCounts: Record<string, number> = {};
+  for (const item of mergedCatalog) {
+    if (item.department) deptCounts[item.department] = (deptCounts[item.department] || 0) + 1;
+    if (item.category) catCounts[item.category] = (catCounts[item.category] || 0) + 1;
+    if (Array.isArray(item.disciplines)) {
+      for (const d of item.disciplines) {
+        discCounts[d] = (discCounts[d] || 0) + 1;
+      }
+    }
+  }
+
   return {
-    catalog: [...extraDbProducts, ...mergedBaseCatalog],
-    facets: baseFacets,
+    catalog: mergedCatalog,
+    facets: {
+      departments: deptCounts,
+      categories: catCounts,
+      disciplines: discCounts,
+    },
   };
 }

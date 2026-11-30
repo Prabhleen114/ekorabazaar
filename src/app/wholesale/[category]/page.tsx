@@ -11,6 +11,7 @@ import {
   WholesaleCategoryDefinition,
 } from "@/lib/fragrance-collections";
 import { normalizeProductBasePriceToINR } from "@/lib/pricing";
+import { extractPackagingUnitFromProduct, resolveProductVariantsAndUnit } from "@/lib/variants";
 import BuyerNavbar from "@/components/BuyerNavbar";
 import BuyerFooter from "@/components/BuyerFooter";
 import ProductCard from "@/components/ProductCard";
@@ -38,6 +39,7 @@ type ProductType = {
   imageUrl?: string | null;
   wholesaleTiers?: any;
   variants?: any[];
+  packagingUnit?: string | null;
   isQuoteOnly?: boolean;
 };
 
@@ -139,6 +141,7 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
         imageUrl: p.image || p.imageUrl || "/og-image.jpg",
         wholesaleTiers: validTiers,
         variants: p.variants || [],
+        packagingUnit: extractPackagingUnitFromProduct(null, p, Array.isArray(p.variants) ? p.variants : []),
         isQuoteOnly,
       };
     });
@@ -147,19 +150,24 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
   return products.map((p) => {
     const effectivePrice = p.customerPrice ?? p.price;
     const isQuoteOnly = p.stock <= 0 || effectivePrice <= 0;
-    const rawTiers = Array.isArray(p.wholesaleTiers) ? (p.wholesaleTiers as any[]) : [];
-    const validTiers = rawTiers.filter((t) => t && Number(t.price) > 0);
+    const catItem = (catalogProducts as any[]).find((c) => String(c.id) === String(p.id)) || null;
+    const { tiers, variants, packagingUnit } = resolveProductVariantsAndUnit({
+      product: p as unknown as Record<string, unknown>,
+      catalogItem: catItem as unknown as Record<string, unknown> | null,
+    });
 
     return {
       id: String(p.id),
       title: p.title,
       category: p.category,
-      price: p.price,
-      customerPrice: p.customerPrice,
+      price: normalizeProductBasePriceToINR(p),
+      customerPrice: null,
       mrp: (p as any).mrp ?? null,
       source: p.source,
       imageUrl: p.imageUrl,
-      wholesaleTiers: validTiers,
+      wholesaleTiers: tiers,
+      variants,
+      packagingUnit,
       isQuoteOnly,
     };
   });

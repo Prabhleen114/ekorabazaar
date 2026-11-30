@@ -23,6 +23,7 @@ import { normalizeCouponCode, getCouponComputedStatus } from '@/lib/coupons';
 import {
   CouponStatus,
   DiscountType,
+  OrderStatus,
   ProductStatus,
   SellerAccountStatus,
   SellerApplicationStatus,
@@ -32,6 +33,8 @@ import { restoreExpiredOrders } from '@/lib/orders-server';
 import { createShiprocketOrder, generateAWB, requestPickup, generateLabel } from '@/lib/shiprocket';
 import { logAudit } from '@/lib/audit';
 import { roundPrice } from '@/lib/pricing-rounding';
+import { normalizeProductBasePriceToINR, syncWholesaleTiersWithSellingPrice } from '@/lib/pricing';
+import { invalidateCatalogCache } from '@/lib/catalog';
 import { RouteContext, handleAuthError } from '../types';
 
 export async function handleGetAdminCoupons(req: NextRequest) {
@@ -542,7 +545,7 @@ export async function handleGetAdminOrders(req: NextRequest) {
         ? { AND: [CONFIRMED_ORDER_WHERE, { status: status as any }] }
         : CONFIRMED_ORDER_WHERE;
 
-    const [orders, total] = await Promise.all([
+    const [orders, total, groupedCounts] = await Promise.all([
       prisma.order.findMany({
         skip,
         take: limit,
@@ -575,10 +578,22 @@ export async function handleGetAdminOrders(req: NextRequest) {
         },
       }),
       prisma.order.count({ where }),
+      prisma.order.groupBy({
+        by: ['status'],
+        where: CONFIRMED_ORDER_WHERE,
+        _count: { _all: true },
+      }),
     ]);
+
+    const statusCounts: Record<string, number> = { ALL: 0 };
+    for (const grp of groupedCounts) {
+      statusCounts[String(grp.status)] = grp._count._all;
+      statusCounts.ALL += grp._count._all;
+    }
 
     return NextResponse.json({
       orders,
+      statusCounts,
       pagination: {
         page,
         limit,
@@ -665,7 +680,7 @@ export async function handleGetAdminOrderById(_req: NextRequest, { params }: Rou
 
 export async function handlePatchAdminOrderById(req: NextRequest, { params }: RouteContext) {
   try {
-    await requireAdmin();
+    const admin = await requireAdmin();
     const { id } = await params;
     const body = await req.json();
     const { status } = body;
@@ -692,17 +707,41 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
 
     const order = await prisma.order.findUnique({
       where: { id },
-      include: { payments: { select: { status: true } } },
+      include: { items: true, payments: { select: { status: true } } },
     });
     if (!order) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
+    const shouldRestoreStock = status === 'CANCELLED' && order.status !== 'CANCELLED';
+
     const updated = await prisma.$transaction(async (tx) => {
+      const orderUpdateData: any = { status };
+      if (status === 'SHIPPED' && !order.shippedAt) {
+        orderUpdateData.shippedAt = new Date();
+        orderUpdateData.shippingStatus = ShippingStatus.SHIPPED;
+      } else if (status === 'IN_TRANSIT') {
+        orderUpdateData.shippingStatus = ShippingStatus.IN_TRANSIT;
+      } else if (status === 'DELIVERED') {
+        if (!order.deliveredAt) orderUpdateData.deliveredAt = new Date();
+        orderUpdateData.shippingStatus = ShippingStatus.DELIVERED;
+      } else if (status === 'CANCELLED') {
+        orderUpdateData.shippingStatus = ShippingStatus.CANCELLED;
+      }
+
       const updatedOrder = await tx.order.update({
         where: { id },
-        data: { status },
+        data: orderUpdateData,
       });
+
+      if (shouldRestoreStock) {
+        for (const item of order.items) {
+          await tx.product.update({
+            where: { id: item.productId },
+            data: { stock: { increment: item.quantity } },
+          }).catch(() => {});
+        }
+      }
 
       await tx.orderStatusHistory.create({
         data: {
@@ -712,6 +751,16 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
       });
 
       return updatedOrder;
+    });
+
+    if (shouldRestoreStock) {
+      invalidateCatalogCache();
+    }
+
+    await logAudit(admin.userId!, 'ADMIN_UPDATE_ORDER_STATUS', id, {
+      previousStatus: order.status,
+      newStatus: status,
+      stockRestored: shouldRestoreStock,
     });
 
     // Keep Lead status synchronized when order is cancelled or confirmed
@@ -755,10 +804,13 @@ export async function handlePostAdminOrderShip(req: NextRequest, { params }: Rou
 
     if (action === 'CREATE') {
       if (order.shiprocketOrderId || order.shippingStatus !== ShippingStatus.NOT_CREATED) {
-        return NextResponse.json({
-          error: 'Shiprocket order already exists or in progress',
-          order,
-        });
+        return NextResponse.json(
+          {
+            error: 'Shiprocket order already exists or in progress',
+            order,
+          },
+          { status: 400 }
+        );
       }
 
       const snap = order.addressSnapshot as any;
@@ -925,6 +977,10 @@ export async function handlePostAdminOrderShip(req: NextRequest, { params }: Rou
       const courierName = awbRes.response?.data?.courier_name;
 
       if (!awbCode) {
+        await prisma.order.update({
+          where: { id: order.id },
+          data: { shippingStatus: ShippingStatus.CREATED },
+        });
         return NextResponse.json(
           { error: 'Failed to extract AWB code from response' },
           { status: 500 }
@@ -1026,7 +1082,10 @@ export async function handlePostAdminPriceRequest(req: NextRequest, { params }: 
     const body = await req.json().catch(() => ({}));
     const { action } = body;
 
-    const priceReq = await prisma.priceChangeRequest.findUnique({ where: { id } });
+    const priceReq = await prisma.priceChangeRequest.findUnique({
+      where: { id },
+      include: { product: true },
+    });
 
     if (!priceReq) {
       return NextResponse.json({ error: 'Request not found' }, { status: 404 });
@@ -1037,6 +1096,19 @@ export async function handlePostAdminPriceRequest(req: NextRequest, { params }: 
     }
 
     if (action === 'APPROVE') {
+      const oldSellingPriceINR = normalizeProductBasePriceToINR(priceReq.product);
+      const newSellingPriceINR = normalizeProductBasePriceToINR({
+        source: priceReq.product.source,
+        price: priceReq.requestedPrice,
+        customerPrice: null,
+      });
+      const updatedTiers = syncWholesaleTiersWithSellingPrice(
+        priceReq.product.wholesaleTiers,
+        oldSellingPriceINR,
+        newSellingPriceINR,
+        priceReq.product.source
+      );
+
       await prisma.$transaction([
         prisma.priceChangeRequest.update({
           where: { id },
@@ -1048,9 +1120,25 @@ export async function handlePostAdminPriceRequest(req: NextRequest, { params }: 
         }),
         prisma.product.update({
           where: { id: priceReq.productId },
-          data: { price: priceReq.requestedPrice },
+          data: {
+            price: priceReq.requestedPrice,
+            customerPrice: priceReq.requestedPrice,
+            ...(updatedTiers !== undefined ? { wholesaleTiers: updatedTiers as any } : {}),
+          },
         }),
       ]);
+
+      await logAudit(admin.userId!, 'ADMIN_APPROVE_PRICE_REQUEST', priceReq.productId, {
+        priceRequestId: id,
+        oldPrice: priceReq.oldPrice,
+        requestedPrice: priceReq.requestedPrice,
+      });
+
+      invalidateCatalogCache();
+      try {
+        revalidatePath(`/products/${priceReq.productId}`);
+        revalidatePath('/shop');
+      } catch {}
     } else if (action === 'REJECT') {
       await prisma.priceChangeRequest.update({
         where: { id },
@@ -1079,7 +1167,10 @@ export async function handlePostAdminProductApprove(req: NextRequest, { params }
     const { productId } = await params;
     const body = await req.json().catch(() => ({}));
 
-    const customerPrice = body.customerPrice ? parseInt(body.customerPrice, 10) : undefined;
+    const customerPrice =
+      body.customerPrice !== undefined && body.customerPrice !== null && body.customerPrice !== ''
+        ? parseFloat(String(body.customerPrice))
+        : undefined;
 
     if (!productId) {
       return NextResponse.json({ error: 'Missing productId' }, { status: 400 });
@@ -1111,6 +1202,7 @@ export async function handlePostAdminProductApprove(req: NextRequest, { params }
       where: { id: productId },
       data: {
         status: ProductStatus.PUBLISHED,
+        isActive: true,
         customerPrice: finalCustomerPrice,
       },
     });
@@ -1127,8 +1219,10 @@ export async function handlePostAdminProductApprove(req: NextRequest, { params }
       });
     }
 
+    invalidateCatalogCache();
     try {
       revalidatePath(`/products/${productId}`);
+      revalidatePath('/shop');
       revalidatePath('/sitemap_index.xml');
     } catch {}
 
@@ -1177,8 +1271,10 @@ export async function handlePostAdminProductReject(req: NextRequest, { params }:
       reason: rejectionReason,
     });
 
+    invalidateCatalogCache();
     try {
       revalidatePath(`/products/${productId}`);
+      revalidatePath('/shop');
     } catch {}
 
     return NextResponse.json({ success: true, product: updatedProduct });
@@ -1204,13 +1300,19 @@ export async function handlePostAdminSellerApprove(_req: NextRequest, { params }
       return NextResponse.json({ error: 'Seller not found' }, { status: 404 });
     }
 
-    const updatedSeller = await prisma.seller.update({
-      where: { id: sellerId },
-      data: {
-        applicationStatus: SellerApplicationStatus.APPROVED,
-        accountStatus: SellerAccountStatus.ACTIVE,
-      },
-    });
+    const [updatedSeller] = await prisma.$transaction([
+      prisma.seller.update({
+        where: { id: sellerId },
+        data: {
+          applicationStatus: SellerApplicationStatus.APPROVED,
+          accountStatus: SellerAccountStatus.ACTIVE,
+        },
+      }),
+      prisma.user.update({
+        where: { id: seller.userId },
+        data: { role: 'SELLER' },
+      }),
+    ]);
 
     await logAudit(session.userId!, 'ADMIN_APPROVE_SELLER', sellerId, {
       oldAppStatus: seller.applicationStatus,
@@ -1345,9 +1447,10 @@ export async function handlePostAdminSellerSuspend(req: NextRequest, { params }:
     const updatedSeller = await prisma.seller.update({
       where: { id: sellerId },
       data: {
-        accountStatus: SellerAccountStatus.DISABLED,
+        accountStatus: SellerAccountStatus.SUSPENDED,
       },
     });
+    invalidateCatalogCache();
 
     await logAudit(session.userId!, 'ADMIN_SUSPEND_SELLER', sellerId, {
       reason: reason.trim(),
@@ -1357,6 +1460,54 @@ export async function handlePostAdminSellerSuspend(req: NextRequest, { params }:
     return NextResponse.json({ success: true, seller: updatedSeller });
   } catch (error: any) {
     console.error('Admin Suspend Seller Error:', error);
+    const authRes = handleAuthError(error);
+    if (authRes) return authRes;
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}
+
+export async function handlePostAdminSellerGst(req: NextRequest, { params }: RouteContext) {
+  try {
+    const session = await requireAdmin();
+    const { sellerId } = await params;
+    const body = await req.json().catch(() => ({}));
+    const rawStatus = typeof body.gstStatus === 'string' ? body.gstStatus.trim().toUpperCase() : '';
+
+    if (rawStatus !== 'VERIFIED' && rawStatus !== 'REJECTED') {
+      return NextResponse.json(
+        { error: 'gstStatus must be VERIFIED or REJECTED' },
+        { status: 400 }
+      );
+    }
+
+    const seller = await prisma.seller.findUnique({
+      where: { id: sellerId },
+      include: { businessDetails: true },
+    });
+    if (!seller || !seller.businessDetails) {
+      return NextResponse.json(
+        { error: 'Seller business profile not found' },
+        { status: 404 }
+      );
+    }
+
+    const updatedBusiness = await prisma.sellerBusiness.update({
+      where: { sellerId },
+      data: { gstStatus: rawStatus as any },
+    });
+
+    await logAudit(session.userId!, 'ADMIN_UPDATE_SELLER_GST', sellerId, {
+      oldGstStatus: seller.businessDetails.gstStatus,
+      newGstStatus: rawStatus,
+    });
+
+    try {
+      revalidatePath(`/store/${sellerId}`);
+    } catch {}
+
+    return NextResponse.json({ success: true, businessDetails: updatedBusiness });
+  } catch (error: any) {
+    console.error('Admin Seller GST Update Error:', error);
     const authRes = handleAuthError(error);
     if (authRes) return authRes;
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
@@ -1464,7 +1615,17 @@ export async function handleGetAdminSellers(_req: NextRequest) {
     const sellers = await prisma.seller.findMany({
       include: { 
         businessDetails: true,
-        user: true,
+        user: {
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            phone: true,
+            businessName: true,
+            role: true,
+            createdAt: true,
+          },
+        },
         _count: {
           select: { products: true }
         }
@@ -1744,6 +1905,29 @@ export async function handlePatchAdminOrderShipment(req: NextRequest, { params }
       data: updatePayload,
     });
 
+    if (data.status !== undefined) {
+      const mappedOrderStatus =
+        data.status === 'SHIPPED'
+          ? OrderStatus.SHIPPED
+          : data.status === 'IN_TRANSIT'
+          ? OrderStatus.IN_TRANSIT
+          : data.status === 'DELIVERED'
+          ? OrderStatus.DELIVERED
+          : undefined;
+      await prisma.order.update({
+        where: { id: orderId },
+        data: {
+          shippingStatus: updated.status,
+          courierName: updated.courierName,
+          awbCode: updated.awbCode,
+          trackingUrl: updated.trackingUrl,
+          ...(updated.shippedAt ? { shippedAt: updated.shippedAt } : {}),
+          ...(updated.deliveredAt ? { deliveredAt: updated.deliveredAt } : {}),
+          ...(mappedOrderStatus ? { status: mappedOrderStatus } : {}),
+        },
+      }).catch(() => {});
+    }
+
     await logAudit(admin.userId!, 'ADMIN_UPDATE_ORDER_SHIPMENT', orderId, {
       shipmentId,
       courierName: updated.courierName,
@@ -1775,6 +1959,28 @@ export async function handleDeleteAdminOrderShipment(_req: NextRequest, { params
     await prisma.orderShipment.delete({
       where: { id: shipmentId },
     });
+
+    const remainingShipments = await prisma.orderShipment.findMany({
+      where: { orderId },
+      orderBy: { createdAt: 'desc' },
+    });
+    const latestRemaining = remainingShipments[0] || null;
+    await prisma.order.update({
+      where: { id: orderId },
+      data: latestRemaining
+        ? {
+            shippingStatus: latestRemaining.status,
+            courierName: latestRemaining.courierName,
+            awbCode: latestRemaining.awbCode,
+            trackingUrl: latestRemaining.trackingUrl,
+          }
+        : {
+            shippingStatus: ShippingStatus.NOT_CREATED,
+            courierName: null,
+            awbCode: null,
+            trackingUrl: null,
+          },
+    }).catch(() => {});
 
     await logAudit(admin.userId!, 'ADMIN_DELETE_ORDER_SHIPMENT', orderId, {
       shipmentId,

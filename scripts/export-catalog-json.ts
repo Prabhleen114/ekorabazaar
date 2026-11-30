@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import prisma from '../src/lib/db';
 import { getDepartmentForCategory } from '../src/lib/taxonomy';
+import { normalizeProductBasePriceToINR, resolveDbProductTiersToINR } from '../src/lib/pricing';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -16,12 +17,15 @@ export async function exportCatalogJson(): Promise<number> {
   const dbProducts = await prisma.product.findMany({
     where: {
       status: 'PUBLISHED',
+      isActive: true,
     },
     select: {
       id: true,
       title: true,
       category: true,
       price: true,
+      customerPrice: true,
+      source: true,
       stock: true,
       supplierAvailable: true,
       imageUrl: true,
@@ -58,15 +62,18 @@ export async function exportCatalogJson(): Promise<number> {
     const isOutOfStock = p.supplierAvailable === false || p.stock <= 0;
     const categoryName = p.category || 'General Silicone Moulds';
     const departmentName = getDepartmentForCategory(categoryName) || 'Precision Studio Moulds';
-    const priceRupees = Math.round(p.price);
+    const priceRupees = Math.round(normalizeProductBasePriceToINR(p));
 
-    // Wholesale discount tiers: respect explicit empty array [] for multi-packs
+    // Wholesale discount tiers normalized to Rupees from authoritative DB storage
+    const resolvedTiers = resolveDbProductTiersToINR(p);
     const hasExplicitEmptyTiers = Array.isArray(p.wholesaleTiers) && (p.wholesaleTiers as any[]).length === 0;
-    const defaultTiers = [
-      { minQty: 1, maxQty: 9, price: priceRupees, discountPct: 0 },
-      { minQty: 10, maxQty: 49, price: Math.round(priceRupees * 0.95), discountPct: 5 },
-      { minQty: 50, maxQty: null, price: Math.round(priceRupees * 0.90), discountPct: 10 },
-    ];
+    const defaultTiers = resolvedTiers.length > 0
+      ? resolvedTiers
+      : [
+          { minQty: 1, maxQty: 9, price: priceRupees, discountPct: 0 },
+          { minQty: 10, maxQty: 49, price: Math.round(priceRupees * 0.95), discountPct: 5 },
+          { minQty: 50, maxQty: null, price: Math.round(priceRupees * 0.90), discountPct: 10 },
+        ];
 
     const tiers = hasExplicitEmptyTiers
       ? []

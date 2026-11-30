@@ -32,19 +32,15 @@ describe('Session Management & Resilience', () => {
     expect(decrypted?.sellerId).toBeNull();
   });
 
-  it('falls back to SUPABASE_SERVICE_ROLE_KEY if JWT_SECRET is unset', async () => {
+  it('does NOT fall back to SUPABASE_SERVICE_ROLE_KEY when JWT_SECRET is unset', async () => {
+    delete process.env.SESSION_SECRET;
     delete process.env.JWT_SECRET;
     delete process.env.NEXTAUTH_SECRET;
     delete process.env.AUTH_SECRET;
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'supabase-service-role-key-secret-12345';
 
     const payload = { userId: 'u456', role: 'ADMIN' as const, sellerId: null };
-    const token = await encrypt(payload);
-    expect(token).toBeTruthy();
-
-    const decrypted = await decrypt(token);
-    expect(decrypted?.userId).toBe('u456');
-    expect(decrypted?.role).toBe('ADMIN');
+    await expect(encrypt(payload)).rejects.toThrow();
   });
 
   it('createSession does not crash if cookieStore.set throws in read-only phase', async () => {

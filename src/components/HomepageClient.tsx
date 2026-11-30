@@ -26,7 +26,8 @@ interface TrendingProduct {
   price?: number | string;
   isQuoteOnly?: boolean;
   inStock?: boolean;
-  variants?: Array<{ price: number }>;
+  packagingUnit?: string | null;
+  variants?: Array<{ price: number; size?: string }>;
   tiers?: Array<{ price: number | string }>;
 }
 
@@ -156,7 +157,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
       price: "Oils from ₹109 · Bottles from ₹10",
       bg: "#E8DDF3",
       cta: "See perfume supplies",
-      href: "/shop?department=Aromatics%20%26%20Botanicals%20Studio",
+      href: "/shop?department=Scent%20%26%20Flavor%20Lab",
       chips: [
         { label: "Perfume oils", href: "/shop?category=Fragrance%20Oils" },
         { label: "Essential oils", href: "/shop?category=Essential%20Oils" },
@@ -1096,12 +1097,13 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
             {trendingProducts.map((p) => {
-              const hasVariants = Boolean(p.variants && p.variants.length > 0);
-              const rawPrice = hasVariants && p.variants
-                ? p.variants[0].price
-                : typeof p.price === "number"
-                ? p.price
-                : parseFloat(String(p.price || "0"));
+              const hasMultipleVariants = Boolean(p.variants && p.variants.length > 1);
+              const rawPrice =
+                p.variants && p.variants.length > 0
+                  ? p.variants[0].price
+                  : typeof p.price === "number"
+                  ? p.price
+                  : parseFloat(String(p.price || "0"));
               const isZeroOrMissing = p.isQuoteOnly === true || isNaN(rawPrice) || rawPrice <= 0 || p.inStock === false;
               const price = !isZeroOrMissing ? rawPrice : 0;
               const hasTiers = Boolean(p.tiers && p.tiers.length > 1);
@@ -1111,6 +1113,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
               const bulkPrice = validBulkTier
                 ? normalizeTierPriceToRupees(Number(validBulkTier.price), Math.round(price * 100))
                 : null;
+              const singleUnit = !hasMultipleVariants ? (p.packagingUnit || p.variants?.[0]?.size || null) : null;
 
               return (
                 <div
@@ -1178,9 +1181,12 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
                       ) : (
                         <>
                           <span style={{ fontSize: "16px", fontWeight: 700, color: "#1A1613" }}>
-                            ₹{price.toLocaleString()}
+                            {hasMultipleVariants ? `From ₹${price.toLocaleString()}` : `₹${price.toLocaleString()}`}
                           </span>
-                          {bulkPrice && (
+                          {singleUnit && (
+                            <span style={{ fontSize: "12px", color: "#6B625A", fontWeight: 500 }}>/ {singleUnit}</span>
+                          )}
+                          {bulkPrice && !hasMultipleVariants && (
                             <span style={{ fontSize: "11px", color: "#A8520F" }}>(10+ Bulk: ₹{bulkPrice.toLocaleString()})</span>
                           )}
                         </>
@@ -1196,6 +1202,11 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
                         basePrice={price}
                         category={p.category}
                         inStock={!isZeroOrMissing}
+                        variantLabel={
+                          Array.isArray(p.variants) && p.variants.length > 0
+                            ? p.variants[0].size
+                            : p.packagingUnit || undefined
+                        }
                       />
                     </div>
                   )}

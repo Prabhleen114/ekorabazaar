@@ -54,7 +54,7 @@ export default function AdminOrdersPage() {
 
   async function fetchCounts() {
     try {
-      const res  = await fetch('/api/admin/orders?page=1&limit=5000')
+      const res  = await fetch('/api/admin/orders?page=1&limit=1')
       if (!res.ok) {
         if (res.status === 401 || res.status === 403) {
           setErrorMsg('Session expired or unauthorized. Please re-login.')
@@ -62,16 +62,14 @@ export default function AdminOrdersPage() {
         return
       }
       const data = await res.json()
-      const all: any[] = data.orders || []
-      
       const c = { ...defaultCounts }
-      c.ALL = all.length
-      
-      all.forEach((o: any) => {
-        if (c[o.status] !== undefined) {
-          c[o.status]++
-        }
-      })
+      if (data.statusCounts && typeof data.statusCounts === 'object') {
+        Object.keys(c).forEach((k) => {
+          if (typeof data.statusCounts[k] === 'number') {
+            c[k] = data.statusCounts[k]
+          }
+        })
+      }
       setCounts(c)
     } catch (e) { console.error(e) }
   }

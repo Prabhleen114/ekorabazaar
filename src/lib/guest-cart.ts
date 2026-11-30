@@ -1,6 +1,7 @@
 export interface GuestCartItem {
   productId: string;
   quantity: number;
+  variantLabel?: string;
   // Snapshot for UX while logged out
   title?: string;
   imageUrl?: string;
@@ -35,11 +36,18 @@ export function saveGuestCart(items: GuestCartItem[]) {
   notifyCartUpdated();
 }
 
+function sameCartEntry(a: GuestCartItem, b: { productId: string; variantLabel?: string }): boolean {
+  return (
+    a.productId === b.productId &&
+    (a.variantLabel || '') === (b.variantLabel || '')
+  );
+}
+
 export function addGuestCartItem(item: GuestCartItem) {
   if (!item || !item.productId) return;
   if (typeof item.basePrice === 'number' && item.basePrice <= 0) return;
   const cart = getGuestCart();
-  const existingIndex = cart.findIndex(i => i.productId === item.productId);
+  const existingIndex = cart.findIndex(i => sameCartEntry(i, item));
   if (existingIndex >= 0) {
     cart[existingIndex].quantity += item.quantity;
     // update snapshot info
@@ -52,17 +60,23 @@ export function addGuestCartItem(item: GuestCartItem) {
   saveGuestCart(cart);
 }
 
-export function updateGuestCartItemQty(productId: string, quantity: number) {
+export function updateGuestCartItemQty(productId: string, quantity: number, variantLabel?: string) {
   const cart = getGuestCart();
-  const existing = cart.find(i => i.productId === productId);
+  const existing = variantLabel !== undefined
+    ? cart.find(i => sameCartEntry(i, { productId, variantLabel }))
+    : cart.find(i => i.productId === productId);
   if (existing && quantity > 0) {
     existing.quantity = quantity;
     saveGuestCart(cart);
   }
 }
 
-export function removeGuestCartItem(productId: string) {
-  const cart = getGuestCart().filter(i => i.productId !== productId);
+export function removeGuestCartItem(productId: string, variantLabel?: string) {
+  const cart = getGuestCart().filter(i =>
+    variantLabel !== undefined
+      ? !sameCartEntry(i, { productId, variantLabel })
+      : i.productId !== productId
+  );
   saveGuestCart(cart);
 }
 

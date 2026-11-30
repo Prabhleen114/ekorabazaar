@@ -40,9 +40,51 @@ export default function AdminSellerActions({ seller }: { seller: any }) {
     if (reason) handleAction('suspend', { reason })
   }
 
+  const handleGstAction = async (gstStatus: 'VERIFIED' | 'REJECTED') => {
+    if (!confirm(`Mark seller GST status as ${gstStatus}?`)) return
+    setLoading(true)
+    setError('')
+    try {
+      const res = await fetch(`/api/admin/sellers/${seller.id}/gst`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ gstStatus })
+      })
+      const data = await res.json()
+      if (!data.success) {
+        setError(data.error || 'GST update failed')
+      } else {
+        window.location.reload()
+      }
+    } catch (err: any) {
+      setError(err.message || 'An error occurred')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
-    <div className="flex items-center space-x-2 justify-end">
+    <div className="flex items-center space-x-2 justify-end flex-wrap">
       {error && <span className="text-red-500 text-xs">{error}</span>}
+      
+      {seller.businessDetails?.gstin && seller.businessDetails?.gstStatus !== 'VERIFIED' && (
+        <button
+          disabled={loading}
+          onClick={() => handleGstAction('VERIFIED')}
+          className="text-emerald-600 hover:text-emerald-900 text-xs font-medium disabled:opacity-50"
+        >
+          Verify GST
+        </button>
+      )}
+      {seller.businessDetails?.gstin && seller.businessDetails?.gstStatus !== 'REJECTED' && (
+        <button
+          disabled={loading}
+          onClick={() => handleGstAction('REJECTED')}
+          className="text-amber-600 hover:text-amber-900 text-xs font-medium disabled:opacity-50"
+        >
+          Reject GST
+        </button>
+      )}
       
       {seller.applicationStatus === 'UNDER_REVIEW' && (
         <>

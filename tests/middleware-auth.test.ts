@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { NextRequest } from 'next/server'
-import { middleware } from '@/middleware'
+import { proxy } from '@/proxy'
 import { encrypt, SessionPayload } from '@/lib/session'
 
-describe('Middleware & Edge Security Verification', () => {
+describe('Proxy & Edge Security Verification', () => {
   let adminToken: string
   let sellerToken: string
   let customerToken: string
@@ -41,7 +41,7 @@ describe('Middleware & Edge Security Verification', () => {
   describe('1. Unauthenticated / Logged-out Requests', () => {
     it('redirects logged-out user on /admin to /login with redirect param', async () => {
       const req = createRequest('http://localhost:3000/admin/orders')
-      const res = await middleware(req)
+      const res = await proxy(req)
       expect(res.status).toBe(307)
       const location = res.headers.get('location')
       expect(location).toContain('/login?redirect=%2Fadmin%2Forders')
@@ -49,23 +49,27 @@ describe('Middleware & Edge Security Verification', () => {
 
     it('redirects logged-out user on /seller/dashboard to /login with redirect param', async () => {
       const req = createRequest('http://localhost:3000/seller/dashboard')
-      const res = await middleware(req)
+      const res = await proxy(req)
       expect(res.status).toBe(307)
       const location = res.headers.get('location')
       expect(location).toContain('/login?redirect=%2Fseller%2Fdashboard')
     })
 
-    it('redirects logged-out user on /checkout to /login with redirect param', async () => {
-      const req = createRequest('http://localhost:3000/checkout')
-      const res = await middleware(req)
-      expect(res.status).toBe(307)
-      const location = res.headers.get('location')
-      expect(location).toContain('/login?redirect=%2Fcheckout')
+    it('allows guest access to /checkout and redirects logged-out user on /account to /login', async () => {
+      const reqCheckout = createRequest('http://localhost:3000/checkout')
+      const resCheckout = await proxy(reqCheckout)
+      expect(resCheckout.status).toBe(200)
+
+      const reqAccount = createRequest('http://localhost:3000/account')
+      const resAccount = await proxy(reqAccount)
+      expect(resAccount.status).toBe(307)
+      const location = resAccount.headers.get('location')
+      expect(location).toContain('/login?redirect=%2Faccount')
     })
 
     it('returns 401 for logged-out API requests to /api/admin/*', async () => {
       const req = createRequest('http://localhost:3000/api/admin/orders')
-      const res = await middleware(req)
+      const res = await proxy(req)
       expect(res.status).toBe(401)
       const json = await res.json()
       expect(json.error).toBe('Unauthorized')
@@ -73,7 +77,7 @@ describe('Middleware & Edge Security Verification', () => {
 
     it('returns 401 for logged-out API requests to /api/seller/*', async () => {
       const req = createRequest('http://localhost:3000/api/seller/products')
-      const res = await middleware(req)
+      const res = await proxy(req)
       expect(res.status).toBe(401)
       const json = await res.json()
       expect(json.error).toBe('Unauthorized')
@@ -83,7 +87,7 @@ describe('Middleware & Edge Security Verification', () => {
   describe('2. Role-Based Access Control: Unauthorized Role Access', () => {
     it('blocks SELLER from accessing /admin UI (redirects to /)', async () => {
       const req = createRequest('http://localhost:3000/admin', sellerToken)
-      const res = await middleware(req)
+      const res = await proxy(req)
       expect(res.status).toBe(307)
       const location = res.headers.get('location')
       expect(new URL(location!).pathname).toBe('/')
@@ -91,7 +95,7 @@ describe('Middleware & Edge Security Verification', () => {
 
     it('blocks SELLER from calling /api/admin/* (returns 403 Forbidden)', async () => {
       const req = createRequest('http://localhost:3000/api/admin/sellers', sellerToken)
-      const res = await middleware(req)
+      const res = await proxy(req)
       expect(res.status).toBe(403)
       const json = await res.json()
       expect(json.error).toBe('Forbidden: Admin access required')
@@ -99,7 +103,7 @@ describe('Middleware & Edge Security Verification', () => {
 
     it('blocks CUSTOMER from accessing /seller/dashboard UI (redirects to /)', async () => {
       const req = createRequest('http://localhost:3000/seller/dashboard', customerToken)
-      const res = await middleware(req)
+      const res = await proxy(req)
       expect(res.status).toBe(307)
       const location = res.headers.get('location')
       expect(new URL(location!).pathname).toBe('/')
@@ -107,7 +111,7 @@ describe('Middleware & Edge Security Verification', () => {
 
     it('blocks CUSTOMER from accessing /admin UI (redirects to /)', async () => {
       const req = createRequest('http://localhost:3000/admin/products', customerToken)
-      const res = await middleware(req)
+      const res = await proxy(req)
       expect(res.status).toBe(307)
       const location = res.headers.get('location')
       expect(new URL(location!).pathname).toBe('/')
@@ -115,47 +119,57 @@ describe('Middleware & Edge Security Verification', () => {
 
     it('blocks CUSTOMER from calling /api/seller/* (returns 403 Forbidden)', async () => {
       const req = createRequest('http://localhost:3000/api/seller/products', customerToken)
-      const res = await middleware(req)
+      const res = await proxy(req)
       expect(res.status).toBe(403)
       const json = await res.json()
       expect(json.error).toBe('Forbidden: Seller access required')
+    })
+
+    it('allows authenticated CUSTOMER applicant to reach seller onboarding payment endpoints', async () => {
+      const reqCreate = createRequest('http://localhost:3000/api/seller/payment/create-order', customerToken)
+      const resCreate = await proxy(reqCreate)
+      expect(resCreate.status).toBe(200)
+
+      const reqConfirm = createRequest('http://localhost:3000/api/seller/payment/confirm-payment', customerToken)
+      const resConfirm = await proxy(reqConfirm)
+      expect(resConfirm.status).toBe(200)
     })
   })
 
   describe('3. Authorized Pass-Through', () => {
     it('allows ADMIN to access /admin UI and /api/admin/*', async () => {
       const reqUi = createRequest('http://localhost:3000/admin', adminToken)
-      const resUi = await middleware(reqUi)
+      const resUi = await proxy(reqUi)
       expect(resUi.status).toBe(200)
 
       const reqApi = createRequest('http://localhost:3000/api/admin/orders', adminToken)
-      const resApi = await middleware(reqApi)
+      const resApi = await proxy(reqApi)
       expect(resApi.status).toBe(200)
     })
 
     it('allows SELLER to access /seller/dashboard UI and /api/seller/*', async () => {
       const reqUi = createRequest('http://localhost:3000/seller/dashboard', sellerToken)
-      const resUi = await middleware(reqUi)
+      const resUi = await proxy(reqUi)
       expect(resUi.status).toBe(200)
 
       const reqApi = createRequest('http://localhost:3000/api/seller/products', sellerToken)
-      const resApi = await middleware(reqApi)
+      const resApi = await proxy(reqApi)
       expect(resApi.status).toBe(200)
     })
 
     it('allows CUSTOMER to access /checkout and /account', async () => {
       const reqCheckout = createRequest('http://localhost:3000/checkout', customerToken)
-      const resCheckout = await middleware(reqCheckout)
+      const resCheckout = await proxy(reqCheckout)
       expect(resCheckout.status).toBe(200)
 
       const reqAccount = createRequest('http://localhost:3000/account', customerToken)
-      const resAccount = await middleware(reqAccount)
+      const resAccount = await proxy(reqAccount)
       expect(resAccount.status).toBe(200)
     })
 
     it('allows public routes (/shop, /products/123, /) without session', async () => {
       const reqShop = createRequest('http://localhost:3000/shop')
-      const resShop = await middleware(reqShop)
+      const resShop = await proxy(reqShop)
       expect(resShop.status).toBe(200)
     })
   })

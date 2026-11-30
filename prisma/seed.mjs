@@ -18,25 +18,28 @@ const __dirname = path.dirname(__filename)
 async function main() {
   console.log('Starting seed...')
 
-  // Bootstrap Admin
-  const adminEmail = process.env.ADMIN_SEED_EMAIL || 'admin@ekorabazaar.local'
-  const adminPassword = process.env.ADMIN_SEED_PASSWORD || 'Admin@123'
-  const adminHash = await bcrypt.hash(adminPassword, 10)
+  // Bootstrap Admin (requires explicit env vars instead of hardcoded passwords)
+  const adminEmail = process.env.ADMIN_SEED_EMAIL
+  const adminPassword = process.env.ADMIN_SEED_PASSWORD
+  if (!adminEmail || !adminPassword) {
+    throw new Error('ADMIN_SEED_EMAIL and ADMIN_SEED_PASSWORD must be configured before seeding.')
+  }
+  const adminHash = await bcrypt.hash(adminPassword, 12)
 
   const adminUser = await prisma.user.upsert({
-    where: { email: adminEmail },
-    update: { passwordHash: adminHash },
+    where: { email: adminEmail.toLowerCase().trim() },
+    update: {},
     create: {
-      email: adminEmail,
+      email: adminEmail.toLowerCase().trim(),
       role: 'ADMIN',
       passwordHash: adminHash, 
     },
   })
   
-  // Bootstrap Dummy Seller
-  const sellerEmail = process.env.DUMMY_SELLER_EMAIL || 'test-seller@ekorabazaar.local'
-  const sellerPassword = process.env.DUMMY_SELLER_PASSWORD || 'Seller@123'
-  const sellerHash = await bcrypt.hash(sellerPassword, 10)
+  // Bootstrap Seller
+  const sellerEmail = (process.env.DUMMY_SELLER_EMAIL || 'official@ekorabazaar.local').toLowerCase().trim()
+  const sellerPassword = process.env.DUMMY_SELLER_PASSWORD || adminPassword
+  const sellerHash = await bcrypt.hash(sellerPassword, 12)
 
   const sellerUser = await prisma.user.upsert({
     where: { email: sellerEmail },

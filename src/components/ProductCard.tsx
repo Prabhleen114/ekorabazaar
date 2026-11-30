@@ -4,6 +4,7 @@ import Link from "next/link";
 import ProductImageClient from "@/components/ProductImageClient";
 import { ALL_CATEGORIES } from "@/lib/categories";
 import { calculateItemPrice, normalizeTierPriceToINR, normalizeProductMrpToINR } from "@/lib/pricing";
+import { extractPackagingUnitFromProduct } from "@/lib/variants";
 
 export type ProductCardItem = {
   id: string;
@@ -16,13 +17,21 @@ export type ProductCardItem = {
   imageUrl?: string | null;
   wholesaleTiers?: any;
   variants?: any[];
+  packagingUnit?: string | null;
   inStock?: boolean;
   stock?: number;
   isQuoteOnly?: boolean;
 };
 
 export default function ProductCard({ product, index = 0, priority = false }: { product: ProductCardItem; index?: number; priority?: boolean }) {
-  const hasVariants = Array.isArray(product.variants) && product.variants.length > 0;
+  const hasMultipleVariants = Array.isArray(product.variants) && product.variants.length > 1;
+  const resolvedUnit =
+    product.packagingUnit ??
+    extractPackagingUnitFromProduct(
+      product as unknown as Record<string, unknown>,
+      null,
+      Array.isArray(product.variants) ? product.variants : undefined
+    );
 
   // Guard against missing, zero or invalid prices:
   const isZeroOrMissing =
@@ -47,7 +56,7 @@ export default function ProductCard({ product, index = 0, priority = false }: { 
 
   // Derive bulk tier price safely using canonical INR base price:
   let bulkTierPriceFormatted: string | null = null;
-  if (!isEffectivelyZero && !hasVariants && product.wholesaleTiers && Array.isArray(product.wholesaleTiers) && product.wholesaleTiers.length > 1) {
+  if (!isEffectivelyZero && !hasMultipleVariants && product.wholesaleTiers && Array.isArray(product.wholesaleTiers) && product.wholesaleTiers.length > 1) {
     const validTiers = product.wholesaleTiers
       .filter((t: any) => t && Number(t.price) > 0)
       .sort((a: any, b: any) => (Number(a.minQty) || 1) - (Number(b.minQty) || 1));
@@ -97,8 +106,13 @@ export default function ProductCard({ product, index = 0, priority = false }: { 
             ) : (
               <>
                 <span className="font-bold text-sm text-stone-950">
-                  {hasVariants ? `From ₹${effectivePriceFormatted}` : `₹${effectivePriceFormatted}`}
+                  {hasMultipleVariants ? `From ₹${effectivePriceFormatted}` : `₹${effectivePriceFormatted}`}
                 </span>
+                {!hasMultipleVariants && resolvedUnit && (
+                  <span className="text-[11px] text-stone-500 font-medium">
+                    / {resolvedUnit}
+                  </span>
+                )}
                 {showMrp && mrpINR !== null && (
                   <span className="text-[11px] text-stone-400 line-through">
                     ₹{mrpINR.toLocaleString('en-IN')}

@@ -96,11 +96,13 @@ export function roundHalfUp(value: number): number {
  * Computes deterministic quotes for cart, checkout, and order snapshots.
  */
 export function computePricingQuote(input: PricingEngineInput): PricingQuote {
-  const tiers = (input.tiers && input.tiers.length > 0 ? input.tiers : FALLBACK_TIERS)
-    .filter(t => t.active)
-    .sort((a, b) => a.minSubtotal - b.minSubtotal);
-
   const config = input.config || FALLBACK_CONFIG;
+  const tiers = config.tiers_enabled
+    ? (input.tiers && input.tiers.length > 0 ? input.tiers : FALLBACK_TIERS)
+        .filter(t => t.active)
+        .sort((a, b) => a.minSubtotal - b.minSubtotal)
+    : [];
+
   const shippingCharge = input.shippingCharge !== undefined ? input.shippingCharge : TEMP_FLAT_SHIPPING_CHARGE;
 
   // 1. Calculate eligible subtotal (excluding gift lines and excluded products)

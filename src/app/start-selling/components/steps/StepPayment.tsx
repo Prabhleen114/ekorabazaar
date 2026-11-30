@@ -85,6 +85,7 @@ export default function StepPayment() {
         createPayload: {}, // No payload needed for onboarding fee
         name: "Ekora Bazaar Onboarding",
         description: "Founding Creator Fee",
+        enableRedirectCallback: false,
         onSuccess: () => {
           setCurrentStep(10); // Success step
         },
@@ -120,8 +121,8 @@ export default function StepPayment() {
               Founding Creator Program
             </div>
             <div className="flex items-end gap-3 mb-3">
-              <span className="text-5xl font-bold font-serif">&#8377;199</span>
-              <span className="text-xl text-white/50 line-through mb-1">&#8377;299</span>
+              <span className="text-5xl font-bold font-serif">&#8377;499</span>
+              <span className="text-xl text-white/50 line-through mb-1">&#8377;999</span>
             </div>
             <p className="text-white/80 font-medium mb-6">One-Time Onboarding Fee</p>
             <ul className="space-y-4">

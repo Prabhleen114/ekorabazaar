@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import BuyerNavbar from "@/components/BuyerNavbar";
 import BuyerFooter from "@/components/BuyerFooter";
 import ProductCard from "@/components/ProductCard";
+import { normalizeProductBasePriceToINR, normalizeProductMrpToINR } from "@/lib/pricing";
+import { extractPackagingUnitFromProduct } from "@/lib/variants";
 import Link from "next/link";
 import { Metadata } from "next";
 import serialize from "serialize-javascript";
@@ -24,7 +26,7 @@ async function getSellerWithProducts(sellerId: string) {
         user: { select: { businessName: true, name: true } },
         businessDetails: { select: { legalName: true, businessType: true, address: true, gstStatus: true } },
         products: {
-          where: { status: ProductStatus.PUBLISHED },
+          where: { status: ProductStatus.PUBLISHED, isActive: true },
           orderBy: { createdAt: "desc" },
         },
       },
@@ -191,9 +193,13 @@ export default async function SellerStorePage({ params }: Props) {
                   id: product.id,
                   title: product.title,
                   category: product.category,
-                  price: product.customerPrice ?? product.price,
-                  imageUrl: product.imageUrl,
+                  price: normalizeProductBasePriceToINR(product),
+                  mrp: normalizeProductMrpToINR(product),
+                  source: product.source,
                   wholesaleTiers: product.wholesaleTiers,
+                  packagingUnit: extractPackagingUnitFromProduct(product as unknown as Record<string, unknown>),
+                  stock: product.stock,
+                  imageUrl: product.imageUrl,
                   isQuoteOnly: product.stock <= 0 || (product.customerPrice ?? product.price) <= 0
                 }}
                 index={index}

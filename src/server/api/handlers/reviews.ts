@@ -121,6 +121,15 @@ export async function handlePostProductReview(req: NextRequest, { params }: Rout
  */
 export async function handleVerifyReviewToken(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const limitResult = rateLimit(`review-token:${ip}`, { limit: 30, windowMs: 60000 });
+    if (!limitResult.success) {
+      return NextResponse.json(
+        { valid: false, alreadyReviewed: false, verifiedPurchaseEligible: false, reason: 'Too many requests. Please try again shortly.' },
+        { status: 429, headers: { 'Retry-After': String(limitResult.reset) } }
+      );
+    }
+
     const { searchParams } = new URL(req.url);
     const token = searchParams.get('token') || '';
     const productId = searchParams.get('productId') || '';

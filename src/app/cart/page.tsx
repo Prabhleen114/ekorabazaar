@@ -39,6 +39,7 @@ export default function CartPage() {
         body: JSON.stringify({
           items: currentItems.map(item => ({
             productId: item.productId,
+            variantLabel: item.variantLabel || undefined,
             title: item.product?.title || item.title,
             price: item.effectivePrice,
             quantity: item.quantity,
@@ -194,9 +195,14 @@ export default function CartPage() {
     }
   }, [fetchCart])
 
-  const updateQuantity = async (itemId: string, newQty: number, productId: string) => {
+  const updateQuantity = async (itemId: string, newQty: number, productId: string, variantLabel?: string) => {
     if (newQty < 1) return
-    const currentItem = items.find(i => i.id === itemId || i.productId === productId)
+    const matchesEntry = (entry: any) =>
+      itemId && entry.id
+        ? entry.id === itemId
+        : entry.productId === productId && (entry.variantLabel || '') === (variantLabel || '')
+
+    const currentItem = items.find(matchesEntry)
     if (currentItem?.product?.stock && newQty > currentItem.product.stock) return
 
     trackEvent("quantity_change", {
@@ -210,7 +216,7 @@ export default function CartPage() {
     // Instant optimistic UI update
     setItems(prevItems => {
       const updated = prevItems.map(item => {
-        if (item.id === itemId || item.productId === productId) {
+        if (matchesEntry(item)) {
           const newEffective = item.product ? calculateItemPrice(item.product, newQty) : item.effectivePrice
           return {
             ...item,
@@ -234,7 +240,7 @@ export default function CartPage() {
     try {
       if (isGuest) {
         const { updateGuestCartItemQty } = await import('@/lib/guest-cart')
-        updateGuestCartItemQty(productId, newQty)
+        updateGuestCartItemQty(productId, newQty, variantLabel)
         fetchCart()
       } else {
         await fetch(`/api/cart/${itemId}`, {
@@ -252,9 +258,14 @@ export default function CartPage() {
     }
   }
 
-  const removeItem = async (itemId: string, productId: string) => {
+  const removeItem = async (itemId: string, productId: string, variantLabel?: string) => {
+    const matchesEntry = (entry: any) =>
+      itemId && entry.id
+        ? entry.id === itemId
+        : entry.productId === productId && (entry.variantLabel || '') === (variantLabel || '')
+
     setItems(prevItems => {
-      const updated = prevItems.filter(i => i.id !== itemId && i.productId !== productId)
+      const updated = prevItems.filter(i => !matchesEntry(i))
       const newTotal = updated.reduce((sum, item) => {
         if (item.isAvailable !== false) {
           return sum + (item.effectivePrice * item.quantity)
@@ -269,7 +280,7 @@ export default function CartPage() {
     try {
       if (isGuest) {
         const { removeGuestCartItem } = await import('@/lib/guest-cart')
-        removeGuestCartItem(productId)
+        removeGuestCartItem(productId, variantLabel)
         fetchCart()
       } else {
         await fetch(`/api/cart/${itemId}`, { method: 'DELETE' })
@@ -437,7 +448,7 @@ export default function CartPage() {
                           ₹{formatRupees(lineTotalRupees)}
                         </span>
                         <span className="text-stone-400 text-[10px] sm:text-[11px] font-normal">
-                          ₹{formatRupees(unitPriceRupees)} / unit
+                          ₹{formatRupees(unitPriceRupees)} / {item.packagingUnit || item.variantLabel || 'unit'}
                         </span>
                       </div>
                       {!item.isAvailable && (
@@ -449,7 +460,7 @@ export default function CartPage() {
                     <div className="flex items-center gap-2 shrink-0">
                       <div className="flex items-center bg-stone-50 rounded-md border border-stone-200 h-7 text-xs">
                         <button
-                          onClick={() => updateQuantity(item.id, item.quantity - 1, item.productId)}
+                          onClick={() => updateQuantity(item.id, item.quantity - 1, item.productId, item.variantLabel)}
                           className="w-6 h-7 flex items-center justify-center hover:bg-stone-200/70 text-stone-600 transition-colors"
                           disabled={!item.isAvailable}
                           aria-label="Decrease quantity"
@@ -460,7 +471,7 @@ export default function CartPage() {
                           {item.quantity}
                         </span>
                         <button
-                          onClick={() => updateQuantity(item.id, item.quantity + 1, item.productId)}
+                          onClick={() => updateQuantity(item.id, item.quantity + 1, item.productId, item.variantLabel)}
                           className="w-6 h-7 flex items-center justify-center hover:bg-stone-200/70 text-stone-600 transition-colors"
                           disabled={!item.isAvailable}
                           aria-label="Increase quantity"
@@ -469,7 +480,7 @@ export default function CartPage() {
                         </button>
                       </div>
                       <button
-                        onClick={() => removeItem(item.id, item.productId)}
+                        onClick={() => removeItem(item.id, item.productId, item.variantLabel)}
                         className="text-stone-400 hover:text-red-600 p-1 transition-colors"
                         title="Remove item"
                         aria-label="Remove item"
