@@ -32,6 +32,7 @@ import TierProgressBar from "@/components/checkout/TierProgressBar";
 import RecommendationShelf from "@/components/checkout/RecommendationShelf";
 import EkoraPointsBanner from "@/components/checkout/EkoraPointsBanner";
 import { PricingQuote } from "@/lib/pricing/pricing-engine";
+import { normalizeProductTitle } from "@/lib/product-title";
 
 interface CartDrawerItem {
   id: string;
@@ -389,18 +390,18 @@ export default function MiniCartDrawer() {
                     <>
                       {items.map((item) => (
                         <div key={item.id} className="py-2.5 flex gap-3 items-center border-b border-stone-100 last:border-b-0">
-                          <div className="w-16 h-16 bg-stone-100 rounded-lg overflow-hidden shrink-0 border border-stone-200 relative">
+                          <div className="w-16 h-16 bg-stone-50 rounded-lg overflow-hidden shrink-0 border border-stone-200 relative">
                             <Image
                               src={item.image || "/placeholder-product.svg"}
-                              alt={item.title}
+                              alt={normalizeProductTitle(item.title)}
                               fill
                               sizes="64px"
-                              className="object-cover"
+                              className="object-contain p-0.5"
                             />
                           </div>
                           <div className="flex-1 min-w-0">
                             <h4 className="text-xs font-sans font-semibold text-stone-900 line-clamp-1">
-                              {item.title}
+                              {normalizeProductTitle(item.title)}
                             </h4>
                             <p className="text-xs font-sans text-stone-500 mt-0.5">
                               ₹{item.price.toLocaleString("en-IN")} / {item.packagingUnit || item.variantLabel || "unit"}

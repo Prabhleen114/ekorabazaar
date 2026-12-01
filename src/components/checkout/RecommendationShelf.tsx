@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { Plus, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { normalizeProductTitle } from "@/lib/product-title";
 
 interface RecommendationItem {
   id: string;
@@ -151,7 +152,7 @@ export default function RecommendationShelf({
 
                   <Image
                     src={item.image}
-                    alt={item.title}
+                    alt={normalizeProductTitle(item.title)}
                     fill
                     sizes="176px"
                     className="object-contain p-1 group-hover:scale-105 transition-transform"
@@ -160,7 +161,7 @@ export default function RecommendationShelf({
 
                 {/* Title */}
                 <h4 className="text-xs font-medium text-stone-800 line-clamp-2 leading-tight mb-1">
-                  {item.title}
+                  {normalizeProductTitle(item.title)}
                 </h4>
 
                 {/* Price */}

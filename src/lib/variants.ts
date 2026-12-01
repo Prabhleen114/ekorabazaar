@@ -3,6 +3,7 @@ import {
   resolveDbProductTiersToINR,
   type NormalizedWholesaleTier,
 } from '@/lib/pricing';
+import { normalizeProductTitle } from '@/lib/product-title';
 
 export interface ProductVariantNormalized {
   id?: string;
@@ -432,7 +433,10 @@ export function resolveLineItemPricing(params: {
     variantDbMap,
   });
 
-  const baseTitle = String(product?.title || product?.name || catalogItem?.name || catalogItem?.title || 'Product');
+  const baseTitle = normalizeProductTitle(
+    String(product?.title || product?.name || catalogItem?.name || catalogItem?.title || 'Product'),
+    'Product'
+  );
   const matchedVariant = findMatchingVariant(variants, variantLabel);
 
   const syntheticProductForCalc = matchedVariant

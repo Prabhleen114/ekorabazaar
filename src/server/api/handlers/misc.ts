@@ -26,6 +26,7 @@ import {
 } from '@/lib/coupons';
 import { ProductStatus, Prisma } from '@prisma/client';
 import { normalizeProductBasePriceToINR } from '@/lib/pricing';
+import { normalizeProductTitle } from '@/lib/product-title';
 import { requireAdmin } from '@/lib/auth';
 import { ciStore } from '@/customer-intelligence/lib/e2e-store';
 import { fetchGA4Analytics } from '@/customer-intelligence/lib/ga4-service';
@@ -467,7 +468,8 @@ function buildSuggestionIndex(): SuggestionItem[] {
 
   const seen = new Set<string>();
   for (const p of catalogProducts as any[]) {
-    const name = (p.name || p.title || '').trim();
+    const rawName = (p.name || p.title || '').trim();
+    const name = rawName ? normalizeProductTitle(rawName) : '';
     const id = String(p.id);
     if (!name || seen.has(name.toLowerCase())) continue;
     seen.add(name.toLowerCase());
@@ -576,7 +578,7 @@ export async function handleSearchSuggestions(req: NextRequest) {
 
       const scoredDbMatches = dbMatches.map((p) => {
         const prod = {
-          name: p.title,
+          name: normalizeProductTitle(p.title),
           category: p.category,
           description: p.description || '',
           inStock: true,
@@ -595,7 +597,7 @@ export async function handleSearchSuggestions(req: NextRequest) {
         if (!topSuggestions.some((s) => s.href === productHref)) {
           topSuggestions.push({
             type: 'product',
-            label: row.title,
+            label: normalizeProductTitle(row.title),
             href: productHref,
             category: row.category || undefined,
             price: Math.round(normalizeProductBasePriceToINR(row)),
@@ -843,7 +845,7 @@ export async function handleDocs(req: NextRequest, { params }: RouteContext) {
     if (dbProduct && dbProduct.status === ProductStatus.PUBLISHED) {
       product = {
         id: dbProduct.id,
-        name: dbProduct.title,
+        name: normalizeProductTitle(dbProduct.title),
         category: dbProduct.category || 'Wholesale Raw Materials',
         documentUrls: (dbProduct as any).documentUrls || null,
       };
@@ -859,7 +861,7 @@ export async function handleDocs(req: NextRequest, { params }: RouteContext) {
     if (staticItem) {
       product = {
         id: String(staticItem.id),
-        name: staticItem.name || staticItem.title || 'Raw Material',
+        name: normalizeProductTitle(staticItem.name || staticItem.title || 'Raw Material'),
         category: staticItem.category || 'Wholesale Raw Materials',
         documentUrls: staticItem.documentUrls || staticItem.documents || null,
       };

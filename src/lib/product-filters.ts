@@ -2,6 +2,7 @@ import { normalizeCategoryName } from "./categories";
 import { DEPARTMENTS, getDepartmentForCategory } from "./taxonomy";
 import { sanitizeSearchQuery, expandQueryTokens, expandQueryTokenGroups, scoreProduct } from "./search";
 import { normalizeProductBasePriceToINR } from "./pricing";
+import { normalizeProductTitle } from "./product-title";
 import type { Prisma } from "@prisma/client";
 import { normalizeSortKey, type SortKey, type NormalizedProduct } from "./product-types";
 export { normalizeSortKey, type SortKey, type NormalizedProduct };
@@ -135,7 +136,7 @@ export function normalizeProduct(p: any): NormalizedProduct {
   if (p && (p as any)._isNormalized) return p;
   if (p && (p as any)._normalizedProduct) return (p as any)._normalizedProduct;
 
-  const rawName = p.name || p.title || "Untitled Product";
+  const rawName = normalizeProductTitle(p.name || p.title || "Untitled Product");
   const rawPrice = normalizeProductBasePriceToINR(p);
 
   const category = normalizeCategoryName(p.category) || p.category || "General Silicone Moulds";

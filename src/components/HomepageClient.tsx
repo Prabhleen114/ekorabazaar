@@ -1147,7 +1147,8 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
                         alt={p.name}
                         quality={85}
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                        className="object-cover object-center w-full h-full hover:scale-105 transition-transform"
+                        ambientFrame
+                        className="hover:scale-105 transition-transform"
                         fallbackSrc="/og-image.jpg"
                       />
                     </div>

@@ -5,6 +5,7 @@ import ProductImageClient from "@/components/ProductImageClient";
 import { ALL_CATEGORIES } from "@/lib/categories";
 import { calculateItemPrice, normalizeTierPriceToINR, normalizeProductMrpToINR } from "@/lib/pricing";
 import { extractPackagingUnitFromProduct } from "@/lib/variants";
+import { normalizeProductTitle } from "@/lib/product-title";
 
 export type ProductCardItem = {
   id: string;
@@ -73,20 +74,22 @@ export default function ProductCard({ product, index = 0, priority = false }: { 
   }
 
   const categoryLabel = ALL_CATEGORIES.find(c => c.id === product.category || c.label === product.category)?.label || product.category || "Wholesale Craft Supplies";
+  const displayTitle = normalizeProductTitle(product.title);
 
   return (
     <Link
       href={`/products/${product.id}`}
       className="group flex flex-col transition-all duration-300"
     >
-      <div className="aspect-[4/5] w-full bg-[#FAF8F5] relative overflow-hidden flex items-center justify-center p-4 sm:p-5 mb-3 border border-stone-200/60">
+      <div className="aspect-[4/5] w-full bg-[#FAF8F5] relative overflow-hidden flex items-center justify-center mb-3 border border-stone-200/60">
         <ProductImageClient
           src={product.imageUrl}
-          alt={`${product.title} - ${categoryLabel}`}
+          alt={`${displayTitle} - ${categoryLabel}`}
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           priority={priority}
           quality={80}
-          className="object-cover object-center group-hover:scale-105"
+          ambientFrame
+          className=""
           fallbackSrc="/og-image.jpg"
         />
       </div>
@@ -95,8 +98,8 @@ export default function ProductCard({ product, index = 0, priority = false }: { 
         <span className="text-[10px] uppercase tracking-wider text-stone-500 font-mono mb-1 line-clamp-1">
           {categoryLabel}
         </span>
-        <h3 className="font-sans text-sm md:text-base text-stone-900 font-semibold leading-snug line-clamp-2 min-h-[2.5rem] md:min-h-[2.75rem] mb-2 group-hover:text-[#8C734B] transition-colors">
-          {product.title}
+        <h3 className="font-serif text-sm md:text-base text-stone-900 font-normal leading-snug line-clamp-2 min-h-[2.5rem] md:min-h-[2.75rem] mb-2 group-hover:text-[#8C734B] transition-colors">
+          {displayTitle}
         </h3>
 
         <div className="mt-auto pt-1 flex items-baseline justify-between text-xs font-sans">

@@ -3,6 +3,7 @@ import { getUnifiedCatalog } from "@/lib/catalog";
 import { HOMEPAGE_FAQS } from "@/lib/faqs";
 import type { Metadata } from "next";
 import { generateFaqSchema } from "@/lib/seo";
+import { normalizeProductTitle } from "@/lib/product-title";
 import serialize from "serialize-javascript";
 
 export const revalidate = 300;
@@ -55,7 +56,7 @@ export default async function BuyerHomePage() {
     .filter((p): p is NonNullable<typeof p> => Boolean(p))
     .map((p) => ({
       id: p.id,
-      name: p.name,
+      name: normalizeProductTitle(p.name),
       category: p.category,
       image: p.image || "/og-image.jpg",
       price: p.price,

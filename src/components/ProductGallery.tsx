@@ -154,7 +154,7 @@ export default function ProductGallery({ mainImage, images: propImages, productN
                   src={img.src}
                   alt={`${productName} thumbnail ${idx + 1}`}
                   sizes="64px"
-                  className="object-cover"
+                  className="object-contain p-0.5 bg-[#FAF8F5]"
                 />
               </button>
             ))}

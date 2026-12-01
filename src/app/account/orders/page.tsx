@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Package, LogOut, ChevronDown, ChevronUp, CheckCircle2, Circle } from 'lucide-react'
 import { getCustomerFacingOrderStatus } from '@/lib/orders'
 import CustomerOrderTracking from '@/components/CustomerOrderTracking'
+import { normalizeProductTitle } from '@/lib/product-title'
 
 const TIMELINE_STEPS = [
   'PAYMENT_PENDING',
@@ -200,7 +201,7 @@ export default function OrdersPage() {
                       <div key={item.id} className="flex justify-between items-center border-b border-brand-linen/50 pb-4 last:border-0 last:pb-0">
                         <div>
                           <Link href={`/products/${item.productId}`} className="font-semibold hover:text-brand-orange block">
-                            {item.productNameSnapshot}
+                            {normalizeProductTitle(item.productNameSnapshot)}
                           </Link>
                           <p className="text-sm text-brand-charcoal/70 mt-1">Qty: {item.quantity}</p>
                         </div>

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { getAndIncrementVisitCount, seededShuffle } from "@/lib/visit-tracker";
 import { Flame, Sparkles, ChevronLeft, ChevronRight, Droplet, Layers } from "lucide-react";
 import QuickAddButton from "@/components/QuickAddButton";
+import ProductImageClient from "@/components/ProductImageClient";
 
 export interface BestSellerProduct {
   id: string;
@@ -32,7 +32,7 @@ const BEST_SELLERS_CATALOG: BestSellerProduct[] = [
   },
   {
     id: "9acfb08b-5fc5-45be-b0ff-d2050b4380da",
-    name: "Merigold / Dahlia Bloom Flower Candle Mould (WCM798)",
+    name: "Marigold / Dahlia Bloom Flower Candle Mould",
     type: "mould",
     category: "Candle & Pillar Moulds",
     price: 69,
@@ -72,7 +72,7 @@ const BEST_SELLERS_CATALOG: BestSellerProduct[] = [
   },
   {
     id: "12ce8854-50b1-4a00-b5d2-44d7510a17f0",
-    name: "Artisan Hand-Made Soap Bar Mould (SSM220)",
+    name: "Artisan Hand-Made Soap Bar Mould",
     type: "mould",
     category: "Soap & Bar Moulds",
     price: 38,
@@ -265,15 +265,15 @@ export default function BestSellersSection() {
               className="w-[240px] sm:w-[260px] md:w-[280px] shrink-0 snap-start bg-white border border-[#E8E2D9] rounded-2xl overflow-hidden hover:border-[#1A1613] hover:shadow-md transition-all duration-300 flex flex-col justify-between group"
             >
               {/* Product Image & Badges */}
-              <Link href={`/products/${item.id}`} className="block relative aspect-square w-full bg-[#F5F2EC] overflow-hidden">
-                <Image
+              <Link href={`/products/${item.id}`} className="block relative aspect-square w-full bg-[#FAF8F5] overflow-hidden">
+                <ProductImageClient
                   src={item.image}
                   alt={item.name}
-                  fill
                   sizes="(max-width: 640px) 240px, (max-width: 1024px) 260px, 280px"
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  ambientFrame
+                  className=""
                 />
-                <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 items-start">
+                <div className="absolute top-2.5 left-2.5 z-10 flex flex-col gap-1 items-start">
                   <span className="bg-[#1A1613] text-[#FAF8F4] text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded shadow-xs">
                     {item.badge}
                   </span>

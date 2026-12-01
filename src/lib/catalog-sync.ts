@@ -1,6 +1,7 @@
 import prisma from '@/lib/db'
 import catalogProducts from '@/lib/data/products.json'
 import { ProductStatus } from '@prisma/client'
+import { normalizeProductTitle } from './product-title'
 
 /**
  * Checks for missing catalog products in the DB and upserts them.
@@ -43,7 +44,7 @@ export async function syncCatalogProducts(productIds: string[]) {
         update: {},
         create: {
           id: String(catalogItem.id),
-          title: catalogItem.name || 'Untitled Product',
+          title: normalizeProductTitle(catalogItem.name || 'Untitled Product'),
           price: rawPricePaise,
           customerPrice: rawPricePaise,
           stock: 500,

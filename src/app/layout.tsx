@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Lato, Playfair_Display_SC } from "next/font/google";
+import { Lato, Playfair_Display } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
@@ -13,10 +13,9 @@ const lato = Lato({
   display: "swap",
 });
 
-const playfairDisplaySC = Playfair_Display_SC({
+const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-serif",
-  weight: ["400", "700"],
   display: "swap",
 });
 const BASE_URL = "https://ekorabazaar.in";
@@ -203,7 +202,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${lato.variable} ${playfairDisplaySC.variable} font-sans antialiased bg-brand-bg text-brand-charcoal overflow-x-hidden`}
+        className={`${lato.variable} ${playfairDisplay.variable} font-sans antialiased bg-brand-bg text-brand-charcoal overflow-x-hidden`}
       >
         {children}
         <HesitationTracker />

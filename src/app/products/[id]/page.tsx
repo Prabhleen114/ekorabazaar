@@ -24,6 +24,7 @@ import { getPostsByCategory } from "@/lib/blog";
 import { isDeprecatedProductId, getCanonicalProductId } from "@/lib/product-redirects";
 import { normalizeProductBasePriceToINR, normalizeProductMrpToINR } from "@/lib/pricing";
 import { resolveProductVariantsAndUnit, type ProductVariantNormalized } from "@/lib/variants";
+import { normalizeProductTitle } from "@/lib/product-title";
 
 // On-demand revalidation via revalidatePath on product updates, approvals, price changes & stock decrements
 
@@ -156,10 +157,12 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
             ? catalogItem.images
             : [imageUrl]);
 
+      const normalizedDbTitle = normalizeProductTitle(product.title);
+
       return {
-        rawProduct: product,
+        rawProduct: { ...product, title: normalizedDbTitle },
         id: product.id,
-        name: product.title,
+        name: normalizedDbTitle,
         image: imageUrl,
         images: galleryImages,
         category,
@@ -206,9 +209,11 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
     });
     const tiers = isQuoteOnly ? [] : resolvedCatalogTiers;
 
+    const normalizedCatalogName = normalizeProductTitle(item.name || "Untitled Product");
+
     const fakePrismaProduct: any = {
       id: String(item.id),
-      title: item.name || "Untitled Product",
+      title: normalizedCatalogName,
       category,
       source: "CATALOG",
       price: Math.round(priceVal * 100),
@@ -229,7 +234,7 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
     return {
       rawProduct: fakePrismaProduct,
       id: String(item.id),
-      name: item.name || "Untitled Product",
+      name: normalizedCatalogName,
       image: item.image || "/og-image.jpg",
       images: galleryImages,
       category,

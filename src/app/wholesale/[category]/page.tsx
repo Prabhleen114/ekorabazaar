@@ -12,6 +12,7 @@ import {
 } from "@/lib/fragrance-collections";
 import { normalizeProductBasePriceToINR } from "@/lib/pricing";
 import { extractPackagingUnitFromProduct, resolveProductVariantsAndUnit } from "@/lib/variants";
+import { normalizeProductTitle } from "@/lib/product-title";
 import BuyerNavbar from "@/components/BuyerNavbar";
 import BuyerFooter from "@/components/BuyerFooter";
 import ProductCard from "@/components/ProductCard";
@@ -134,7 +135,7 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
 
       return {
         id: String(p.id),
-        title: p.name || p.title,
+        title: normalizeProductTitle(p.name || p.title),
         category: p.category,
         price: isQuoteOnly ? 0 : Math.round(rawPrice * 100),
         source: "CATALOG",
@@ -158,7 +159,7 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
 
     return {
       id: String(p.id),
-      title: p.title,
+      title: normalizeProductTitle(p.title),
       category: p.category,
       price: normalizeProductBasePriceToINR(p),
       customerPrice: null,
