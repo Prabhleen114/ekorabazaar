@@ -121,7 +121,9 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
 
   if (id === 'guides') {
     const activeCats = await getCategoriesWithProducts();
-    return activeCats.map(({ cat, lastModified }) => {
+    const { EDITORIAL_EXTRA_GUIDES } = await import('@/lib/guides');
+    const seen = new Set(activeCats.map(({ cat }) => cat.slug));
+    const routes = activeCats.map(({ cat, lastModified }) => {
       const route: any = {
         url: `${BASE_URL}/guides/${cat.slug}`,
         changeFrequency: 'monthly',
@@ -130,6 +132,16 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
       if (lastModified) route.lastModified = lastModified;
       return route;
     });
+    for (const extra of EDITORIAL_EXTRA_GUIDES) {
+      if (!seen.has(extra.slug)) {
+        routes.push({
+          url: `${BASE_URL}/guides/${extra.slug}`,
+          changeFrequency: 'monthly',
+          priority: 0.8,
+        });
+      }
+    }
+    return routes;
   }
 
   if (id === 'products') {
