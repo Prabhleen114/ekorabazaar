@@ -4,6 +4,7 @@ import { ProductStatus } from "@prisma/client";
 import catalogProducts from "@/lib/data/products.json";
 import { isDeprecatedProductId, getCanonicalProductId } from "@/lib/product-redirects";
 import { normalizeProductBasePriceToINR } from "@/lib/pricing";
+import { normalizeProductTitle } from "@/lib/product-title";
 import fs from "fs";
 import path from "path";
 
@@ -109,12 +110,13 @@ export async function GET() {
         rawBrand && rawBrand !== "Ekora Official Development" && rawBrand !== "Ekora Official Supplier"
           ? rawBrand
           : "Ekora Bazaar";
+      const cleanTitle = normalizeProductTitle(stripControlChars(p.title));
       const desc = stripControlChars(p.description || "") ||
-        `${p.title} available on Ekora Bazaar (${p.category || "Wholesale Craft Supplies"}) with pan-India shipping.`;
+        `${cleanTitle} available on Ekora Bazaar (${p.category || "Wholesale Craft Supplies"}) with pan-India shipping.`;
 
       feedItems.push({
         id: canonicalId,
-        title: stripControlChars(p.title),
+        title: cleanTitle,
         description: desc.slice(0, 4900),
         link: `${BASE_URL}/products/${canonicalId}`,
         imageLink: resolveFeedImageUrl(p.imageUrl),
@@ -151,7 +153,7 @@ export async function GET() {
     if (isNaN(rawPrice) || rawPrice <= 0 || item.isQuoteOnly === true) continue;
 
     seenIds.add(canonicalId);
-    const title = stripControlChars(item.name || item.title || "");
+    const title = normalizeProductTitle(stripControlChars(item.name || item.title || ""), "");
     if (!title) continue;
 
     const desc = stripControlChars(item.description || "") ||

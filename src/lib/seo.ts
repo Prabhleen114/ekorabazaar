@@ -47,13 +47,14 @@ export function generateStandardMetadata(
 }
 
 import { getCanonicalProductId } from '@/lib/product-redirects';
+import { normalizeProductTitle } from '@/lib/product-title';
 
 /**
  * Generate dynamic Product Metadata targeting B2B & Wholesale commercial intent
  */
 export function generateProductMetadata(product: any): Metadata {
   const canonicalId = getCanonicalProductId(String(product.id));
-  const rawTitle = String(product.title || product.name || 'Wholesale Supply').trim();
+  const rawTitle = normalizeProductTitle(String(product.title || product.name || 'Wholesale Supply'), 'Wholesale Supply');
   const title = rawTitle.length > 72 ? `${rawTitle.slice(0, 69).trimEnd()}...` : rawTitle;
   const basePrice = normalizeProductBasePriceToINR(product);
   const category = product.category ? String(product.category).trim() : '';
@@ -194,17 +195,18 @@ export function generateProductSchema(
     offers.price = basePrice;
   }
 
+  const normalizedName = normalizeProductTitle(product.title || product.name, 'Wholesale Craft Supply');
   const schema: any = {
     "@context": "https://schema.org",
     "@type": "Product",
     "@id": `${BASE_URL}/products/${canonicalId}#product`,
-    "name": product.title || product.name,
+    "name": normalizedName,
     "image": [
       (product.imageUrl || product.image || "").startsWith("http")
         ? (product.imageUrl || product.image)
         : `${BASE_URL}${product.imageUrl || product.image || "/og-image.jpg"}`
     ],
-    "description": product.description || `Buy ${product.title || product.name} in India on Ekora Bazaar. Available in trial and wholesale pack quantities with pan-India delivery and GST invoicing.`,
+    "description": product.description || `Buy ${normalizedName} in India on Ekora Bazaar. Available in trial and wholesale pack quantities with pan-India delivery and GST invoicing.`,
     "sku": canonicalId,
     ...(product.category ? { "category": product.category } : {}),
     "brand": {
@@ -267,7 +269,7 @@ export function generateProductGroupSchema(
 ) {
   if (!Array.isArray(variants) || variants.length <= 1) return null;
   const canonicalId = getCanonicalProductId(String(product.id));
-  const baseName = product.title || product.name;
+  const baseName = normalizeProductTitle(product.title || product.name, 'Wholesale Craft Supply');
   const rawImg = product.imageUrl || product.image || "/og-image.jpg";
   const absImage = rawImg.startsWith("http") ? rawImg : `${BASE_URL}${rawImg}`;
   const isAvailable = (product.stock ?? 0) > 0 || product.inStock !== false;

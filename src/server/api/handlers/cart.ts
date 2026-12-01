@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { requireCustomer } from '@/lib/auth';
 import { normalizeProductBasePriceToINR } from '@/lib/pricing';
+import { normalizeProductTitle } from '@/lib/product-title';
 import {
   findMatchingVariant,
   resolveLineItemPricing,
@@ -242,7 +243,7 @@ export async function handlePostCart(req: NextRequest) {
         update: {},
         create: {
           id: String(catalogItem.id),
-          title: String(catalogItem.name || 'Untitled Product'),
+          title: normalizeProductTitle(String(catalogItem.name || 'Untitled Product')),
           price: rawPricePaise,
           customerPrice: rawPricePaise,
           stock: 500,
@@ -593,7 +594,7 @@ export async function handleSyncCart(req: NextRequest) {
             update: {},
             create: {
               id: String(catalogItem.id),
-              title: String(catalogItem.name || 'Untitled Product'),
+              title: normalizeProductTitle(String(catalogItem.name || 'Untitled Product')),
               price: rawPricePaise,
               customerPrice: rawPricePaise,
               stock: 500,

@@ -22,6 +22,7 @@ import { DEPARTMENTS, DISCIPLINE_HUBS } from "@/lib/taxonomy";
 import QuickAddButton from "@/components/QuickAddButton";
 import { ALL_CATEGORIES } from "@/lib/categories";
 import { normalizeSortKey, NormalizedProduct, SortKey } from "@/lib/product-types";
+import { normalizeProductTitle } from "@/lib/product-title";
 
 type PriceOption = "all" | "under_500" | "500_1500" | "1500_3000" | "over_3000" | "custom";
 
@@ -593,6 +594,7 @@ export default function ShopClient({
                   ALL_CATEGORIES.find(c => c.id === product.category || c.label === product.category)?.label ||
                   product.category ||
                   "Wholesale Craft Supplies";
+                const displayName = normalizeProductTitle(product.name);
 
                 return (
                   <Link
@@ -600,22 +602,23 @@ export default function ShopClient({
                     href={`/products/${product.id}`}
                     className="group flex flex-col transition-all duration-300"
                   >
-                    <div className="aspect-[4/5] w-full bg-[#FAF8F5] relative overflow-hidden flex items-center justify-center p-2.5 sm:p-3 mb-3 border border-stone-200/60">
+                    <div className="aspect-[4/5] w-full bg-[#FAF8F5] relative overflow-hidden flex items-center justify-center mb-3 border border-stone-200/60">
                       <ProductImageClient
                         src={product.image}
-                        alt={`${product.name} - ${categoryLabel}`}
+                        alt={`${displayName} - ${categoryLabel}`}
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                         priority={index < 4}
                         quality={80}
-                        className="object-cover object-center group-hover:scale-105"
+                        ambientFrame
+                        className=""
                         fallbackSrc="/og-image.jpg"
                       />
                       {!product.inStock || product.isQuoteOnly ? (
-                        <div className="absolute top-2.5 left-2.5 border border-red-700 text-[9px] uppercase tracking-widest px-2 py-0.5 text-white bg-red-600 font-sans font-bold shadow-xs">
+                        <div className="absolute top-2.5 left-2.5 z-10 border border-red-700 text-[9px] uppercase tracking-widest px-2 py-0.5 text-white bg-red-600 font-sans font-bold shadow-xs">
                           Out of Stock
                         </div>
                       ) : product.price === 0 ? (
-                        <div className="absolute top-2.5 left-2.5 border border-stone-300 text-[9px] uppercase tracking-widest px-2 py-0.5 text-stone-600 bg-white/90 backdrop-blur-xs font-sans">
+                        <div className="absolute top-2.5 left-2.5 z-10 border border-stone-300 text-[9px] uppercase tracking-widest px-2 py-0.5 text-stone-600 bg-white/90 backdrop-blur-xs font-sans">
                           Quote Only
                         </div>
                       ) : null}
@@ -626,7 +629,7 @@ export default function ShopClient({
                         {categoryLabel}
                       </span>
                       <h2 className="font-serif text-sm md:text-base text-stone-900 font-normal leading-snug line-clamp-2 min-h-[2.5rem] md:min-h-[2.75rem] mb-2 group-hover:text-[#8C734B] transition-colors">
-                        {product.name}
+                        {displayName}
                       </h2>
                       {(() => {
                         const isZeroOrMissing = product.isQuoteOnly || product.price == null || isNaN(product.price) || product.price <= 0;
@@ -670,7 +673,7 @@ export default function ShopClient({
                                 <object>
                                   <QuickAddButton
                                     productId={String(product.id)}
-                                    productName={product.name}
+                                    productName={displayName}
                                     basePrice={product.price}
                                     category={product.category}
                                     inStock={product.inStock}

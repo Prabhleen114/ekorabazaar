@@ -7,7 +7,7 @@
 
   /* ── Font families ───────────────────────────────────────── */
   --font-sans: var(--font-sans), "Lato-Fallback", Lato, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-serif: var(--font-serif), "Playfair Display SC", "Playfair Display", Georgia, serif;
+  --font-serif: var(--font-serif), "Playfair Display", Georgia, serif;
 
   /* ── Brand palette ───────────────────────────────────────── */
   --color-brand-bg: #FAF8F5;
@@ -27,7 +27,7 @@
 
   /* ── Complete type scale (mobile-first, fluid with clamp) ────
      Rules:
-       font-serif  = Playfair Display SC — display only (short headings)
+       font-serif  = Playfair Display — display headings & product titles
        font-sans   = Lato — everything else (body, UI, buttons, prices)
      Body minimum: 16px (prevents iOS auto-zoom on inputs)
      Captions minimum: 12px

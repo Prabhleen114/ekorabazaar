@@ -5,6 +5,7 @@ import { requireAuth } from '@/lib/auth';
 import { getSession, signOrderAccessToken, verifyOrderAccessToken } from '@/lib/session';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 import { calculateItemPrice, inrToPaise, normalizeProductBasePriceToINR } from '@/lib/pricing';
+import { normalizeProductTitle } from '@/lib/product-title';
 import { resolveLineItemPricing } from '@/lib/variants';
 import {
   CART_VARIANTS_COOKIE,
@@ -356,7 +357,7 @@ export async function handleRecommendations(req: Request) {
 
       candidateProducts.push({
         id: pId,
-        title: p.title || 'Product',
+        title: normalizeProductTitle(p.title || 'Product', 'Product'),
         price: priceINR,
         originalPrice,
         image: p.imageUrl || '/og-image.jpg',
@@ -526,7 +527,7 @@ export async function handleCreateOrder(req: Request) {
             update: {},
             create: {
               id: String(catalogItem.id),
-              title: String(catalogItem.name || 'Untitled Product'),
+              title: normalizeProductTitle(String(catalogItem.name || 'Untitled Product')),
               description: String(catalogItem.description || ''),
               price: rawPricePaise,
               customerPrice: rawPricePaise,
@@ -582,7 +583,7 @@ export async function handleCreateOrder(req: Request) {
       }
 
       const unitPriceINR = pricing.unitPriceINR;
-      const snapshotTitle = pricing.displayTitle || product.title;
+      const snapshotTitle = pricing.displayTitle || normalizeProductTitle(product.title);
       if (unitPriceINR <= 0) {
         throw new CheckoutValidationError(400, `Product "${product.title}" is quotation only.`);
       }

@@ -23,12 +23,13 @@ export default function SellerProductManager({ initialProducts }: { initialProdu
               <ProductImageClient
                 src={product.imageUrl}
                 alt={product.title}
-                className="object-cover"
+                ambientFrame
+                className=""
                 sizes="(max-width: 768px) 100vw, 33vw"
                 fallbackSrc="/og-image.jpg"
               />
 
-              <div className="absolute top-3 right-3 flex flex-col gap-2">
+              <div className="absolute top-3 right-3 z-10 flex flex-col gap-2">
                 <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider ${
                   product.status === 'PUBLISHED' ? 'bg-emerald-100 text-emerald-800' :
                   product.status === 'PENDING_APPROVAL' ? 'bg-amber-100 text-amber-800' :

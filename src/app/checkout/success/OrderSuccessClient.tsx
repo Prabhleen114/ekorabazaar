@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Package, Truck, MessageCircle, ArrowRight, ShieldCheck, Video } from 'lucide-react';
 import { clearGuestCart } from '@/lib/guest-cart';
+import { normalizeProductTitle } from '@/lib/product-title';
 
 interface OrderItemSummary {
   id: string;
@@ -194,7 +195,7 @@ export default function OrderSuccessClient({ order, error }: OrderSummaryProps) 
             <div key={item.id} className="p-4 md:p-6 flex items-center justify-between gap-4">
               <div className="flex-1">
                 <h3 className="text-sm font-medium text-stone-900 leading-snug">
-                  {item.productNameSnapshot}
+                  {normalizeProductTitle(item.productNameSnapshot)}
                 </h3>
                 <p className="text-xs text-stone-500 mt-1">
                   Qty: {item.quantity} &times; ₹{(item.priceSnapshot / 100).toFixed(2)}

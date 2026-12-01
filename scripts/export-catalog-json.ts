@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import prisma from '../src/lib/db';
 import { getDepartmentForCategory } from '../src/lib/taxonomy';
 import { normalizeProductBasePriceToINR, resolveDbProductTiersToINR } from '../src/lib/pricing';
+import { normalizeProductTitle } from '../src/lib/product-title';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -93,7 +94,7 @@ export async function exportCatalogJson(): Promise<number> {
 
     return {
       id: p.id,
-      name: p.title,
+      name: normalizeProductTitle(p.title),
       category: categoryName,
       description: p.description || existing?.description || '',
       price: priceRupees,

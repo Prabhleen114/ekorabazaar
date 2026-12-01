@@ -16,6 +16,7 @@ import TierProgressBar from "@/components/checkout/TierProgressBar"
 import RecommendationShelf from "@/components/checkout/RecommendationShelf"
 import EkoraPointsBanner from "@/components/checkout/EkoraPointsBanner"
 import { PricingQuote } from "@/lib/pricing/pricing-engine"
+import { normalizeProductTitle } from "@/lib/product-title"
 
 export default function CartPage() {
   const [items, setItems] = useState<any[]>([])
@@ -424,7 +425,7 @@ export default function CartPage() {
                       {item.product?.imageUrl ? (
                         <ProductImageClient
                           src={item.product.imageUrl}
-                          alt={item.product.title}
+                          alt={normalizeProductTitle(item.product.title)}
                           sizes="64px"
                           quality={80}
                           className="object-contain p-0.5"
@@ -441,7 +442,7 @@ export default function CartPage() {
                         href={`/products/${item.productId}`}
                         className="font-medium hover:text-red-900 transition-colors text-xs sm:text-sm line-clamp-1 sm:line-clamp-2 text-stone-900 leading-snug"
                       >
-                        {item.product?.title || item.title}
+                        {normalizeProductTitle(item.product?.title || item.title)}
                       </Link>
                       <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
                         <span className="text-stone-950 font-bold text-xs sm:text-sm">

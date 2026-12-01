@@ -14,6 +14,7 @@ import WhatsAppCheckoutAssistant from "@/components/WhatsAppCheckoutAssistant"
 import CouponSection, { AppliedCoupon } from "@/components/CouponSection"
 import { IS_CHECKOUT_PAUSED, CHECKOUT_PAUSED_MESSAGE } from "@/config/checkout-protection"
 import type { PricingQuote } from "@/lib/pricing/pricing-engine"
+import { normalizeProductTitle } from "@/lib/product-title"
 
 export default function CheckoutPage() {
   const [items, setItems] = useState<any[]>([])
@@ -569,7 +570,7 @@ export default function CheckoutPage() {
               {items.map(item => (
                 <div key={item.id} className="flex justify-between text-sm gap-2">
                   <div className="flex-1 pr-2 min-w-0">
-                    <p className="font-medium line-clamp-2 break-words">{item.product.title}</p>
+                    <p className="font-medium line-clamp-2 break-words">{normalizeProductTitle(item.product?.title || item.title)}</p>
                     <p className="text-gray-500 text-xs mt-0.5">
                       Qty: {item.quantity} &bull; ₹{item.effectivePrice.toLocaleString('en-IN')} / {item.packagingUnit || item.variantLabel || 'unit'}
                     </p>

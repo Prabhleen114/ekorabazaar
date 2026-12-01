@@ -4,6 +4,7 @@ import { getDepartmentForCategory } from "@/lib/taxonomy";
 import { normalizeCategoryName } from "@/lib/categories";
 import catalogProducts from "@/lib/data/products.json";
 import { NormalizedProduct } from "@/lib/product-filters";
+import { normalizeProductTitle } from "@/lib/product-title";
 import {
   normalizeProductBasePriceToINR,
   normalizeProductMrpToINR,
@@ -76,7 +77,7 @@ export function getSingletonCatalog(): { catalog: NormalizedProduct[]; facets: C
   const catalog: NormalizedProduct[] = [];
 
   for (const p of (catalogProducts as any[])) {
-    const rawName = p.name || p.title || "Untitled Product";
+    const rawName = normalizeProductTitle(p.name || p.title || "Untitled Product");
     const core = normalizeProductCore(rawName);
     if (core.length >= 8) {
       if (seenCores.has(core)) continue;
@@ -260,7 +261,7 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
     const dept = getDepartmentForCategory(cat) || baseProd.department || "Precision Studio Moulds";
     const isQuoteOnly = dbRow.stock <= 0 || effectivePriceINR <= 0;
     const desc = dbRow.description || baseProd.description || "";
-    const title = dbRow.title || baseProd.name;
+    const title = normalizeProductTitle(dbRow.title || baseProd.name);
     const dbImages = Array.isArray(dbRow.images) ? dbRow.images.filter(Boolean) : [];
     const image = dbRow.imageUrl || dbImages[0] || baseProd.image;
 
@@ -329,7 +330,8 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
     const dept = getDepartmentForCategory(cat) || "Precision Studio Moulds";
     const isQuoteOnly = p.stock <= 0 || effectivePriceINR <= 0;
     const desc = p.description || "";
-    const searchText = `${p.title || ""} ${cat} ${dept} ${desc} ${idStr}`.toLowerCase();
+    const normalizedTitle = normalizeProductTitle(p.title);
+    const searchText = `${normalizedTitle} ${cat} ${dept} ${desc} ${idStr}`.toLowerCase();
     const dbImages = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
     const image = p.imageUrl || dbImages[0] || "/og-image.jpg";
     const {
@@ -344,7 +346,7 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
 
     extraDbProducts.push({
       id: idStr,
-      name: p.title,
+      name: normalizedTitle,
       category: cat,
       department: dept,
       disciplines: [],
