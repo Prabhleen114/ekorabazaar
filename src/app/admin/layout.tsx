@@ -81,6 +81,9 @@ export default function AdminDashboardLayout({ children }: { children: ReactNode
           <Link href="/admin/products" className="block px-4 py-2 text-sm font-medium text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white">
             Product Approvals
           </Link>
+          <Link href="/admin/price-requests" className="block px-4 py-2 text-sm font-medium text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white">
+            Price Requests
+          </Link>
           <Link href="/admin/reviews" className="block px-4 py-2 text-sm font-medium text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white">
             Reviews
           </Link>

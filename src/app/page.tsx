@@ -1,12 +1,16 @@
 import HomepageClient from "@/components/HomepageClient";
-import catalogProducts from "@/lib/data/products.json";
+import { getUnifiedCatalog } from "@/lib/catalog";
 import { HOMEPAGE_FAQS } from "@/lib/faqs";
 import type { Metadata } from "next";
 import { generateFaqSchema } from "@/lib/seo";
 import serialize from "serialize-javascript";
 
+export const revalidate = 300;
+
 export const metadata: Metadata = {
-  title: "Ekora Bazaar | Fragrance Oils, Essential Oils & Craft Raw Materials India",
+  title: {
+    absolute: "Ekora Bazaar | Fragrance Oils, Essential Oils & Craft Raw Materials India",
+  },
   description:
     "Buy perfume fragrance oils, candle fragrance oils, essential oils, soy wax, soap bases, and silicone moulds online in India. Trial sizes to wholesale packs with GST invoicing.",
   alternates: {
@@ -14,7 +18,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BuyerHomePage() {
+export default async function BuyerHomePage() {
   const faqSchema = generateFaqSchema(HOMEPAGE_FAQS);
 
   const websiteSchema = {
@@ -44,20 +48,22 @@ export default function BuyerHomePage() {
     }
   };
 
+  const { catalog } = await getUnifiedCatalog();
   const trendingProductIds = ["790", "904", "907", "905"];
   const trendingProducts = trendingProductIds
-    .map((id) => (catalogProducts as any[]).find((p) => String(p.id) === id))
-    .filter(Boolean)
+    .map((id) => catalog.find((p) => String(p.id) === id))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p))
     .map((p) => ({
       id: p.id,
-      name: p.title || p.name,
+      name: p.name,
       category: p.category,
-      image: p.imageUrl || p.image || "/og-image.jpg",
+      image: p.image || "/og-image.jpg",
       price: p.price,
       isQuoteOnly: p.isQuoteOnly,
       inStock: p.inStock,
+      packagingUnit: p.packagingUnit,
       variants: p.variants,
-      tiers: p.wholesaleTiers,
+      tiers: p.tiers,
     }));
 
   return (

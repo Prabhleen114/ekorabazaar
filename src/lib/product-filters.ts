@@ -3,8 +3,8 @@ import { DEPARTMENTS, getDepartmentForCategory } from "./taxonomy";
 import { sanitizeSearchQuery, expandQueryTokens, expandQueryTokenGroups, scoreProduct } from "./search";
 import { normalizeProductBasePriceToINR } from "./pricing";
 import type { Prisma } from "@prisma/client";
-
-export type SortKey = "recommended" | "price_asc" | "price_desc" | "newest" | "discount_desc";
+import { normalizeSortKey, type SortKey, type NormalizedProduct } from "./product-types";
+export { normalizeSortKey, type SortKey, type NormalizedProduct };
 
 export interface ProductFilterParams {
   q?: string | null;
@@ -20,39 +20,6 @@ export interface ProductFilterParams {
   order?: string | null;
   page?: number | string | null;
   limit?: number | string | null;
-}
-
-export interface NormalizedProduct {
-  id: string;
-  name: string;
-  category: string;
-  department?: string;
-  disciplines?: string[];
-  price: number; // In Rupees
-  mrp?: number | null; // Optional MRP in Rupees
-  image: string;
-  inStock: boolean;
-  bulkDiscountAvailable: boolean;
-  maxDiscount: number;
-  description?: string;
-  tags?: string[];
-  tiers?: any[];
-  variants?: any[];
-  isQuoteOnly?: boolean;
-}
-
-/**
- * Normalizes legacy and variant sort query parameters into a canonical SortKey.
- */
-export function normalizeSortKey(rawSort?: string | null): SortKey {
-  if (!rawSort) return "recommended";
-  const s = rawSort.toLowerCase().trim();
-  if (s === "new" || s === "latest" || s === "newest") return "newest";
-  if (s === "price-asc" || s === "low_to_high" || s === "price_low" || s === "price_asc") return "price_asc";
-  if (s === "price-desc" || s === "high_to_low" || s === "price_high" || s === "price_desc") return "price_desc";
-  if (s === "discount" || s === "discount_high" || s === "discount_desc") return "discount_desc";
-  if (s === "featured" || s === "recommended" || s === "relevance" || s === "default") return "recommended";
-  return "recommended";
 }
 
 /**
@@ -196,6 +163,7 @@ export function normalizeProduct(p: any): NormalizedProduct {
     maxDiscount: p.maxDiscount || 0,
     description: p.description || "",
     tags,
+    packagingUnit: p.packagingUnit ?? null,
     variants: Array.isArray(p.variants) ? p.variants : [],
     tiers: Array.isArray(p.tiers) ? p.tiers : (Array.isArray(p.wholesaleTiers) ? p.wholesaleTiers : []),
     isQuoteOnly,

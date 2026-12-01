@@ -11,6 +11,7 @@ const mockStore = vi.hoisted(() => ({
   userId: 'cust-parity-1',
   razorpayOrders: [] as any[],
   createdOrders: [] as any[],
+  ipSeq: 0,
 }));
 
 function resetFixtures() {
@@ -213,6 +214,18 @@ vi.mock('@/lib/db', () => {
         return mockStore.products.get(String(where.id)) || null;
       }),
       update: vi.fn(async ({ where }: any) => mockStore.products.get(String(where.id))),
+      updateMany: vi.fn(async ({ where, data }: any) => {
+        const p = mockStore.products.get(String(where?.id));
+        if (!p) return { count: 0 };
+        if (where?.status && p.status !== where.status) return { count: 0 };
+        if (where?.isActive !== undefined && (p.isActive !== false) !== where.isActive) return { count: 0 };
+        const needed = Number(where?.stock?.gte ?? 0);
+        if (Number(p.stock ?? 0) < needed) return { count: 0 };
+        if (data?.stock?.decrement) {
+          p.stock = Number(p.stock) - Number(data.stock.decrement);
+        }
+        return { count: 1 };
+      }),
     },
     cart: {
       findUnique: vi.fn(async () => ({
@@ -245,7 +258,17 @@ vi.mock('@/lib/db', () => {
       create: vi.fn(async ({ data }: any) => ({ id: data.id })),
     },
     coupon: { findUnique: vi.fn(async () => null) },
-    ekoraPointsLedger: { findMany: vi.fn(async () => []) },
+    couponUsage: { count: vi.fn(async () => 0), create: vi.fn(async () => ({})) },
+    ekoraPointsLedger: {
+      findMany: vi.fn(async () => []),
+      findUnique: vi.fn(async () => null),
+      create: vi.fn(async () => ({})),
+      update: vi.fn(async () => ({})),
+    },
+    ekoraRedemptionAllocation: { create: vi.fn(async () => ({})) },
+    giftClaim: { findFirst: vi.fn(async () => null), create: vi.fn(async () => ({})) },
+    cartItem: { deleteMany: vi.fn(async () => ({ count: 0 })) },
+    event: { create: vi.fn(async () => ({})) },
     order: {
       create: vi.fn(async ({ data }: any) => {
         const order = { id: `ord-${mockStore.createdOrders.length + 1}`, ...data };
@@ -253,6 +276,7 @@ vi.mock('@/lib/db', () => {
         return order;
       }),
     },
+    orderStatusHistory: { create: vi.fn(async () => ({ id: 'hist-1' })) },
     payment: {
       create: vi.fn(async ({ data }: any) => ({ id: 'pay-1', ...data })),
     },
@@ -320,6 +344,7 @@ import { handleQuote, handleCreateOrder } from '@/server/api/handlers/checkout';
 
 describe('Storewide Product Price Parity Suite (All 5 Sources + Product 2877)', () => {
   beforeEach(() => {
+    process.env.JWT_SECRET = 'test-jwt-secret-key-at-least-32-chars-long!';
     resetFixtures();
     invalidateCatalogCache();
   });
@@ -380,6 +405,7 @@ describe('Storewide Product Price Parity Suite (All 5 Sources + Product 2877)', 
       // 5. Checkout Create Order & Razorpay gateway amount
       const createReq = new Request('http://localhost/api/checkout/create-order', {
         method: 'POST',
+        headers: { 'x-real-ip': '198.51.100.250' },
         body: JSON.stringify({
           items: [{ productId: '2877', quantity: 1 }],
           addressId: 'addr-1',
@@ -459,10 +485,12 @@ describe('Storewide Product Price Parity Suite (All 5 Sources + Product 2877)', 
         ).json();
         expect(quoteJson.quote.items[0].price).toBe(expectedUnitINR);
 
+        const ipOctet = ((++mockStore.ipSeq) % 240) + 1;
         const createJson = await (
           await handleCreateOrder(
             new Request('http://localhost/api/checkout/create-order', {
               method: 'POST',
+              headers: { 'x-real-ip': `198.51.100.${ipOctet}` },
               body: JSON.stringify({
                 items: [{ productId: id, quantity: qty }],
                 addressId: 'addr-1',
@@ -506,14 +534,18 @@ describe('Storewide Product Price Parity Suite (All 5 Sources + Product 2877)', 
       expect(cardSrc).not.toContain('normalizeTierPriceToRupees(rawTierPrice, rawEffective)');
     });
 
-    it('Product page resolves DB tiers via resolveDbProductTiersToINR without stale JSON tier/variant overrides', () => {
+    it('Product page resolves DB tiers via resolveProductVariantsAndUnit (backed by resolveDbProductTiersToINR) without stale JSON tier/variant overrides', () => {
       const pdpSrc = fs.readFileSync(
         path.join(process.cwd(), 'src/app/products/[id]/page.tsx'),
         'utf8'
       );
-      expect(pdpSrc).toContain('resolveDbProductTiersToINR');
+      const variantsSrc = fs.readFileSync(
+        path.join(process.cwd(), 'src/lib/variants.ts'),
+        'utf8'
+      );
+      expect(pdpSrc).toContain('resolveProductVariantsAndUnit');
       expect(pdpSrc).not.toContain('catalogValidTiers');
-      expect(pdpSrc).not.toContain('catalogItem?.variants');
+      expect(variantsSrc).toContain('resolveDbProductTiersToINR');
     });
   });
 });

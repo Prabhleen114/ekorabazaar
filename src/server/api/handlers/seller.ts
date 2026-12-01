@@ -16,6 +16,8 @@ import crypto from 'crypto';
 import bcrypt from 'bcrypt';
 import { roundPrice, roundTiersWithDiscountPriority } from '@/lib/pricing-rounding';
 import { normalizeProductBasePriceToINR } from '@/lib/pricing';
+import { invalidateCatalogCache } from '@/lib/catalog';
+import { rateLimit, getClientIp } from '@/lib/rate-limit';
 import { RouteContext, handleAuthError } from '../types';
 
 const SELLER_ONBOARDING_FEE = parseInt(process.env.SELLER_ONBOARDING_FEE || '49900', 10);
@@ -141,15 +143,16 @@ export async function handleSellerPaymentConfirmPayment(req: NextRequest) {
     });
 
     return NextResponse.json({ success: true, message: 'Payment verified successfully.', result });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Verify Seller Payment Error:', error);
+    const msg = error instanceof Error ? error.message : '';
     if (
-      error.message === 'UNAUTHORIZED' ||
-      error.message === 'Unauthorized payment manipulation.'
+      msg === 'UNAUTHORIZED' ||
+      msg === 'Unauthorized payment manipulation.'
     ) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-    return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
 
@@ -175,17 +178,9 @@ export async function handlePostSellerProduct(req: NextRequest) {
       );
     }
 
-    // Parse incoming price and enforce integer Rupees in the database.
-    // Handles both integer Rupees (e.g. 358) and legacy paise payloads (e.g. 35800).
+    // Parse incoming price cleanly: only divide by 100 when payload explicitly sets isPaise: true
     const rawPriceNum = typeof price === 'number' ? price : parseFloat(String(price));
-    let priceRupees: number;
-    if (body.isPaise || (rawPriceNum >= 1000 && Array.isArray(wholesaleTiers) && Number(wholesaleTiers[0]?.price) >= 1000)) {
-      priceRupees = rawPriceNum / 100;
-    } else if (rawPriceNum >= 10000) {
-      priceRupees = rawPriceNum / 100;
-    } else {
-      priceRupees = rawPriceNum;
-    }
+    const priceRupees = body.isPaise === true ? rawPriceNum / 100 : rawPriceNum;
 
     const roundedPriceRupees = Math.round(roundPrice(priceRupees));
     const finalPriceRupees = Math.max(1, roundedPriceRupees);
@@ -194,7 +189,7 @@ export async function handlePostSellerProduct(req: NextRequest) {
     if (Array.isArray(wholesaleTiers) && wholesaleTiers.length > 0) {
       const tiersInRupees = wholesaleTiers.map((t: any) => {
         const tPrice = typeof t.price === 'number' ? t.price : parseFloat(String(t.price || 0));
-        const normalizedTierRupees = tPrice >= 1000 && rawPriceNum >= 1000 ? tPrice / 100 : tPrice;
+        const normalizedTierRupees = body.isPaise === true ? tPrice / 100 : tPrice;
         return {
           ...t,
           price: normalizedTierRupees,
@@ -315,14 +310,7 @@ export async function handlePatchSellerProductById(req: NextRequest, { params }:
     let roundedNewPriceRupees = undefined;
     if (price !== undefined) {
       const rawPriceNum = typeof price === 'number' ? price : parseFloat(String(price));
-      let priceRupees: number;
-      if (body.isPaise || (rawPriceNum >= 1000 && Array.isArray(wholesaleTiers) && Number(wholesaleTiers[0]?.price) >= 1000)) {
-        priceRupees = rawPriceNum / 100;
-      } else if (rawPriceNum >= 10000) {
-        priceRupees = rawPriceNum / 100;
-      } else {
-        priceRupees = rawPriceNum;
-      }
+      const priceRupees = body.isPaise === true ? rawPriceNum / 100 : rawPriceNum;
       roundedNewPriceRupees = Math.max(1, Math.round(roundPrice(priceRupees)));
     }
 
@@ -330,9 +318,7 @@ export async function handlePatchSellerProductById(req: NextRequest, { params }:
       const currentPriceRupees = roundedNewPriceRupees ?? normalizeProductBasePriceToINR(product);
       const tiersInRupees = wholesaleTiers.map((t: any) => {
         const tPrice = typeof t.price === 'number' ? t.price : parseFloat(String(t.price || 0));
-        const normalizedTierRupees = tPrice >= 1000 && (price !== undefined ? parseFloat(String(price)) >= 1000 : product.price >= 1000)
-          ? tPrice / 100
-          : tPrice;
+        const normalizedTierRupees = body.isPaise === true ? tPrice / 100 : tPrice;
         return {
           ...t,
           price: normalizedTierRupees,
@@ -376,6 +362,7 @@ export async function handlePatchSellerProductById(req: NextRequest, { params }:
       data: updateData,
     });
 
+    invalidateCatalogCache();
     return NextResponse.json({ success: true, product: updatedProduct });
   } catch (error: any) {
     console.error('Edit Seller Product Error:', error);
@@ -528,16 +515,52 @@ export async function handlePostSellerUploadImage(req: NextRequest) {
 
 export async function handlePostSellerApplication(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const limitResult = rateLimit(`seller-app:${ip}`, { limit: 10, windowMs: 15 * 60 * 1000 });
+    if (!limitResult.success) {
+      return NextResponse.json(
+        { error: `Too many requests. Please wait ${limitResult.reset} seconds.` },
+        { status: 429, headers: { 'Retry-After': String(limitResult.reset) } }
+      );
+    }
+
     const session = await getSession();
-    const body = await req.json();
-    const { brandName, legalName, address, gstNumber, panNumber, email, password } = body;
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid application payload' }, { status: 400 });
+    }
+
+    const brandName = typeof body.brandName === 'string' ? body.brandName.trim().slice(0, 150) : '';
+    const legalName = typeof body.legalName === 'string' && body.legalName.trim()
+      ? body.legalName.trim().slice(0, 150)
+      : (typeof body.fullName === 'string' ? body.fullName.trim().slice(0, 150) : brandName);
+    const address = typeof body.address === 'string' ? body.address.trim().slice(0, 500) : '';
+    const gstNumber = typeof body.gstNumber === 'string' ? body.gstNumber.trim().toUpperCase().slice(0, 20) : '';
+    const panNumber = typeof body.panNumber === 'string' ? body.panNumber.trim().toUpperCase().slice(0, 20) : '';
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    const fullName = typeof body.fullName === 'string' ? body.fullName.trim().slice(0, 120) : null;
+    const phone = typeof body.mobile === 'string' ? body.mobile.trim().slice(0, 20) : (typeof body.phone === 'string' ? body.phone.trim().slice(0, 20) : null);
+    const city = typeof body.city === 'string' ? body.city.trim().slice(0, 100) : null;
+    const state = typeof body.state === 'string' ? body.state.trim().slice(0, 100) : null;
+    const pincode = typeof body.pinCode === 'string' ? body.pinCode.trim().slice(0, 12) : (typeof body.pincode === 'string' ? body.pincode.trim().slice(0, 12) : null);
+
+    if (!brandName || !address) {
+      return NextResponse.json({ error: 'Brand name and business address are required.' }, { status: 400 });
+    }
 
     let currentUserId = session?.userId;
 
     if (!currentUserId) {
-      if (!email || !password) {
+      if (!email || !password || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return NextResponse.json(
-          { error: 'Authentication required or missing account creation fields.' },
+          { error: 'Valid email and password are required to create your account.' },
+          { status: 400 }
+        );
+      }
+      if (password.length < 8 || password.length > 256) {
+        return NextResponse.json(
+          { error: 'Password must be between 8 and 256 characters.' },
           { status: 400 }
         );
       }
@@ -550,12 +573,16 @@ export async function handlePostSellerApplication(req: NextRequest) {
         );
       }
 
-      const passwordHash = await bcrypt.hash(password, 10);
+      const passwordHash = await bcrypt.hash(password, 12);
       const newUser = await prisma.user.create({
         data: {
           email,
           passwordHash,
-          role: 'SELLER',
+          name: fullName,
+          phone,
+          businessName: brandName,
+          // Keep CUSTOMER role until admin approves the seller account
+          role: 'CUSTOMER',
         },
       });
 
@@ -569,7 +596,7 @@ export async function handlePostSellerApplication(req: NextRequest) {
         applicationStatus: SellerApplicationStatus.DRAFT,
       },
       create: {
-        id: `EKO-SELL-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
+        id: `EKO-SELL-${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
         userId: currentUserId,
         brandName,
         applicationStatus: SellerApplicationStatus.DRAFT,
@@ -577,19 +604,42 @@ export async function handlePostSellerApplication(req: NextRequest) {
       },
     });
 
+    const documentUrls = {
+      gstCertificateUrl: typeof body.gstCertificateUrl === 'string' ? body.gstCertificateUrl.slice(0, 500) : null,
+      panCardUrl: typeof body.panCardUrl === 'string' ? body.panCardUrl.slice(0, 500) : null,
+      aadhaarCardUrl: typeof body.aadhaarCardUrl === 'string' ? body.aadhaarCardUrl.slice(0, 500) : null,
+      businessLogoUrl: typeof body.businessLogoUrl === 'string' ? body.businessLogoUrl.slice(0, 500) : null,
+      profilePhotoUrl: typeof body.profilePhotoUrl === 'string' ? body.profilePhotoUrl.slice(0, 500) : null,
+      catalogueUrl: typeof body.catalogueUrl === 'string' ? body.catalogueUrl.slice(0, 500) : null,
+    };
+
+    const gstStatus = gstNumber ? 'PENDING_VERIFICATION' : 'NOT_SUBMITTED';
+
     await prisma.sellerBusiness.upsert({
       where: { sellerId: seller.id },
       update: {
-        legalName,
+        legalName: legalName || brandName,
+        tradeName: brandName,
         address,
+        city,
+        state,
+        pincode,
         gstin: gstNumber || panNumber || '',
+        gstStatus,
+        documentUrls,
       },
       create: {
         sellerId: seller.id,
-        legalName,
-        businessType: 'INDIVIDUAL',
+        legalName: legalName || brandName,
+        tradeName: brandName,
+        businessType: gstNumber ? 'REGISTERED' : 'INDIVIDUAL',
         address,
+        city,
+        state,
+        pincode,
         gstin: gstNumber || panNumber || '',
+        gstStatus,
+        documentUrls,
       },
     });
 
@@ -823,7 +873,19 @@ export async function handleGetSellerProfile(_req: NextRequest) {
 
     const seller = await prisma.seller.findUnique({
       where: { id: session.sellerId },
-      include: { businessDetails: true, user: true }
+      include: {
+        businessDetails: true,
+        user: {
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            phone: true,
+            businessName: true,
+            role: true,
+          },
+        },
+      },
     });
 
     if (!seller) {

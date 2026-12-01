@@ -14,9 +14,11 @@ type Tier = {
 };
 
 export type ProductVariant = {
+  id?: string;
   size: string;
   price: number;
   tiers?: Tier[];
+  inStock?: boolean;
   color?: string;
   hex?: string;
 };
@@ -82,6 +84,7 @@ export default function PricingWidget({
   mrp = null,
   tiers = [],
   variants = [],
+  packagingUnit = null,
   colors = [],
   moq = 1,
   category,
@@ -95,6 +98,7 @@ export default function PricingWidget({
   mrp?: number | null;
   tiers: Tier[];
   variants?: ProductVariant[];
+  packagingUnit?: string | null;
   colors?: ProductColor[];
   moq?: number;
   category?: string;
@@ -320,9 +324,16 @@ export default function PricingWidget({
     return sorted.find(t => quantity >= t.minQty) || null;
   }, [activeTiers, quantity]);
 
+  const hasMultipleVariants = Array.isArray(variants) && variants.length > 1;
+  const currentUnitLabel =
+    (selectedVariant && selectedVariant.size) ||
+    (packagingUnit && packagingUnit.trim() ? packagingUnit.trim() : null);
+  const priceUnitSuffix = currentUnitLabel || "unit";
+
   // Safeguard: Ensure tier price is positive; never let an invalid 0-rupee tier collapse displayPrice
   const validTierPrice = currentTier && typeof currentTier.price === 'number' && currentTier.price > 0 ? currentTier.price : null;
   const displayPrice = validTierPrice ?? (activeBasePrice > 0 ? activeBasePrice : 0);
+  const effectiveAvailable = available && !(selectedVariant && selectedVariant.inStock === false);
   const isQuoteOnlyEffective = isQuoteOnly || !displayPrice || displayPrice <= 0 || !activeBasePrice || activeBasePrice <= 0;
   const subtotal = displayPrice * quantity;
 
@@ -361,8 +372,8 @@ export default function PricingWidget({
   };
 
   const handleAction = async (actionType: 'cart' | 'buy_now') => {
-    if (!available) {
-      setErrorMsg("This product is currently out of stock.");
+    if (!effectiveAvailable) {
+      setErrorMsg("This product option is currently out of stock.");
       return;
     }
 
@@ -379,6 +390,9 @@ export default function PricingWidget({
     const isProcessing = isAddingToCart || isBuyingNow;
     if (isProcessing) return;
 
+    const variantLabel = selectedVariant ? selectedVariant.size : (selectedColor || "");
+    const itemTitle = productName ? (variantLabel ? `${productName} — ${variantLabel}` : productName) : "Wholesale Item";
+
     if (actionType === 'cart') {
       setIsAddingToCart(true);
       setErrorMsg("");
@@ -386,15 +400,18 @@ export default function PricingWidget({
         const res = await fetch('/api/cart', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ productId: String(productId), quantity })
+          body: JSON.stringify({
+            productId: String(productId),
+            quantity,
+            variantLabel: variantLabel || undefined,
+          })
         });
         if (res.status === 401 || res.status === 403) {
           const { addGuestCartItem } = await import('@/lib/guest-cart');
-          const variantLabel = selectedVariant ? selectedVariant.size : (selectedColor || "");
-          const itemTitle = productName ? (variantLabel ? `${productName} — ${variantLabel}` : productName) : "Wholesale Item";
           addGuestCartItem({
             productId: productId || "unknown",
             quantity,
+            variantLabel: variantLabel || undefined,
             title: itemTitle,
             basePrice: displayPrice
           });
@@ -406,7 +423,7 @@ export default function PricingWidget({
             items: [
               {
                 item_id: productId,
-                item_name: productName,
+                item_name: itemTitle,
                 item_category: category,
                 price: displayPrice,
                 quantity: quantity
@@ -414,7 +431,6 @@ export default function PricingWidget({
             ]
           });
 
-          // Open mini-cart drawer without page reload
           openMiniCart();
 
           setTimeout(() => {
@@ -442,7 +458,7 @@ export default function PricingWidget({
           items: [
             {
               item_id: productId,
-              item_name: productName,
+              item_name: itemTitle,
               item_category: category,
               price: displayPrice,
               quantity: quantity
@@ -450,7 +466,6 @@ export default function PricingWidget({
           ]
         });
 
-        // Open mini-cart drawer without page reload
         openMiniCart();
 
         setTimeout(() => {
@@ -469,37 +484,45 @@ export default function PricingWidget({
       setIsBuyingNow(true);
       setErrorMsg("");
       try {
-        const { addGuestCartItem } = await import('@/lib/guest-cart');
-        const variantLabel = selectedVariant ? selectedVariant.size : (selectedColor || "");
-        const itemTitle = productName ? (variantLabel ? `${productName} — ${variantLabel}` : productName) : "Wholesale Item";
-        addGuestCartItem({
-          productId: String(productId || "unknown"),
-          quantity,
-          title: itemTitle,
-          basePrice: displayPrice
-        });
-
-        // Fire server cart sync in background if user is authenticated
-        fetch('/api/cart', {
+        const res = await fetch('/api/cart', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ productId: String(productId), quantity })
-        }).catch(() => {});
+          body: JSON.stringify({
+            productId: String(productId),
+            quantity,
+            variantLabel: variantLabel || undefined,
+          })
+        });
+
+        if (res.status === 401 || res.status === 403) {
+          const { addGuestCartItem } = await import('@/lib/guest-cart');
+          addGuestCartItem({
+            productId: String(productId || "unknown"),
+            quantity,
+            variantLabel: variantLabel || undefined,
+            title: itemTitle,
+            basePrice: displayPrice
+          });
+        } else if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || 'Failed to prepare item for checkout');
+        } else {
+          const { notifyCartUpdated } = await import('@/lib/guest-cart');
+          notifyCartUpdated();
+        }
 
         sendGAEvent('event', 'add_to_cart', {
           currency: 'INR',
           value: displayPrice * quantity,
           items: [
-            { item_id: String(productId), item_name: productName, item_category: category, price: displayPrice, quantity }
+            { item_id: String(productId), item_name: itemTitle, item_category: category, price: displayPrice, quantity }
           ]
         });
 
-        // Store pincode in localStorage if entered
         if (pincode && pincode.length === 6) {
           localStorage.setItem('ekora_delivery_pincode', pincode);
         }
 
-        // Direct instant navigation straight to checkout
         router.push('/checkout');
       } catch (err: any) {
         setErrorMsg(err.message);
@@ -513,8 +536,8 @@ export default function PricingWidget({
   return (
     <>
       <div className="bg-white p-4 sm:p-6 border border-stone-200 mt-4 sm:mt-6 space-y-5 shadow-xs">
-        {/* VARIANT / OPTION SELECTOR (ABOVE PRICE) */}
-        {variants && variants.length > 0 ? (
+        {/* VARIANT / OPTION SELECTOR (ABOVE PRICE) — ONLY SHOWN FOR MULTI-VARIANT PRODUCTS */}
+        {hasMultipleVariants ? (
           <div className="pb-4 border-b border-stone-200 space-y-4">
             {compoundVariantData ? (
               <div className="space-y-4">
@@ -740,6 +763,18 @@ export default function PricingWidget({
           )
         )}
 
+        {/* SINGLE PACKAGING SIZE BADGE (NO FAKE VARIANT SELECTOR) */}
+        {!hasMultipleVariants && currentUnitLabel && (
+          <div className="pb-3 border-b border-stone-200 flex items-center justify-between gap-2">
+            <span className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-sans font-semibold">
+              Pack Size / Unit
+            </span>
+            <span className="text-xs font-sans font-semibold text-stone-900 bg-stone-100 border border-stone-200 px-2.5 py-0.5 rounded-xs">
+              {currentUnitLabel}
+            </span>
+          </div>
+        )}
+
         {/* 1. PRICE HIERARCHY HEADER */}
         <div className="pb-3 border-b border-stone-200 flex items-baseline justify-between flex-wrap gap-2">
           <div>
@@ -761,10 +796,10 @@ export default function PricingWidget({
                       ₹{mrp.toLocaleString('en-IN')}
                     </span>
                   )}
-                  <span className="text-xs text-stone-500 font-sans">/ unit</span>
+                  <span className="text-xs text-stone-500 font-sans">/ {priceUnitSuffix}</span>
                 </>
               )}
-              {!available ? (
+              {!effectiveAvailable ? (
                 <span className="ml-2 text-[11px] font-sans font-bold text-white bg-red-600 border border-red-700 px-2.5 py-0.5 uppercase tracking-wider shadow-xs">
                   Out of Stock
                 </span>
@@ -819,11 +854,11 @@ export default function PricingWidget({
 
           <div className="flex flex-wrap items-center gap-3">
             {/* 44px Stepper */}
-            <div className={`flex items-center border border-stone-300 h-11 shrink-0 ${!available ? 'bg-stone-100 opacity-60' : 'bg-white'}`}>
+            <div className={`flex items-center border border-stone-300 h-11 shrink-0 ${!effectiveAvailable ? 'bg-stone-100 opacity-60' : 'bg-white'}`}>
               <button
                 type="button"
                 onClick={() => handleQuantityChange(quantity - 1)}
-                disabled={!available}
+                disabled={!effectiveAvailable}
                 className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-stone-700 hover:text-stone-950 hover:bg-stone-100 transition-colors disabled:cursor-not-allowed"
                 aria-label="Decrease quantity"
               >
@@ -834,7 +869,7 @@ export default function PricingWidget({
                 inputMode="numeric"
                 pattern="[0-9]*"
                 value={quantity}
-                disabled={!available}
+                disabled={!effectiveAvailable}
                 onChange={(e) => {
                   const val = parseInt(e.target.value.replace(/[^0-9]/g, '')) || moq;
                   handleQuantityChange(val);
@@ -844,7 +879,7 @@ export default function PricingWidget({
               <button
                 type="button"
                 onClick={() => handleQuantityChange(quantity + 1)}
-                disabled={!available}
+                disabled={!effectiveAvailable}
                 className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-stone-700 hover:text-stone-950 hover:bg-stone-100 transition-colors disabled:cursor-not-allowed"
                 aria-label="Increase quantity"
               >
@@ -858,10 +893,10 @@ export default function PricingWidget({
                 <button
                   key={quickQty}
                   type="button"
-                  disabled={!available}
+                  disabled={!effectiveAvailable}
                   onClick={() => handleQuantityChange(quickQty)}
                   className={`min-h-[44px] min-w-[44px] px-3.5 h-11 text-xs font-sans font-semibold border transition-all ${
-                    !available
+                    !effectiveAvailable
                       ? "bg-stone-100 text-stone-400 border-stone-200 cursor-not-allowed opacity-60"
                       : quantity === quickQty
                         ? "bg-stone-900 text-white border-stone-900 shadow-xs"
@@ -940,7 +975,7 @@ export default function PricingWidget({
 
         {/* 5. PRIMARY ACTION BUTTONS: ADD TO CART & BUY NOW / OUT OF STOCK */}
         <div className="space-y-2.5 pt-1" ref={ctaRef}>
-          {!available && (
+          {!effectiveAvailable && (
             <div className="mb-2 p-3.5 bg-red-600 border border-red-700 text-white rounded-none flex items-center justify-between shadow-sm">
               <div className="flex items-center gap-2.5">
                 <span className="relative flex h-2.5 w-2.5">
@@ -957,7 +992,7 @@ export default function PricingWidget({
             </div>
           )}
 
-          {!available ? (
+          {!effectiveAvailable ? (
             <>
               <button
                 type="button"
@@ -1067,13 +1102,13 @@ export default function PricingWidget({
         >
           <div className="flex flex-col pr-2">
             <span className="text-[9px] uppercase tracking-wider text-stone-500 font-sans truncate max-w-[140px]">
-              {selectedVariant ? `${selectedVariant.size} • ` : (selectedColor ? `${selectedColor} • ` : "")}Qty: {quantity}
+              {currentUnitLabel ? `${currentUnitLabel} • ` : (selectedColor ? `${selectedColor} • ` : "")}Qty: {quantity}
             </span>
             <span className="text-base font-sans font-bold text-stone-900">
               {isQuoteOnlyEffective ? "Price on Request" : `₹${subtotal.toLocaleString()}`}
             </span>
           </div>
-          {!available ? (
+          {!effectiveAvailable ? (
             <div className="flex gap-2 items-center">
               <span className="bg-red-600 text-white px-2.5 py-2 text-[10px] font-sans font-bold uppercase tracking-wider border border-red-700 flex items-center gap-1.5 shrink-0 shadow-xs">
                 <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse"></span>

@@ -6,6 +6,8 @@ import {
   handleLogout,
   handleGoogle,
   handleGoogleCallback,
+  handleForgotPassword,
+  handleResetPassword,
 } from './handlers/auth';
 import {
   handleGetCart,
@@ -63,6 +65,7 @@ import {
   handlePostAdminSellerReactivate,
   handlePostAdminSellerReject,
   handlePostAdminSellerSuspend,
+  handlePostAdminSellerGst,
   handleGetAdminOverview,
 } from './handlers/admin';
 import {
@@ -129,6 +132,8 @@ export const allRoutes: RouteDefinition[] = [
   { method: 'POST', pattern: '/auth/login', handler: handleLogin },
   { method: 'POST', pattern: '/auth/signup', handler: handleSignup },
   { method: 'POST', pattern: '/auth/logout', handler: handleLogout },
+  { method: 'POST', pattern: '/auth/forgot-password', handler: handleForgotPassword },
+  { method: 'POST', pattern: '/auth/reset-password', handler: handleResetPassword },
   { method: 'GET', pattern: '/auth/google', handler: handleGoogle },
   { method: 'GET', pattern: '/auth/google/callback', handler: handleGoogleCallback },
 
@@ -201,6 +206,7 @@ export const allRoutes: RouteDefinition[] = [
   { method: 'POST', pattern: '/admin/sellers/:sellerId/reactivate', handler: handlePostAdminSellerReactivate },
   { method: 'POST', pattern: '/admin/sellers/:sellerId/reject', handler: handlePostAdminSellerReject },
   { method: 'POST', pattern: '/admin/sellers/:sellerId/suspend', handler: handlePostAdminSellerSuspend },
+  { method: 'POST', pattern: '/admin/sellers/:sellerId/gst', handler: handlePostAdminSellerGst },
 
   // Seller
   { method: 'GET', pattern: '/seller/overview', handler: handleGetSellerOverview },

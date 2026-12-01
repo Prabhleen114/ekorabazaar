@@ -1,16 +1,22 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { decrypt } from '@/lib/session'
+import { sanitizeRedirectPath } from '@/lib/redirect'
 
-export const runtime = 'experimental-edge'
+// Protect these UI routes (guest checkout is intentionally allowed on /checkout)
+const protectedRoutes = ['/admin', '/seller/dashboard', '/account']
 
-// Protect these routes
-const protectedRoutes = ['/admin', '/seller/dashboard', '/checkout', '/account']
+// Onboarding fee payment endpoints must accept authenticated CUSTOMER applicants
+// before their seller role is promoted by admin approval.
+const sellerApplicantPaymentRoutes = [
+  '/api/seller/payment/create-order',
+  '/api/seller/payment/confirm-payment',
+]
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
-  
-  // 1. Protect Sensitive API routes at the Edge perimeter
+
+  // 1. Protect sensitive API routes at the network boundary
   if (pathname.startsWith('/api/admin') || pathname.startsWith('/api/seller')) {
     const sessionCookie = request.cookies.get('session')?.value
     if (!sessionCookie) {
@@ -23,28 +29,37 @@ export async function middleware(request: NextRequest) {
     if (pathname.startsWith('/api/admin') && session.role !== 'ADMIN') {
       return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 })
     }
-    if (pathname.startsWith('/api/seller') && session.role !== 'SELLER' && session.role !== 'ADMIN') {
+    const isSellerOnboardingPaymentRoute = sellerApplicantPaymentRoutes.some((route) =>
+      pathname.startsWith(route)
+    )
+    if (
+      pathname.startsWith('/api/seller') &&
+      !isSellerOnboardingPaymentRoute &&
+      session.role !== 'SELLER' &&
+      session.role !== 'ADMIN'
+    ) {
       return NextResponse.json({ error: 'Forbidden: Seller access required' }, { status: 403 })
     }
     return NextResponse.next()
   }
 
   // 2. Protect UI routes with clean redirects to login
-  const isProtected = protectedRoutes.some(route => pathname.startsWith(route))
-  
+  const isProtected = protectedRoutes.some((route) => pathname.startsWith(route))
+
   if (isProtected) {
+    const safeReturnPath = sanitizeRedirectPath(pathname, '/')
     const sessionCookie = request.cookies.get('session')?.value
-    
+
     if (!sessionCookie) {
       const loginUrl = new URL('/login', request.url)
-      loginUrl.searchParams.set('redirect', pathname)
+      loginUrl.searchParams.set('redirect', safeReturnPath)
       return NextResponse.redirect(loginUrl)
     }
 
     const session = await decrypt(sessionCookie)
     if (!session) {
       const loginUrl = new URL('/login', request.url)
-      loginUrl.searchParams.set('redirect', pathname)
+      loginUrl.searchParams.set('redirect', safeReturnPath)
       return NextResponse.redirect(loginUrl)
     }
 
@@ -67,7 +82,6 @@ export const config = {
     '/seller/dashboard/:path*',
     '/api/admin/:path*',
     '/api/seller/:path*',
-    '/checkout',
     '/account/:path*',
   ],
 }

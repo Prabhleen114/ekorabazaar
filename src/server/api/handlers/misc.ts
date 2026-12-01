@@ -267,25 +267,42 @@ export async function handleCollect(req: NextRequest) {
 // ==========================================
 export async function handleEvents(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const limitResult = rateLimit(`events:${ip}`, { limit: 60, windowMs: 60000 });
+    if (!limitResult.success) {
+      return NextResponse.json(
+        { error: 'Too many event requests' },
+        { status: 429, headers: { 'Retry-After': String(limitResult.reset) } }
+      );
+    }
+
     let body: any = null;
     const contentType = req.headers.get('content-type') || '';
 
     if (contentType.includes('application/json') || contentType.includes('text/plain')) {
       const text = await req.text();
+      if (text.length > 16384) {
+        return NextResponse.json({ error: 'Event payload too large' }, { status: 413 });
+      }
       if (text) {
-        body = JSON.parse(text);
+        try {
+          body = JSON.parse(text);
+        } catch {
+          return NextResponse.json({ error: 'Invalid JSON event payload' }, { status: 400 });
+        }
       }
     }
 
-    if (!body) {
+    if (!body || typeof body !== 'object') {
       return NextResponse.json({ error: 'Empty event payload' }, { status: 400 });
     }
 
-    const eventName = body.eventName || body.event_name || 'unknown_event';
-    const sessionId = body.sessionId || body.session_id || 'ses_anonymous';
-    const productId = body.productId || body.product_id || null;
-    const userId = body.userId || body.user_id || null;
-    const metadata = body.metadata || body;
+    const eventName = String(body.eventName || body.event_name || 'unknown_event').trim().slice(0, 64);
+    const sessionId = String(body.sessionId || body.session_id || 'ses_anonymous').trim().slice(0, 128);
+    const productId = body.productId || body.product_id ? String(body.productId || body.product_id).slice(0, 100) : null;
+    const session = await getSession();
+    const userId = session?.userId || null;
+    const metadata = body.metadata && typeof body.metadata === 'object' ? body.metadata : body;
 
     let createdId: string | null = null;
 
@@ -423,10 +440,10 @@ export interface SuggestionItem {
 const TRENDING_B2B_SEARCHES: SuggestionItem[] = [
   { type: 'trending', label: 'Soy Wax 464 Wholesale', href: '/shop?q=Soy+Wax+464', badge: 'High Demand' },
   { type: 'trending', label: 'Silicone Candle Moulds Wholesale', href: '/shop?q=Silicone+Candle+Moulds', badge: 'Top Category' },
-  { type: 'trending', label: 'IFRA Certified Fragrance Oils', href: '/shop?category=Fragrance+%26+Flavour+Oils', badge: 'Lab-Tested' },
+  { type: 'trending', label: 'IFRA Certified Fragrance Oils', href: '/shop?category=Fragrance+Oils', badge: 'Lab-Tested' },
   { type: 'trending', label: 'Amber Glass Jars with Metal Lids', href: '/shop?q=Amber+Glass+Jars', badge: 'Packaging' },
   { type: 'trending', label: 'Melt & Pour Soap Base (SLS-Free)', href: '/shop?q=Melt+and+Pour+Soap+Base', badge: 'Raw Material' },
-  { type: 'trending', label: 'Cosmetic Mica Powder Pigments', href: '/shop?category=Colourants+%26+Pigments', badge: 'Bulk Supplier' },
+  { type: 'trending', label: 'Cosmetic Mica Powder Pigments', href: '/shop?category=Micas+%26+Pigments', badge: 'Bulk Supplier' },
 ];
 
 let suggestionIndex: SuggestionItem[] | null = null;
@@ -524,10 +541,10 @@ export async function handleSearchSuggestions(req: NextRequest) {
     }
 
     scored.sort((a, b) => b.score - a.score);
-    let topSuggestions = scored.slice(0, 8).map((s) => s.entry);
+    const topSuggestions = scored.slice(0, 8).map((s) => s.entry);
 
     try {
-      const conditions: any[] = [Prisma.sql`p.status = 'PUBLISHED'`];
+      const conditions: any[] = [Prisma.sql`p.status = 'PUBLISHED'`, Prisma.sql`p."isActive" = true`];
 
       for (const group of tokenGroups) {
         const groupConds: any[] = [];
@@ -896,6 +913,10 @@ export async function handleApply(req: NextRequest) {
       if (!email) {
         return NextResponse.json({ error: 'Email is required' }, { status: 400 });
       }
+    } else if (source === 'contact-page') {
+      if (!name || !email || !description) {
+        return NextResponse.json({ error: 'Name, email, and message are required' }, { status: 400 });
+      }
     } else {
       if (!name || !handle || !category) {
         return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
@@ -903,29 +924,29 @@ export async function handleApply(req: NextRequest) {
     }
 
     const leadData = {
-      id: Math.random().toString(36).substring(2, 9),
-      name: name || 'N/A',
-      handle: handle || 'N/A',
-      category: category || 'N/A',
-      description: description || 'N/A',
-      email: email || 'N/A',
-      isCreator: isCreator !== undefined ? isCreator : true,
-      isWholesale: isWholesale !== undefined ? isWholesale : false,
-      source: source || 'start-selling-page',
+      id: `app_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+      name: typeof name === 'string' ? name.trim().slice(0, 120) : 'N/A',
+      handle: typeof handle === 'string' ? handle.trim().slice(0, 120) : 'N/A',
+      category: typeof category === 'string' ? category.trim().slice(0, 120) : 'N/A',
+      description: typeof description === 'string' ? description.trim().slice(0, 2000) : 'N/A',
+      email: typeof email === 'string' ? email.trim().slice(0, 254) : 'N/A',
+      isCreator: isCreator !== undefined ? Boolean(isCreator) : true,
+      isWholesale: isWholesale !== undefined ? Boolean(isWholesale) : false,
+      source: typeof source === 'string' ? source.trim().slice(0, 64) : 'start-selling-page',
       timestamp: new Date().toISOString(),
     };
 
+    // Persist submission durably in PostgreSQL instead of ephemeral filesystem
     try {
-      const filePath = path.join(process.cwd(), 'applications.json');
-      let currentApps = [];
-      if (fs.existsSync(filePath)) {
-        const fileContent = fs.readFileSync(filePath, 'utf-8');
-        currentApps = JSON.parse(fileContent || '[]');
-      }
-      currentApps.push(leadData);
-      fs.writeFileSync(filePath, JSON.stringify(currentApps, null, 2), 'utf-8');
-    } catch (fsErr) {
-      console.error('Failed to write to local applications.json:', fsErr);
+      await prisma.event.create({
+        data: {
+          eventName: leadData.source === 'contact-page' ? 'contact_inquiry' : 'seller_lead_apply',
+          sessionId: leadData.id,
+          metadata: leadData as any,
+        },
+      });
+    } catch (dbErr) {
+      console.error('Failed to persist application/inquiry in PostgreSQL:', dbErr);
     }
 
     const smtpHost = process.env.SMTP_HOST || 'smtp.gmail.com';
@@ -1032,6 +1053,18 @@ export async function handleProducts(req: NextRequest) {
 // ==========================================
 export async function handleCouponsValidate(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const limitResult = rateLimit(`coupon:${ip}`, { limit: 20, windowMs: 60000 });
+    if (!limitResult.success) {
+      return NextResponse.json(
+        {
+          valid: false,
+          error: `Too many coupon attempts. Please wait ${limitResult.reset} seconds.`,
+        },
+        { status: 429, headers: { 'Retry-After': String(limitResult.reset) } }
+      );
+    }
+
     const rawBody = await req.json();
     const validation = validateBody(ValidateCouponSchema, rawBody);
     if (!validation.success) {

@@ -6,6 +6,7 @@ import catalogProducts from '@/lib/data/products.json';
 import { isDeprecatedProductId } from '@/lib/product-redirects';
 
 const BASE_URL = 'https://ekorabazaar.in';
+export const revalidate = 3600;
 
 
 

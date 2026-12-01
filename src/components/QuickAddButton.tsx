@@ -3,7 +3,10 @@
 import { useState } from 'react'
 import { openMiniCart } from '@/components/MiniCartDrawer'
 
-export default function QuickAddButton({ productId, productName, basePrice, category, inStock = true }: { productId: string, productName?: string, basePrice?: number, category?: string, inStock?: boolean }) {
+export default function QuickAddButton({ productId, productName, basePrice, category, inStock = true, variantLabel }: { productId: string, productName?: string, basePrice?: number, category?: string, inStock?: boolean, variantLabel?: string }) {
+  const [loading, setLoading] = useState(false)
+  const [success, setSuccess] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
   const isZeroPrice = basePrice !== undefined && (isNaN(basePrice) || basePrice <= 0);
   if (!inStock || isZeroPrice) {
     return (
@@ -16,9 +19,6 @@ export default function QuickAddButton({ productId, productName, basePrice, cate
       </button>
     );
   }
-  const [loading, setLoading] = useState(false)
-  const [success, setSuccess] = useState(false)
-  const [errorMsg, setErrorMsg] = useState('')
 
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault()
@@ -31,7 +31,7 @@ export default function QuickAddButton({ productId, productName, basePrice, cate
       const res = await fetch('/api/cart', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productId, quantity: 1 })
+        body: JSON.stringify({ productId, quantity: 1, ...(variantLabel ? { variantLabel } : {}) })
       })
 
       if (res.status === 401 || res.status === 403) {
@@ -39,6 +39,7 @@ export default function QuickAddButton({ productId, productName, basePrice, cate
         addGuestCartItem({
           productId,
           quantity: 1,
+          ...(variantLabel ? { variantLabel } : {}),
           title: productName,
           basePrice
         })
@@ -63,6 +64,8 @@ export default function QuickAddButton({ productId, productName, basePrice, cate
 
     } catch (err) {
       console.error(err)
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to add')
+      setTimeout(() => setErrorMsg(''), 3000)
     } finally {
       setLoading(false)
     }

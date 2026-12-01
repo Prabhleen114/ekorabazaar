@@ -197,6 +197,17 @@ vi.mock('@/lib/db', () => {
         const list = await prismaMock.order.findMany({ where });
         return list.length;
       }),
+      groupBy: vi.fn().mockImplementation(async ({ where }: any = {}) => {
+        const list = await prismaMock.order.findMany({ where });
+        const counts = new Map<string, number>();
+        for (const o of list) {
+          counts.set(o.status, (counts.get(o.status) || 0) + 1);
+        }
+        return Array.from(counts.entries()).map(([status, count]) => ({
+          status,
+          _count: { _all: count },
+        }));
+      }),
       findUnique: vi.fn().mockImplementation(async ({ where, include }: any) => {
         const o = mockState.orders.get(where.id);
         if (!o) return null;
@@ -232,6 +243,9 @@ vi.mock('@/lib/db', () => {
       create: vi.fn().mockResolvedValue({ id: 'hist-1' }),
     },
     orderShipment: {
+      findMany: vi.fn().mockImplementation(async ({ where }: any = {}) => {
+        return Array.from(mockState.shipments.values()).filter((s) => !where?.orderId || s.orderId === where.orderId);
+      }),
       count: vi.fn().mockImplementation(async ({ where }: any = {}) => {
         return Array.from(mockState.shipments.values()).filter((s) => !where?.orderId || s.orderId === where.orderId).length;
       }),
@@ -384,9 +398,10 @@ vi.mock('@/lib/db', () => {
         const targetTitle = where?.title?.equals?.toLowerCase();
         if (targetTitle) {
           return (
-            Array.from(mockState.products.values()).find(
-              (p) => (p.title || '').toLowerCase() === targetTitle
-            ) || null
+            Array.from(mockState.products.values()).find((p) => {
+              if (where?.id?.not && p.id === where.id.not) return false;
+              return (p.title || '').toLowerCase() === targetTitle;
+            }) || null
           );
         }
         return null;

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import AdminPriceRequestActions from './AdminPriceRequestActions'
 import ProductImageClient from '@/components/ProductImageClient'
+import { normalizeProductBasePriceToINR } from '@/lib/pricing'
 
 export default function AdminPriceRequestsPage() {
   const router = useRouter()
@@ -96,10 +97,10 @@ export default function AdminPriceRequestsPage() {
                 </td>
                 <td className="px-4 md:px-6 py-4 whitespace-nowrap">
                   <div className="text-sm text-gray-500 line-through">
-                    Old: ₹{((req.product?.source === 'CATALOG' || req.product?.source === 'EKORA_OFFICIAL') && (req.oldPrice || 0) >= 1000 ? (req.oldPrice || 0) / 100 : (req.oldPrice || 0)).toFixed(2)}
+                    Old: ₹{normalizeProductBasePriceToINR({ source: req.product?.source, price: req.oldPrice || 0, customerPrice: null }).toFixed(2)}
                   </div>
                   <div className="text-sm font-bold text-gray-900 mt-1">
-                    New: ₹{((req.product?.source === 'CATALOG' || req.product?.source === 'EKORA_OFFICIAL') && (req.requestedPrice || 0) >= 1000 ? (req.requestedPrice || 0) / 100 : (req.requestedPrice || 0)).toFixed(2)}
+                    New: ₹{normalizeProductBasePriceToINR({ source: req.product?.source, price: req.requestedPrice || 0, customerPrice: null }).toFixed(2)}
                   </div>
                 </td>
                 <td className="px-4 md:px-6 py-4 text-sm text-gray-500 max-w-xs truncate">

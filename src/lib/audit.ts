@@ -6,18 +6,28 @@ export async function logAudit(
   targetId: string,
   details: Record<string, unknown>
 ) {
-  // In a real system, you would have an AuditLog table. 
-  // For now, we will just log it out, but the architecture allows easy integration.
   console.log(`[AUDIT] Admin ${adminId} performed ${action} on ${targetId}`, details)
-  
-  /*
-  await prisma.auditLog.create({
-    data: {
-      adminId,
-      action,
-      targetId,
-      details: JSON.stringify(details),
+
+  try {
+    const delegate = (
+      prisma as unknown as {
+        auditLog?: { create?: (args: { data: Record<string, unknown> }) => Promise<unknown> }
+      }
+    )?.auditLog
+    if (delegate && typeof delegate.create === 'function') {
+      await delegate.create({
+        data: {
+          adminId,
+          action,
+          targetId,
+          details: JSON.parse(JSON.stringify(details || {})),
+        },
+      })
     }
-  })
-  */
+  } catch (err) {
+    // Non-blocking fallback if AuditLog table has not been migrated yet
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn('[AUDIT] DB persistence skipped:', (err as Error)?.message || err)
+    }
+  }
 }

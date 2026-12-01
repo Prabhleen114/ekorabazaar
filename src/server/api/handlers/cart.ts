@@ -1,12 +1,95 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { requireCustomer } from '@/lib/auth';
-import { calculateItemPrice } from '@/lib/pricing';
+import { normalizeProductBasePriceToINR } from '@/lib/pricing';
+import {
+  findMatchingVariant,
+  resolveLineItemPricing,
+  resolveProductVariantsAndUnit,
+} from '@/lib/variants';
+import {
+  CART_VARIANTS_COOKIE,
+  readCartVariantsCookie,
+  serializeCartVariantsCookie,
+} from '@/lib/cart-variants-cookie';
 import { ProductStatus, SellerAccountStatus } from '@prisma/client';
 import catalogProducts from '@/lib/data/products.json';
 import { RouteContext } from '../types';
 
-export async function handleGetCart(_req: NextRequest) {
+const CATALOG_PRODUCTS_LIST = catalogProducts as unknown as Array<Record<string, unknown>>;
+
+function findCatalogItem(productId: string): Record<string, unknown> | null {
+  return CATALOG_PRODUCTS_LIST.find((p) => String(p.id) === String(productId)) || null;
+}
+
+async function loadCatalogVariantDbMap(
+  productIds: string[],
+  existingProducts: Array<Record<string, unknown> | null | undefined> = []
+): Promise<Map<string, Record<string, unknown>>> {
+  const map = new Map<string, Record<string, unknown>>();
+  for (const p of existingProducts) {
+    if (p && p.id) {
+      map.set(String(p.id), p);
+    }
+  }
+  const linkedIds = new Set<string>();
+  for (const pId of productIds) {
+    const cat = findCatalogItem(pId);
+    if (cat && Array.isArray(cat.variants)) {
+      for (const v of cat.variants as Array<Record<string, unknown>>) {
+        if (v?.id) {
+          const vid = String(v.id);
+          if (!map.has(vid)) {
+            linkedIds.add(vid);
+          }
+        }
+      }
+    }
+  }
+  if (linkedIds.size > 0) {
+    try {
+      const rows = await prisma.product.findMany({
+        where: { id: { in: Array.from(linkedIds) } },
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          imageUrl: true,
+          price: true,
+          customerPrice: true,
+          mrp: true,
+          stock: true,
+          moq: true,
+          status: true,
+          isActive: true,
+          source: true,
+          wholesaleTiers: true,
+          seller: { select: { accountStatus: true } },
+        },
+      });
+      for (const row of rows) {
+        map.set(String(row.id), row as unknown as Record<string, unknown>);
+      }
+    } catch (err) {
+      console.warn('Variant DB lookup fallback in cart:', err);
+    }
+  }
+  return map;
+}
+
+function attachVariantCookie(res: NextResponse, variantMap: Record<string, string>): NextResponse {
+  const serialized = serializeCartVariantsCookie(variantMap);
+  const isEmpty = Object.keys(JSON.parse(serialized) as Record<string, string>).length === 0;
+  res.cookies.set(CART_VARIANTS_COOKIE, serialized, {
+    path: '/',
+    httpOnly: false,
+    sameSite: 'lax',
+    maxAge: isEmpty ? 0 : 60 * 60 * 24 * 30,
+  });
+  return res;
+}
+
+export async function handleGetCart(req: NextRequest) {
   try {
     const session = await requireCustomer();
     const cart = await prisma.cart.findUnique({
@@ -18,11 +101,13 @@ export async function handleGetCart(_req: NextRequest) {
               select: {
                 id: true,
                 title: true,
+                description: true,
                 imageUrl: true,
                 price: true,
                 customerPrice: true,
                 mrp: true,
                 stock: true,
+                moq: true,
                 status: true,
                 isActive: true,
                 source: true,
@@ -36,17 +121,57 @@ export async function handleGetCart(_req: NextRequest) {
     });
     if (!cart) return NextResponse.json({ items: [], totalAmount: 0 });
 
+    const variantCookies = readCartVariantsCookie(req);
+    const productIds = cart.items.map((item) => String(item.productId));
+    const variantDbMap = await loadCatalogVariantDbMap(
+      productIds,
+      cart.items.map((item) => item.product as unknown as Record<string, unknown>)
+    );
+
     let totalAmount = 0;
     const items = cart.items.map((item) => {
-      const effectivePrice = calculateItemPrice(item.product, item.quantity);
+      const productRecord = item.product as unknown as Record<string, unknown>;
+      const catalogItem = findCatalogItem(item.productId);
+      const selectedVariantLabel = variantCookies[String(item.productId)] || undefined;
+      const pricing = resolveLineItemPricing({
+        product: productRecord,
+        catalogItem,
+        variantLabel: selectedVariantLabel,
+        quantity: item.quantity,
+        variantDbMap,
+      });
+
+      const effectivePrice = pricing.unitPriceINR;
+      const variantInStock = pricing.matchedVariant ? pricing.matchedVariant.inStock !== false : true;
       const isAvailable =
         item.product.status === ProductStatus.PUBLISHED &&
         item.product.isActive !== false &&
         item.product.stock >= item.quantity &&
+        variantInStock &&
         effectivePrice > 0 &&
         (!item.product.seller || item.product.seller.accountStatus === SellerAccountStatus.ACTIVE);
       if (isAvailable) totalAmount += effectivePrice * item.quantity;
-      return { ...item, effectivePrice, isAvailable };
+
+      const baseUnitINR = pricing.matchedVariant
+        ? pricing.matchedVariant.price
+        : normalizeProductBasePriceToINR(productRecord);
+
+      return {
+        ...item,
+        variantLabel: pricing.matchedVariant?.size || selectedVariantLabel || undefined,
+        packagingUnit: pricing.packagingUnit || undefined,
+        effectivePrice,
+        isAvailable,
+        product: {
+          ...item.product,
+          title: pricing.displayTitle,
+          price: baseUnitINR > 0 ? baseUnitINR : item.product.price,
+          customerPrice: baseUnitINR > 0 ? baseUnitINR : item.product.customerPrice,
+          _isINR: baseUnitINR > 0 ? true : undefined,
+          currency: baseUnitINR > 0 ? 'INR' : undefined,
+          wholesaleTiers: pricing.tiers,
+        },
+      };
     });
     return NextResponse.json({ items, totalAmount });
   } catch (error: any) {
@@ -63,13 +188,14 @@ export async function handlePostCart(req: NextRequest) {
   try {
     const session = await requireCustomer();
     const body = await req.json();
-    const { productId, quantity = 1, update = false } = body;
+    const { productId, quantity = 1, update = false, variantLabel } = body;
 
     if (!productId || typeof quantity !== 'number' || quantity <= 0 || !Number.isInteger(quantity)) {
       return NextResponse.json({ error: 'Invalid product or quantity' }, { status: 400 });
     }
 
     let product = await prisma.product.findUnique({ where: { id: productId } });
+    const catalogItem = findCatalogItem(String(productId));
 
     if (
       product &&
@@ -81,61 +207,58 @@ export async function handlePostCart(req: NextRequest) {
       );
     }
 
-    if (!product) {
-      const catalogItem = (catalogProducts as any[]).find((p) => String(p.id) === String(productId));
-      if (catalogItem) {
-        if (catalogItem.isQuoteOnly || catalogItem.price <= 0 || catalogItem.inStock === false) {
-          return NextResponse.json(
-            { error: 'This product is available on quotation only. Please request a quote.' },
-            { status: 400 }
-          );
-        }
-
-        const officialUser = await prisma.user.upsert({
-          where: { email: 'official@ekorabazaar.in' },
-          update: {},
-          create: { email: 'official@ekorabazaar.in', role: 'SELLER' },
-        });
-        const officialSeller = await prisma.seller.upsert({
-          where: { id: 'EKO-OFFICIAL-01' },
-          update: {},
-          create: {
-            id: 'EKO-OFFICIAL-01',
-            userId: officialUser.id,
-            brandName: 'Ekora Official Supplier',
-            accountStatus: 'ACTIVE',
-            applicationStatus: 'APPROVED',
-          },
-        });
-
-        const rawPricePaise = Math.round(
-          (typeof catalogItem.price === 'number'
-            ? catalogItem.price
-            : parseFloat(catalogItem.price || '0')) * 100
+    if (!product && catalogItem) {
+      if (catalogItem.isQuoteOnly || Number(catalogItem.price) <= 0 || catalogItem.inStock === false) {
+        return NextResponse.json(
+          { error: 'This product is available on quotation only. Please request a quote.' },
+          { status: 400 }
         );
-        product = await prisma.product.upsert({
-          where: { id: String(catalogItem.id) },
-          update: {},
-          create: {
-            id: String(catalogItem.id),
-            title: catalogItem.name || 'Untitled Product',
-            price: rawPricePaise,
-            customerPrice: rawPricePaise,
-            stock: 500,
-            status: ProductStatus.PUBLISHED,
-            sellerId: officialSeller.id,
-            source: 'EKORA_OFFICIAL',
-            category: catalogItem.category || 'General Silicone Moulds',
-            imageUrl: catalogItem.image || '/og-image.jpg',
-            wholesaleTiers: (catalogItem.tiers || [])
-              .filter((t: any) => t && Number(t.price) > 0)
-              .map((t: any) => ({
-                ...t,
-                price: Math.round((Number(t.price) || 0) * 100),
-              })),
-          },
-        });
       }
+
+      const officialUser = await prisma.user.upsert({
+        where: { email: 'official@ekorabazaar.in' },
+        update: {},
+        create: { email: 'official@ekorabazaar.in', role: 'SELLER' },
+      });
+      const officialSeller = await prisma.seller.upsert({
+        where: { id: 'EKO-OFFICIAL-01' },
+        update: {},
+        create: {
+          id: 'EKO-OFFICIAL-01',
+          userId: officialUser.id,
+          brandName: 'Ekora Official Supplier',
+          accountStatus: 'ACTIVE',
+          applicationStatus: 'APPROVED',
+        },
+      });
+
+      const rawPricePaise = Math.round(
+        (typeof catalogItem.price === 'number'
+          ? catalogItem.price
+          : parseFloat(String(catalogItem.price || '0'))) * 100
+      );
+      product = await prisma.product.upsert({
+        where: { id: String(catalogItem.id) },
+        update: {},
+        create: {
+          id: String(catalogItem.id),
+          title: String(catalogItem.name || 'Untitled Product'),
+          price: rawPricePaise,
+          customerPrice: rawPricePaise,
+          stock: 500,
+          status: ProductStatus.PUBLISHED,
+          sellerId: officialSeller.id,
+          source: 'EKORA_OFFICIAL',
+          category: String(catalogItem.category || 'General Silicone Moulds'),
+          imageUrl: String(catalogItem.image || '/og-image.jpg'),
+          wholesaleTiers: (Array.isArray(catalogItem.tiers) ? catalogItem.tiers : [])
+            .filter((t: Record<string, unknown>) => t && Number(t.price) > 0)
+            .map((t: Record<string, unknown>) => ({
+              ...t,
+              price: Math.round((Number(t.price) || 0) * 100),
+            })),
+        },
+      });
     }
 
     if (!product || product.status !== ProductStatus.PUBLISHED || product.isActive === false) {
@@ -147,8 +270,28 @@ export async function handlePostCart(req: NextRequest) {
         { status: 400 }
       );
     }
-    if (product.stock < quantity) {
-      return NextResponse.json({ error: `Only ${product.stock} units available` }, { status: 400 });
+
+    const variantMap = readCartVariantsCookie(req);
+    const requestedVariant = typeof variantLabel === 'string' ? variantLabel.trim() : '';
+    if (requestedVariant) {
+      const variantDbMap = await loadCatalogVariantDbMap([String(productId)], [
+        product as unknown as Record<string, unknown>,
+      ]);
+      const resolved = resolveProductVariantsAndUnit({
+        product: product as unknown as Record<string, unknown>,
+        catalogItem,
+        variantDbMap,
+      });
+      const matched = findMatchingVariant(resolved.variants, requestedVariant);
+      if (matched && matched.inStock === false) {
+        return NextResponse.json(
+          { error: `Selected option "${matched.size}" is currently out of stock.` },
+          { status: 400 }
+        );
+      }
+      variantMap[String(productId)] = matched?.size || requestedVariant;
+    } else if (!update && variantLabel === null) {
+      delete variantMap[String(productId)];
     }
 
     const cart = await prisma.cart.upsert({
@@ -157,13 +300,27 @@ export async function handlePostCart(req: NextRequest) {
       update: {},
     });
 
-    await prisma.cartItem.upsert({
+    const existingCartItem = await prisma.cartItem.findUnique({
       where: { cartId_productId: { cartId: cart.id, productId } },
-      update: update ? { quantity } : { quantity: { increment: quantity } },
-      create: { cartId: cart.id, productId, quantity },
+      select: { quantity: true },
     });
 
-    return NextResponse.json({ success: true });
+    const targetQty = update ? quantity : (existingCartItem?.quantity || 0) + quantity;
+    if (product.stock < targetQty) {
+      return NextResponse.json(
+        { error: `Only ${product.stock} units available (${existingCartItem?.quantity || 0} already in cart)` },
+        { status: 400 }
+      );
+    }
+
+    await prisma.cartItem.upsert({
+      where: { cartId_productId: { cartId: cart.id, productId } },
+      update: { quantity: targetQty },
+      create: { cartId: cart.id, productId, quantity: targetQty },
+    });
+
+    const res = NextResponse.json({ success: true });
+    return attachVariantCookie(res, variantMap);
   } catch (error: any) {
     if (error.message === 'UNAUTHORIZED')
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -190,16 +347,27 @@ export async function handleDeleteCart(req: NextRequest) {
     const cart = await prisma.cart.findUnique({ where: { userId: session.userId } });
     if (!cart) return NextResponse.json({ success: true });
 
+    const variantMap = readCartVariantsCookie(req);
+
     if (itemId) {
+      const targetItem = await prisma.cartItem.findUnique({
+        where: { id: itemId },
+        select: { productId: true, cartId: true },
+      });
       await prisma.cartItem.deleteMany({ where: { id: itemId, cartId: cart.id } });
+      if (targetItem && targetItem.cartId === cart.id) {
+        delete variantMap[String(targetItem.productId)];
+      }
     } else if (productId) {
       await prisma.cartItem.deleteMany({ where: { productId, cartId: cart.id } });
+      delete variantMap[String(productId)];
     } else if (clearAll) {
       await prisma.cartItem.deleteMany({ where: { cartId: cart.id } });
+      for (const key of Object.keys(variantMap)) delete variantMap[key];
     } else {
       return NextResponse.json({ error: 'Missing itemId or productId to delete' }, { status: 400 });
     }
-    return NextResponse.json({ success: true });
+    return attachVariantCookie(NextResponse.json({ success: true }), variantMap);
   } catch (error: any) {
     if (error.message === 'UNAUTHORIZED')
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -231,11 +399,13 @@ export async function handleGuestCart(req: NextRequest) {
         select: {
           id: true,
           title: true,
+          description: true,
           imageUrl: true,
           price: true,
           customerPrice: true,
           mrp: true,
           stock: true,
+          moq: true,
           status: true,
           isActive: true,
           source: true,
@@ -247,72 +417,102 @@ export async function handleGuestCart(req: NextRequest) {
       console.warn('Prisma findMany fallback in guest cart:', dbErr);
     }
 
+    const variantDbMap = await loadCatalogVariantDbMap(
+      productIds,
+      products as unknown as Array<Record<string, unknown>>
+    );
+
     let totalAmount = 0;
     const populatedItems = items
       .map((reqItem: any) => {
-        let product = products.find((p) => String(p.id) === String(reqItem.productId));
+        const productId = String(reqItem.productId);
+        const dbProduct = products.find((p) => String(p.id) === productId) || null;
+        const catalogItem = findCatalogItem(productId);
 
-        if (!product) {
-          const catalogItem = (catalogProducts as any[]).find(
-            (p) => String(p.id) === String(reqItem.productId)
-          );
+        if (!dbProduct) {
           if (
-            catalogItem &&
-            !catalogItem.isQuoteOnly &&
-            catalogItem.price > 0 &&
-            catalogItem.inStock !== false
+            !catalogItem ||
+            catalogItem.isQuoteOnly ||
+            Number(catalogItem.price) <= 0 ||
+            catalogItem.inStock === false
           ) {
-            const rawPricePaise = Math.round(
-              (typeof catalogItem.price === 'number'
-                ? catalogItem.price
-                : parseFloat(catalogItem.price || '0')) * 100
-            );
-            product = {
-              id: String(catalogItem.id),
-              title: catalogItem.name || 'Untitled Product',
-              price: rawPricePaise,
-              customerPrice: rawPricePaise,
-              stock: 500,
-              status: ProductStatus.PUBLISHED,
-              source: 'EKORA_OFFICIAL',
-              imageUrl: catalogItem.image || '/placeholder-product.svg',
-              wholesaleTiers: (catalogItem.tiers || [])
-                .filter((t: any) => t && Number(t.price) > 0)
-                .map((t: any) => ({
-                  ...t,
-                  price: Math.round(Number(t.price) * 100),
-                })),
-              seller: { accountStatus: SellerAccountStatus.ACTIVE },
-            };
+            return null;
           }
         }
 
-        if (!product) return null;
-
         const quantity = Math.max(1, parseInt(String(reqItem.quantity), 10) || 1);
-        const effectivePrice = calculateItemPrice(product, quantity);
-        const isQuoteOnly =
-          product.price <= 0 ||
-          (product.customerPrice !== null && product.customerPrice <= 0) ||
-          effectivePrice <= 0;
+        const rawVariantLabel =
+          typeof reqItem.variantLabel === 'string' && reqItem.variantLabel.trim()
+            ? reqItem.variantLabel.trim()
+            : undefined;
 
-        const isAvailable =
-          product.status === ProductStatus.PUBLISHED &&
-          product.isActive !== false &&
-          product.stock >= quantity &&
-          !isQuoteOnly &&
-          effectivePrice > 0 &&
-          (!product.seller || product.seller.accountStatus === SellerAccountStatus.ACTIVE);
+        const pricing = resolveLineItemPricing({
+          product: dbProduct as unknown as Record<string, unknown> | null,
+          catalogItem,
+          variantLabel: rawVariantLabel,
+          quantity,
+          variantDbMap,
+        });
+
+        const effectivePrice = pricing.unitPriceINR;
+        const variantInStock = pricing.matchedVariant ? pricing.matchedVariant.inStock !== false : true;
+        const basePriceCheck = dbProduct
+          ? normalizeProductBasePriceToINR(dbProduct)
+          : Number(catalogItem?.price || 0);
+        const isQuoteOnly = basePriceCheck <= 0 || effectivePrice <= 0;
+
+        const isAvailable = dbProduct
+          ? dbProduct.status === ProductStatus.PUBLISHED &&
+            dbProduct.isActive !== false &&
+            dbProduct.stock >= quantity &&
+            variantInStock &&
+            !isQuoteOnly &&
+            effectivePrice > 0 &&
+            (!dbProduct.seller || dbProduct.seller.accountStatus === SellerAccountStatus.ACTIVE)
+          : !isQuoteOnly && effectivePrice > 0 && variantInStock;
 
         if (isAvailable) totalAmount += effectivePrice * quantity;
 
+        const baseUnitINR = pricing.matchedVariant
+          ? pricing.matchedVariant.price
+          : basePriceCheck;
+
+        const normalizedProduct = dbProduct
+          ? {
+              ...dbProduct,
+              title: pricing.displayTitle,
+              price: baseUnitINR > 0 ? baseUnitINR : dbProduct.price,
+              customerPrice: baseUnitINR > 0 ? baseUnitINR : dbProduct.customerPrice,
+              _isINR: baseUnitINR > 0 ? true : undefined,
+              currency: baseUnitINR > 0 ? 'INR' : undefined,
+              wholesaleTiers: pricing.tiers,
+            }
+          : {
+              id: String(catalogItem!.id),
+              title: pricing.displayTitle,
+              price: baseUnitINR,
+              customerPrice: baseUnitINR,
+              _isINR: true,
+              currency: 'INR',
+              stock: 500,
+              status: ProductStatus.PUBLISHED,
+              source: 'EKORA_OFFICIAL',
+              imageUrl: String(catalogItem!.image || '/placeholder-product.svg'),
+              wholesaleTiers: pricing.tiers,
+              seller: { accountStatus: SellerAccountStatus.ACTIVE },
+            };
+
+        const resolvedVariantLabel = pricing.matchedVariant?.size || rawVariantLabel || undefined;
+
         return {
-          id: `guest-${product.id}`,
-          productId: product.id,
+          id: `guest-${normalizedProduct.id}${resolvedVariantLabel ? `-${resolvedVariantLabel}` : ''}`,
+          productId: normalizedProduct.id,
+          variantLabel: resolvedVariantLabel,
+          packagingUnit: pricing.packagingUnit || undefined,
           quantity,
           effectivePrice,
           isAvailable,
-          product,
+          product: normalizedProduct,
         };
       })
       .filter(Boolean);
@@ -354,15 +554,15 @@ export async function handleSyncCart(req: NextRequest) {
       update: {},
     });
 
+    const variantMap = readCartVariantsCookie(req);
+
     for (const reqItem of items) {
       let product = validProducts.get(reqItem.productId);
 
       if (!product) {
-        const catalogItem = (catalogProducts as any[]).find(
-          (p) => String(p.id) === String(reqItem.productId)
-        );
+        const catalogItem = findCatalogItem(String(reqItem.productId));
         if (catalogItem) {
-          if (catalogItem.isQuoteOnly || catalogItem.price <= 0 || catalogItem.inStock === false) {
+          if (catalogItem.isQuoteOnly || Number(catalogItem.price) <= 0 || catalogItem.inStock === false) {
             continue;
           }
 
@@ -386,25 +586,25 @@ export async function handleSyncCart(req: NextRequest) {
           const rawPricePaise = Math.round(
             (typeof catalogItem.price === 'number'
               ? catalogItem.price
-              : parseFloat(catalogItem.price || '0')) * 100
+              : parseFloat(String(catalogItem.price || '0'))) * 100
           );
           product = await prisma.product.upsert({
             where: { id: String(catalogItem.id) },
             update: {},
             create: {
               id: String(catalogItem.id),
-              title: catalogItem.name || 'Untitled Product',
+              title: String(catalogItem.name || 'Untitled Product'),
               price: rawPricePaise,
               customerPrice: rawPricePaise,
               stock: 500,
               status: ProductStatus.PUBLISHED,
               sellerId: officialSeller.id,
               source: 'EKORA_OFFICIAL',
-              category: catalogItem.category || 'General Silicone Moulds',
-              imageUrl: catalogItem.image || '/og-image.jpg',
-              wholesaleTiers: (catalogItem.tiers || [])
-                .filter((t: any) => t && Number(t.price) > 0)
-                .map((t: any) => ({
+              category: String(catalogItem.category || 'General Silicone Moulds'),
+              imageUrl: String(catalogItem.image || '/og-image.jpg'),
+              wholesaleTiers: (Array.isArray(catalogItem.tiers) ? catalogItem.tiers : [])
+                .filter((t: Record<string, unknown>) => t && Number(t.price) > 0)
+                .map((t: Record<string, unknown>) => ({
                   ...t,
                   price: Math.round((Number(t.price) || 0) * 100),
                 })),
@@ -419,6 +619,7 @@ export async function handleSyncCart(req: NextRequest) {
       }
 
       if (!product) continue;
+      if (product.status !== ProductStatus.PUBLISHED || product.isActive === false) continue;
       if (product.seller && (product.seller as any).accountStatus !== SellerAccountStatus.ACTIVE)
         continue;
       if (product.price <= 0 || (product.customerPrice !== null && product.customerPrice <= 0))
@@ -439,10 +640,13 @@ export async function handleSyncCart(req: NextRequest) {
           update: { quantity: finalQty },
           create: { cartId: cart.id, productId: product.id, quantity: finalQty },
         });
+        if (typeof reqItem.variantLabel === 'string' && reqItem.variantLabel.trim()) {
+          variantMap[String(product.id)] = reqItem.variantLabel.trim();
+        }
       }
     }
 
-    return NextResponse.json({ success: true });
+    return attachVariantCookie(NextResponse.json({ success: true }), variantMap);
   } catch (error: any) {
     if (error.message === 'UNAUTHORIZED')
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -495,7 +699,7 @@ export async function handlePatchCartItem(req: NextRequest, { params }: RouteCon
   }
 }
 
-export async function handleDeleteCartItem(_req: NextRequest, { params }: RouteContext) {
+export async function handleDeleteCartItem(req: NextRequest, { params }: RouteContext) {
   try {
     const session = await requireCustomer();
     const { itemId } = await params;
@@ -509,7 +713,9 @@ export async function handleDeleteCartItem(_req: NextRequest, { params }: RouteC
     }
 
     await prisma.cartItem.delete({ where: { id: itemId } });
-    return NextResponse.json({ success: true });
+    const variantMap = readCartVariantsCookie(req);
+    delete variantMap[String(item.productId)];
+    return attachVariantCookie(NextResponse.json({ success: true }), variantMap);
   } catch (error: any) {
     if (error.message === 'UNAUTHORIZED')
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

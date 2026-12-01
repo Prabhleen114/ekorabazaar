@@ -120,6 +120,8 @@ model Product {
   @@index([status, categoryId])
   @@index([status, category])
   @@index([status, sellerId])
+  @@index([status, isActive])
+  @@index([updatedAt(sort: Desc)])
 }
 
 model PriceChangeRequest {
@@ -191,6 +193,11 @@ model Order {
   convertedLeads    Lead[]               @relation("LeadConvertedOrder")
   reviews           Review[]
   reviewTokens      ReviewToken[]
+
+  @@index([customerId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([shipmentId])
+  @@index([awbCode])
 }
 
 model OrderShipment {
@@ -280,6 +287,10 @@ model OrderItem {
   order               Order    @relation(fields: [orderId], references: [id])
   review              Review?
   reviewToken         ReviewToken?
+
+  @@index([orderId])
+  @@index([sellerId])
+  @@index([productId])
 }
 
 model Payment {
@@ -302,6 +313,9 @@ model Payment {
   order             Order?        @relation(fields: [orderId], references: [id])
   seller            Seller?       @relation(fields: [sellerId], references: [id])
   user              User          @relation(fields: [userId], references: [id])
+
+  @@index([orderId])
+  @@index([userId])
 }
 
 model WebhookEvent {
@@ -351,9 +365,10 @@ model CartItem {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
-  product   Product  @relation(fields: [productId], references: [id])
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@unique([cartId, productId])
+  @@index([productId])
 }
 
 model Event {
@@ -1073,4 +1088,17 @@ model Review {
   @@index([userId, productId])
   @@index([orderId, productId])
   @@index([reviewerEmail, productId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  adminId   String
+  action    String
+  targetId  String
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([adminId, createdAt(sort: Desc)])
+  @@index([targetId, createdAt(sort: Desc)])
+  @@index([action, createdAt(sort: Desc)])
 }

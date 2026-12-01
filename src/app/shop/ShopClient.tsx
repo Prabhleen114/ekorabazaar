@@ -21,7 +21,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { DEPARTMENTS, DISCIPLINE_HUBS } from "@/lib/taxonomy";
 import QuickAddButton from "@/components/QuickAddButton";
 import { ALL_CATEGORIES } from "@/lib/categories";
-import { normalizeSortKey, NormalizedProduct, SortKey } from "@/lib/product-filters";
+import { normalizeSortKey, NormalizedProduct, SortKey } from "@/lib/product-types";
 
 type PriceOption = "all" | "under_500" | "500_1500" | "1500_3000" | "over_3000" | "custom";
 
@@ -642,16 +642,21 @@ export default function ShopClient({
                               ) : (
                                 <div className="flex items-baseline gap-1.5 flex-wrap">
                                   <span className="font-bold text-sm text-stone-950">
-                                    {product.variants && product.variants.length > 0
+                                    {product.variants && product.variants.length > 1
                                       ? `From ₹${displayPriceText}`
                                       : `₹${displayPriceText}`}
                                   </span>
+                                  {(!product.variants || product.variants.length <= 1) && product.packagingUnit && (
+                                    <span className="text-[11px] text-stone-500 font-medium">
+                                      / {product.packagingUnit}
+                                    </span>
+                                  )}
                                   {product.mrp !== null && product.mrp !== undefined && product.mrp > product.price && (
                                     <span className="text-[11px] text-stone-400 line-through">
                                       ₹{product.mrp.toLocaleString('en-IN')}
                                     </span>
                                   )}
-                                  {product.bulkDiscountAvailable && (!product.variants || product.variants.length === 0) && (
+                                  {product.bulkDiscountAvailable && (!product.variants || product.variants.length <= 1) && (
                                     <span className="text-[10px] text-stone-500">(10+ Bulk Tier)</span>
                                   )}
                                 </div>
@@ -669,6 +674,11 @@ export default function ShopClient({
                                     basePrice={product.price}
                                     category={product.category}
                                     inStock={product.inStock}
+                                    variantLabel={
+                                      Array.isArray(product.variants) && product.variants.length > 0
+                                        ? product.variants[0].size
+                                        : product.packagingUnit || undefined
+                                    }
                                   />
                                 </object>
                               </div>

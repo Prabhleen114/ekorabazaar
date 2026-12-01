@@ -64,7 +64,7 @@ export function TrackViewCart({ items, value }: { items: any[], value: number })
         items: items.map(item => ({
           item_id: item.productId || item.id,
           item_name: item.product?.title || item.title,
-          price: item.effectivePrice ? item.effectivePrice / 100 : item.price,
+          price: item.effectivePrice ?? item.price,
           quantity: item.quantity
         }))
       });
@@ -83,7 +83,7 @@ export function TrackBeginCheckout({ items, value }: { items: any[], value: numb
         items: items.map(item => ({
           item_id: item.productId || item.id,
           item_name: item.product?.title || item.title,
-          price: item.effectivePrice ? item.effectivePrice / 100 : item.price,
+          price: item.effectivePrice ?? item.price,
           quantity: item.quantity
         }))
       });

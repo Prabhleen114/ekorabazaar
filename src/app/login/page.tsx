@@ -4,6 +4,7 @@ import { useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { motion, type Variants } from 'motion/react'
+import { sanitizeRedirectPath } from '@/lib/redirect'
 
 // Simple Google SVG Icon
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -33,7 +34,8 @@ function LoginForm() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const searchParams = useSearchParams()
-  const redirectTo = searchParams.get('redirect')
+  const rawRedirect = searchParams.get('redirect')
+  const redirectTo = sanitizeRedirectPath(rawRedirect, '')
   const urlError = searchParams.get('error')
 
   const getErrorMessage = (errCode: string | null) => {
@@ -106,9 +108,9 @@ function LoginForm() {
 
         // Full browser navigation ensures session cookies hydrate cleanly without router freeze
         // Prioritize role-based redirects (admin/seller) over a default '/' redirect
-        const destination = (data.redirectUrl && data.redirectUrl !== '/') 
-          ? data.redirectUrl 
-          : (redirectTo || '/');
+        const safeRoleDest = sanitizeRedirectPath(data.redirectUrl, '/')
+        const safeFallbackDest = sanitizeRedirectPath(redirectTo, '/')
+        const destination = safeRoleDest !== '/' ? safeRoleDest : safeFallbackDest
         window.location.href = destination
       }
     } catch (err: any) {
@@ -237,12 +239,20 @@ function LoginForm() {
                 variants={itemVariants}
                 className="flex flex-col gap-1"
               >
-                <label
-                  htmlFor="password"
-                  className="text-xs font-medium text-neutral-700"
-                >
-                  Password
-                </label>
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="password"
+                    className="text-xs font-medium text-neutral-700"
+                  >
+                    Password
+                  </label>
+                  <Link
+                    href="/forgot-password"
+                    className="text-[11px] font-medium text-neutral-500 hover:text-neutral-900 underline"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
                 <input
                   id="password"
                   type="password"
