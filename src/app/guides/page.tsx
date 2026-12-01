@@ -3,6 +3,7 @@ import BuyerFooter from "@/components/BuyerFooter";
 import Link from "next/link";
 import { Metadata } from "next";
 import { ALL_CATEGORIES } from "@/lib/categories";
+import { EDITORIAL_EXTRA_GUIDES, getGuideContentBySlug } from "@/lib/guides";
 import serialize from "serialize-javascript";
 import { BookOpen, ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
 import { generateFaqSchema } from "@/lib/seo";
@@ -50,11 +51,34 @@ const GUIDES_HUB_FAQS = [
 ];
 
 export default function GuidesIndexPage() {
-  const guides = ALL_CATEGORIES.map((cat) => ({
-    label: cat.label,
-    id: cat.id,
-    slug: cat.label.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-  }));
+  const baseGuides = ALL_CATEGORIES.map((cat) => {
+    const slug = cat.label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const custom = getGuideContentBySlug(slug);
+    return {
+      label: cat.label,
+      id: cat.id,
+      slug,
+      cardTitle: custom ? custom.frontmatter.title : `How to Choose ${cat.label}`,
+      cardDescription: custom
+        ? custom.frontmatter.metaDescription
+        : `Practical guidelines on selecting, testing, and purchasing ${cat.label.toLowerCase()} in wholesale quantities. Quality standards, batch authenticity, and maker tips.`,
+    };
+  });
+
+  const extraGuides = EDITORIAL_EXTRA_GUIDES.map((extra) => {
+    const custom = getGuideContentBySlug(extra.slug);
+    return {
+      label: extra.label,
+      id: extra.id,
+      slug: extra.slug,
+      cardTitle: custom ? custom.frontmatter.title : `How to Choose ${extra.label}`,
+      cardDescription: custom
+        ? custom.frontmatter.metaDescription
+        : `Complete starter buying guide for ${extra.label.toLowerCase()} in India.`,
+    };
+  });
+
+  const guides = [...extraGuides, ...baseGuides];
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -140,10 +164,10 @@ export default function GuidesIndexPage() {
                   <Sparkles className="w-4 h-4 text-brand-orange/60 group-hover:text-brand-orange transition-colors" />
                 </div>
                 <h2 className="font-serif font-bold text-xl text-brand-charcoal mb-2.5 group-hover:text-brand-orange transition-colors">
-                  How to Choose {guide.label}
+                  {guide.cardTitle}
                 </h2>
                 <p className="text-sm text-brand-charcoal/70 leading-relaxed line-clamp-3 mb-6">
-                  Practical guidelines on selecting, testing, and purchasing {guide.label.toLowerCase()} in wholesale quantities. Quality standards, batch authenticity, and maker tips.
+                  {guide.cardDescription}
                 </p>
               </div>
 
