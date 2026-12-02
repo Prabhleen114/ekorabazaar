@@ -11,6 +11,7 @@ import { Metadata } from "next";
 import serialize from "serialize-javascript";
 import { getWholesaleCategoryFaqs } from "@/lib/faqs";
 import { generateFaqSchema } from "@/lib/seo";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://ekorabazaar.in";
 
@@ -23,13 +24,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const categoryObj = resolveGuideDefinitionBySlug(slug);
 
   if (!categoryObj) {
-    return { title: "Guide Not Found" };
+    return {
+      title: "Guide Not Found",
+      robots: { index: false, follow: false },
+    };
   }
 
   const customGuide = getGuideContentBySlug(slug);
   if (customGuide) {
     const metaTitle = customGuide.frontmatter.metaTitle;
-    const metaDescription = customGuide.frontmatter.metaDescription;
+    const rawMetaDesc = customGuide.frontmatter.metaDescription;
+    const metaDescription =
+      rawMetaDesc.length > 160 ? `${rawMetaDesc.slice(0, 157).trimEnd()}...` : rawMetaDesc;
     return {
       title: { absolute: metaTitle },
       description: metaDescription,
@@ -43,13 +49,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         type: "article",
         publishedTime: customGuide.frontmatter.publishedAt,
         modifiedTime: customGuide.frontmatter.updatedAt || customGuide.frontmatter.publishedAt,
+        images: [{ url: `${BASE_URL}/og-image.jpg`, width: 1200, height: 630, alt: metaTitle }],
       },
       robots: { index: true, follow: true },
     };
   }
 
-  const title = `How to Choose ${categoryObj.label}: A Buying Guide`;
-  const description = `Practical guidance on selecting and sourcing ${categoryObj.label} for small businesses and makers in India. Understand quality standards, usage tips, and what to look for when buying wholesale.`;
+  const title = `How to Choose ${categoryObj.label}`;
+  const rawDescription = `Practical wholesale buying guide for ${categoryObj.label} in India — quality specs, trial MOQs, and usage tips.`;
+  const description =
+    rawDescription.length > 160 ? `${rawDescription.slice(0, 157).trimEnd()}...` : rawDescription;
 
   return {
     title,
@@ -62,8 +71,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: `${BASE_URL}/guides/${slug}`,
       type: "article",
+      images: [{ url: `${BASE_URL}/og-image.jpg`, width: 1200, height: 630, alt: title }],
     },
-    robots: { index: true, follow: true },
+    // Thin template fallback without custom editorial content: keep crawlable for navigation, out of search index
+    robots: { index: false, follow: true },
   };
 }
 
@@ -196,7 +207,7 @@ export default async function GuidePage({ params }: Props) {
                   </span>
                   <div
                     className="prose prose-stone max-w-none prose-p:text-sm md:prose-p:text-base prose-p:text-brand-charcoal/85 prose-p:leading-relaxed prose-p:my-0 prose-a:text-brand-orange prose-a:no-underline hover:prose-a:underline"
-                    dangerouslySetInnerHTML={{ __html: customGuide.quickAnswerHtml }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(customGuide.quickAnswerHtml) }}
                   />
                 </div>
               )}
@@ -230,7 +241,7 @@ export default async function GuidePage({ params }: Props) {
               {/* Main Guide Body */}
               <div
                 className="prose prose-stone max-w-none prose-headings:font-serif prose-headings:text-brand-charcoal prose-h2:mt-10 prose-h2:mb-4 prose-h3:mt-6 prose-h3:mb-2 prose-a:text-brand-orange prose-a:no-underline hover:prose-a:underline prose-table:text-sm prose-th:bg-stone-100 prose-th:px-3 prose-th:py-2 prose-th:text-left prose-td:px-3 prose-td:py-2 prose-td:border-b prose-td:border-brand-linen"
-                dangerouslySetInnerHTML={{ __html: customGuide.mainHtml }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(customGuide.mainHtml) }}
               />
             </>
           ) : (
@@ -332,7 +343,7 @@ export default async function GuidePage({ params }: Props) {
             {customGuide?.ctaHtml ? (
               <div
                 className="text-brand-charcoal/75 mb-6 text-sm max-w-2xl mx-auto leading-relaxed [&_a]:text-brand-orange [&_a]:underline [&_p]:my-0"
-                dangerouslySetInnerHTML={{ __html: customGuide.ctaHtml }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(customGuide.ctaHtml) }}
               />
             ) : (
               <p className="text-brand-charcoal/70 mb-6 text-sm">

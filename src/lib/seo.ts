@@ -46,9 +46,23 @@ export function generateStandardMetadata(
   };
 }
 
+import productsCatalogJson from '@/lib/data/products.json';
 import { getCanonicalProductId } from '@/lib/product-redirects';
 import { normalizeProductTitle } from '@/lib/product-title';
 import { resolveCleanProductDescription, isWrongMoldBoilerplate } from '@/lib/product-description';
+
+const DUPLICATE_PRODUCT_TITLE_KEYS: Set<string> = (() => {
+  const counts = new Map<string, number>();
+  for (const item of productsCatalogJson as Array<{ name?: string; title?: string }>) {
+    const key = normalizeProductTitle(String(item.title || item.name || ''), 'Wholesale Supply').toLowerCase();
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const dups = new Set<string>();
+  for (const [key, count] of counts) {
+    if (count > 1) dups.add(key);
+  }
+  return dups;
+})();
 
 /**
  * Generate dynamic Product Metadata targeting B2B & Wholesale commercial intent
@@ -56,25 +70,36 @@ import { resolveCleanProductDescription, isWrongMoldBoilerplate } from '@/lib/pr
 export function generateProductMetadata(product: any): Metadata {
   const canonicalId = getCanonicalProductId(String(product.id));
   const rawTitle = normalizeProductTitle(String(product.title || product.name || 'Wholesale Supply'), 'Wholesale Supply');
-  const title = rawTitle.length > 72 ? `${rawTitle.slice(0, 69).trimEnd()}...` : rawTitle;
-  const basePrice = normalizeProductBasePriceToINR(product);
   const category = product.category ? String(product.category).trim() : '';
+  const isDuplicateTitle = DUPLICATE_PRODUCT_TITLE_KEYS.has(rawTitle.toLowerCase());
+  const shortRef = /^[0-9]+$/.test(canonicalId) ? canonicalId : canonicalId.slice(0, 6);
+
+  let qualifiedTitle = rawTitle;
+  if (isDuplicateTitle) {
+    const suffix = `(#${shortRef})`;
+    const maxBaseLen = Math.max(24, 60 - suffix.length - 1);
+    const trimmedBase = rawTitle.length > maxBaseLen ? `${rawTitle.slice(0, maxBaseLen - 3).trimEnd()}...` : rawTitle;
+    qualifiedTitle = `${trimmedBase} ${suffix}`;
+  }
+  const title = qualifiedTitle.length > 60 ? `${qualifiedTitle.slice(0, 57).trimEnd()}...` : qualifiedTitle;
+  const basePrice = normalizeProductBasePriceToINR(product);
 
   const rawCleanDesc = String(product.description || '')
     .replace(/\s+/g, ' ')
     .trim();
   const priceSnippet = basePrice > 0 ? `From ₹${basePrice % 1 === 0 ? basePrice : basePrice.toFixed(2)}. ` : '';
   const catSnippet = category ? `${category} — ` : '';
+  const refSnippet = isDuplicateTitle ? `Item #${shortRef}. ` : '';
 
   const hasValidRawDesc =
     rawCleanDesc.length >= 40 && !isWrongMoldBoilerplate(rawCleanDesc, rawTitle, category);
   let description: string;
   if (hasValidRawDesc) {
-    const budget = Math.max(90, 158 - priceSnippet.length - catSnippet.length);
+    const budget = Math.max(75, 158 - refSnippet.length - priceSnippet.length - catSnippet.length);
     const body = rawCleanDesc.length > budget ? `${rawCleanDesc.slice(0, budget - 3).trimEnd()}...` : rawCleanDesc;
-    description = `${catSnippet}${priceSnippet}${body}`;
+    description = `${catSnippet}${refSnippet}${priceSnippet}${body}`;
   } else {
-    description = `${catSnippet}Buy ${rawTitle} online in India. ${priceSnippet}Trial sizes & wholesale bulk supply with GST invoicing on Ekora Bazaar.`;
+    description = `${catSnippet}Buy ${rawTitle} (${refSnippet ? `#${shortRef}, ` : ''}India wholesale). ${priceSnippet}Trial packs & bulk GST supply on Ekora Bazaar.`;
   }
 
   const rawImg = product.imageUrl || product.image || DEFAULT_OG_IMAGE;

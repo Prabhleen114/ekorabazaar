@@ -122,27 +122,24 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
 
   if (id === 'guides') {
     const activeCats = await getCategoriesWithProducts();
-    const { EDITORIAL_EXTRA_GUIDES } = await import('@/lib/guides');
-    const seen = new Set(activeCats.map(({ cat }) => cat.slug));
-    const routes = activeCats.map(({ cat, lastModified }) => {
-      const route: any = {
-        url: `${BASE_URL}/guides/${cat.slug}`,
-        changeFrequency: 'monthly',
-        priority: 0.7,
-      };
-      if (lastModified) route.lastModified = lastModified;
-      return route;
-    });
-    for (const extra of EDITORIAL_EXTRA_GUIDES) {
-      if (!seen.has(extra.slug)) {
-        routes.push({
-          url: `${BASE_URL}/guides/${extra.slug}`,
+    const { getAllGuideDefinitions, getGuideContentBySlug } = await import('@/lib/guides');
+    const lastModBySlug = new Map(activeCats.map(({ cat, lastModified }) => [cat.slug, lastModified]));
+
+    return getAllGuideDefinitions()
+      .filter((def) => Boolean(getGuideContentBySlug(def.slug)))
+      .map((def) => {
+        const custom = getGuideContentBySlug(def.slug);
+        const route: any = {
+          url: `${BASE_URL}/guides/${def.slug}`,
           changeFrequency: 'monthly',
           priority: 0.8,
-        });
-      }
-    }
-    return routes;
+        };
+        const lastModified = custom?.frontmatter.updatedAt
+          ? new Date(custom.frontmatter.updatedAt)
+          : lastModBySlug.get(def.slug);
+        if (lastModified) route.lastModified = lastModified;
+        return route;
+      });
   }
 
   if (id === 'products') {
