@@ -2,9 +2,9 @@ import serialize from "serialize-javascript";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Creator Platform — Interactive Storefront & Wholesale Flow | Ekora",
+  title: "Creator Platform — Storefront & Wholesale Tools",
   description:
-    "Explore the Ekora creator platform — trust signals, automated Instagram sync, sample kits, and wholesale-ready flows designed for independent sellers.",
+    "Explore the Ekora creator platform — trust signals, automated Instagram sync, sample kits, and wholesale-ready flows for Indian sellers.",
   keywords: [
     "Ekora creator platform",
     "Instagram seller tools India",

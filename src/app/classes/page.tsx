@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     title: "Luxury Candle-Making Classes | Ekora Bazaar",
     description:
       "Learn slow craft, thoughtful design, and professional techniques from beginner foundations to advanced themes.",
-      images: ["https://www.ekorabazaar.in/og-image.jpg"],
+      images: ["https://ekorabazaar.in/og-image.jpg"],
   },
 };
 

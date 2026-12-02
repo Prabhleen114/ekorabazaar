@@ -43,12 +43,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const seller = await getSellerWithProducts(sellerId);
 
   if (!seller || seller.accountStatus !== SellerAccountStatus.ACTIVE) {
-    return { title: "Store Not Found" };
+    return {
+      title: "Store Not Found",
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
   }
 
+  const { isNonPublicDevSeller, isIndexableStorefront } = await import("@/lib/storefront-visibility");
   const brandName = seller.brandName || seller.user?.businessName || "Verified Supplier";
   const publishedCount = seller.products.length;
-  const isIndexable = publishedCount >= 3;
+  const isDevSeller = isNonPublicDevSeller({
+    sellerId: seller.id,
+    brandName: seller.brandName,
+    businessName: seller.user?.businessName,
+  });
+  const isIndexable = isIndexableStorefront({
+    sellerId: seller.id,
+    brandName: seller.brandName,
+    businessName: seller.user?.businessName,
+    accountStatus: seller.accountStatus,
+    publishedProductCount: publishedCount,
+  });
 
   const title = `${brandName} Wholesale Storefront`;
   const description = `Shop verified wholesale craft raw materials directly from ${brandName} on Ekora Bazaar. Tiered B2B pricing, fast dispatch across India.`;
@@ -61,13 +79,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     robots: {
       index: isIndexable,
-      follow: true,
+      follow: !isDevSeller,
     },
     openGraph: {
       title,
       description,
       url: `${BASE_URL}/store/${sellerId}`,
       type: "website",
+      images: [{ url: `${BASE_URL}/og-image.jpg`, width: 1200, height: 630, alt: title }],
     },
   };
 }

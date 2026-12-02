@@ -22,7 +22,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Wholesale Material Categories",
   description:
-    "Explore verified wholesale raw material categories on Ekora Bazaar — candle molds, silicone molds, fragrance oils, essential oils, soy wax, resin, soap bases, and packaging containers.",
+    "Explore wholesale raw material categories on Ekora Bazaar — silicone moulds, fragrance oils, essential oils, soy wax, soap bases & jars.",
   keywords: [
     "silicone molds wholesale India",
     "candle making supplies India",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Wholesale Material Categories",
     description:
-      "Explore verified wholesale raw material categories on Ekora Bazaar — candle molds, silicone molds, fragrance oils, essential oils, soy wax, resin, soap bases, and packaging containers.",
+      "Explore wholesale raw material categories on Ekora Bazaar — silicone moulds, fragrance oils, essential oils, soy wax, soap bases & jars.",
     url: "https://ekorabazaar.in/sell/categories",
     siteName: "Ekora Bazaar",
     locale: "en_IN",
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Wholesale Material Categories",
     description:
-      "Explore verified wholesale raw material categories on Ekora Bazaar — candle molds, silicone molds, fragrance oils, essential oils, soy wax, resin, soap bases, and packaging containers.",
+      "Explore wholesale raw material categories on Ekora Bazaar — silicone moulds, fragrance oils, essential oils, soy wax, soap bases & jars.",
     images: ["https://ekorabazaar.in/og-image.jpg"],
   },
 };
@@ -227,10 +227,13 @@ export default function CategoriesPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {rawMaterialCategories.map((category) => {
               const Icon = category.icon;
+              const wholesaleSlug = category.categoryParam
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, "");
               return (
-                <Link
+                <div
                   key={category.name}
-                  href={`/shop?category=${encodeURIComponent(category.categoryParam)}`}
                   className="group bg-brand-bg rounded-2xl p-6 border border-brand-linen/70 hover:border-brand-orange/50 hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
                 >
                   <div>
@@ -242,19 +245,32 @@ export default function CategoriesPage() {
                         {category.count}
                       </span>
                     </div>
-                    <h3 className="font-bold text-brand-charcoal text-xl mb-2 group-hover:text-brand-orange transition-colors">
-                      {category.name}
-                    </h3>
+                    <h2 className="font-bold text-brand-charcoal text-xl mb-2 group-hover:text-brand-orange transition-colors">
+                      <Link href={`/wholesale/${wholesaleSlug}`} className="hover:underline">
+                        {category.name}
+                      </Link>
+                    </h2>
                     <p className="text-xs md:text-sm text-brand-charcoal/60 leading-relaxed mb-6">
                       {category.desc}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-brand-charcoal group-hover:text-brand-orange transition-colors pt-4 border-t border-brand-linen/40">
-                    <span>Browse {category.name}</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  <div className="flex items-center justify-between gap-3 text-xs font-bold pt-4 border-t border-brand-linen/40">
+                    <Link
+                      href={`/shop?category=${encodeURIComponent(category.categoryParam)}`}
+                      className="inline-flex items-center gap-1.5 text-brand-charcoal hover:text-brand-orange transition-colors"
+                    >
+                      <span>Browse Catalog</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                    <Link
+                      href={`/wholesale/${wholesaleSlug}`}
+                      className="text-brand-orange hover:underline"
+                    >
+                      Wholesale Hub
+                    </Link>
                   </div>
-                </Link>
+                </div>
               );
             })}
           </div>

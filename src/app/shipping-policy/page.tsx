@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     description: "Read the Ekora Bazaar shipping policy. We offer flat-rate shipping across India for wholesale raw materials and craft supplies.",
     url: "https://ekorabazaar.in/shipping-policy",
     type: "website",
+    images: [{ url: "https://ekorabazaar.in/og-image.jpg", width: 1200, height: 630, alt: "Ekora Bazaar Shipping Policy" }],
   },
 };
 

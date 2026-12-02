@@ -9,6 +9,7 @@ import prisma from "@/lib/db";
 import { ProductStatus } from "@prisma/client";
 import ProductCard, { ProductCardItem } from "@/components/ProductCard";
 import { ALL_CATEGORIES } from "@/lib/categories";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://ekorabazaar.in";
 
@@ -42,6 +43,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       publishedTime: frontmatter.publishedAt,
       modifiedTime: frontmatter.updatedAt,
+      images: [
+        {
+          url: frontmatter.featuredImage || `${BASE_URL}/og-image.jpg`,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
     },
     authors: [{ name: frontmatter.author }],
   };
@@ -221,7 +230,7 @@ export default async function BlogArticlePage({ params }: Props) {
             {/* Article body */}
             <article
               className="prose prose-stone max-w-none prose-headings:font-serif prose-headings:text-brand-charcoal prose-a:text-brand-orange prose-a:no-underline hover:prose-a:underline"
-              dangerouslySetInnerHTML={{ __html: htmlContent }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(htmlContent) }}
             />
 
             {/* Author box */}

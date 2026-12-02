@@ -322,6 +322,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
     >
       <BuyerNavbar />
 
+      <main id="main-content">
       {/* ── 3.1 Mobile Category Quick Navigation ── */}
       <nav
         className="flex md:hidden overflow-x-auto py-2.5 px-4 gap-2 bg-white border-b border-[#E8E2D9] no-scrollbar scroll-smooth"
@@ -415,7 +416,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
             }}
           >
             <span aria-hidden="true" style={{ display: "block" }}>
-              Make your own
+              Make your own{" "}
             </span>
             <span
               aria-hidden="true"
@@ -1715,6 +1716,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
         </h2>
         <HomepageFaqAccordion />
       </section>
+      </main>
 
       {/* ── 12. Footer ── */}
       <footer style={{ background: "#1A1613", color: "#D9D0C4" }}>

@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { flags, faqs } from "@/data/faq-flags";
+import { flags, faqs, type FAQFlag } from "@/data/faq-flags";
 export type { FAQFlag, FAQItem } from "@/data/faq-flags";
 export { flags, faqs };
 
-export default function FAQAccordion() {
+export default function FAQAccordion({ items = faqs }: { items?: FAQFlag[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
     <div className="max-w-3xl mx-auto w-full">
-      {faqs.map((faq, index) => (
+      {items.map((faq, index) => (
         <div key={index} className="border-b border-brand-linen">
           <button
             onClick={() => setOpenIndex(openIndex === index ? null : index)}

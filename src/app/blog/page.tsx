@@ -18,6 +18,7 @@ export const metadata: Metadata = {
       "Practical guides for Indian craft makers: candle wax selection, soap bases, fragrance usage rates, and wholesale sourcing tips.",
     url: `${BASE_URL}/blog`,
     type: "website",
+    images: [{ url: `${BASE_URL}/og-image.jpg`, width: 1200, height: 630, alt: "Ekora Bazaar Craft Maker Blog" }],
   },
 };
 

@@ -5,7 +5,6 @@ import ShopClient from "./ShopClient";
 import prisma from "@/lib/db";
 import { Suspense, cache } from "react";
 import serialize from "serialize-javascript";
-import { generateBreadcrumbSchema } from "@/lib/seo";
 import catalogProducts from "@/lib/data/products.json";
 import {
   filterAndSortCatalogProducts,
@@ -64,33 +63,63 @@ export async function generateMetadata({
   const filterKeys = ["q", "category", "department", "discipline", "priceOption", "minPrice", "maxPrice", "inStockOnly", "inStock", "sort", "sortBy", "order"];
   const hasFilterOrSort = filterKeys.some(k => params[k] !== undefined && params[k] !== "");
 
+  const canonicalUrl =
+    !hasFilterOrSort && data.page > 1
+      ? `https://ekorabazaar.in/shop?page=${data.page}`
+      : "https://ekorabazaar.in/shop";
+
   if (data.total === 0) {
     return {
-      title: "No Results Found | Ekora Wholesale",
+      title: "No Results Found",
       robots: { index: false, follow: true },
-      alternates: { canonical: "https://ekorabazaar.in/shop" }
+      alternates: { canonical: "https://ekorabazaar.in/shop" },
+      openGraph: {
+        title: "No Results Found | Ekora Bazaar",
+        url: "https://ekorabazaar.in/shop",
+        type: "website",
+        images: [{ url: "https://ekorabazaar.in/og-image.jpg", width: 1200, height: 630, alt: "Ekora Bazaar Shop" }],
+      },
     };
   }
 
   if (hasFilterOrSort) {
     return {
-      title: "Shop Wholesale Products | Ekora Wholesale",
-      description: "Browse filtered and sorted wholesale candle waxes, aroma chemicals, and craft raw materials.",
+      title: "Filtered Wholesale Products",
+      description: "Browse filtered and sorted wholesale candle waxes, aroma chemicals, fragrance oils, and craft raw materials on Ekora Bazaar.",
       robots: { index: false, follow: true },
-      alternates: { canonical: "https://ekorabazaar.in/shop" }
+      alternates: { canonical: "https://ekorabazaar.in/shop" },
+      openGraph: {
+        title: "Filtered Wholesale Products | Ekora Bazaar",
+        description: "Browse filtered and sorted wholesale candle waxes, aroma chemicals, and craft raw materials.",
+        url: "https://ekorabazaar.in/shop",
+        type: "website",
+        images: [{ url: "https://ekorabazaar.in/og-image.jpg", width: 1200, height: 630, alt: "Ekora Bazaar Wholesale Shop" }],
+      },
     };
   }
 
+  const pageTitle =
+    data.page > 1
+      ? `Wholesale Craft Supplies & Raw Materials (Page ${data.page})`
+      : "Wholesale Craft Supplies & Raw Materials";
+
   return {
-    title: "Shop Premium Raw Materials & Craft Supplies | Ekora Wholesale",
+    title: pageTitle,
     description: "Browse our extensive catalog of batch-tested candle waxes, epoxy resins, fragrance oils, and silicone molds at wholesale prices.",
-    alternates: { canonical: "https://ekorabazaar.in/shop" },
+    alternates: { canonical: canonicalUrl },
     openGraph: {
-      title: "Shop Premium Raw Materials | Ekora Wholesale",
+      title: pageTitle,
       description: "Browse our extensive catalog of batch-tested candle waxes, epoxy resins, fragrance oils, and silicone molds.",
-      url: "https://ekorabazaar.in/shop",
+      url: canonicalUrl,
       type: "website",
-    }
+      images: [{ url: "https://ekorabazaar.in/og-image.jpg", width: 1200, height: 630, alt: pageTitle }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: pageTitle,
+      description: "Browse our extensive catalog of batch-tested candle waxes, epoxy resins, fragrance oils, and silicone molds.",
+      images: ["https://ekorabazaar.in/og-image.jpg"],
+    },
   };
 }
 
@@ -119,22 +148,11 @@ export default async function ShopPage({
     description: "Browse our extensive catalog of batch-tested candle waxes, epoxy resins, fragrance oils, and silicone molds at wholesale prices.",
   };
 
-  const breadcrumbSchema = generateBreadcrumbSchema([
-    { name: "Home", url: "https://ekorabazaar.in" },
-    { name: "Shop", url: "https://ekorabazaar.in/shop" }
-  ]);
-
   return (
-    <main className="min-h-screen bg-brand-bg flex flex-col">
-      <h1 className="sr-only">Wholesale Craft Supplies and Raw Materials Shop</h1>
-      
+    <main id="main-content" className="min-h-screen bg-brand-bg flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serialize(collectionSchema, { isJSON: true }) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serialize(breadcrumbSchema, { isJSON: true }) }}
       />
 
       <BuyerNavbar />

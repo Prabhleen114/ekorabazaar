@@ -11,6 +11,7 @@ import serialize from "serialize-javascript";
 import { MessageCircle, FileText, ChevronDown, Star } from "lucide-react";
 import { TrackViewItem } from "@/components/GA4Tracker";
 import { generateProductMetadata, generateProductSchema, generateProductGroupSchema, generateBreadcrumbSchema, generateFaqSchema } from "@/lib/seo";
+import { isNonPublicDevSeller } from "@/lib/storefront-visibility";
 import { getCategoryFaqs } from "@/lib/faqs";
 import { getDepartmentForCategory } from "@/lib/taxonomy";
 import { resolveCategoryBreadcrumbSlug } from "@/lib/fragrance-collections";
@@ -25,8 +26,10 @@ import { isDeprecatedProductId, getCanonicalProductId } from "@/lib/product-redi
 import { normalizeProductBasePriceToINR, normalizeProductMrpToINR } from "@/lib/pricing";
 import { resolveProductVariantsAndUnit, type ProductVariantNormalized } from "@/lib/variants";
 import { normalizeProductTitle } from "@/lib/product-title";
+import { resolveCleanProductDescription } from "@/lib/product-description";
 
 // On-demand revalidation via revalidatePath on product updates, approvals, price changes & stock decrements
+export const revalidate = 300;
 
 export interface ProductDetailView {
   rawProduct: any;
@@ -63,7 +66,7 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
   try {
     const product = await prisma.product.findUnique({
       where: { id },
-      include: { seller: true }
+      include: { seller: { select: { id: true, brandName: true, accountStatus: true } } }
     });
 
     if (product) {
@@ -175,7 +178,12 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
         variants,
         packagingUnit,
         colors,
-        description: product.description || catalogItem?.description || "",
+        description: resolveCleanProductDescription({
+          title: normalizedDbTitle,
+          category,
+          department,
+          description: product.description || catalogItem?.description || "",
+        }),
         supplierName: product.seller?.brandName || "Verified Ekora Supplier",
         sellerId: product.sellerId,
         inStock: product.stock > 0 && !isQuoteOnly && effectivePrice > 0,
@@ -219,7 +227,12 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
       price: Math.round(priceVal * 100),
       customerPrice: Math.round(priceVal * 100),
       imageUrl: item.image || "/og-image.jpg",
-      description: item.description || "",
+      description: resolveCleanProductDescription({
+        title: normalizedCatalogName,
+        category,
+        department,
+        description: item.description || "",
+      }),
       stock: isQuoteOnly ? 0 : 500,
       status: ProductStatus.PUBLISHED,
       moq: item.moq || 1,
@@ -246,7 +259,12 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
       variants: resolvedCatalogVariants,
       packagingUnit: catalogPackagingUnit,
       colors: Array.isArray((item as any).colors) ? (item as any).colors : [],
-      description: item.description || "",
+      description: resolveCleanProductDescription({
+        title: normalizedCatalogName,
+        category,
+        department,
+        description: item.description || "",
+      }),
       supplierName: "Ekora Official Supplier",
       sellerId: "EKO-OFFICIAL-01",
       inStock: item.inStock !== false && !isQuoteOnly,
@@ -266,7 +284,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const productData = await getProductData(canonicalId);
 
   if (!productData) {
-    return { title: "Product Not Found | Ekora Bazaar" };
+    return {
+      title: "Product Not Found",
+      robots: { index: false, follow: false },
+    };
   }
 
   return generateProductMetadata(productData.rawProduct);
@@ -442,6 +463,21 @@ export default async function ProductDetailsPage({ params }: Props) {
                 </a>
               )}
             </div>
+            {productData.sellerId &&
+              !isNonPublicDevSeller({
+                sellerId: productData.sellerId,
+                brandName: productData.supplierName,
+              }) && (
+                <p className="text-xs text-stone-500 mt-1">
+                  Supplied by{" "}
+                  <Link
+                    href={`/store/${productData.sellerId}`}
+                    className="font-semibold text-stone-700 hover:text-brand-orange underline underline-offset-2 transition-colors"
+                  >
+                    {productData.supplierName}
+                  </Link>
+                </p>
+              )}
           </div>
 
           {/* 4, 5, 6, 7 & 8: THE BUY BOX (Size chips with price, stepper, live discount, pincode check & CTAs) */}
@@ -581,9 +617,9 @@ export default async function ProductDetailsPage({ params }: Props) {
               <span className="text-[10px] uppercase tracking-[0.2em] text-[#8C734B] font-sans font-bold block mb-1">
                 Volume Manufacturing
               </span>
-              <h3 className="font-serif text-lg font-bold text-stone-900">
+              <h2 className="font-serif text-lg font-bold text-stone-900">
                 Need 100+ units? Get a quote on WhatsApp
-              </h3>
+              </h2>
               <p className="text-xs text-stone-600 font-sans mt-0.5">
                 Direct factory sourcing, custom batch fills, and commercial tier pricing.
               </p>

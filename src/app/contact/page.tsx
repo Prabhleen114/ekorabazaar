@@ -18,6 +18,7 @@ export const metadata: Metadata = {
     description: "Get in touch with Ekora Bazaar for support, bulk queries, or feedback.",
     url: "https://ekorabazaar.in/contact",
     type: "website",
+    images: [{ url: "https://ekorabazaar.in/og-image.jpg", width: 1200, height: 630, alt: "Contact Ekora Bazaar" }],
   },
 };
 

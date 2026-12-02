@@ -19,19 +19,40 @@ export default function CookieConsent() {
     setShowConsent(false);
   };
 
+  const dismissConsent = () => {
+    localStorage.setItem("cookieConsent", "essential");
+    setShowConsent(false);
+  };
+
   if (!showConsent) return null;
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-50 bg-brand-charcoal text-white p-4 md:p-6 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4 border-t border-white/10">
-      <div className="text-sm text-brand-linen/80 max-w-4xl">
+    <div
+      role="dialog"
+      aria-label="Cookie preferences"
+      className="fixed bottom-4 left-4 right-4 md:right-auto md:max-w-lg z-50 rounded-2xl bg-brand-charcoal text-white p-4 md:p-5 shadow-2xl flex flex-col gap-3 border border-white/10"
+    >
+      <div className="text-xs sm:text-sm text-brand-linen/85 leading-relaxed">
         <p>
-          We use cookies to enhance your browsing experience, serve personalized ads or content, and analyze our traffic. By clicking &quot;Accept All&quot;, you consent to our use of cookies as outlined in our <Link href="/privacy" className="underline hover:text-white">Privacy Policy</Link>.
+          We use cookies for essential cart session state and analytics. Manage your preference or review our{" "}
+          <Link href="/privacy" className="underline hover:text-white">
+            Privacy Policy
+          </Link>
+          .
         </p>
       </div>
-      <div className="flex gap-4 shrink-0">
-        <button 
+      <div className="flex flex-wrap items-center justify-end gap-2.5">
+        <button
+          type="button"
+          onClick={dismissConsent}
+          className="border border-white/25 hover:bg-white/10 text-white/90 font-medium py-2 px-4 rounded-xl text-xs sm:text-sm transition-colors"
+        >
+          Essential Only
+        </button>
+        <button
+          type="button"
           onClick={acceptConsent}
-          className="bg-brand-orange hover:bg-brand-orange/90 text-white font-semibold py-2 px-4 md:px-6 rounded-xl text-sm transition-colors"
+          className="bg-brand-orange hover:bg-brand-orange/90 text-white font-semibold py-2 px-4 rounded-xl text-xs sm:text-sm transition-colors"
         >
           Accept All
         </button>

@@ -11,18 +11,19 @@ import { Calculator, ArrowRight, ShieldCheck, HelpCircle } from "lucide-react";
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://ekorabazaar.in";
 
 export const metadata: Metadata = {
-  title: "Candle Fragrance Load Calculator | Formula & Ratios for Indian Makers",
+  title: "Candle Fragrance Load Calculator",
   description:
-    "Free candle fragrance load calculator. Calculate exact grams of fragrance oil and wax for soy, paraffin, and coconut candles with batch cost in INR.",
+    "Free candle fragrance load calculator. Compute exact grams of fragrance oil and wax for soy, paraffin, and coconut candles with INR batch costs.",
   alternates: {
     canonical: `${BASE_URL}/tools/fragrance-load-calculator`,
   },
   openGraph: {
-    title: "Candle Fragrance Load Calculator | Formula & Ratios for Indian Makers",
+    title: "Candle Fragrance Load Calculator",
     description:
       "Calculate fragrance oil and wax weight in grams for candle making. Accurate batch formulas for Indian makers.",
     url: `${BASE_URL}/tools/fragrance-load-calculator`,
     type: "website",
+    images: [{ url: `${BASE_URL}/og-image.jpg`, width: 1200, height: 630, alt: "Candle Fragrance Load Calculator" }],
   },
 };
 

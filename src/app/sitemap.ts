@@ -122,27 +122,24 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
 
   if (id === 'guides') {
     const activeCats = await getCategoriesWithProducts();
-    const { EDITORIAL_EXTRA_GUIDES } = await import('@/lib/guides');
-    const seen = new Set(activeCats.map(({ cat }) => cat.slug));
-    const routes = activeCats.map(({ cat, lastModified }) => {
-      const route: any = {
-        url: `${BASE_URL}/guides/${cat.slug}`,
-        changeFrequency: 'monthly',
-        priority: 0.7,
-      };
-      if (lastModified) route.lastModified = lastModified;
-      return route;
-    });
-    for (const extra of EDITORIAL_EXTRA_GUIDES) {
-      if (!seen.has(extra.slug)) {
-        routes.push({
-          url: `${BASE_URL}/guides/${extra.slug}`,
+    const { getAllGuideDefinitions, getGuideContentBySlug } = await import('@/lib/guides');
+    const lastModBySlug = new Map(activeCats.map(({ cat, lastModified }) => [cat.slug, lastModified]));
+
+    return getAllGuideDefinitions()
+      .filter((def) => Boolean(getGuideContentBySlug(def.slug)))
+      .map((def) => {
+        const custom = getGuideContentBySlug(def.slug);
+        const route: any = {
+          url: `${BASE_URL}/guides/${def.slug}`,
           changeFrequency: 'monthly',
           priority: 0.8,
-        });
-      }
-    }
-    return routes;
+        };
+        const lastModified = custom?.frontmatter.updatedAt
+          ? new Date(custom.frontmatter.updatedAt)
+          : lastModBySlug.get(def.slug);
+        if (lastModified) route.lastModified = lastModified;
+        return route;
+      });
   }
 
   if (id === 'products') {
@@ -216,9 +213,11 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
 
   if (id === 'stores') {
     try {
+      const { isIndexableStorefront } = await import('@/lib/storefront-visibility');
       const activeSellers = await prisma.seller.findMany({
         where: { accountStatus: 'ACTIVE' },
         include: {
+          user: { select: { businessName: true } },
           products: {
             where: { status: ProductStatus.PUBLISHED },
             select: { id: true }
@@ -226,8 +225,16 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
         }
       });
 
-      // Sitemap only when indexable (at least 3 published products)
-      const indexable = activeSellers.filter(s => s.products.length >= 3);
+      // Sitemap only when public & indexable (not a dev/test seller, and at least 3 published products)
+      const indexable = activeSellers.filter((s) =>
+        isIndexableStorefront({
+          sellerId: s.id,
+          brandName: s.brandName,
+          businessName: s.user?.businessName,
+          accountStatus: s.accountStatus,
+          publishedProductCount: s.products.length,
+        }),
+      );
       return indexable.map(s => ({
         url: `${BASE_URL}/store/${s.id}`,
         lastModified: s.updatedAt,

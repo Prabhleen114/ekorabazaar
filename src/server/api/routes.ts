@@ -125,6 +125,7 @@ import {
   handleDeleteAdminReview,
   handlePostAdminOrderReviewLink,
 } from './handlers/reviews';
+import { handleGetScentQuestOptions } from './handlers/scent-quest';
 
 export const allRoutes: RouteDefinition[] = [
   // Auth
@@ -238,6 +239,7 @@ export const allRoutes: RouteDefinition[] = [
   { method: 'GET', pattern: '/docs/:slug/:type', handler: handleDocs },
   { method: 'POST', pattern: '/apply', handler: handleApply },
   { method: 'GET', pattern: '/products', handler: handleProducts },
+  { method: 'GET', pattern: '/scent-quest/options', handler: handleGetScentQuestOptions },
   { method: 'GET', pattern: '/products/:id/reviews', handler: handleGetProductReviews },
   { method: 'POST', pattern: '/products/:id/reviews', handler: handlePostProductReview },
   { method: 'GET', pattern: '/reviews/verify-token', handler: handleVerifyReviewToken },

@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     description: "Read the Ekora Bazaar Privacy Policy to understand how we collect, use, and protect your information.",
     url: "https://ekorabazaar.in/privacy",
     type: "website",
+    images: [{ url: "https://ekorabazaar.in/og-image.jpg", width: 1200, height: 630, alt: "Ekora Bazaar Privacy Policy" }],
   },
 };
 

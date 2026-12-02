@@ -22,9 +22,9 @@ export const flags: FAQFlag[] = [
       "This is a one-time fee exclusively for our first 100 founding creators. It covers your lifetime store setup, dedicated onboarding support, and guarantees your priority visibility when the platform officially launches.",
   },
   {
-    question: "Is the platform live yet?",
+    question: "Is the Ekora Bazaar marketplace live for suppliers?",
     answer:
-      "Not yet. We are currently in our pre-launch phase, onboarding our first cohort of 100 founding creators. Once this initial cohort is set up, we will launch the marketplace to buyers.",
+      "Yes. Ekora Bazaar is live across India, connecting verified raw-material manufacturers, fragrance houses, and packaging suppliers with thousands of candle, soap, and skincare makers.",
   },
   {
     question: "What categories are supported?",

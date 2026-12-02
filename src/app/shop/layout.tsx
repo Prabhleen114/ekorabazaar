@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Wholesale Craft Supplies & Raw Materials Shop",
   description:
-    "Shop premium batch-tested raw materials for candle making, resin art, perfumery, and soaps. Wholesale bulk discounts available for verified creators across India.",
+    "Shop batch-tested raw materials for candle making, resin art, perfumery, and soaps with wholesale bulk discounts across India.",
   keywords: [
     "buy craft supplies wholesale",
     "candle raw materials shop",

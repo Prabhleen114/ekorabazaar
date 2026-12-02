@@ -13,14 +13,21 @@ export default function CartIcon() {
 
   const fetchCartCount = async () => {
     try {
-      const res = await fetch('/api/cart')
-      let newCount = 0
-      if (res.status === 401 || res.status === 403) {
+      let newCount = 0;
+      const authRes = await fetch('/api/auth/me')
+      const authData = authRes.ok ? await authRes.json().catch(() => null) : null
+      if (!authData?.user) {
         const guestItems = getGuestCart()
         newCount = guestItems.reduce((acc, item) => acc + item.quantity, 0)
-      } else if (res.ok) {
-        const data = await res.json()
-        newCount = (data.items || []).reduce((acc: number, item: any) => acc + item.quantity, 0)
+      } else {
+        const res = await fetch('/api/cart')
+        if (res.status === 401 || res.status === 403) {
+          const guestItems = getGuestCart()
+          newCount = guestItems.reduce((acc, item) => acc + item.quantity, 0)
+        } else if (res.ok) {
+          const data = await res.json()
+          newCount = (data.items || []).reduce((acc: number, item: any) => acc + item.quantity, 0)
+        }
       }
       
       setCount(newCount)

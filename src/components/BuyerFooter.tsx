@@ -27,30 +27,36 @@ export default function BuyerFooter() {
             <div className="flex items-center gap-4 text-xs sm:text-sm font-medium text-brand-charcoal/50">
               <a href="https://instagram.com/ekorabazaar" target="_blank" rel="noopener noreferrer" className="hover:text-brand-charcoal transition-colors">Instagram</a>
               <a href="https://twitter.com/ekorabazaar" target="_blank" rel="noopener noreferrer" className="hover:text-brand-charcoal transition-colors">Twitter</a>
-              <a href="https://linkedin.com/company/ekora" target="_blank" rel="noopener noreferrer" className="hover:text-brand-charcoal transition-colors">LinkedIn</a>
+              <a href="https://www.linkedin.com/company/ekorabazaar" target="_blank" rel="noopener noreferrer" className="hover:text-brand-charcoal transition-colors">LinkedIn</a>
             </div>
           </div>
 
           {/* Shop */}
           <div>
-            <h4 className="text-brand-charcoal font-semibold mb-3 font-serif text-sm">Shop</h4>
+            <h2 className="text-brand-charcoal font-semibold mb-3 font-serif text-sm">Shop</h2>
             <ul className="space-y-2 text-xs sm:text-sm text-brand-charcoal/65 font-medium">
               <li><Link href="/shop?department=Scent%20%26%20Flavor%20Lab" className="hover:text-brand-charcoal transition-colors">Scent &amp; Flavor Lab</Link></li>
               <li><Link href="/shop?discipline=candle-studio" className="hover:text-brand-charcoal transition-colors">The Candle Studio</Link></li>
               <li><Link href="/shop?discipline=soap-atelier" className="hover:text-brand-charcoal transition-colors">The Soap Atelier</Link></li>
               <li><Link href="/shop?department=Precision%20Studio%20Moulds" className="hover:text-brand-charcoal transition-colors">Precision Moulds</Link></li>
-              <li><Link href="/wholesale/candle-waxes-additives" className="hover:text-brand-charcoal transition-colors">Wholesale Raw Materials</Link></li>
+              <li><Link href="/wholesale/candle-waxes-additives" className="hover:text-brand-charcoal transition-colors">Candle Waxes &amp; Additives</Link></li>
+              <li><Link href="/wholesale/fragrance-oils" className="hover:text-brand-charcoal transition-colors">Wholesale Fragrance Oils</Link></li>
+              <li><Link href="/wholesale/essential-oils" className="hover:text-brand-charcoal transition-colors">Pure Essential Oils</Link></li>
+              <li><Link href="/wholesale/artisan-soap-bases" className="hover:text-brand-charcoal transition-colors">Artisan Soap Bases</Link></li>
+              <li><Link href="/sell/categories" className="hover:text-brand-charcoal transition-colors">All Wholesale Categories</Link></li>
             </ul>
           </div>
 
           {/* Support & Resources */}
           <div>
-            <h4 className="text-brand-charcoal font-semibold mb-3 font-serif text-sm">Maker Resources</h4>
+            <h2 className="text-brand-charcoal font-semibold mb-3 font-serif text-sm">Maker Resources</h2>
             <ul className="space-y-2 text-xs sm:text-sm text-brand-charcoal/65 font-medium">
               <li><Link href="/guides" className="hover:text-brand-charcoal transition-colors">Sourcing Guides Hub</Link></li>
               <li><Link href="/formulations" className="hover:text-brand-charcoal transition-colors">Formulation Recipes</Link></li>
               <li><Link href="/tools/fragrance-load-calculator" className="hover:text-brand-charcoal transition-colors">Fragrance Calculator</Link></li>
+              <li><Link href="/classes" className="hover:text-brand-charcoal transition-colors">Workshops &amp; Classes</Link></li>
               <li><Link href="/blog" className="hover:text-brand-charcoal transition-colors text-brand-orange font-semibold">Maker Tutorial Blog</Link></li>
+              <li><Link href="/faq" className="hover:text-brand-charcoal transition-colors">Buyer FAQ</Link></li>
               <li><Link href="/about" className="hover:text-brand-charcoal transition-colors">About Us</Link></li>
               <li><Link href="/contact" className="hover:text-brand-charcoal transition-colors">Contact Support</Link></li>
             </ul>
@@ -58,18 +64,19 @@ export default function BuyerFooter() {
 
           {/* Supplier Relations */}
           <div>
-            <h4 className="text-brand-charcoal font-semibold mb-3 font-serif text-sm">Supplier Relations</h4>
+            <h2 className="text-brand-charcoal font-semibold mb-3 font-serif text-sm">Supplier Relations</h2>
             <ul className="space-y-2 text-xs sm:text-sm text-brand-charcoal/65 font-medium">
               <li><Link href="/sell" className="hover:text-brand-charcoal transition-colors text-brand-orange">Become a Seller</Link></li>
               <li><Link href="/sell/platform" className="hover:text-brand-charcoal transition-colors">Seller Tools</Link></li>
               <li><Link href="/sell/faq" className="hover:text-brand-charcoal transition-colors">Supplier FAQ</Link></li>
               <li><Link href="/sell/why-ekora" className="hover:text-brand-charcoal transition-colors">Why Sell With Us</Link></li>
+              <li><Link href="/shipping-policy" className="hover:text-brand-charcoal transition-colors">Shipping Policy</Link></li>
             </ul>
           </div>
 
         {/* Contact Us */}
         <div className="col-span-2 md:col-span-1">
-          <h4 className="text-brand-charcoal font-semibold mb-4 md:mb-6 font-serif">Contact Us</h4>
+          <h2 className="text-brand-charcoal font-semibold mb-4 md:mb-6 font-serif">Contact Us</h2>
           <div className="space-y-3 text-sm text-brand-charcoal/60 font-medium leading-relaxed">
             <p>
               Ekora Bazaar<br />

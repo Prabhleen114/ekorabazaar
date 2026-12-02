@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState, useEffect } from "react";
+import { shouldBypassImageOptimizer } from "@/lib/image-optimization";
 
 export interface ProductImageClientProps {
   src?: string | null;
@@ -37,8 +38,8 @@ export default function ProductImageClient({
     setIsLoaded(false);
   }, [src, defaultFallback]);
 
-  const isExternal = Boolean(imgSrc && (imgSrc.startsWith("http://") || imgSrc.startsWith("https://")));
-  const shouldBeUnoptimized = typeof unoptimized === "boolean" ? unoptimized : isExternal;
+  const shouldBeUnoptimized =
+    typeof unoptimized === "boolean" ? unoptimized : shouldBypassImageOptimizer(imgSrc);
 
   return (
     <>
@@ -76,7 +77,7 @@ export default function ProductImageClient({
         quality={quality}
         sizes={sizes}
         className={`z-[1] transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${
-          isLoaded ? "opacity-100" : "opacity-0"
+          priority || isLoaded ? "opacity-100" : "opacity-0"
         } ${
           ambientFrame
             ? "object-contain p-1.5 sm:p-2 drop-shadow-[0_4px_14px_rgba(24,23,21,0.06)] group-hover:scale-[1.03]"

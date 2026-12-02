@@ -24,6 +24,7 @@ export const metadata = {
     description: "Explore our collection of free cosmetic, skincare, and candle making formulations. High-quality recipes crafted by experts.",
     url: "https://ekorabazaar.in/formulations",
     type: "website",
+    images: [{ url: "https://ekorabazaar.in/og-image.jpg", width: 1200, height: 630, alt: "Ekora Bazaar Free Formulations" }],
   },
 };
 

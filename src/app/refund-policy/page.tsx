@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     description: "Read the Ekora Bazaar Refund & Cancellation Policy for wholesale raw materials, craft supplies, and masterclasses.",
     url: "https://ekorabazaar.in/refund-policy",
     type: "website",
+    images: [{ url: "https://ekorabazaar.in/og-image.jpg", width: 1200, height: 630, alt: "Ekora Bazaar Refund Policy" }],
   },
 };
 
