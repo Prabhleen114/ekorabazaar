@@ -27,24 +27,24 @@ export default function Footer() {
             <div className="flex items-center gap-4 text-sm font-medium text-brand-charcoal/50">
               <a href="https://instagram.com/ekorabazaar" target="_blank" rel="noopener noreferrer" className="hover:text-brand-charcoal transition-colors">Instagram</a>
               <a href="https://twitter.com/ekorabazaar" target="_blank" rel="noopener noreferrer" className="hover:text-brand-charcoal transition-colors">Twitter</a>
-              <a href="https://linkedin.com/company/ekora" target="_blank" rel="noopener noreferrer" className="hover:text-brand-charcoal transition-colors">LinkedIn</a>
+              <a href="https://www.linkedin.com/company/ekorabazaar" target="_blank" rel="noopener noreferrer" className="hover:text-brand-charcoal transition-colors">LinkedIn</a>
             </div>
           </div>
 
           {/* Platform */}
           <div>
-            <h4 className="text-brand-charcoal font-semibold mb-6 font-serif">Platform</h4>
+            <h2 className="text-brand-charcoal font-semibold mb-6 font-serif">Platform</h2>
             <ul className="space-y-4 text-sm text-brand-charcoal/60 font-medium">
               <li><Link href="/sell/platform" className="hover:text-brand-charcoal transition-colors">Product Preview</Link></li>
               <li><Link href="/sell/categories" className="hover:text-brand-charcoal transition-colors">Categories</Link></li>
               <li><Link href="/sell/how-it-works" className="hover:text-brand-charcoal transition-colors">How it Works</Link></li>
-              <li><Link href="/sell/start-selling" className="hover:text-brand-charcoal transition-colors">Pricing</Link></li>
+              <li><Link href="/sell" className="hover:text-brand-charcoal transition-colors">Pricing</Link></li>
             </ul>
           </div>
 
           {/* Company */}
           <div>
-            <h4 className="text-brand-charcoal font-semibold mb-6 font-serif">Company &amp; Resources</h4>
+            <h2 className="text-brand-charcoal font-semibold mb-6 font-serif">Company &amp; Resources</h2>
             <ul className="space-y-4 text-sm text-brand-charcoal/60 font-medium">
               <li><Link href="/about" className="hover:text-brand-charcoal transition-colors">About Us</Link></li>
               <li><Link href="/sell/why-ekora" className="hover:text-brand-charcoal transition-colors">Our Story</Link></li>
@@ -56,7 +56,7 @@ export default function Footer() {
 
           {/* Contact Us */}
           <div>
-            <h4 className="text-brand-charcoal font-semibold mb-6 font-serif">Contact Us</h4>
+            <h2 className="text-brand-charcoal font-semibold mb-6 font-serif">Contact Us</h2>
             <div className="space-y-3 text-sm text-brand-charcoal/60 font-medium leading-relaxed">
               <p>
                 Ekora Bazaar<br />
@@ -92,7 +92,7 @@ export default function Footer() {
 
           {/* Legal */}
           <div>
-            <h4 className="text-brand-charcoal font-semibold mb-6 font-serif">Legal</h4>
+            <h2 className="text-brand-charcoal font-semibold mb-6 font-serif">Legal</h2>
             <ul className="space-y-4 text-sm text-brand-charcoal/60 font-medium">
               <li><Link href="/terms" className="hover:text-brand-charcoal transition-colors">Terms of Service</Link></li>
               <li><Link href="/privacy" className="hover:text-brand-charcoal transition-colors">Privacy Policy</Link></li>

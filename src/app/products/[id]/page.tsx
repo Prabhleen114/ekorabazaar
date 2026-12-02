@@ -617,9 +617,9 @@ export default async function ProductDetailsPage({ params }: Props) {
               <span className="text-[10px] uppercase tracking-[0.2em] text-[#8C734B] font-sans font-bold block mb-1">
                 Volume Manufacturing
               </span>
-              <h3 className="font-serif text-lg font-bold text-stone-900">
+              <h2 className="font-serif text-lg font-bold text-stone-900">
                 Need 100+ units? Get a quote on WhatsApp
-              </h3>
+              </h2>
               <p className="text-xs text-stone-600 font-sans mt-0.5">
                 Direct factory sourcing, custom batch fills, and commercial tier pricing.
               </p>

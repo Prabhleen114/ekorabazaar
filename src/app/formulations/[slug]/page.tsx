@@ -122,7 +122,7 @@ export default async function FormulationSinglePage({ params }: { params: Promis
         </Link>
 
         <article className="w-full">
-          <header className="mb-8 text-center">
+          <div className="mb-8 text-center">
             <h1 className="text-3xl md:text-4xl font-serif font-bold text-brand-charcoal mb-4 leading-snug">
               {formulation.title}
             </h1>
@@ -130,7 +130,7 @@ export default async function FormulationSinglePage({ params }: { params: Promis
             <p className="text-sm md:text-base text-brand-charcoal/75 max-w-2xl mx-auto leading-relaxed">
               {formulation.excerpt}
             </p>
-          </header>
+          </div>
 
           {/* Direct Answer Formulation Summary Card */}
           <div className="mb-10 p-5 bg-white rounded-2xl border border-brand-linen shadow-xs grid grid-cols-2 sm:grid-cols-4 gap-3">

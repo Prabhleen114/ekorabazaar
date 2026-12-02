@@ -149,7 +149,7 @@ export default async function ShopPage({
   };
 
   return (
-    <main className="min-h-screen bg-brand-bg flex flex-col">
+    <main id="main-content" className="min-h-screen bg-brand-bg flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serialize(collectionSchema, { isJSON: true }) }}

@@ -129,6 +129,12 @@ export default function BuyerNavbar() {
       </div>
 
       {/* ── 2. Header (Sticky) ── */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-brand-charcoal focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <header
         className={`sticky top-0 inset-x-0 z-50 transition-all duration-200 ${
           isScrolled || mobileMenuOpen

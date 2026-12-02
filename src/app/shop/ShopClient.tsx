@@ -618,49 +618,51 @@ export default function ShopClient({
                 const displayName = normalizeProductTitle(product.name);
 
                 return (
-                  <Link
+                  <div
                     key={product.id}
-                    href={`/products/${product.id}`}
                     className="group flex flex-col transition-all duration-300"
                   >
-                    <div className="aspect-[4/5] w-full bg-[#FAF8F5] relative overflow-hidden flex items-center justify-center mb-3 border border-stone-200/60">
-                      <ProductImageClient
-                        src={product.image}
-                        alt={`${displayName} - ${categoryLabel}`}
-                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                        priority={index < 4}
-                        quality={80}
-                        ambientFrame
-                        className=""
-                        fallbackSrc="/og-image.jpg"
-                      />
-                      {!product.inStock || product.isQuoteOnly ? (
-                        <div className="absolute top-2.5 left-2.5 z-10 border border-red-700 text-[9px] uppercase tracking-widest px-2 py-0.5 text-white bg-red-600 font-sans font-bold shadow-xs">
-                          Out of Stock
-                        </div>
-                      ) : product.price === 0 ? (
-                        <div className="absolute top-2.5 left-2.5 z-10 border border-stone-300 text-[9px] uppercase tracking-widest px-2 py-0.5 text-stone-600 bg-white/90 backdrop-blur-xs font-sans">
-                          Quote Only
-                        </div>
-                      ) : null}
-                    </div>
+                    <Link
+                      href={`/products/${product.id}`}
+                      className="flex flex-col flex-1"
+                    >
+                      <div className="aspect-[4/5] w-full bg-[#FAF8F5] relative overflow-hidden flex items-center justify-center mb-3 border border-stone-200/60">
+                        <ProductImageClient
+                          src={product.image}
+                          alt={`${displayName} - ${categoryLabel}`}
+                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                          priority={index < 4}
+                          quality={80}
+                          ambientFrame
+                          className=""
+                          fallbackSrc="/og-image.jpg"
+                        />
+                        {!product.inStock || product.isQuoteOnly ? (
+                          <div className="absolute top-2.5 left-2.5 z-10 border border-red-700 text-[9px] uppercase tracking-widest px-2 py-0.5 text-white bg-red-600 font-sans font-bold shadow-xs">
+                            Out of Stock
+                          </div>
+                        ) : product.price === 0 ? (
+                          <div className="absolute top-2.5 left-2.5 z-10 border border-stone-300 text-[9px] uppercase tracking-widest px-2 py-0.5 text-stone-600 bg-white/90 backdrop-blur-xs font-sans">
+                            Quote Only
+                          </div>
+                        ) : null}
+                      </div>
 
-                    <div className="flex flex-col flex-1">
-                      <span className="text-[10px] uppercase tracking-wider text-stone-500 font-sans mb-1 line-clamp-1">
-                        {categoryLabel}
-                      </span>
-                      <h2 className="font-serif text-sm md:text-base text-stone-900 font-normal leading-snug line-clamp-2 min-h-[2.5rem] md:min-h-[2.75rem] mb-2 group-hover:text-[#8C734B] transition-colors">
-                        {displayName}
-                      </h2>
-                      {(() => {
-                        const isZeroOrMissing = product.isQuoteOnly || product.price == null || isNaN(product.price) || product.price <= 0;
-                        const displayPriceText = !isZeroOrMissing
-                          ? (product.price >= 1 ? (Number.isInteger(product.price) ? product.price.toLocaleString('en-IN') : product.price.toFixed(2)) : product.price.toFixed(2))
-                          : "";
+                      <div className="flex flex-col flex-1">
+                        <span className="text-[10px] uppercase tracking-wider text-stone-500 font-sans mb-1 line-clamp-1">
+                          {categoryLabel}
+                        </span>
+                        <h2 className="font-serif text-sm md:text-base text-stone-900 font-normal leading-snug line-clamp-2 min-h-[2.5rem] md:min-h-[2.75rem] mb-2 group-hover:text-[#8C734B] transition-colors">
+                          {displayName}
+                        </h2>
+                        {(() => {
+                          const isZeroOrMissing = product.isQuoteOnly || product.price == null || isNaN(product.price) || product.price <= 0;
+                          const displayPriceText = !isZeroOrMissing
+                            ? (product.price >= 1 ? (Number.isInteger(product.price) ? product.price.toLocaleString('en-IN') : product.price.toFixed(2)) : product.price.toFixed(2))
+                            : "";
 
-                        return (
-                          <>
-                            <div className="text-xs font-sans text-stone-800 flex items-baseline justify-between mb-2">
+                          return (
+                            <div className="text-xs font-sans text-stone-800 flex items-baseline justify-between mb-2 mt-auto">
                               {isZeroOrMissing ? (
                                 <span className="text-stone-500 italic">Quote on Request</span>
                               ) : (
@@ -689,29 +691,28 @@ export default function ShopClient({
                                 View &rarr;
                               </span>
                             </div>
-                            {!isZeroOrMissing && (
-                              <div className="mt-auto pt-1">
-                                <object>
-                                  <QuickAddButton
-                                    productId={String(product.id)}
-                                    productName={displayName}
-                                    basePrice={product.price}
-                                    category={product.category}
-                                    inStock={product.inStock}
-                                    variantLabel={
-                                      Array.isArray(product.variants) && product.variants.length > 0
-                                        ? product.variants[0].size
-                                        : product.packagingUnit || undefined
-                                    }
-                                  />
-                                </object>
-                              </div>
-                            )}
-                          </>
-                        );
-                      })()}
-                    </div>
-                  </Link>
+                          );
+                        })()}
+                      </div>
+                    </Link>
+
+                    {!(product.isQuoteOnly || product.price == null || isNaN(product.price) || product.price <= 0) && (
+                      <div className="pt-1">
+                        <QuickAddButton
+                          productId={String(product.id)}
+                          productName={displayName}
+                          basePrice={product.price}
+                          category={product.category}
+                          inStock={product.inStock}
+                          variantLabel={
+                            Array.isArray(product.variants) && product.variants.length > 0
+                              ? product.variants[0].size
+                              : product.packagingUnit || undefined
+                          }
+                        />
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>

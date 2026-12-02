@@ -1,0 +1,53 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+describe("Accessibility landmarks, heading hierarchy, skip links, and UI overlap prevention", () => {
+  const root = process.cwd();
+
+  it("wraps HomepageClient in <main id='main-content'> and preserves space inside hero H1 text", () => {
+    const src = fs.readFileSync(path.join(root, "src", "components", "HomepageClient.tsx"), "utf8");
+    expect(src).toContain('<main id="main-content">');
+    expect(src).toContain("</main>");
+    expect(src).toContain('Make your own{" "}');
+  });
+
+  it("provides Skip to main content links in BuyerNavbar and Navbar", () => {
+    const buyerNav = fs.readFileSync(path.join(root, "src", "components", "BuyerNavbar.tsx"), "utf8");
+    const sellNav = fs.readFileSync(path.join(root, "src", "components", "Navbar.tsx"), "utf8");
+    expect(buyerNav).toContain('href="#main-content"');
+    expect(sellNav).toContain('href="#main-content"');
+  });
+
+  it("avoids duplicate <header> landmark inside formulation article and <object> button-in-link in ShopClient", () => {
+    const formulationSrc = fs.readFileSync(
+      path.join(root, "src", "app", "formulations", "[slug]", "page.tsx"),
+      "utf8",
+    );
+    expect(formulationSrc).not.toContain('<header className="mb-8 text-center">');
+
+    const shopClientSrc = fs.readFileSync(path.join(root, "src", "app", "shop", "ShopClient.tsx"), "utf8");
+    expect(shopClientSrc).not.toContain("<object>");
+    expect(shopClientSrc).not.toContain("</object>");
+  });
+
+  it("eliminates H4 heading skips and unaligned LinkedIn/start-selling URLs in footers and PDPs", () => {
+    const buyerFooter = fs.readFileSync(path.join(root, "src", "components", "BuyerFooter.tsx"), "utf8");
+    const sellFooter = fs.readFileSync(path.join(root, "src", "components", "Footer.tsx"), "utf8");
+    const pdp = fs.readFileSync(path.join(root, "src", "app", "products", "[id]", "page.tsx"), "utf8");
+
+    expect(buyerFooter).not.toContain("<h4");
+    expect(sellFooter).not.toContain("<h4");
+    expect(buyerFooter).toContain("https://www.linkedin.com/company/ekorabazaar");
+    expect(sellFooter).toContain("https://www.linkedin.com/company/ekorabazaar");
+    expect(sellFooter).not.toContain('href="/sell/start-selling"');
+    expect(pdp).not.toContain('<h3 className="font-serif text-lg font-bold text-stone-900">');
+  });
+
+  it("positions CookieConsent bottom-left with an Essential Only dismiss action so it never overlaps WhatsAppButton", () => {
+    const cookieSrc = fs.readFileSync(path.join(root, "src", "components", "CookieConsent.tsx"), "utf8");
+    expect(cookieSrc).toContain("Essential Only");
+    expect(cookieSrc).toContain("md:right-auto");
+    expect(cookieSrc).toContain("Accept All");
+  });
+});
