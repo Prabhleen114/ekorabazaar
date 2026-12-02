@@ -39,7 +39,11 @@ export default function BuyerFooter() {
               <li><Link href="/shop?discipline=candle-studio" className="hover:text-brand-charcoal transition-colors">The Candle Studio</Link></li>
               <li><Link href="/shop?discipline=soap-atelier" className="hover:text-brand-charcoal transition-colors">The Soap Atelier</Link></li>
               <li><Link href="/shop?department=Precision%20Studio%20Moulds" className="hover:text-brand-charcoal transition-colors">Precision Moulds</Link></li>
-              <li><Link href="/wholesale/candle-waxes-additives" className="hover:text-brand-charcoal transition-colors">Wholesale Raw Materials</Link></li>
+              <li><Link href="/wholesale/candle-waxes-additives" className="hover:text-brand-charcoal transition-colors">Candle Waxes &amp; Additives</Link></li>
+              <li><Link href="/wholesale/fragrance-oils" className="hover:text-brand-charcoal transition-colors">Wholesale Fragrance Oils</Link></li>
+              <li><Link href="/wholesale/essential-oils" className="hover:text-brand-charcoal transition-colors">Pure Essential Oils</Link></li>
+              <li><Link href="/wholesale/artisan-soap-bases" className="hover:text-brand-charcoal transition-colors">Artisan Soap Bases</Link></li>
+              <li><Link href="/sell/categories" className="hover:text-brand-charcoal transition-colors">All Wholesale Categories</Link></li>
             </ul>
           </div>
 
@@ -50,7 +54,9 @@ export default function BuyerFooter() {
               <li><Link href="/guides" className="hover:text-brand-charcoal transition-colors">Sourcing Guides Hub</Link></li>
               <li><Link href="/formulations" className="hover:text-brand-charcoal transition-colors">Formulation Recipes</Link></li>
               <li><Link href="/tools/fragrance-load-calculator" className="hover:text-brand-charcoal transition-colors">Fragrance Calculator</Link></li>
+              <li><Link href="/classes" className="hover:text-brand-charcoal transition-colors">Workshops &amp; Classes</Link></li>
               <li><Link href="/blog" className="hover:text-brand-charcoal transition-colors text-brand-orange font-semibold">Maker Tutorial Blog</Link></li>
+              <li><Link href="/faq" className="hover:text-brand-charcoal transition-colors">Buyer FAQ</Link></li>
               <li><Link href="/about" className="hover:text-brand-charcoal transition-colors">About Us</Link></li>
               <li><Link href="/contact" className="hover:text-brand-charcoal transition-colors">Contact Support</Link></li>
             </ul>
@@ -64,6 +70,7 @@ export default function BuyerFooter() {
               <li><Link href="/sell/platform" className="hover:text-brand-charcoal transition-colors">Seller Tools</Link></li>
               <li><Link href="/sell/faq" className="hover:text-brand-charcoal transition-colors">Supplier FAQ</Link></li>
               <li><Link href="/sell/why-ekora" className="hover:text-brand-charcoal transition-colors">Why Sell With Us</Link></li>
+              <li><Link href="/shipping-policy" className="hover:text-brand-charcoal transition-colors">Shipping Policy</Link></li>
             </ul>
           </div>
 

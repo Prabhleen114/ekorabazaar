@@ -2,8 +2,7 @@ import BuyerNavbar from "@/components/BuyerNavbar";
 import BuyerFooter from "@/components/BuyerFooter";
 import Link from "next/link";
 import { Metadata } from "next";
-import { ALL_CATEGORIES } from "@/lib/categories";
-import { EDITORIAL_EXTRA_GUIDES, getGuideContentBySlug } from "@/lib/guides";
+import { getAllGuideDefinitions, getGuideContentBySlug } from "@/lib/guides";
 import serialize from "serialize-javascript";
 import { BookOpen, ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
 import { generateFaqSchema } from "@/lib/seo";
@@ -51,34 +50,25 @@ const GUIDES_HUB_FAQS = [
 ];
 
 export default function GuidesIndexPage() {
-  const baseGuides = ALL_CATEGORIES.map((cat) => {
-    const slug = cat.label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const custom = getGuideContentBySlug(slug);
+  const mappedGuides = getAllGuideDefinitions().map((def) => {
+    const custom = getGuideContentBySlug(def.slug);
     return {
-      label: cat.label,
-      id: cat.id,
-      slug,
-      cardTitle: custom ? custom.frontmatter.title : `How to Choose ${cat.label}`,
+      label: def.label,
+      id: def.id,
+      slug: def.slug,
+      hasCustomContent: Boolean(custom),
+      cardTitle: custom ? custom.frontmatter.title : `How to Choose ${def.label}`,
       cardDescription: custom
         ? custom.frontmatter.metaDescription
-        : `Practical guidelines on selecting, testing, and purchasing ${cat.label.toLowerCase()} in wholesale quantities. Quality standards, batch authenticity, and maker tips.`,
+        : `Practical guidelines on selecting, testing, and purchasing ${def.label.toLowerCase()} in wholesale quantities. Quality standards, batch authenticity, and maker tips.`,
     };
   });
 
-  const extraGuides = EDITORIAL_EXTRA_GUIDES.map((extra) => {
-    const custom = getGuideContentBySlug(extra.slug);
-    return {
-      label: extra.label,
-      id: extra.id,
-      slug: extra.slug,
-      cardTitle: custom ? custom.frontmatter.title : `How to Choose ${extra.label}`,
-      cardDescription: custom
-        ? custom.frontmatter.metaDescription
-        : `Complete starter buying guide for ${extra.label.toLowerCase()} in India.`,
-    };
-  });
-
-  const guides = [...extraGuides, ...baseGuides];
+  // Surface custom editorial guides first while linking every guide in sitemap/guides.xml
+  const guides = [
+    ...mappedGuides.filter((g) => g.hasCustomContent),
+    ...mappedGuides.filter((g) => !g.hasCustomContent),
+  ];
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",

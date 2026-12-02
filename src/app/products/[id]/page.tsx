@@ -11,6 +11,7 @@ import serialize from "serialize-javascript";
 import { MessageCircle, FileText, ChevronDown, Star } from "lucide-react";
 import { TrackViewItem } from "@/components/GA4Tracker";
 import { generateProductMetadata, generateProductSchema, generateProductGroupSchema, generateBreadcrumbSchema, generateFaqSchema } from "@/lib/seo";
+import { isNonPublicDevSeller } from "@/lib/storefront-visibility";
 import { getCategoryFaqs } from "@/lib/faqs";
 import { getDepartmentForCategory } from "@/lib/taxonomy";
 import { resolveCategoryBreadcrumbSlug } from "@/lib/fragrance-collections";
@@ -458,6 +459,21 @@ export default async function ProductDetailsPage({ params }: Props) {
                 </a>
               )}
             </div>
+            {productData.sellerId &&
+              !isNonPublicDevSeller({
+                sellerId: productData.sellerId,
+                brandName: productData.supplierName,
+              }) && (
+                <p className="text-xs text-stone-500 mt-1">
+                  Supplied by{" "}
+                  <Link
+                    href={`/store/${productData.sellerId}`}
+                    className="font-semibold text-stone-700 hover:text-brand-orange underline underline-offset-2 transition-colors"
+                  >
+                    {productData.supplierName}
+                  </Link>
+                </p>
+              )}
           </div>
 
           {/* 4, 5, 6, 7 & 8: THE BUY BOX (Size chips with price, stepper, live discount, pincode check & CTAs) */}

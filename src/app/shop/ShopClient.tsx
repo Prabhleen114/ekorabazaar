@@ -63,6 +63,22 @@ export default function ShopClient({
   const hasMore = currentPage < totalPages;
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
+  const buildShopPageHref = useCallback(
+    (targetPage: number) => {
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete("sortBy");
+      params.delete("order");
+      if (targetPage <= 1) {
+        params.delete("page");
+      } else {
+        params.set("page", String(targetPage));
+      }
+      const qs = params.toString();
+      return qs ? `/shop?${qs}` : "/shop";
+    },
+    [searchParams]
+  );
+
   // Visible products derived from props + extra loaded pages
   const products = useMemo(() => {
     return [...initialProducts, ...extraProducts];
@@ -70,6 +86,11 @@ export default function ShopClient({
 
   // Grid Density / Products per row (Default 4)
   const [gridCols, setGridCols] = useState<number>(4);
+
+  useEffect(() => {
+    setCurrentPage(initialPage);
+    setExtraProducts([]);
+  }, [initialPage, initialProducts]);
 
   useEffect(() => {
     try {
@@ -695,8 +716,8 @@ export default function ShopClient({
               })}
             </div>
 
-            {/* Infinite Scroll Sentinel */}
-            <div ref={sentinelRef} className="w-full py-10 flex flex-col items-center justify-center">
+            {/* Infinite Scroll Sentinel & Crawlable SSR Pagination */}
+            <div ref={sentinelRef} className="w-full py-10 flex flex-col items-center justify-center gap-4">
               {loadingMore && (
                 <div className="flex items-center gap-2.5 text-sm font-semibold text-stone-700 bg-white px-5 py-2.5 rounded-full border border-stone-200 shadow-sm">
                   <div className="w-4 h-4 border-2 border-amber-600 border-t-transparent rounded-full animate-spin" />
@@ -707,6 +728,56 @@ export default function ShopClient({
                 <div className="text-xs font-semibold text-stone-400 bg-stone-100 px-4 py-1.5 rounded-full">
                   ✓ You&apos;ve viewed all {totalProducts} products
                 </div>
+              )}
+              {totalPages > 1 && (
+                <nav
+                  aria-label="Catalog pagination"
+                  className="flex flex-wrap items-center justify-center gap-1.5 pt-2"
+                >
+                  {currentPage > 1 && (
+                    <Link
+                      href={buildShopPageHref(currentPage - 1)}
+                      rel="prev"
+                      className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-stone-200 bg-white text-stone-700 hover:border-brand-orange hover:text-brand-orange transition-colors"
+                    >
+                      Previous
+                    </Link>
+                  )}
+                  {Array.from(
+                    new Set(
+                      [
+                        1,
+                        ...Array.from(
+                          { length: Math.min(totalPages, currentPage + 3) - Math.max(1, currentPage - 2) + 1 },
+                          (_, i) => Math.max(1, currentPage - 2) + i
+                        ),
+                        totalPages,
+                      ].filter((p) => p >= 1 && p <= totalPages)
+                    )
+                  ).map((pageNum) => (
+                    <Link
+                      key={pageNum}
+                      href={buildShopPageHref(pageNum)}
+                      aria-current={pageNum === currentPage ? "page" : undefined}
+                      className={`min-w-[2.25rem] px-2.5 py-2 text-center text-xs font-semibold rounded-lg border transition-colors ${
+                        pageNum === currentPage
+                          ? "border-brand-charcoal bg-brand-charcoal text-white"
+                          : "border-stone-200 bg-white text-stone-700 hover:border-brand-orange hover:text-brand-orange"
+                      }`}
+                    >
+                      {pageNum}
+                    </Link>
+                  ))}
+                  {currentPage < totalPages && (
+                    <Link
+                      href={buildShopPageHref(currentPage + 1)}
+                      rel="next"
+                      className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-stone-200 bg-white text-stone-700 hover:border-brand-orange hover:text-brand-orange transition-colors"
+                    >
+                      Next
+                    </Link>
+                  )}
+                </nav>
               )}
             </div>
           </>
