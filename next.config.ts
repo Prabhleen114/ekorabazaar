@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  htmlLimitedBots: /.*/,
   outputFileTracingExcludes: {
     '*': [
       './EKORA BAZAAR CATALOGUES/**/*',
@@ -50,7 +51,7 @@ const nextConfig: NextConfig = {
           {
             key: "Content-Security-Policy-Report-Only",
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://www.googletagmanager.com https://www.google-analytics.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://*.supabase.co https://firebasestorage.googleapis.com https://assets.watermelon.sh https://www.google-analytics.com https://ekorabazaar.in; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.supabase.co https://firebasestorage.googleapis.com https://www.google-analytics.com https://region1.google-analytics.com; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.razorpay.com;",
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://www.googletagmanager.com https://www.google-analytics.com https://va.vercel-scripts.com https://www.clarity.ms https://*.clarity.ms; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://*.supabase.co https://firebasestorage.googleapis.com https://assets.watermelon.sh https://www.google-analytics.com https://www.clarity.ms https://*.clarity.ms https://ekorabazaar.in https://www.ekorabazaar.in https://images.unsplash.com https://cdn.shopify.com https://*.myshopify.com https://*.cloudfront.net https://*.media-amazon.com https://m.media-amazon.com https://*.imimg.com https://5.imimg.com https://naumenterprises.com https://soapytwist.com https://*.soapytwist.com https://matinimpex.com https://*.matinimpex.com https://jindeal.com https://*.jindeal.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.supabase.co https://firebasestorage.googleapis.com https://www.google-analytics.com https://region1.google-analytics.com https://www.clarity.ms https://*.clarity.ms https://vitals.vercel-insights.com; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.razorpay.com;",
           },
         ],
       },
