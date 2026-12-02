@@ -216,9 +216,11 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
 
   if (id === 'stores') {
     try {
+      const { isIndexableStorefront } = await import('@/lib/storefront-visibility');
       const activeSellers = await prisma.seller.findMany({
         where: { accountStatus: 'ACTIVE' },
         include: {
+          user: { select: { businessName: true } },
           products: {
             where: { status: ProductStatus.PUBLISHED },
             select: { id: true }
@@ -226,8 +228,16 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
         }
       });
 
-      // Sitemap only when indexable (at least 3 published products)
-      const indexable = activeSellers.filter(s => s.products.length >= 3);
+      // Sitemap only when public & indexable (not a dev/test seller, and at least 3 published products)
+      const indexable = activeSellers.filter((s) =>
+        isIndexableStorefront({
+          sellerId: s.id,
+          brandName: s.brandName,
+          businessName: s.user?.businessName,
+          accountStatus: s.accountStatus,
+          publishedProductCount: s.products.length,
+        }),
+      );
       return indexable.map(s => ({
         url: `${BASE_URL}/store/${s.id}`,
         lastModified: s.updatedAt,
