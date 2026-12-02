@@ -46,12 +46,6 @@ export const metadata: Metadata = {
   authors: [{ name: "Ekora Bazaar", url: BASE_URL }],
   creator: "Ekora Bazaar",
   publisher: "Ekora Bazaar",
-  alternates: {
-    canonical: BASE_URL,
-    languages: {
-      "en-IN": BASE_URL,
-    },
-  },
   openGraph: {
     title: "Ekora Bazaar — India's First Creator Commerce Platform",
     description:

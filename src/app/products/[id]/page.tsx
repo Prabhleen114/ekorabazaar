@@ -283,7 +283,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const productData = await getProductData(canonicalId);
 
   if (!productData) {
-    return { title: "Product Not Found | Ekora Bazaar" };
+    return {
+      title: "Product Not Found",
+      robots: { index: false, follow: false },
+    };
   }
 
   return generateProductMetadata(productData.rawProduct);

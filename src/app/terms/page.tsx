@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     description: "Read the Ekora Bazaar Terms of Service outlining commercial platform rules, B2B wholesale transactions, GST compliance, and dispute resolution.",
     url: "https://ekorabazaar.in/terms",
     type: "website",
+    images: [{ url: "https://ekorabazaar.in/og-image.jpg", width: 1200, height: 630, alt: "Ekora Bazaar Terms of Service" }],
   },
 };
 
@@ -31,7 +32,7 @@ export default function TermsPage() {
               These Terms of Service constitute a legally binding agreement between you (&ldquo;User&rdquo;, &ldquo;Buyer&rdquo;, or &ldquo;Seller&rdquo;) and <strong>Ekora Technologies</strong> (&ldquo;Ekora Bazaar&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;), having its registered operations at Near Shyam Mandir Marg, Sutapatti, Muzaffarpur, Bihar &ndash; 842001, India.
             </p>
             <p>
-              By accessing, browsing, registering on, or transacting through <code>https://www.ekorabazaar.in</code>, you agree to be bound by these Terms, our Privacy Policy, Shipping Policy, and Refund Policy.
+              By accessing, browsing, registering on, or transacting through <code>https://ekorabazaar.in</code>, you agree to be bound by these Terms, our Privacy Policy, Shipping Policy, and Refund Policy.
             </p>
           </section>
 

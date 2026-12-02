@@ -15,6 +15,7 @@ export const metadata: Metadata = {
     description: "Learn about Ekora Bazaar, India's premier creator commerce marketplace and wholesale raw materials platform built for independent artisans.",
     url: "https://ekorabazaar.in/about",
     type: "website",
+    images: [{ url: "https://ekorabazaar.in/og-image.jpg", width: 1200, height: 630, alt: "About Ekora Bazaar" }],
   },
 };
 

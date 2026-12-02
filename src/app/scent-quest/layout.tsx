@@ -9,11 +9,19 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Scent Quest Studio — Custom Candle, Soap & Perfume Kit Builder",
+  title: "Scent Quest Studio — Custom Craft Kit Builder",
   description:
-    "Build your custom candle, artisan soap, or perfume kit on Ekora Bazaar. Equip a calibrated base, cosmetic-safe fragrance oil, shade pigment, and vessel with instant batch math.",
+    "Build your custom candle, soap, or perfume kit on Ekora Bazaar with calibrated bases, skin-safe fragrances, pigments, and batch math.",
   alternates: {
     canonical: "https://ekorabazaar.in/scent-quest",
+  },
+  openGraph: {
+    title: "Scent Quest Studio — Custom Craft Kit Builder",
+    description:
+      "Build your custom candle, soap, or perfume kit on Ekora Bazaar with calibrated bases, fragrances, pigments, and instant batch math.",
+    url: "https://ekorabazaar.in/scent-quest",
+    type: "website",
+    images: [{ url: "https://ekorabazaar.in/og-image.jpg", width: 1200, height: 630, alt: "Ekora Bazaar Scent Quest Studio" }],
   },
 };
 

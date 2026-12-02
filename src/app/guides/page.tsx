@@ -12,16 +12,17 @@ const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://ekorabazaar.in";
 export const metadata: Metadata = {
   title: "Sourcing & Buying Guides",
   description:
-    "Comprehensive sourcing and buying guides for craft makers, candle artisans, soap makers, and cosmetic formulators in India. Learn quality standards, batch testing criteria, and wholesale specifications.",
+    "Wholesale sourcing & buying guides for candle, soap, and cosmetic makers in India — batch testing criteria, MOQ specs & quality standards.",
   alternates: {
     canonical: `${BASE_URL}/guides`,
   },
   openGraph: {
     title: "Sourcing & Buying Guides",
     description:
-      "Comprehensive sourcing and buying guides for craft makers, candle artisans, soap makers, and cosmetic formulators in India.",
+      "Wholesale sourcing & buying guides for candle, soap, and cosmetic makers in India — batch testing criteria & MOQ specs.",
     url: `${BASE_URL}/guides`,
     type: "website",
+    images: [{ url: `${BASE_URL}/og-image.jpg`, width: 1200, height: 630, alt: "Ekora Bazaar Sourcing & Buying Guides" }],
   },
   robots: { index: true, follow: true },
 };

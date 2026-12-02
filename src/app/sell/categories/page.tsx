@@ -22,7 +22,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Wholesale Material Categories",
   description:
-    "Explore verified wholesale raw material categories on Ekora Bazaar — candle molds, silicone molds, fragrance oils, essential oils, soy wax, resin, soap bases, and packaging containers.",
+    "Explore wholesale raw material categories on Ekora Bazaar — silicone moulds, fragrance oils, essential oils, soy wax, soap bases & jars.",
   keywords: [
     "silicone molds wholesale India",
     "candle making supplies India",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Wholesale Material Categories",
     description:
-      "Explore verified wholesale raw material categories on Ekora Bazaar — candle molds, silicone molds, fragrance oils, essential oils, soy wax, resin, soap bases, and packaging containers.",
+      "Explore wholesale raw material categories on Ekora Bazaar — silicone moulds, fragrance oils, essential oils, soy wax, soap bases & jars.",
     url: "https://ekorabazaar.in/sell/categories",
     siteName: "Ekora Bazaar",
     locale: "en_IN",
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Wholesale Material Categories",
     description:
-      "Explore verified wholesale raw material categories on Ekora Bazaar — candle molds, silicone molds, fragrance oils, essential oils, soy wax, resin, soap bases, and packaging containers.",
+      "Explore wholesale raw material categories on Ekora Bazaar — silicone moulds, fragrance oils, essential oils, soy wax, soap bases & jars.",
     images: ["https://ekorabazaar.in/og-image.jpg"],
   },
 };
