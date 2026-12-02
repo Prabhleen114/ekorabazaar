@@ -58,8 +58,110 @@ export const HOMEPAGE_FAQS: FaqItem[] = [
 export function getCategoryFaqs(productName: string, category: string): FaqItem[] {
   const cat = (category || "").toLowerCase();
   const name = productName || "this raw material";
+  const lowerName = name.toLowerCase();
+  const combined = `${cat} ${lowerName}`;
 
-  if (cat.includes("wax") || name.toLowerCase().includes("wax")) {
+  const isMold = /\bmoulds?|\bmolds?/i.test(combined);
+  const isVesselOrPackaging =
+    /\b(jars?|bottles?|containers?|tins?|box(?:es)?|mailers?|lids?|caps?|closures?|bags?|pouches|stickers?|labels?|urli|packaging)\b/i.test(
+      combined
+    );
+  const isToolOrHardware =
+    /\b(wicks?|cutters?|spatulas?|thermometers?|scales?|bevelers?|melters?|pots?|tools?|equipment|keychains?|rings?)\b/i.test(
+      combined
+    );
+
+  if (isMold && !isVesselOrPackaging) {
+    return [
+      {
+        question: `What is the temperature resistance of this silicone mould?`,
+        answer: `Our precision studio moulds are manufactured from high-tear vulcanized food and craft grade silicone rated from -40°C to 230°C (-40°F to 446°F). They withstand direct molten wax, hot soap batter, and exothermic resin reactions.`,
+        tag: "Material Specs"
+      },
+      {
+        question: `Is this mould reusable and compatible with epoxy resin and Jesmonite?`,
+        answer: `Yes. Engineered with micro-mirror internal polishing, castings release cleanly with zero distortion. Compatible with eco-resin (Jesmonite/acrylic composite), polyurethane resin, paraffin, soy wax, and melt & pour soap.`,
+        tag: "Casting Compatibility"
+      },
+      {
+        question: `How should I clean and preserve this mould for studio production?`,
+        answer: `Wash with mild warm water and liquid dish soap. Avoid abrasive sponges, caustic solvents, or sharp fingernails. Store flat in dust-free containers away from direct UV sunlight to prevent silicone embrittlement.`,
+        tag: "Studio Maintenance"
+      }
+    ];
+  }
+
+  if (lowerName.includes("ethanol") || lowerName.includes("alcohol")) {
+    return [
+      {
+        question: `Is this alcohol safe for candle making?`,
+        answer: `No. Ethanol sold as perfumer’s alcohol is highly flammable and is NOT recommended for candle wicks or heated applications. Use only for cold fragrance blending, perfumery, or room sprays.`,
+        tag: "Safety"
+      },
+      {
+        question: `What is the purity level of this solvent?`,
+        answer: `This is 99% pure perfumer's grade alcohol, denatured specifically for cosmetic and fragrance blending. It ensures completely clear solutions with no cloudiness when mixing with aroma chemicals or essential oils.`,
+        tag: "Purity & Usage"
+      },
+      {
+        question: `Can I get an official Certificate of Analysis (COA) and MSDS sheet for this batch?`,
+        answer: `Yes. Full batch-specific Certificate of Analysis (COA) and Material Safety Data Sheet (MSDS) reports are available for instant public download directly on this product page.`,
+        tag: "Documentation"
+      },
+      {
+        question: `What wholesale volume packaging is available for small businesses?`,
+        answer: `We supply in 500ml, 1 Liter, 5 Liter, and bulk carboys sealed with tamper-evident caps. Tier discounts apply automatically when ordering higher volumes with a verified GST tax invoice.`,
+        tag: "Wholesale & B2B"
+      }
+    ];
+  }
+
+  if (cat.includes("essential") || lowerName.includes("essential oil")) {
+    return [
+      {
+        question: `How can I evaluate purity when sourcing ${name}?`,
+        answer: `Look for unblended steam-distilled or cold-pressed essential oils stored in sealed amber glass or HDPE containers, and request available Certificate of Analysis (COA) or Gas Chromatography (GC-MS) data for commercial cosmetic production batches.`,
+        tag: "Botanical Purity"
+      },
+      {
+        question: `What is the recommended safe dermal dilution rate?`,
+        answer: `For leave-on topical formulations (body oils, lotions), dilute conservatively between 0.5% and 2.0% in an approved carrier oil (such as Jojoba, Sweet Almond, or Fractionated Coconut Oil), verifying citrus phototoxicity and sensitizer limits. For wash-off products, check IFRA Category 9 limits.`,
+        tag: "Skin Safety"
+      },
+      {
+        question: `Can I use ${name} in scented candles and aromatherapy diffusers?`,
+        answer: `Yes, though essential oils evaporate faster than synthetic candle fragrance oils due to volatile terpenes. Cool soy or beeswax before stirring essential oils to protect top notes, and always run wick and hot-throw tests.`,
+        tag: "Application Guidance"
+      }
+    ];
+  }
+
+  if (cat.includes("fragrance") || cat.includes("scent") || lowerName.includes("fragrance") || lowerName.includes("aroma")) {
+    return [
+      {
+        question: `What is the flash point of ${name}?`,
+        answer: `Concentrated candle fragrance oils typically have flash points above 93°C (200°F) for warm wax pouring, whereas pure essential oils and solvent blends vary widely (for example, citrus essential oils can range from 45°C to 55°C). Always consult the product's Safety Data Sheet (SDS) or batch specifications before high-heat processing.`,
+        tag: "Safety & Flash Point"
+      },
+      {
+        question: `How can I verify IFRA usage limits for ${name}?`,
+        answer: `Ask for or review the batch IFRA Certificate of Conformity when formulating skin-contact products such as soaps, lotions, roll-on perfumes, or lip balms. Category limits depend on whether the finished product is rinsed off (soap, wash), left on the skin (lotion, EDP), or burned in a candle.`,
+        tag: "Regulatory Compliance"
+      },
+      {
+        question: `Does this fragrance cause vanilla discoloration or ricing in cold process soap?`,
+        answer: `Fragrances with vanillin content exceeding 1% may naturally oxidize to tan or brown in high pH environments. Review our technical notes above or use an approved vanilla color stabilizer when soap making.`,
+        tag: "Soap Formulation"
+      },
+      {
+        question: `Can I purchase sample vials before ordering 1 Liter or 5 Liter bulk carboys?`,
+        answer: `Yes. We provide 30ml, 100ml, 500ml, and 1kg trial containers so studio perfumers and makers can evaluate cold and hot scent throws before committing to bulk manufacturing tiers.`,
+        tag: "Sampling & Scale"
+      }
+    ];
+  }
+
+  if ((cat.includes("wax") || lowerName.includes("wax")) && !isVesselOrPackaging && !isToolOrHardware && !isMold) {
     return [
       {
         question: `What is the recommended fragrance oil load percentage for ${name}?`,
@@ -89,77 +191,7 @@ export function getCategoryFaqs(productName: string, category: string): FaqItem[
     ];
   }
 
-  if (name.toLowerCase().includes("ethanol") || name.toLowerCase().includes("alcohol")) {
-    return [
-      {
-        question: `Is this alcohol safe for candle making?`,
-        answer: `No. Ethanol sold as perfumer’s alcohol is highly flammable and is NOT recommended for candle wicks or heated applications. Use only for cold fragrance blending, perfumery, or room sprays.`,
-        tag: "Safety"
-      },
-      {
-        question: `What is the purity level of this solvent?`,
-        answer: `This is 99% pure perfumer's grade alcohol, denatured specifically for cosmetic and fragrance blending. It ensures completely clear solutions with no cloudiness when mixing with aroma chemicals or essential oils.`,
-        tag: "Purity & Usage"
-      },
-      {
-        question: `Can I get an official Certificate of Analysis (COA) and MSDS sheet for this batch?`,
-        answer: `Yes. Full batch-specific Certificate of Analysis (COA) and Material Safety Data Sheet (MSDS) reports are available for instant public download directly on this product page.`,
-        tag: "Documentation"
-      },
-      {
-        question: `What wholesale volume packaging is available for small businesses?`,
-        answer: `We supply in 500ml, 1 Liter, 5 Liter, and bulk carboys sealed with tamper-evident caps. Tier discounts apply automatically when ordering higher volumes with a verified GST tax invoice.`,
-        tag: "Wholesale & B2B"
-      }
-    ];
-  }
-
-  if (cat.includes("fragrance") || cat.includes("scent") || name.toLowerCase().includes("fragrance") || name.toLowerCase().includes("aroma")) {
-    return [
-      {
-        question: `What is the flash point of ${name}?`,
-        answer: `Concentrated candle fragrance oils typically have flash points above 93°C (200°F) for warm wax pouring, whereas pure essential oils and solvent blends vary widely (for example, citrus essential oils can range from 45°C to 55°C). Always consult the product's Safety Data Sheet (SDS) or batch specifications before high-heat processing.`,
-        tag: "Safety & Flash Point"
-      },
-      {
-        question: `How can I verify IFRA usage limits for ${name}?`,
-        answer: `Ask for or review the batch IFRA Certificate of Conformity when formulating skin-contact products such as soaps, lotions, roll-on perfumes, or lip balms. Category limits depend on whether the finished product is rinsed off (soap, wash), left on the skin (lotion, EDP), or burned in a candle.`,
-        tag: "Regulatory Compliance"
-      },
-      {
-        question: `Does this fragrance cause vanilla discoloration or ricing in cold process soap?`,
-        answer: `Fragrances with vanillin content exceeding 1% may naturally oxidize to tan or brown in high pH environments. Review our technical notes above or use an approved vanilla color stabilizer when soap making.`,
-        tag: "Soap Formulation"
-      },
-      {
-        question: `Can I purchase sample vials before ordering 1 Liter or 5 Liter bulk carboys?`,
-        answer: `Yes. We provide 30ml, 100ml, 500ml, and 1kg trial containers so studio perfumers and makers can evaluate cold and hot scent throws before committing to bulk manufacturing tiers.`,
-        tag: "Sampling & Scale"
-      }
-    ];
-  }
-
-  if (cat.includes("mould") || cat.includes("mold") || name.toLowerCase().includes("mould") || name.toLowerCase().includes("mold")) {
-    return [
-      {
-        question: `What is the temperature resistance of this silicone mould?`,
-        answer: `Our precision studio moulds are manufactured from high-tear vulcanized food and craft grade silicone rated from -40°C to 230°C (-40°F to 446°F). They withstand direct molten wax, hot soap batter, and exothermic resin reactions.`,
-        tag: "Material Specs"
-      },
-      {
-        question: `Is this mould reusable and compatible with epoxy resin and Jesmonite?`,
-        answer: `Yes. Engineered with micro-mirror internal polishing, castings release cleanly with zero distortion. Compatible with eco-resin (Jesmonite/acrylic composite), polyurethane resin, paraffin, soy wax, and melt & pour soap.`,
-        tag: "Casting Compatibility"
-      },
-      {
-        question: `How should I clean and preserve this mould for studio production?`,
-        answer: `Wash with mild warm water and liquid dish soap. Avoid abrasive sponges, caustic solvents, or sharp fingernails. Store flat in dust-free containers away from direct UV sunlight to prevent silicone embrittlement.`,
-        tag: "Studio Maintenance"
-      }
-    ];
-  }
-
-  if (cat.includes("soap") || name.toLowerCase().includes("soap")) {
+  if ((cat.includes("soap base") || lowerName.includes("soap base")) && !isVesselOrPackaging && !isToolOrHardware && !isMold) {
     return [
       {
         question: `What is the melting temperature for this soap base?`,
@@ -184,7 +216,7 @@ export function getCategoryFaqs(productName: string, category: string): FaqItem[
     ];
   }
 
-  if (cat.includes("butter") || cat.includes("carrier oil") || name.toLowerCase().includes("butter") || name.toLowerCase().includes("oil")) {
+  if ((cat.includes("butter") || cat.includes("carrier oil") || lowerName.includes("butter") || lowerName.includes("carrier oil")) && !isVesselOrPackaging && !isToolOrHardware && !isMold) {
     return [
       {
         question: `Is this raw butter/carrier oil cold-pressed and unrefined?`,
@@ -204,7 +236,7 @@ export function getCategoryFaqs(productName: string, category: string): FaqItem[
     ];
   }
 
-  if (cat.includes("preservative") || cat.includes("chemical") || name.toLowerCase().includes("preservative")) {
+  if (cat.includes("preservative") || lowerName.includes("preservative")) {
     return [
       {
         question: `What is the recommended dosage percentage for this cosmetic preservative?`,
@@ -217,29 +249,9 @@ export function getCategoryFaqs(productName: string, category: string): FaqItem[
         tag: "pH Stability"
       },
       {
-        question: `Is this preservative formaldeyde-free and paraben-free?`,
+        question: `Is this preservative formaldehyde-free and paraben-free?`,
         answer: `Yes. All cosmetic preservatives listed on Ekora Bazaar are modern, consumer-safe, formaldehyde-free, and paraben-free formulations compliant with EU and Indian cosmetic standards.`,
         tag: "Regulatory Standards"
-      }
-    ];
-  }
-
-  if (cat.includes("essential") || name.toLowerCase().includes("essential oil")) {
-    return [
-      {
-        question: `How can I evaluate purity when sourcing ${name}?`,
-        answer: `Look for unblended steam-distilled or cold-pressed essential oils stored in sealed amber glass or HDPE containers, and request available Certificate of Analysis (COA) or Gas Chromatography (GC-MS) data for commercial cosmetic production batches.`,
-        tag: "Botanical Purity"
-      },
-      {
-        question: `What is the recommended safe dermal dilution rate?`,
-        answer: `For leave-on topical formulations (body oils, lotions), dilute conservatively between 0.5% and 2.0% in an approved carrier oil (such as Jojoba, Sweet Almond, or Fractionated Coconut Oil), verifying citrus phototoxicity and sensitizer limits. For wash-off products, check IFRA Category 9 limits.`,
-        tag: "Skin Safety"
-      },
-      {
-        question: `Can I use ${name} in scented candles and aromatherapy diffusers?`,
-        answer: `Yes, though essential oils evaporate faster than synthetic candle fragrance oils due to volatile terpenes. Cool soy or beeswax before stirring essential oils to protect top notes, and always run wick and hot-throw tests.`,
-        tag: "Application Guidance"
       }
     ];
   }
@@ -247,23 +259,23 @@ export function getCategoryFaqs(productName: string, category: string): FaqItem[
   // General Raw Material Fallback
   return [
     {
-      question: `Is ${name} batch-tested for commercial studio consistency?`,
-      answer: `Yes. Every batch of ${name} supplied on Ekora Bazaar comes with verified supplier laboratory testing, ensuring reliable density, purity, and performance consistency from trial samples to full production pallets.`,
+      question: `Is ${name} suitable for commercial studio production?`,
+      answer: `Yes. ${name} on Ekora Bazaar is sourced from verified suppliers for consistent performance from single-unit trials to bulk studio batches.`,
       tag: "Quality Control"
     },
     {
-      question: `Can I download the Certificate of Analysis (COA) and Technical Data Sheet (TDS)?`,
-      answer: `Yes. Official batch reports including COA and TDS are publicly available for download directly on this product page.`,
+      question: `Are batch documents (COA/TDS) available when needed?`,
+      answer: `When provided by the manufacturer for a batch, Certificate of Analysis (COA) and Technical Data Sheet (TDS) documents can be downloaded directly from this product page or requested via our sourcing desk.`,
       tag: "Documentation"
     },
     {
       question: `What wholesale discounts are available for small businesses?`,
-      answer: `We provide automatic tier discounts at 12+ and 52+ units. Valid B2B GST tax invoices with Input Tax Credit (ITC) eligibility are generated automatically.`,
+      answer: `We provide automatic tier discounts on eligible bulk quantities. Valid B2B GST tax invoices with Input Tax Credit (ITC) eligibility are generated automatically at checkout.`,
       tag: "B2B Pricing"
     },
     {
       question: `What is the delivery turnaround timeline across India?`,
-      answer: `We dispatch within 24 to 48 hours via premium express couriers (Bluedart, Delhivery, DTDC). Expected delivery is 4–6 days for metros and 6–8 days for regional destinations. Standard shipping is a flat ₹90 across India.`,
+      answer: `We dispatch within 24 to 48 hours via express couriers (Bluedart, Delhivery, DTDC). Expected delivery is 4–6 days for metros and 6–8 days for regional destinations. Standard shipping is a flat ₹90 across India.`,
       tag: "Shipping"
     }
   ];
@@ -272,7 +284,158 @@ export function getCategoryFaqs(productName: string, category: string): FaqItem[
 export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
   const norm = (categoryLabel || "").toLowerCase();
 
-  if (norm.includes("wax") || norm.includes("candle")) {
+  // 1. Moulds first (catches "Candle & Pillar Moulds", "Soap & Bar Moulds", etc. before wax/soap)
+  if (norm.includes("mould") || norm.includes("mold")) {
+    return [
+      {
+        question: `What material are Ekora Bazaar wholesale ${categoryLabel} made from?`,
+        answer: `Our moulds are precision-engineered from high-tear platinum and craft-grade silicone capable of withstanding temperatures from -40°C to 230°C. They feature mirror-smooth internal finishes for glossy, bubble-free demoulding.`
+      },
+      {
+        question: `Are these moulds reusable for resin, Jesmonite, concrete, and candle wax?`,
+        answer: `Yes. The durable silicone elasticity is multi-medium compatible. They can be reused for hundreds of casting cycles with epoxy resin, acrylic composites, soy wax, beeswax, and soap.`
+      },
+      {
+        question: `How do I care for and store studio silicone moulds?`,
+        answer: `Wash with warm soapy water after every casting cycle. Never use sharp metal tools or abrasive pads. Store flat in cool, dust-free containers away from direct UV sunlight to prevent silicone warping.`
+      },
+      {
+        question: `Can I order sample moulds before bulk wholesale cartons?`,
+        answer: `Yes. Single-unit trial orders ship pan-India for a flat ₹90 fee with automatic GST invoicing and bulk tier discounts on studio restocks.`
+      }
+    ];
+  }
+
+  // 2. Vessels, Containers & Packaging (catches "Candle Jars & Containers" before candle/wax)
+  if (
+    /\b(jars?|bottles?|containers?|tins?|box(?:es)?|mailers?|lids?|caps?|closures?|bags?|pouches|stickers?|labels?|packaging)\b/i.test(
+      norm
+    )
+  ) {
+    return [
+      {
+        question: `How do I buy wholesale ${categoryLabel} on Ekora Bazaar?`,
+        answer: `Browse our ${categoryLabel} catalog above with transparent INR unit and carton pricing. Order single trial pieces or scale to wholesale bulk packs with flat ₹90 pan-India shipping and automatic B2B GST invoicing.`
+      },
+      {
+        question: `Are glass jars, bottles, and tins packed safely for transit across India?`,
+        answer: `Yes. Fragile glass vessels, amber bottles, and metal tins are packed in partitioned corrugated cartons with protective cushioning. Any transit breakage reported with a continuous unboxing video within 48 hours is replaced promptly.`
+      },
+      {
+        question: `Are candle jars thermal-shock resistant and compatible with soy/paraffin pours?`,
+        answer: `Our candle vessels are selected for thick wall uniformity and safe heat tolerance during candle pouring and burning. Always pre-warm glass jars slightly in winter and match wick diameter to vessel width.`
+      },
+      {
+        question: `Can I get a GST Input Tax Credit (ITC) invoice for bulk packaging orders?`,
+        answer: `Yes. Enter your GSTIN at checkout to receive a compliant B2B GST tax invoice with itemized HSN codes for 100% Input Tax Credit (ITC).`
+      }
+    ];
+  }
+
+  // 3. Perfume Fragrance Oils (intent-specific)
+  if (norm.includes("perfume fragrance oils")) {
+    return [
+      {
+        question: `What oils and carriers do I need to make Eau de Parfum (EDP) or roll-on attars?`,
+        answer: `Fine perfume formulation pairs concentrated skin-safe fragrance oils or pure essential oils with either Perfumer's Alcohol (99% denatured ethanol) for sprayable EDP/EDT scents (15%–25% fragrance oil) or odourless Dipropylene Glycol (DPG) / carrier oils for non-alcoholic roll-on attars.`
+      },
+      {
+        question: `How do IFRA limits apply to perfume oils vs skin-contact mists?`,
+        answer: `Alcohol-based fine perfumes and body oils fall under IFRA Category 4. Always confirm the batch IFRA documentation for maximum safe concentration before blending 20%+ extrait formulations.`
+      },
+      {
+        question: `What bottle sizes are available for perfume fragrance oils on Ekora Bazaar?`,
+        answer: `Fragrance oils and perfumery solvents are available from 15ml–100ml trial bottles up to 500ml and 1 Litre studio packs, alongside 8ml–100ml roll-on attar vials and glass EDP spray bottles.`
+      },
+      {
+        question: `Do you provide GST invoices for commercial perfumery brands?`,
+        answer: `Yes. Every order includes an itemized GST tax invoice with your company GSTIN when entered at checkout, shipped pan-India for a flat ₹90 fee.`
+      }
+    ];
+  }
+
+  // 4. Aromatherapy Oils
+  if (norm.includes("aromatherapy")) {
+    return [
+      {
+        question: `Which oils on Ekora Bazaar are best suited for aromatherapy diffusers and spa blends?`,
+        answer: `Our Essential Oils and Hydrosols & Floral Waters collections feature single-botanical oils such as Lavender, Eucalyptus, Peppermint, Tea Tree, Frankincense, Neroli, Mandarin, and Vetiver suited for ultrasonic diffusers, steam inhalation blends, and massage carrier dilutions.`
+      },
+      {
+        question: `How should I dilute pure essential oils for massage or topical skincare?`,
+        answer: `Always dilute pure essential oils into a cold-pressed carrier oil (sweet almond, jojoba, coconut, or grapeseed) rather than applying neat to skin—typically 0.5% to 2% for adult body oils, while observing extra caution with potent oils like cinnamon, clove, and phototoxic citrus peels.`
+      },
+      {
+        question: `How should aromatherapy oils be stored in warm Indian climates?`,
+        answer: `Keep bottles tightly sealed in amber glass below 22°C away from UV light and moisture. Citrus essential oils oxidize fastest and stay freshest when stored cool and used within 6–12 months of opening.`
+      },
+      {
+        question: `Can studios order trial sizes before bulk 1 Litre bottles?`,
+        answer: `Yes. Most essential oils and floral hydrosols offer small sampling sizes alongside bulk studio volumes, shipped pan-India with flat ₹90 delivery.`
+      }
+    ];
+  }
+
+  // 5. Fragrance, Skin-Safe Scents & Flavor Oils (catches "Candle Fragrance Oils" & "Soap Making Fragrance Oils" before wax/soap)
+  if (norm.includes("fragrance") || norm.includes("scent") || norm.includes("flavor")) {
+    return [
+      {
+        question: `How do IFRA safety limits apply to Ekora Bazaar fragrance oils?`,
+        answer: `IFRA limits define the maximum safe percentage of a fragrance oil by product type—for example, candles (Category 12), rinse-off soap bars (Category 9), leave-on body lotions (Category 5A), and fine perfumes (Category 4). Check available batch documentation or contact support for the specific IFRA category limits of your chosen SKU before commercial skin-contact use.`
+      },
+      {
+        question: `What is the difference between candle fragrance oils and skin-safe soap fragrance oils?`,
+        answer: `Candle-grade fragrance oils are tuned for high-temperature wax binding and strong room projection. Skin-safe and cold-process stable fragrances are curated for soaps, bath scrubs, lotions, and personal care—always verify vanillin content, acceleration notes, and safe usage levels in test batches.`
+      },
+      {
+        question: `How are liquid fragrance oils packed to prevent leaking during shipping?`,
+        answer: `Concentrated fragrance oils are filled in sealed amber bottles or durable HDPE containers with protective cushioning and pan-India courier tracking for a flat ₹90 shipping fee.`
+      },
+      {
+        question: `Can I buy trial samples before ordering 500ml or 1 Litre packs?`,
+        answer: `Yes. Many fragrance oils offer 15ml, 30ml, 50ml, and 100ml trial sizes alongside 500ml and 1 Litre studio packs so makers can run test burns and curing trials first.`
+      }
+    ];
+  }
+
+  // 6. Essential Oils & Hydrosols
+  if (norm.includes("essential") || norm.includes("hydrosol")) {
+    return [
+      {
+        question: `How do you ensure purity in wholesale ${categoryLabel}?`,
+        answer: `Our botanical essential oils and steam-distilled hydrosols are sourced from verified distilleries with zero mineral-oil dilution. Review batch COA/GC-MS specifications where uploaded or request documentation for bulk commercial runs.`
+      },
+      {
+        question: `What is the shelf life and proper storage condition for botanical distillates?`,
+        answer: `Store essential oils in tightly capped amber glass below 22°C away from UV light (12–24 months typical shelf life; 6–12 months for citrus oils). Keep floral hydrosols cool and uncontaminated.`
+      },
+      {
+        question: `What volume tiers are available for indie skincare and candle studios?`,
+        answer: `Available from 15ml–100ml trial bottles up to 500ml, 1 Litre, and bulk studio drums with transparent INR pricing and B2B GST invoices.`
+      }
+    ];
+  }
+
+  // 7. Raw Butters & Carrier Oils
+  if (norm.includes("butter") || norm.includes("carrier oil")) {
+    return [
+      {
+        question: `Are your wholesale botanical oils and butters unadulterated?`,
+        answer: `Yes. We supply cold-pressed carrier oils and cosmetic-grade plant butters with zero mineral oil fillers. Check product specifications or request batch Certificate of Analysis (COA) documentation for commercial skincare runs.`
+      },
+      {
+        question: `What is the shelf life and proper storage condition?`,
+        answer: `Most cold-pressed carrier oils and raw butters have a shelf life of 12 to 24 months when stored below 22°C in a dry, dark place. Tightly sealed amber glass or HDPE packaging helps prevent oxidation.`
+      },
+      {
+        question: `What volume tiers are available for cosmetic brands?`,
+        answer: `Butters and carrier oils are available from 100g/100ml trial packs up to 5kg, 25kg, and commercial bulk tiers with GST invoicing and flat ₹90 pan-India delivery.`
+      }
+    ];
+  }
+
+  // 8. Candle Waxes & Additives (strictly wax categories)
+  if (norm.includes("wax")) {
     return [
       {
         question: `How do I buy wholesale candle waxes and additives on Ekora Bazaar?`,
@@ -297,7 +460,8 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
     ];
   }
 
-  if (norm.includes("soap") || norm.includes("base")) {
+  // 9. Artisan Soap Bases (strictly soap base category, excluding tools/moulds/fragrances)
+  if (norm.includes("soap base")) {
     return [
       {
         question: `What wholesale soap bases are available on Ekora Bazaar?`,
@@ -318,103 +482,6 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
     ];
   }
 
-  if (norm.includes("perfume fragrance oils")) {
-    return [
-      {
-        question: `What oils and carriers do I need to make Eau de Parfum (EDP) or roll-on attars?`,
-        answer: `Fine perfume formulation pairs concentrated skin-safe fragrance oils or pure essential oils with either Perfumer's Alcohol (99% denatured ethanol) for sprayable EDP/EDT scents (15%–25% fragrance oil) or odourless Dipropylene Glycol (DPG) / carrier oils for non-alcoholic roll-on attars.`
-      },
-      {
-        question: `How do IFRA limits apply to perfume oils vs skin-contact mists?`,
-        answer: `Alcohol-based fine perfumes and body oils fall under IFRA Category 4. Always confirm the batch IFRA documentation for maximum safe concentration before blending 20%+ extrait formulations.`
-      },
-      {
-        question: `What bottle sizes are available for perfume fragrance oils on Ekora Bazaar?`,
-        answer: `Fragrance oils and perfumery solvents are available from 15ml–100ml trial bottles up to 500ml and 1 Litre studio packs, alongside 8ml–100ml roll-on attar vials and glass EDP spray bottles.`
-      },
-      {
-        question: `Do you provide GST invoices for commercial perfumery brands?`,
-        answer: `Yes. Every order includes an itemized GST tax invoice with your company GSTIN when entered at checkout, shipped pan-India for a flat ₹90 fee.`
-      }
-    ];
-  }
-
-  if (norm.includes("aromatherapy")) {
-    return [
-      {
-        question: `Which oils on Ekora Bazaar are best suited for aromatherapy diffusers and spa blends?`,
-        answer: `Our Essential Oils and Hydrosols & Floral Waters collections feature single-botanical oils such as Lavender, Eucalyptus, Peppermint, Tea Tree, Frankincense, Neroli, Mandarin, and Vetiver suited for ultrasonic diffusers, steam inhalation blends, and massage carrier dilutions.`
-      },
-      {
-        question: `How should I dilute pure essential oils for massage or topical skincare?`,
-        answer: `Always dilute pure essential oils into a cold-pressed carrier oil (sweet almond, jojoba, coconut, or grapeseed) rather than applying neat to skin—typically 0.5% to 2% for adult body oils, while observing extra caution with potent oils like cinnamon, clove, and phototoxic citrus peels.`
-      },
-      {
-        question: `How should aromatherapy oils be stored in warm Indian climates?`,
-        answer: `Keep bottles tightly sealed in amber glass below 22°C away from UV light and moisture. Citrus essential oils oxidize fastest and stay freshest when stored cool and used within 6–12 months of opening.`
-      },
-      {
-        question: `Can studios order trial sizes before bulk 1 Litre bottles?`,
-        answer: `Yes. Most essential oils and floral hydrosols offer small sampling sizes alongside bulk studio volumes, shipped pan-India with flat ₹90 delivery.`
-      }
-    ];
-  }
-
-  if (norm.includes("fragrance") || norm.includes("scent")) {
-    return [
-      {
-        question: `How do IFRA safety limits apply to Ekora Bazaar fragrance oils?`,
-        answer: `IFRA limits define the maximum safe percentage of a fragrance oil by product type—for example, candles (Category 12), rinse-off soap bars (Category 9), leave-on body lotions (Category 5A), and fine perfumes (Category 4). Check available batch documentation or contact support for the specific IFRA category limits of your chosen SKU before commercial skin-contact use.`
-      },
-      {
-        question: `What is the difference between candle fragrance oils and skin-safe soap fragrance oils?`,
-        answer: `Candle-grade fragrance oils are tuned for high-temperature wax binding and strong room projection. Skin-safe and cold-process stable fragrances are curated for soaps, bath scrubs, lotions, and personal care—always verify vanillin content, acceleration notes, and safe usage levels in test batches.`
-      },
-      {
-        question: `How are liquid fragrance oils packed to prevent leaking during shipping?`,
-        answer: `Concentrated fragrance oils are filled in sealed amber bottles or durable HDPE containers with protective cushioning and pan-India courier tracking for a flat ₹90 shipping fee.`
-      },
-      {
-        question: `Can I buy trial samples before ordering 500ml or 1 Litre packs?`,
-        answer: `Yes. Many fragrance oils offer 15ml, 30ml, 50ml, and 100ml trial sizes alongside 500ml and 1 Litre studio packs so makers can run test burns and curing trials first.`
-      }
-    ];
-  }
-
-  if (norm.includes("mould") || norm.includes("mold")) {
-    return [
-      {
-        question: `What material are Ekora Bazaar wholesale moulds made from?`,
-        answer: `Our moulds are precision-engineered from high-tear platinum and craft-grade silicone capable of withstanding temperatures from -40°C to 230°C. They feature mirror-smooth internal finishes for glossy, bubble-free demoulding.`
-      },
-      {
-        question: `Are these moulds reusable for resin, Jesmonite, concrete, and candle wax?`,
-        answer: `Yes. The durable silicone elasticity is multi-medium compatible. They can be reused for hundreds of casting cycles with epoxy resin, acrylic composites, soy wax, beeswax, and soap.`
-      },
-      {
-        question: `How do I care for and store studio silicone moulds?`,
-        answer: `Wash with warm soapy water after every casting cycle. Never use sharp metal tools or abrasive pads. Store flat in cool, dust-free containers away from direct UV sunlight to prevent silicone warping.`
-      }
-    ];
-  }
-
-  if (norm.includes("butter") || norm.includes("carrier oil") || norm.includes("essential")) {
-    return [
-      {
-        question: `Are your wholesale botanical oils and butters unadulterated?`,
-        answer: `Yes. We guarantee 100% purity with zero synthetic carrier oils, mineral oil, or synthetic fillers. Each production lot comes with verified Gas Chromatography (GC-MS) analysis and Certificate of Analysis (COA).`
-      },
-      {
-        question: `What is the shelf life and proper storage condition?`,
-        answer: `Most cold-pressed carrier oils and raw butters have a shelf life of 12 to 24 months when stored below 22°C in a dry, dark place. Nitrogen-flushed amber glass or HDPE packaging prevents photo-oxidation.`
-      },
-      {
-        question: `What volume tiers are available for cosmetic brands?`,
-        answer: `Oils are available from 100ml trial bottles up to 5 Liter and 25kg commercial drums with automated wholesale pricing tiers and GST invoices.`
-      }
-    ];
-  }
-
   // General Wholesale Category Fallback
   return [
     {
@@ -422,8 +489,8 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
       answer: `You can purchase ${categoryLabel} directly online through Ekora Bazaar. Browse our verified manufacturers above, review their automated wholesale tiers and minimum order quantities (MOQ), and checkout securely with flat ₹90 pan-India shipping.`
     },
     {
-      question: `Are the suppliers and materials verified?`,
-      answer: `Yes. Every supplier and batch on Ekora Bazaar undergoes strict verification. Chemical and formulation products include batch-specific Certificates of Analysis (COA) and Technical Data Sheets (TDS) for full commercial traceability.`
+      question: `Are batch documents and quality specifications available?`,
+      answer: `Every supplier on Ekora Bazaar undergoes verification. Available Certificates of Analysis (COA), Technical Data Sheets (TDS), and IFRA documentation can be downloaded from eligible product pages or requested before commercial runs.`
     },
     {
       question: `Can I get a GST Input Tax Credit (ITC) invoice?`,
@@ -474,7 +541,7 @@ export function getFormulationFaqs(title: string, excerpt: string): FaqItem[] {
     },
     {
       question: `Which broad-spectrum preservative is recommended for this water-containing recipe?`,
-      answer: `Any aqueous cosmetic formulation requires broad-spectrum preservation against bacteria, yeast, and mold. We recommend 0.5%–1.0% Phenoxyethanol + Ethylhexylglycerin (Ases Preserve PHEHG) or Liquid Germall Plus, incorporated during the cool-down phase below 45°C.`
+      answer: `Any aqueous cosmetic formulation requires broad-spectrum preservation against bacteria, yeast, and mold. We recommend 0.5%–1.0% Phenoxyethanol + Ethylhexylglycerin (PHEHG) or Liquid Germall Plus, incorporated during the cool-down phase below 45°C.`
     },
     {
       question: `What is the expected shelf life of this finished formulation?`,
