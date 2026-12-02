@@ -19,7 +19,7 @@ import {
   ProductStatus,
   SellerAccountStatus,
 } from '@prisma/client';
-import catalogProducts from '@/lib/data/products.json';
+import { findCatalogJsonProductById } from '@/lib/catalog-json';
 import { validateBody, CreateOrderSchema } from '@/lib/validation';
 import { normalizeCouponCode, validateCouponEligibility } from '@/lib/coupons';
 import { IS_CHECKOUT_PAUSED, CHECKOUT_PAUSED_MESSAGE } from '@/config/checkout-protection';
@@ -53,10 +53,8 @@ class CheckoutValidationError extends Error {
   }
 }
 
-const CATALOG_ITEMS = catalogProducts as unknown as Array<Record<string, unknown>>;
-
 function findCheckoutCatalogItem(productId: string): Record<string, unknown> | null {
-  return CATALOG_ITEMS.find((p) => String(p.id) === String(productId)) || null;
+  return findCatalogJsonProductById(productId);
 }
 
 async function loadCheckoutVariantDbMap(

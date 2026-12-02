@@ -46,14 +46,16 @@ export function generateStandardMetadata(
   };
 }
 
-import productsCatalogJson from '@/lib/data/products.json';
+import { getCatalogJsonProducts } from '@/lib/catalog-json';
 import { getCanonicalProductId } from '@/lib/product-redirects';
 import { normalizeProductTitle } from '@/lib/product-title';
 import { resolveCleanProductDescription, isWrongMoldBoilerplate } from '@/lib/product-description';
 
-const DUPLICATE_PRODUCT_TITLE_KEYS: Set<string> = (() => {
+let _duplicateProductTitleKeys: Set<string> | null = null;
+function getDuplicateProductTitleKeys(): Set<string> {
+  if (_duplicateProductTitleKeys) return _duplicateProductTitleKeys;
   const counts = new Map<string, number>();
-  for (const item of productsCatalogJson as Array<{ name?: string; title?: string }>) {
+  for (const item of getCatalogJsonProducts() as Array<{ name?: string; title?: string }>) {
     const key = normalizeProductTitle(String(item.title || item.name || ''), 'Wholesale Supply').toLowerCase();
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
@@ -61,8 +63,9 @@ const DUPLICATE_PRODUCT_TITLE_KEYS: Set<string> = (() => {
   for (const [key, count] of counts) {
     if (count > 1) dups.add(key);
   }
+  _duplicateProductTitleKeys = dups;
   return dups;
-})();
+}
 
 /**
  * Generate dynamic Product Metadata targeting B2B & Wholesale commercial intent
@@ -71,7 +74,7 @@ export function generateProductMetadata(product: any): Metadata {
   const canonicalId = getCanonicalProductId(String(product.id));
   const rawTitle = normalizeProductTitle(String(product.title || product.name || 'Wholesale Supply'), 'Wholesale Supply');
   const category = product.category ? String(product.category).trim() : '';
-  const isDuplicateTitle = DUPLICATE_PRODUCT_TITLE_KEYS.has(rawTitle.toLowerCase());
+  const isDuplicateTitle = getDuplicateProductTitleKeys().has(rawTitle.toLowerCase());
   const shortRef = /^[0-9]+$/.test(canonicalId) ? canonicalId : canonicalId.slice(0, 6);
 
   let qualifiedTitle = rawTitle;

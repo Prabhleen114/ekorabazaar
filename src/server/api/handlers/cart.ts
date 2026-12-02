@@ -14,13 +14,11 @@ import {
   serializeCartVariantsCookie,
 } from '@/lib/cart-variants-cookie';
 import { ProductStatus, SellerAccountStatus } from '@prisma/client';
-import catalogProducts from '@/lib/data/products.json';
+import { findCatalogJsonProductById } from '@/lib/catalog-json';
 import { RouteContext } from '../types';
 
-const CATALOG_PRODUCTS_LIST = catalogProducts as unknown as Array<Record<string, unknown>>;
-
 function findCatalogItem(productId: string): Record<string, unknown> | null {
-  return CATALOG_PRODUCTS_LIST.find((p) => String(p.id) === String(productId)) || null;
+  return findCatalogJsonProductById(productId);
 }
 
 async function loadCatalogVariantDbMap(

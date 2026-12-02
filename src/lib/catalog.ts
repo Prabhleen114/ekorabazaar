@@ -2,7 +2,7 @@ import prisma from "@/lib/db";
 import { ProductStatus } from "@prisma/client";
 import { getDepartmentForCategory } from "@/lib/taxonomy";
 import { normalizeCategoryName } from "@/lib/categories";
-import catalogProducts from "@/lib/data/products.json";
+import { findCatalogJsonProductById, getCatalogJsonProducts } from "@/lib/catalog-json";
 import { NormalizedProduct } from "@/lib/product-filters";
 import { normalizeProductTitle } from "@/lib/product-title";
 import {
@@ -30,6 +30,8 @@ const globalForCatalogCache = globalThis as unknown as {
   __ekoraCatalogDbCache?: {
     rows: any[] | null;
     unpublishedIds: Set<string> | null;
+    mergedCatalog: NormalizedProduct[] | null;
+    mergedFacets: CatalogFacets | null;
     at: number;
     inflight: Promise<{ rows: any[]; unpublishedIds: Set<string> }> | null;
   };
@@ -40,6 +42,8 @@ function getDbCacheState() {
     globalForCatalogCache.__ekoraCatalogDbCache = {
       rows: null,
       unpublishedIds: null,
+      mergedCatalog: null,
+      mergedFacets: null,
       at: 0,
       inflight: null,
     };
@@ -51,6 +55,8 @@ export function invalidateCatalogCache() {
   const state = getDbCacheState();
   state.rows = null;
   state.unpublishedIds = null;
+  state.mergedCatalog = null;
+  state.mergedFacets = null;
   state.at = 0;
   state.inflight = null;
 }
@@ -76,7 +82,7 @@ export function getSingletonCatalog(): { catalog: NormalizedProduct[]; facets: C
 
   const catalog: NormalizedProduct[] = [];
 
-  for (const p of (catalogProducts as any[])) {
+  for (const p of (getCatalogJsonProducts() as any[])) {
     const rawName = normalizeProductTitle(p.name || p.title || "Untitled Product");
     const core = normalizeProductCore(rawName);
     if (core.length >= 8) {
@@ -133,21 +139,185 @@ export function getSingletonCatalog(): { catalog: NormalizedProduct[]; facets: C
   return { catalog: cachedCatalog, facets: cachedFacets };
 }
 
-export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[]; facets: CatalogFacets }> {
-  const { catalog: baseCatalog, facets: baseFacets } = getSingletonCatalog();
-  const now = Date.now();
-  let dbRows: any[] = [];
-  let unpublishedIds = new Set<string>();
+function normalizeJsonProductFast(p: Record<string, unknown>): NormalizedProduct {
+  const rawName = normalizeProductTitle(String(p.name || p.title || "Untitled Product"));
+  let priceVal = typeof p.price === "number" ? p.price : parseFloat(String(p.price || "0"));
+  if (isNaN(priceVal) || priceVal < 0) priceVal = 0;
+  const isQuoteOnly = p.isQuoteOnly === true || priceVal === 0 || p.inStock === false;
+  const category = normalizeCategoryName(p.category as string) || "General Silicone Moulds";
+  const department = (p.department as string) || getDepartmentForCategory(category) || "Precision Studio Moulds";
+  const variants = Array.isArray(p.variants) ? p.variants : [];
+  const tiers = isQuoteOnly ? [] : (Array.isArray(p.tiers) ? p.tiers : []);
+
+  return {
+    id: String(p.id),
+    name: rawName,
+    category,
+    department,
+    disciplines: Array.isArray(p.disciplines) ? (p.disciplines as string[]) : [],
+    price: priceVal,
+    image: String(p.image || p.imageUrl || "/og-image.jpg"),
+    inStock: p.inStock !== false && !isQuoteOnly,
+    bulkDiscountAvailable: isQuoteOnly ? false : Boolean(p.bulkDiscountAvailable ?? tiers.length > 1),
+    maxDiscount: isQuoteOnly ? 0 : Number(p.maxDiscount ?? 0),
+    description: String(p.description || ""),
+    tags: Array.isArray(p.tags) ? (p.tags as string[]) : [],
+    packagingUnit: extractPackagingUnitFromProduct(null, p, variants),
+    tiers,
+    variants,
+    isQuoteOnly,
+  } as NormalizedProduct;
+}
+
+/**
+ * Fetches only the requested product IDs (plus any linked JSON variant IDs) without
+ * scanning or merging the entire 2,000+ item catalog. Used by the homepage trending section.
+ */
+export async function getCatalogProductsByIds(ids: string[]): Promise<NormalizedProduct[]> {
+  const targetIds = Array.from(new Set(ids.map((id) => String(id))));
+  if (targetIds.length === 0) return [];
 
   const dbCache = getDbCacheState();
+  const now = Date.now();
+  if (dbCache.mergedCatalog && now - dbCache.at <= 60_000) {
+    const byId = new Map(dbCache.mergedCatalog.map((p) => [String(p.id), p]));
+    return targetIds.map((id) => byId.get(id)).filter((p): p is NormalizedProduct => Boolean(p));
+  }
+
+  const jsonItemsById = new Map<string, Record<string, unknown>>();
+  const linkedVariantIds = new Set<string>();
+  for (const id of targetIds) {
+    const item = findCatalogJsonProductById(id);
+    if (item) {
+      jsonItemsById.set(id, item);
+      if (Array.isArray(item.variants)) {
+        for (const v of item.variants as Array<Record<string, unknown>>) {
+          if (v?.id) linkedVariantIds.add(String(v.id));
+        }
+      }
+    }
+  }
+
+  const queryIds = Array.from(new Set([...targetIds, ...linkedVariantIds]));
+  const dbMap = new Map<string, any>();
+
+  try {
+    const timeoutMs = process.env.NEXT_PHASE === "phase-production-build" ? 2000 : 5000;
+    const rows = await Promise.race([
+      prisma.product.findMany({
+        where: { id: { in: queryIds } },
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          price: true,
+          customerPrice: true,
+          mrp: true,
+          moq: true,
+          imageUrl: true,
+          images: true,
+          category: true,
+          stock: true,
+          status: true,
+          isActive: true,
+          source: true,
+          adminManaged: true,
+          wholesaleTiers: true,
+          sellerId: true,
+          categoryRef: { select: { name: true } },
+          seller: { select: { accountStatus: true } },
+        },
+      }),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error("DB timeout")), timeoutMs)),
+    ]);
+
+    for (const row of rows || []) {
+      dbMap.set(String(row.id), row);
+    }
+  } catch {
+    // Graceful fallback to JSON catalog items
+  }
+
+  const results: NormalizedProduct[] = [];
+  for (const id of targetIds) {
+    const dbRow = dbMap.get(id);
+    const jsonItem = jsonItemsById.get(id) || null;
+
+    if (dbRow) {
+      const isPublishedAndActive =
+        dbRow.status === ProductStatus.PUBLISHED &&
+        dbRow.isActive !== false &&
+        (!dbRow.sellerId || dbRow.seller?.accountStatus === "ACTIVE");
+      if (!isPublishedAndActive) continue;
+
+      const effectivePriceINR = normalizeProductBasePriceToINR(dbRow);
+      const mrpINR = normalizeProductMrpToINR(dbRow);
+      const cat = dbRow.categoryRef?.name || normalizeCategoryName(dbRow.category) || String(jsonItem?.category || "General Silicone Moulds");
+      const dept = getDepartmentForCategory(cat) || String(jsonItem?.department || "Precision Studio Moulds");
+      const isQuoteOnly = dbRow.stock <= 0 || effectivePriceINR <= 0;
+      const title = normalizeProductTitle(dbRow.title || String(jsonItem?.name || jsonItem?.title || "Untitled Product"));
+      const dbImages = Array.isArray(dbRow.images) ? dbRow.images.filter(Boolean) : [];
+      const image = dbRow.imageUrl || dbImages[0] || String(jsonItem?.image || "/og-image.jpg");
+
+      const {
+        tiers: resolvedTiers,
+        variants: resolvedVariants,
+        packagingUnit,
+      } = resolveProductVariantsAndUnit({
+        product: dbRow as Record<string, unknown>,
+        catalogItem: jsonItem,
+        variantDbMap: dbMap as unknown as Map<string, Record<string, unknown>>,
+      });
+      const tiers = isQuoteOnly ? [] : resolvedTiers;
+
+      results.push({
+        id,
+        name: title,
+        category: cat,
+        department: dept,
+        disciplines: Array.isArray(jsonItem?.disciplines) ? (jsonItem.disciplines as string[]) : [],
+        price: effectivePriceINR,
+        mrp: mrpINR,
+        image,
+        inStock: dbRow.stock > 0 && !isQuoteOnly,
+        bulkDiscountAvailable: isQuoteOnly ? false : tiers.length > 1,
+        maxDiscount: 0,
+        description: dbRow.description || String(jsonItem?.description || ""),
+        tags: Array.isArray(jsonItem?.tags) ? (jsonItem.tags as string[]) : [],
+        packagingUnit,
+        tiers,
+        variants: resolvedVariants,
+        isQuoteOnly,
+      } as NormalizedProduct);
+    } else if (jsonItem) {
+      results.push(normalizeJsonProductFast(jsonItem));
+    }
+  }
+
+  return results;
+}
+
+export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[]; facets: CatalogFacets }> {
+  const dbCache = getDbCacheState();
+  const now = Date.now();
+
+  // Fast path: return cached merged catalog & facets within the 60s TTL (0 DB queries, 0 merge loops)
+  if (dbCache.mergedCatalog && dbCache.mergedFacets && now - dbCache.at <= 60_000) {
+    return { catalog: dbCache.mergedCatalog, facets: dbCache.mergedFacets };
+  }
+
+  const { catalog: baseCatalog, facets: baseFacets } = getSingletonCatalog();
+  let dbRows: any[] = [];
+  let unpublishedIds = new Set<string>();
 
   if (!dbCache.rows || !dbCache.unpublishedIds || now - dbCache.at > 60_000) {
     try {
       if (!dbCache.inflight) {
-        const timeoutMs = process.env.NEXT_PHASE === "phase-production-build" ? 2000 : 12000;
+        const timeoutMs = process.env.NEXT_PHASE === "phase-production-build" ? 2000 : 10000;
         dbCache.inflight = Promise.race([
-          Promise.all([
-            prisma.product.findMany({
+          (async () => {
+            // Execute sequentially so catalog refresh only uses 1 DB pool connection at a time
+            const pubRows = await prisma.product.findMany({
               where: {
                 status: ProductStatus.PUBLISHED,
                 isActive: true,
@@ -174,14 +344,13 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
                 seller: { select: { accountStatus: true } },
               },
               orderBy: { updatedAt: "desc" },
-            }),
-            prisma.product.findMany({
+            });
+            const nonPubRows = await prisma.product.findMany({
               where: {
                 OR: [{ status: { not: ProductStatus.PUBLISHED } }, { isActive: false }],
               },
               select: { id: true, status: true, isActive: true },
-            }),
-          ]).then(([pubRows, nonPubRows]) => {
+            });
             const unpubSet = new Set<string>();
             for (const row of nonPubRows || []) {
               if (row && (row.status !== ProductStatus.PUBLISHED || row.isActive === false)) {
@@ -189,7 +358,7 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
               }
             }
             return { rows: pubRows || [], unpublishedIds: unpubSet };
-          }),
+          })(),
           new Promise<never>((_, reject) =>
             setTimeout(() => reject(new Error("DB timeout")), timeoutMs)
           ),
@@ -205,9 +374,14 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
         unpublishedIds = fetched.unpublishedIds;
         dbCache.rows = dbRows;
         dbCache.unpublishedIds = unpublishedIds;
+        dbCache.mergedCatalog = null;
+        dbCache.mergedFacets = null;
         dbCache.at = Date.now();
       }
     } catch (_err) {
+      if (dbCache.mergedCatalog && dbCache.mergedFacets) {
+        return { catalog: dbCache.mergedCatalog, facets: dbCache.mergedFacets };
+      }
       if (dbCache.rows && dbCache.unpublishedIds) {
         dbRows = dbCache.rows;
         unpublishedIds = dbCache.unpublishedIds;
@@ -381,12 +555,16 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
     }
   }
 
+  const facets = {
+    departments: deptCounts,
+    categories: catCounts,
+    disciplines: discCounts,
+  };
+  dbCache.mergedCatalog = mergedCatalog;
+  dbCache.mergedFacets = facets;
+
   return {
     catalog: mergedCatalog,
-    facets: {
-      departments: deptCounts,
-      categories: catCounts,
-      disciplines: discCounts,
-    },
+    facets,
   };
 }

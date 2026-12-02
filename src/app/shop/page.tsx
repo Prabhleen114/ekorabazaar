@@ -2,10 +2,8 @@ import { Metadata } from "next";
 import BuyerNavbar from "@/components/BuyerNavbar";
 import BuyerFooter from "@/components/BuyerFooter";
 import ShopClient from "./ShopClient";
-import prisma from "@/lib/db";
 import { Suspense, cache } from "react";
 import serialize from "serialize-javascript";
-import catalogProducts from "@/lib/data/products.json";
 import {
   filterAndSortCatalogProducts,
   NormalizedProduct,

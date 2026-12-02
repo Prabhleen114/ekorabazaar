@@ -1,5 +1,5 @@
 import prisma from '@/lib/db'
-import catalogProducts from '@/lib/data/products.json'
+import { findCatalogJsonProductById } from '@/lib/catalog-json'
 import { ProductStatus } from '@prisma/client'
 import { normalizeProductTitle } from './product-title'
 
@@ -13,7 +13,7 @@ export async function syncCatalogProducts(productIds: string[]) {
   const syncedProducts = [];
   
   for (const missingId of missingIds) {
-    const catalogItem = (catalogProducts as any[]).find((p: any) => String(p.id) === String(missingId));
+    const catalogItem = findCatalogJsonProductById(missingId) as any;
     if (catalogItem) {
       if (catalogItem.isQuoteOnly || catalogItem.price <= 0 || catalogItem.inStock === false) {
         continue;

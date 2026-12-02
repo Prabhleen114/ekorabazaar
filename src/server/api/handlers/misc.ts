@@ -6,8 +6,7 @@ import nodemailer from 'nodemailer';
 import prisma from '@/lib/db';
 import { ciStore as rootCiStore } from '@/lib/e2e-store';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
-import products from '@/lib/data/products.json';
-import catalogProducts from '@/lib/data/products.json';
+import { findCatalogJsonProductById, getCatalogJsonProducts } from '@/lib/catalog-json';
 import { DEPARTMENTS } from '@/lib/taxonomy';
 import {
   sanitizeSearchQuery,
@@ -376,9 +375,9 @@ export async function handleTrending() {
           .filter(Boolean);
 
         if (trendingIds.length > 0) {
-          const matched = (products as any[]).filter((p: any) =>
-            trendingIds.includes(String(p.id))
-          );
+          const matched = trendingIds
+            .map((id: string) => findCatalogJsonProductById(id))
+            .filter((p: any): p is NonNullable<typeof p> => Boolean(p));
           if (matched.length >= 4) {
             return NextResponse.json(
               { trending: matched.slice(0, 6) },
@@ -399,9 +398,11 @@ export async function handleTrending() {
     }
 
     const fallbackIds = ['790', '904', '907', '905', '909', '910'];
-    let curated = products.filter((p) => fallbackIds.includes(String(p.id)));
+    let curated = fallbackIds
+      .map((id) => findCatalogJsonProductById(id))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p));
     if (curated.length < 4) {
-      curated = products.slice(0, 6);
+      curated = getCatalogJsonProducts().slice(0, 6);
     }
 
     return NextResponse.json(
@@ -412,9 +413,9 @@ export async function handleTrending() {
         },
       }
     );
-  } catch (error: any) {
+  } catch (_error: any) {
     return NextResponse.json(
-      { trending: products.slice(0, 6) },
+      { trending: getCatalogJsonProducts().slice(0, 6) },
       {
         headers: {
           'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200',
@@ -467,7 +468,7 @@ function buildSuggestionIndex(): SuggestionItem[] {
   }
 
   const seen = new Set<string>();
-  for (const p of catalogProducts as any[]) {
+  for (const p of getCatalogJsonProducts() as any[]) {
     const rawName = (p.name || p.title || '').trim();
     const name = rawName ? normalizeProductTitle(rawName) : '';
     const id = String(p.id);
@@ -853,7 +854,7 @@ export async function handleDocs(req: NextRequest, { params }: RouteContext) {
   } catch {}
 
   if (!product) {
-    const staticItem = (catalogProducts as any[]).find(
+    const staticItem = (getCatalogJsonProducts() as any[]).find(
       (p) =>
         String(p.id) === cleanSlug ||
         p.name?.toLowerCase().replace(/[^a-z0-9]+/g, '-') === cleanSlug

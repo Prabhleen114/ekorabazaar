@@ -18,7 +18,7 @@ function getPrismaClient(): PrismaClient {
         path.resolve(__dirname, '../.env'),
       ];
       for (const cand of candidates) {
-        if (fs.existsSync(cand)) {
+        if (fs.existsSync(/*turbopackIgnore: true*/ cand)) {
           dotenv.config({ path: cand });
           if (process.env.DATABASE_URL || process.env.POSTGRES_URL) break;
         }
@@ -48,7 +48,14 @@ function getPrismaClient(): PrismaClient {
 
     const isLocalhost = finalConnectionString.includes('localhost') || finalConnectionString.includes('127.0.0.1')
     const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build' || process.env.npm_lifecycle_event === 'build'
-    const maxPoolSize = isBuildPhase ? 1 : 2
+    const isTransactionPooler = finalConnectionString.includes(':6543')
+    const envPoolMax = Number.parseInt(process.env.DB_POOL_MAX || '', 10)
+    const defaultRuntimePoolMax = isTransactionPooler ? 10 : 5
+    const maxPoolSize = isBuildPhase
+      ? 2
+      : Number.isFinite(envPoolMax) && envPoolMax >= 1
+      ? Math.min(20, envPoolMax)
+      : defaultRuntimePoolMax
 
     const sslCa = process.env.DATABASE_SSL_CA?.replace(/\\n/g, '\n')
     const sslConfig = isLocalhost

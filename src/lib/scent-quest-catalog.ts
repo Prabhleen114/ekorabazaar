@@ -1,4 +1,4 @@
-import catalogProducts from "@/lib/data/products.json";
+import { getCatalogJsonProducts } from "@/lib/catalog-json";
 
 export type CraftDiscipline = "candle" | "soap" | "perfume";
 export type ScentFamilyKey = "woody" | "fresh" | "floral" | "sweet";
@@ -242,7 +242,7 @@ let cachedQuestCatalog: ScentQuestCatalog | null = null;
 export function getScentQuestCatalog(): ScentQuestCatalog {
   if (cachedQuestCatalog) return cachedQuestCatalog;
 
-  const products = catalogProducts as any[];
+  const products = getCatalogJsonProducts() as any[];
   const bases: QuestBaseItem[] = [];
   const seenBase = new Set<string>();
 

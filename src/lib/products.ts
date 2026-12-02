@@ -1,7 +1,9 @@
-import productsData from './data/products.json';
+import { findCatalogJsonProductById, getCatalogJsonProducts } from './catalog-json';
 
-export const mockProducts = productsData;
+export function getMockProducts() {
+  return getCatalogJsonProducts();
+}
 
 export function getProductById(id: string) {
-  return mockProducts.find((p: { id: string }) => p.id === id) || null;
+  return findCatalogJsonProductById(id);
 }

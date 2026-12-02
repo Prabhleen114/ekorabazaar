@@ -11,7 +11,7 @@
  * - Never add unrelated terms — specificity over recall.
  */
 
-import catalogProducts from "@/lib/data/products.json";
+import { getCatalogJsonProducts } from "@/lib/catalog-json";
 
 export const SYNONYM_GROUPS: string[][] = [
   // Fragrance / Scent
@@ -110,14 +110,49 @@ for (const group of SYNONYM_GROUPS) {
 }
 
 /**
- * Pre-computed catalog vocabulary for fast fuzzy matching and spell correction.
+ * Lazily-computed catalog vocabulary and trigram index for fuzzy matching & spell correction.
+ * Deferred until first search use so API routes that do not search avoid loading products.json.
  */
-export const CATALOG_VOCABULARY = new Set<string>();
-for (const p of (catalogProducts as any[])) {
-  const text = `${p.name || ''} ${p.category || ''} ${p.department || ''} ${Array.isArray(p.tags) ? p.tags.join(' ') : ''}`.toLowerCase();
-  for (const w of text.split(/[^a-z0-9]+/)) {
-    if (w.length >= 2) CATALOG_VOCABULARY.add(w);
+let _catalogVocab: Set<string> | null = null;
+let _vocabTrigrams: Map<string, Set<string>> | null = null;
+let _invertedTrigramIndex: Map<string, Set<string>> | null = null;
+
+function ensureSearchVocabulary(): {
+  vocab: Set<string>;
+  trigrams: Map<string, Set<string>>;
+  inverted: Map<string, Set<string>>;
+} {
+  if (_catalogVocab && _vocabTrigrams && _invertedTrigramIndex) {
+    return { vocab: _catalogVocab, trigrams: _vocabTrigrams, inverted: _invertedTrigramIndex };
   }
+
+  const vocab = new Set<string>();
+  for (const p of (getCatalogJsonProducts() as any[])) {
+    const text = `${p.name || ''} ${p.category || ''} ${p.department || ''} ${Array.isArray(p.tags) ? p.tags.join(' ') : ''}`.toLowerCase();
+    for (const w of text.split(/[^a-z0-9]+/)) {
+      if (w.length >= 2) vocab.add(w);
+    }
+  }
+
+  const trigrams = new Map<string, Set<string>>();
+  const inverted = new Map<string, Set<string>>();
+  for (const word of vocab) {
+    const wordTris = getTrigrams(word);
+    trigrams.set(word, wordTris);
+    for (const tri of wordTris) {
+      let s = inverted.get(tri);
+      if (!s) {
+        s = new Set<string>();
+        inverted.set(tri, s);
+      }
+      s.add(word);
+    }
+  }
+
+  _catalogVocab = vocab;
+  _vocabTrigrams = trigrams;
+  _invertedTrigramIndex = inverted;
+  return { vocab, trigrams, inverted };
 }
 
 /**
@@ -147,19 +182,20 @@ export function trigramSimilarity(s1: string, s2: string): number {
  */
 export function stemWord(word: string): string {
   if (word.length <= 3) return word;
+  const { vocab } = ensureSearchVocabulary();
   if (word.endsWith('ies') && word.length > 4) {
     const candidate = word.slice(0, -3) + 'y';
-    if (CATALOG_VOCABULARY.has(candidate)) return candidate;
+    if (vocab.has(candidate)) return candidate;
   }
   if (word.endsWith('es') && word.length > 4) {
     const base = word.slice(0, -2);
-    if (CATALOG_VOCABULARY.has(base)) return base;
+    if (vocab.has(base)) return base;
     const baseE = word.slice(0, -1);
-    if (CATALOG_VOCABULARY.has(baseE)) return baseE;
+    if (vocab.has(baseE)) return baseE;
   }
   if (word.endsWith('s') && !word.endsWith('ss') && word.length > 3) {
     const base = word.slice(0, -1);
-    if (CATALOG_VOCABULARY.has(base)) return base;
+    if (vocab.has(base)) return base;
   }
   return word;
 }
@@ -169,10 +205,11 @@ export function stemWord(word: string): string {
  */
 export function splitCompound(word: string): string[] | null {
   if (word.length < 6) return null;
+  const { vocab } = ensureSearchVocabulary();
   for (let i = 3; i <= word.length - 3; i++) {
     const left = word.slice(0, i);
     const right = word.slice(i);
-    if (CATALOG_VOCABULARY.has(left) && CATALOG_VOCABULARY.has(right)) {
+    if (vocab.has(left) && vocab.has(right)) {
       return [left, right];
     }
   }
@@ -180,38 +217,17 @@ export function splitCompound(word: string): string[] | null {
 }
 
 /**
- * Find fuzzy candidate words from the catalog vocabulary using trigram similarity.
- */
-/**
- * Pre-computed trigram index mapping each trigram to vocabulary words for O(1) fuzzy candidate lookup.
- */
-const VOCAB_TRIGRAMS = new Map<string, Set<string>>();
-const INVERTED_TRIGRAM_INDEX = new Map<string, Set<string>>();
-
-for (const word of CATALOG_VOCABULARY) {
-  const trigrams = getTrigrams(word);
-  VOCAB_TRIGRAMS.set(word, trigrams);
-  for (const tri of trigrams) {
-    let s = INVERTED_TRIGRAM_INDEX.get(tri);
-    if (!s) {
-      s = new Set<string>();
-      INVERTED_TRIGRAM_INDEX.set(tri, s);
-    }
-    s.add(word);
-  }
-}
-
-/**
  * Find fuzzy candidate words from the catalog vocabulary using inverted trigram index.
  */
 export function findFuzzyCandidates(token: string, threshold = 0.32): string[] {
   if (token.length < 3) return [];
+  const { trigrams, inverted } = ensureSearchVocabulary();
   const tokenTrigrams = getTrigrams(token);
   const t1Size = tokenTrigrams.size;
   const candidateCounts = new Map<string, number>();
 
   for (const tri of tokenTrigrams) {
-    const words = INVERTED_TRIGRAM_INDEX.get(tri);
+    const words = inverted.get(tri);
     if (words) {
       for (const w of words) {
         if (Math.abs(w.length - token.length) <= 3) {
@@ -223,7 +239,7 @@ export function findFuzzyCandidates(token: string, threshold = 0.32): string[] {
 
   const matches: Array<{ word: string; sim: number }> = [];
   for (const [w, inter] of candidateCounts) {
-    const t2Size = VOCAB_TRIGRAMS.get(w)?.size ?? 0;
+    const t2Size = trigrams.get(w)?.size ?? 0;
     const sim = inter / (t1Size + t2Size - inter);
     if (sim >= threshold) {
       matches.push({ word: w, sim });
@@ -289,7 +305,8 @@ export function expandQueryTokenGroups(normalized: string): string[][] {
       const groupTokens = new Set<string>([st, stemmed]);
 
       // If token and stem are unknown in catalog vocabulary and synonym map, perform fuzzy typo autocorrection
-      if (!CATALOG_VOCABULARY.has(st) && !CATALOG_VOCABULARY.has(stemmed) && !SYNONYM_MAP.has(st) && !SYNONYM_MAP.has(stemmed)) {
+      const { vocab } = ensureSearchVocabulary();
+      if (!vocab.has(st) && !vocab.has(stemmed) && !SYNONYM_MAP.has(st) && !SYNONYM_MAP.has(stemmed)) {
         const fuzzy = findFuzzyCandidates(st, 0.32);
         for (const f of fuzzy) groupTokens.add(f);
       }

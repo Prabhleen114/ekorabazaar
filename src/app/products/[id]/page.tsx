@@ -20,7 +20,7 @@ import ProductKeySpecs from "@/components/ProductKeySpecs";
 import ProductFaqSection from "@/components/ProductFaqSection";
 import ProductReviewsSection from "@/components/ProductReviewsSection";
 import { getPublicProductReviews } from "@/lib/reviews-server";
-import catalogProducts from "@/lib/data/products.json";
+import { findCatalogJsonProductById } from "@/lib/catalog-json";
 import { getPostsByCategory } from "@/lib/blog";
 import { isDeprecatedProductId, getCanonicalProductId } from "@/lib/product-redirects";
 import { normalizeProductBasePriceToINR, normalizeProductMrpToINR } from "@/lib/pricing";
@@ -82,7 +82,7 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
 
       const effectivePrice = normalizeProductBasePriceToINR(product);
       const mrpINR = normalizeProductMrpToINR(product);
-      const catalogItem = (catalogProducts as any[]).find(p => String(p.id) === String(id));
+      const catalogItem = findCatalogJsonProductById(id) as any;
       const dbImages = Array.isArray((product as any).images) ? ((product as any).images as string[]).filter(Boolean) : [];
       const isAdminManaged = Boolean((product as any).adminManaged);
 
@@ -201,7 +201,7 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
   }
 
   // 2. Fallback to active catalog
-  const item = (catalogProducts as any[]).find(p => String(p.id) === String(id));
+  const item = findCatalogJsonProductById(id) as any;
   if (item) {
     const priceVal = typeof item.price === "number" ? item.price : parseFloat(item.price || "0");
     const isQuoteOnly = item.isQuoteOnly === true || isNaN(priceVal) || priceVal <= 0 || item.inStock === false;

@@ -9,7 +9,7 @@ import {
   AdminProductUpdateSchema,
 } from '@/lib/validation';
 import { ALL_CATEGORIES, normalizeCategoryName } from '@/lib/categories';
-import catalogProducts from '@/lib/data/products.json';
+import { findCatalogJsonProductById, getCatalogJsonProducts } from '@/lib/catalog-json';
 import {
   normalizeProductBasePriceToINR,
   normalizeProductMrpToINR,
@@ -160,7 +160,7 @@ export async function handleGetAdminProductCategories() {
       countsByName.set(catName, (countsByName.get(catName) || 0) + grp._count._all);
     }
 
-    for (const item of catalogProducts as Array<Record<string, unknown>>) {
+    for (const item of getCatalogJsonProducts()) {
       if (dbIdSet.has(String(item.id))) continue;
       const itemCat = typeof item.category === 'string' ? item.category : '';
       const catName = normalizeCategoryName(itemCat) || itemCat || 'General Silicone Moulds';
@@ -242,6 +242,11 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
       (statusFilter === 'ALL' || statusFilter === 'ACTIVE') &&
       (sourceFilter === 'ALL' || sourceFilter === 'EKORA_OFFICIAL');
 
+    const countProducts = (whereInput: Prisma.ProductWhereInput) =>
+      typeof prisma.product.count === 'function'
+        ? prisma.product.count({ where: whereInput })
+        : prisma.product.findMany({ where: whereInput, select: { id: true } }).then((rows) => rows.length);
+
     if (!shouldIncludeJson) {
       const [dbRows, total] = await Promise.all([
         prisma.product.findMany({
@@ -253,7 +258,7 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
           skip: (page - 1) * limit,
           take: limit,
         }),
-        prisma.product.count({ where }),
+        countProducts(where),
       ]);
       const products = dbRows.map((p) =>
         buildAdminProductDto(p as unknown as Record<string, unknown>, true)
@@ -269,53 +274,66 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
       });
     }
 
-    const dbRows = await prisma.product.findMany({
-      where,
-      include: {
-        seller: { select: { id: true, brandName: true } },
-      },
-      orderBy: [{ adminManaged: 'desc' }, { updatedAt: 'desc' }],
-    });
+    const [dbTotal, existingDbIdRows] = await Promise.all([
+      countProducts(where),
+      prisma.product.findMany({ select: { id: true } }),
+    ]);
 
-    const dbDtos = dbRows.map((p) => buildAdminProductDto(p as unknown as Record<string, unknown>, true));
+    const existingDbIds = new Set(existingDbIdRows.map((r) => String(r.id)));
+    const matchingJsonItems: Array<Record<string, unknown>> = [];
 
-    // Include catalog JSON items not yet persisted in DB when applicable
-    const jsonDtos: ReturnType<typeof buildAdminProductDto>[] = [];
-    if (shouldIncludeJson) {
-      const existingDbIds = new Set(
-        (await prisma.product.findMany({ select: { id: true } })).map((r) => String(r.id))
-      );
+    for (const item of getCatalogJsonProducts()) {
+      const idStr = String(item.id);
+      if (existingDbIds.has(idStr)) continue;
 
-      for (const item of catalogProducts as Array<Record<string, unknown>>) {
-        const idStr = String(item.id);
-        if (existingDbIds.has(idStr)) continue;
-
-        const rawCat = typeof item.category === 'string' ? item.category : '';
-        const normCat = normalizeCategoryName(rawCat) || rawCat || 'General Silicone Moulds';
-        if (
-          category &&
-          category !== 'ALL' &&
-          normCat.toLowerCase() !== category.toLowerCase() &&
-          rawCat.toLowerCase() !== category.toLowerCase()
-        ) {
-          continue;
-        }
-
-        const title = (item.name as string) || (item.title as string) || '';
-        if (q) {
-          const hay = `${idStr} ${title} ${(item.description as string) || ''}`.toLowerCase();
-          if (!hay.includes(q)) continue;
-        }
-
-        jsonDtos.push(buildAdminProductDto(item, false));
+      const rawCat = typeof item.category === 'string' ? item.category : '';
+      const normCat = normalizeCategoryName(rawCat) || rawCat || 'General Silicone Moulds';
+      if (
+        category &&
+        category !== 'ALL' &&
+        normCat.toLowerCase() !== category.toLowerCase() &&
+        rawCat.toLowerCase() !== category.toLowerCase()
+      ) {
+        continue;
       }
+
+      const title = (item.name as string) || (item.title as string) || '';
+      if (q) {
+        const hay = `${idStr} ${title} ${(item.description as string) || ''}`.toLowerCase();
+        if (!hay.includes(q)) continue;
+      }
+
+      matchingJsonItems.push(item);
     }
 
-    const combined = [...dbDtos, ...jsonDtos];
-    const total = combined.length;
+    const total = dbTotal + matchingJsonItems.length;
     const totalPages = Math.max(1, Math.ceil(total / limit));
     const offset = (page - 1) * limit;
-    const products = combined.slice(offset, offset + limit);
+
+    const dbRows =
+      offset < dbTotal
+        ? await prisma.product.findMany({
+            where,
+            include: {
+              seller: { select: { id: true, brandName: true } },
+            },
+            orderBy: [{ adminManaged: 'desc' }, { updatedAt: 'desc' }],
+            skip: offset,
+            take: limit,
+          })
+        : [];
+
+    const dbDtos = dbRows.map((p) => buildAdminProductDto(p as unknown as Record<string, unknown>, true));
+    const remainingSlots = Math.max(0, limit - dbDtos.length);
+    const jsonOffset = Math.max(0, offset - dbTotal);
+    const jsonDtos =
+      remainingSlots > 0
+        ? matchingJsonItems
+            .slice(jsonOffset, jsonOffset + remainingSlots)
+            .map((item) => buildAdminProductDto(item, false))
+        : [];
+
+    const products = [...dbDtos, ...jsonDtos];
 
     return NextResponse.json({
       products,
@@ -354,7 +372,7 @@ export async function handleGetAdminManageProductById(_req: NextRequest, { param
       return NextResponse.json({ product: buildAdminProductDto(dbProduct as unknown as Record<string, unknown>, true) });
     }
 
-    const jsonItem = (catalogProducts as Array<Record<string, unknown>>).find((p) => String(p.id) === String(id));
+    const jsonItem = findCatalogJsonProductById(id);
     if (jsonItem) {
       return NextResponse.json({ product: buildAdminProductDto(jsonItem, false) });
     }
@@ -542,7 +560,7 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
 
     // If product currently only exists in static catalog JSON, materialize it into DB safely
     if (!product) {
-      const catalogItem = (catalogProducts as Array<Record<string, unknown>>).find((p) => String(p.id) === String(id));
+      const catalogItem = findCatalogJsonProductById(id);
       if (!catalogItem) {
         return NextResponse.json({ error: 'Product not found' }, { status: 404 });
       }

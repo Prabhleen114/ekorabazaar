@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { ProductStatus } from "@prisma/client";
-import catalogProducts from "@/lib/data/products.json";
+import { getCatalogJsonProducts } from "@/lib/catalog-json";
 import { isDeprecatedProductId, getCanonicalProductId } from "@/lib/product-redirects";
 import { normalizeProductBasePriceToINR } from "@/lib/pricing";
 import { normalizeProductTitle } from "@/lib/product-title";
@@ -66,7 +66,10 @@ export async function GET() {
   try {
     const dbProducts = await prisma.product.findMany({
       where: {
-        OR: [{ sellerId: null }, { sellerId: { not: null } }],
+        status: ProductStatus.PUBLISHED,
+        isActive: true,
+        price: { gt: 0 },
+        OR: [{ sellerId: null }, { seller: { accountStatus: "ACTIVE" } }],
       },
       select: {
         id: true,
@@ -85,6 +88,24 @@ export async function GET() {
       },
       orderBy: [{ stock: "desc" }, { updatedAt: "desc" }],
     });
+
+    const nonLiveRows = await prisma.product.findMany({
+      where: {
+        OR: [
+          { status: { not: ProductStatus.PUBLISHED } },
+          { isActive: false },
+          { price: { lte: 0 } },
+          { seller: { accountStatus: { not: "ACTIVE" } } },
+        ],
+      },
+      select: { id: true },
+    });
+
+    for (const row of nonLiveRows) {
+      const pid = String(row.id);
+      excludedDbIds.add(pid);
+      excludedDbIds.add(getCanonicalProductId(pid));
+    }
 
     for (const p of dbProducts) {
       if (isDeprecatedProductId(p.id)) {
@@ -149,7 +170,7 @@ export async function GET() {
     image?: string;
     imageUrl?: string;
   };
-  for (const item of catalogProducts as FeedCatalogItem[]) {
+  for (const item of getCatalogJsonProducts() as FeedCatalogItem[]) {
     const pid = String(item.id);
     if (isDeprecatedProductId(pid)) continue;
     const canonicalId = getCanonicalProductId(pid);

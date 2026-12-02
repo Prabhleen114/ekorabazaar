@@ -3,7 +3,7 @@
 import { useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { motion, type Variants } from 'motion/react'
+import { motion, type Variants } from 'framer-motion'
 import { sanitizeRedirectPath } from '@/lib/redirect'
 
 // Simple Google SVG Icon

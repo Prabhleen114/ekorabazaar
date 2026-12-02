@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import prisma from '@/lib/db';
-import catalogProducts from '@/lib/data/products.json';
+import { findCatalogJsonProductById } from '@/lib/catalog-json';
 import {
   getCanonicalProductId,
   CONFIRMED_DUPLICATE_MAPPINGS,
@@ -91,9 +91,7 @@ export async function ensureProductExistsForReview(rawProductId: string): Promis
     };
   }
 
-  const catalogItem = (catalogProducts as Array<Record<string, unknown>>).find(
-    (p) => String(p.id) === canonicalId
-  );
+  const catalogItem = findCatalogJsonProductById(canonicalId);
 
   if (!catalogItem) {
     return { exists: false, publishable: false, canonicalId, product: null };

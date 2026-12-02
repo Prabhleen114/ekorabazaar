@@ -1,5 +1,5 @@
 import HomepageClient from "@/components/HomepageClient";
-import { getUnifiedCatalog } from "@/lib/catalog";
+import { getCatalogProductsByIds } from "@/lib/catalog";
 import { HOMEPAGE_FAQS } from "@/lib/faqs";
 import type { Metadata } from "next";
 import { generateFaqSchema } from "@/lib/seo";
@@ -41,10 +41,10 @@ export const metadata: Metadata = {
 export default async function BuyerHomePage() {
   const faqSchema = generateFaqSchema(HOMEPAGE_FAQS);
 
-  const { catalog } = await getUnifiedCatalog();
   const trendingProductIds = ["790", "904", "907", "905"];
+  const resolvedTrending = await getCatalogProductsByIds(trendingProductIds);
   const trendingProducts = trendingProductIds
-    .map((id) => catalog.find((p) => String(p.id) === id))
+    .map((id) => resolvedTrending.find((p) => String(p.id) === id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p))
     .map((p) => ({
       id: p.id,

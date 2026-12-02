@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import prisma from '@/lib/db';
 import { ProductStatus } from '@prisma/client';
 import { getAllWholesaleDefinitions, WholesaleCategoryDefinition } from '@/lib/fragrance-collections';
-import catalogProducts from '@/lib/data/products.json';
+import { getCatalogJsonProducts } from '@/lib/catalog-json';
 import { isDeprecatedProductId } from '@/lib/product-redirects';
 
 const BASE_URL = 'https://ekorabazaar.in';
@@ -59,7 +59,7 @@ async function getCategoriesWithProducts() {
 
     // Check fallback products.json
     const categoryNamesLower = new Set(categoryNames.map((c) => c.toLowerCase()));
-    const hasStatic = (catalogProducts as any[]).some((p: any) =>
+    const hasStatic = (getCatalogJsonProducts() as any[]).some((p: any) =>
       p.category && (categoryNamesLower.has(String(p.category).toLowerCase()) || String(p.category).toLowerCase() === cat.label.toLowerCase())
     );
     if (hasStatic) {
@@ -186,7 +186,7 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
       return parts[parts.length - 1];
     }));
     
-    for (const p of catalogProducts as any[]) {
+    for (const p of getCatalogJsonProducts() as any[]) {
       const pid = String(p.id);
       if (!existingIds.has(pid) && !inactiveDbIds.has(pid) && !isDeprecatedProductId(pid)) {
         routes.push({

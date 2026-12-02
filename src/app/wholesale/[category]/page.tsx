@@ -18,7 +18,7 @@ import BuyerFooter from "@/components/BuyerFooter";
 import ProductCard from "@/components/ProductCard";
 import CategoryIntro from "@/components/CategoryIntro";
 import NoResults from "@/components/NoResults";
-import catalogProducts from "@/lib/data/products.json";
+import { findCatalogJsonProductById, getCatalogJsonProducts } from "@/lib/catalog-json";
 import Link from "next/link";
 import { Metadata } from "next";
 import { getPostsByCategory } from "@/lib/blog";
@@ -109,7 +109,7 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
 
   // Fallback to static catalog if DB returned 0 products and there are no search queries applied
   if (products.length === 0 && !searchParamsObj?.q) {
-    const matching = (catalogProducts as any[])
+    const matching = (getCatalogJsonProducts() as any[])
       .filter((p) => {
         const pCat = normalizeCategoryName(p.category);
         if (!categorySetLower.has(pCat) && pCat !== canonicalCategory && p.category !== categoryObj.label) {
@@ -151,7 +151,7 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
   return products.map((p) => {
     const effectivePrice = p.customerPrice ?? p.price;
     const isQuoteOnly = p.stock <= 0 || effectivePrice <= 0;
-    const catItem = (catalogProducts as any[]).find((c) => String(c.id) === String(p.id)) || null;
+    const catItem = findCatalogJsonProductById(p.id);
     const { tiers, variants, packagingUnit } = resolveProductVariantsAndUnit({
       product: p as unknown as Record<string, unknown>,
       catalogItem: catItem as unknown as Record<string, unknown> | null,
