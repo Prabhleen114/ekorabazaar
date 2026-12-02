@@ -29,6 +29,7 @@ import { normalizeProductTitle } from "@/lib/product-title";
 import { resolveCleanProductDescription } from "@/lib/product-description";
 
 // On-demand revalidation via revalidatePath on product updates, approvals, price changes & stock decrements
+export const revalidate = 300;
 
 export interface ProductDetailView {
   rawProduct: any;

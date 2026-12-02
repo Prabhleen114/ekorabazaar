@@ -106,10 +106,12 @@ export default function MiniCartDrawer() {
   const loadCartData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/cart");
+      const authRes = await fetch("/api/auth/me");
+      const authData = authRes.ok ? await authRes.json().catch(() => null) : null;
+      const res = authData?.user ? await fetch("/api/cart") : null;
       let currentItems: CartDrawerItem[] = [];
 
-      if (res.status === 401 || res.status === 403) {
+      if (!res || res.status === 401 || res.status === 403) {
         // Hydrate guest cart from /api/cart/guest so unit prices always match DB/checkout
         const guest = getGuestCart();
         if (guest.length > 0) {

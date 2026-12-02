@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Lato, Playfair_Display } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
 import serialize from "serialize-javascript";
 import "./globals.css";
@@ -204,7 +203,6 @@ export default function RootLayout({
         <MiniCartDrawer />
         <WhatsAppButton />
         <CookieConsent />
-        <Analytics />
         {process.env.NODE_ENV === "production" && (
           <GoogleAnalytics gaId="G-YTRDDR6JBB" />
         )}
