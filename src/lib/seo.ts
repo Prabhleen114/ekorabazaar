@@ -48,6 +48,7 @@ export function generateStandardMetadata(
 
 import { getCanonicalProductId } from '@/lib/product-redirects';
 import { normalizeProductTitle } from '@/lib/product-title';
+import { resolveCleanProductDescription, isWrongMoldBoilerplate } from '@/lib/product-description';
 
 /**
  * Generate dynamic Product Metadata targeting B2B & Wholesale commercial intent
@@ -59,17 +60,18 @@ export function generateProductMetadata(product: any): Metadata {
   const basePrice = normalizeProductBasePriceToINR(product);
   const category = product.category ? String(product.category).trim() : '';
 
-  const cleanDesc = String(product.description || '')
+  const rawCleanDesc = String(product.description || '')
     .replace(/\s+/g, ' ')
     .trim();
   const priceSnippet = basePrice > 0 ? `From ₹${basePrice % 1 === 0 ? basePrice : basePrice.toFixed(2)}. ` : '';
   const catSnippet = category ? `${category} — ` : '';
 
-  const isWrongMoldCopy = /fragrance|essential|hydrosol/i.test(`${rawTitle} ${category}`) && /silicone mold/i.test(cleanDesc);
+  const hasValidRawDesc =
+    rawCleanDesc.length >= 40 && !isWrongMoldBoilerplate(rawCleanDesc, rawTitle, category);
   let description: string;
-  if (cleanDesc && cleanDesc.length >= 40 && !isWrongMoldCopy) {
+  if (hasValidRawDesc) {
     const budget = Math.max(90, 158 - priceSnippet.length - catSnippet.length);
-    const body = cleanDesc.length > budget ? `${cleanDesc.slice(0, budget - 3).trimEnd()}...` : cleanDesc;
+    const body = rawCleanDesc.length > budget ? `${rawCleanDesc.slice(0, budget - 3).trimEnd()}...` : rawCleanDesc;
     description = `${catSnippet}${priceSnippet}${body}`;
   } else {
     description = `${catSnippet}Buy ${rawTitle} online in India. ${priceSnippet}Trial sizes & wholesale bulk supply with GST invoicing on Ekora Bazaar.`;
@@ -206,7 +208,11 @@ export function generateProductSchema(
         ? (product.imageUrl || product.image)
         : `${BASE_URL}${product.imageUrl || product.image || "/og-image.jpg"}`
     ],
-    "description": product.description || `Buy ${normalizedName} in India on Ekora Bazaar. Available in trial and wholesale pack quantities with pan-India delivery and GST invoicing.`,
+    "description": resolveCleanProductDescription({
+      title: normalizedName,
+      category: product.category,
+      description: product.description,
+    }),
     "sku": canonicalId,
     ...(product.category ? { "category": product.category } : {}),
     "brand": {
@@ -311,7 +317,10 @@ export function generateProductGroupSchema(
     "@type": "ProductGroup",
     "@id": `${BASE_URL}/products/${canonicalId}#productgroup`,
     "name": baseName,
-    "description": product.description || `${baseName} available in multiple pack sizes on Ekora Bazaar.`,
+    "description": resolveCleanProductDescription({
+      title: baseName,
+      description: product.description,
+    }),
     "url": `${BASE_URL}/products/${canonicalId}`,
     "productGroupID": canonicalId,
     "variesBy": ["https://schema.org/size"],

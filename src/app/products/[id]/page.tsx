@@ -25,6 +25,7 @@ import { isDeprecatedProductId, getCanonicalProductId } from "@/lib/product-redi
 import { normalizeProductBasePriceToINR, normalizeProductMrpToINR } from "@/lib/pricing";
 import { resolveProductVariantsAndUnit, type ProductVariantNormalized } from "@/lib/variants";
 import { normalizeProductTitle } from "@/lib/product-title";
+import { resolveCleanProductDescription } from "@/lib/product-description";
 
 // On-demand revalidation via revalidatePath on product updates, approvals, price changes & stock decrements
 
@@ -63,7 +64,7 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
   try {
     const product = await prisma.product.findUnique({
       where: { id },
-      include: { seller: true }
+      include: { seller: { select: { id: true, brandName: true, accountStatus: true } } }
     });
 
     if (product) {
@@ -175,7 +176,12 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
         variants,
         packagingUnit,
         colors,
-        description: product.description || catalogItem?.description || "",
+        description: resolveCleanProductDescription({
+          title: normalizedDbTitle,
+          category,
+          department,
+          description: product.description || catalogItem?.description || "",
+        }),
         supplierName: product.seller?.brandName || "Verified Ekora Supplier",
         sellerId: product.sellerId,
         inStock: product.stock > 0 && !isQuoteOnly && effectivePrice > 0,
@@ -219,7 +225,12 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
       price: Math.round(priceVal * 100),
       customerPrice: Math.round(priceVal * 100),
       imageUrl: item.image || "/og-image.jpg",
-      description: item.description || "",
+      description: resolveCleanProductDescription({
+        title: normalizedCatalogName,
+        category,
+        department,
+        description: item.description || "",
+      }),
       stock: isQuoteOnly ? 0 : 500,
       status: ProductStatus.PUBLISHED,
       moq: item.moq || 1,
@@ -246,7 +257,12 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
       variants: resolvedCatalogVariants,
       packagingUnit: catalogPackagingUnit,
       colors: Array.isArray((item as any).colors) ? (item as any).colors : [],
-      description: item.description || "",
+      description: resolveCleanProductDescription({
+        title: normalizedCatalogName,
+        category,
+        department,
+        description: item.description || "",
+      }),
       supplierName: "Ekora Official Supplier",
       sellerId: "EKO-OFFICIAL-01",
       inStock: item.inStock !== false && !isQuoteOnly,

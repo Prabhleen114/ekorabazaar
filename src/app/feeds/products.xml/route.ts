@@ -5,6 +5,7 @@ import catalogProducts from "@/lib/data/products.json";
 import { isDeprecatedProductId, getCanonicalProductId } from "@/lib/product-redirects";
 import { normalizeProductBasePriceToINR } from "@/lib/pricing";
 import { normalizeProductTitle } from "@/lib/product-title";
+import { resolveCleanProductDescription } from "@/lib/product-description";
 import fs from "fs";
 import path from "path";
 
@@ -111,8 +112,13 @@ export async function GET() {
           ? rawBrand
           : "Ekora Bazaar";
       const cleanTitle = normalizeProductTitle(stripControlChars(p.title));
-      const desc = stripControlChars(p.description || "") ||
-        `${cleanTitle} available on Ekora Bazaar (${p.category || "Wholesale Craft Supplies"}) with pan-India shipping.`;
+      const desc = stripControlChars(
+        resolveCleanProductDescription({
+          title: cleanTitle,
+          category: p.category,
+          description: p.description,
+        })
+      );
 
       feedItems.push({
         id: canonicalId,
@@ -156,8 +162,13 @@ export async function GET() {
     const title = normalizeProductTitle(stripControlChars(item.name || item.title || ""), "");
     if (!title) continue;
 
-    const desc = stripControlChars(item.description || "") ||
-      `${title} available on Ekora Bazaar (${item.category || "Wholesale Craft Supplies"}) with pan-India delivery.`;
+    const desc = stripControlChars(
+      resolveCleanProductDescription({
+        title,
+        category: item.category,
+        description: item.description,
+      })
+    );
 
     feedItems.push({
       id: canonicalId,

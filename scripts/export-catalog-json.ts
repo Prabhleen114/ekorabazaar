@@ -5,6 +5,7 @@ import prisma from '../src/lib/db';
 import { getDepartmentForCategory } from '../src/lib/taxonomy';
 import { normalizeProductBasePriceToINR, resolveDbProductTiersToINR } from '../src/lib/pricing';
 import { normalizeProductTitle } from '../src/lib/product-title';
+import { resolveCleanProductDescription } from '../src/lib/product-description';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -92,11 +93,17 @@ export async function exportCatalogJson(): Promise<number> {
     // Variant Protection: Preserve existing variant options
     const variants = existing?.variants || undefined;
 
+    const normalizedName = normalizeProductTitle(p.title);
     return {
       id: p.id,
-      name: normalizeProductTitle(p.title),
+      name: normalizedName,
       category: categoryName,
-      description: p.description || existing?.description || '',
+      description: resolveCleanProductDescription({
+        title: normalizedName,
+        category: categoryName,
+        department: departmentName,
+        description: p.description || existing?.description || '',
+      }),
       price: priceRupees,
       bulkDiscountAvailable,
       maxDiscount: bulkDiscountAvailable ? 10 : 0,
