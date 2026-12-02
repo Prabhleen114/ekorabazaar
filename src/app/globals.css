@@ -325,3 +325,56 @@ textarea,
   will-change: transform, opacity;
   backface-visibility: hidden;
 }
+
+/* Guides Hub: Subgrid Cards, Stretched Link & Responsive Domain Strip */
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 1rem;
+}
+
+.guide-card {
+  position: relative;
+  grid-row: span 3;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-rows: subgrid;
+  row-gap: 0.625rem;
+}
+
+.guide-card a.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.guide-card a.card-link:focus-visible {
+  outline: none;
+}
+
+.guide-card:has(a.card-link:focus-visible) {
+  outline: 2px solid var(--color-brand-orange);
+  outline-offset: 2px;
+}
+
+.domain-pill-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0.5rem;
+  scroll-snap-type: inline proximity;
+  scroll-padding-inline: 0.75rem;
+}
+
+.domain-pill {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 640px) {
+  .domain-pill-strip {
+    flex-wrap: wrap;
+    flex-wrap: balance;
+    overflow-x: visible;
+  }
+}

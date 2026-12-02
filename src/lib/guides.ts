@@ -7,6 +7,10 @@ import {
   WholesaleCategoryDefinition,
 } from "@/lib/fragrance-collections";
 import type { FaqItem } from "@/lib/faqs";
+import {
+  GUIDE_DOMAIN_MAP,
+  type GuideCardEntry,
+} from "@/lib/guide-domains";
 
 const GUIDES_DIR = path.join(process.cwd(), "content/guides");
 
@@ -210,4 +214,30 @@ export function getGuideContentBySlug(slug: string): ParsedGuide | null {
     console.warn(`Failed to parse guide markdown for ${slug}:`, err);
     return null;
   }
+}
+
+export function getGuidesDirectoryEntries(): GuideCardEntry[] {
+  return getAllGuideDefinitions().map((def) => {
+    const custom = getGuideContentBySlug(def.slug);
+    const domainMeta = GUIDE_DOMAIN_MAP[def.slug];
+    const domainId = domainMeta?.domainId ?? "packaging-tools";
+    const title = custom
+      ? custom.frontmatter.title
+      : domainMeta?.title ?? `How to Choose ${def.label}`;
+    const description = custom
+      ? custom.frontmatter.metaDescription
+      : domainMeta?.description ??
+        `Beginner-first buying criteria, starter quantities, and common mistakes to avoid for ${def.label.toLowerCase()}.`;
+
+    return {
+      slug: def.slug,
+      label: def.label,
+      domainId,
+      title,
+      description,
+      isCompletePlaybook: Boolean(custom),
+      readingTimeMinutes: custom?.frontmatter.readingTimeMinutes,
+      searchKeywords: `${def.label} ${title} ${description} ${domainMeta?.keywords ?? ""}`.toLowerCase(),
+    };
+  });
 }
