@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import dataRaw from "@/lib/data/formulations.json";
 import ProductImageClient from "@/components/ProductImageClient";
-import DOMPurify from "isomorphic-dompurify";
+import { sanitizeHtml } from "@/lib/sanitize";
+import { cleanFormulationHtml } from "@/lib/formulation-content";
 import serialize from "serialize-javascript";
 import { getFormulationFaqs } from "@/lib/faqs";
 import { generateFaqSchema } from "@/lib/seo";
@@ -51,19 +52,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       images: formulation.imageUrl ? [{ url: formulation.imageUrl }] : undefined,
     },
   };
-}
-
-function sanitizeHtml(html: string): string {
-  if (!html) return '';
-  return DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: [
-      'h1','h2','h3','h4','h5','h6','p','br','hr','ul','ol','li','a',
-      'strong','em','b','i','u','span','div','table','thead','tbody',
-      'tr','th','td','img','blockquote','pre','code','sub','sup'
-    ],
-    ALLOWED_ATTR: ['href','src','alt','title','class','id','target','rel','width','height'],
-    ALLOW_DATA_ATTR: false,
-  });
 }
 
 export default async function FormulationSinglePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -174,10 +162,10 @@ export default async function FormulationSinglePage({ params }: { params: Promis
             </div>
           )}
 
-          {/* Render the sanitized HTML content */}
+          {/* Render the cleaned & sanitized HTML content */}
           <div
             className="prose prose-lg max-w-none prose-headings:font-serif prose-headings:text-brand-charcoal prose-p:text-brand-charcoal/80 prose-p:leading-relaxed prose-a:text-brand-orange hover:prose-a:text-brand-orange/80 prose-li:text-brand-charcoal/80 prose-img:rounded-xl prose-img:shadow-sm"
-            dangerouslySetInnerHTML={{ __html: sanitizeHtml(formulation.content) }}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(cleanFormulationHtml(formulation.content, formulation.title)) }}
           />
 
           {/* Formulator Q&A & Troubleshooting Section */}
