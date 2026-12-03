@@ -52,6 +52,12 @@ const PAREN_OWN_RE = /[\(\[]\s*own\s*[\)\]]/gi;
 // Standalone "own" at end or isolated between delimiters (never touches "Paint Your Own")
 const SEGMENT_OWN_RE = /(?:\s*[|•·\-–—,/]\s*|\s+)own(?=\s*(?:[|•·\-–—,/]|$))/gi;
 
+// Pricing/rate artifacts baked into titles (e.g. "Rate: 10/-Each", "rate-10rs")
+const RATE_TAG_RE = /\bRate\s*[:\-–]?\s*(?:Rs\.?|₹|INR)?\s*\d+(?:\s*\/\s*-?)?(?:\s*(?:each|pcs?|pc|per\s*pc|rs\.?))?\b/gi;
+
+// Third-party supplier names (including glued prefixes like "VEDINI14")
+const SUPPLIER_BRAND_RE = /\b(?:VEDINI|JINDEAL|MATINIMPEX|MATINOL|MATIN)(?=\d|\b)/gi;
+
 const UPPER_ACRONYMS = new Set([
   "3D", "2D", "4D", "5D", "DIY", "LED", "UV", "PVC", "HDPE", "LDPE", "PP", "PET",
   "IFRA", "MSDS", "SDS", "COA", "TDS", "GST", "B2B", "MOQ", "IPA", "DPM", "MMB",
@@ -230,6 +236,10 @@ export function normalizeProductTitle(rawTitle: string | null | undefined, fallb
 
   // Fix typo " l " used as "|" before codes or segments
   s = s.replace(/\s+l\s+(?=(?:MLD|HOM|PKG|COL)[-–]|[A-Z]{2,5}[-–\s]?\d{2,5})/g, " | ");
+
+  // Strip supplier names and inline "Rate: ..." artifacts
+  s = s.replace(SUPPLIER_BRAND_RE, " ");
+  s = s.replace(RATE_TAG_RE, " ");
 
   // Strip (own) / [own]
   s = s.replace(PAREN_OWN_RE, " ");

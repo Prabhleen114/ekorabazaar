@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -12,21 +12,28 @@ import {
   LogOut,
   Phone,
   ChevronDown,
+  ChevronRight,
   FlaskConical,
   BookOpen,
   Calculator,
+  ArrowRight,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import NavbarSearchBox from "./NavbarSearchBox";
 import CartIcon from "./CartIcon";
 import { getGuestCart } from "@/lib/guest-cart";
+import { NAV_CATEGORIES } from "@/lib/nav-categories";
 
 export default function BuyerNavbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [academyMenuOpen, setAcademyMenuOpen] = useState(false);
+  const [activeMegaMenuId, setActiveMegaMenuId] = useState<string | null>(null);
+  const [expandedMobileCatId, setExpandedMobileCatId] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [cartCount, setCartCount] = useState(0);
+  const megaNavRef = useRef<HTMLDivElement | null>(null);
+  const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     // Check auth
@@ -82,16 +89,43 @@ export default function BuyerNavbar() {
     }
   }, [mobileMenuOpen]);
 
-  // Close menu on Escape key
+  // Close menu on Escape key or click outside mega-menu
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMobileMenuOpen(false);
+        setActiveMegaMenuId(null);
+        setAcademyMenuOpen(false);
+      }
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (megaNavRef.current && !megaNavRef.current.contains(e.target as Node)) {
+        setActiveMegaMenuId(null);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+      if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    };
   }, []);
+
+  const openMegaMenu = (id: string) => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    setAcademyMenuOpen(false);
+    setActiveMegaMenuId(id);
+  };
+
+  const scheduleCloseMegaMenu = () => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = setTimeout(() => {
+      setActiveMegaMenuId(null);
+    }, 150);
+  };
+
+  const activeMegaItem = NAV_CATEGORIES.find((c) => c.id === activeMegaMenuId && c.hasMegaMenu) || null;
 
   return (
     <>
@@ -248,12 +282,12 @@ export default function BuyerNavbar() {
                         <span className="text-xs text-stone-400 font-normal">Cosmetic Grade &rarr;</span>
                       </Link>
                       <Link
-                        href="/shop?category=Eco-Resin%20%26%20Stone%20Moulds"
+                        href="/shop?department=Precision%20Studio%20Moulds&sort=price_asc"
                         onClick={() => setMobileMenuOpen(false)}
                         className="text-sm font-semibold text-stone-800 hover:text-[#A8520F] transition-colors py-1 flex items-center justify-between"
                       >
-                        <span>Silicone &amp; Resin Moulds</span>
-                        <span className="text-xs text-stone-400 font-normal">Factory Direct &rarr;</span>
+                        <span>All Studio Moulds (From ₹38)</span>
+                        <span className="text-xs text-stone-400 font-normal">Low to High &rarr;</span>
                       </Link>
                       <Link
                         href="/shop?department=Vessels%20%26%20Packaging%20Studio"
@@ -396,55 +430,78 @@ export default function BuyerNavbar() {
                     <span>All Products</span>
                     <span>&rarr;</span>
                   </Link>
-                  <Link
-                    href="/shop?discipline=candle-studio"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-xs uppercase tracking-widest font-bold text-[#1A1613] py-2 border-b border-[#E8E2D9]"
-                  >
-                    Candles
-                  </Link>
-                  <Link
-                    href="/shop?discipline=soap-atelier"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-xs uppercase tracking-widest font-bold text-[#1A1613] py-2 border-b border-[#E8E2D9]"
-                  >
-                    Soap &amp; Bath
-                  </Link>
-                  <Link
-                    href="/shop?category=Fragrance%20Oils"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-xs uppercase tracking-widest font-bold text-[#1A1613] py-2 border-b border-[#E8E2D9]"
-                  >
-                    Perfume &amp; Oils
-                  </Link>
-                  <Link
-                    href="/shop?category=Eco-Resin%20%26%20Stone%20Moulds"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-xs uppercase tracking-widest font-bold text-[#1A1613] py-2 border-b border-[#E8E2D9]"
-                  >
-                    Moulds
-                  </Link>
-                  <Link
-                    href="/shop?department=Vessels%20%26%20Packaging%20Studio"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-xs uppercase tracking-widest font-bold text-[#1A1613] py-2 border-b border-[#E8E2D9]"
-                  >
-                    Jars &amp; Packing
-                  </Link>
-                  <Link
-                    href="/classes"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-xs uppercase tracking-widest font-bold text-[#A8520F] py-2 border-b border-[#E8E2D9]"
-                  >
-                    Starter Kits
-                  </Link>
-                  <Link
-                    href="/shop?sort=new"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-xs uppercase tracking-widest font-bold text-[#1A1613] py-2 border-b border-[#E8E2D9]"
-                  >
-                    New Arrivals
-                  </Link>
+                  {NAV_CATEGORIES.filter((c) => c.id !== "all").map((cat) => {
+                    const isExpanded = expandedMobileCatId === cat.id;
+                    if (!cat.hasMegaMenu || !cat.columns) {
+                      return (
+                        <Link
+                          key={cat.id}
+                          href={cat.href}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className={`text-xs uppercase tracking-widest font-bold py-2 border-b border-[#E8E2D9] flex items-center justify-between ${
+                            cat.isAccentText ? "text-[#A8520F]" : "text-[#1A1613]"
+                          }`}
+                        >
+                          <span>{cat.label}</span>
+                          <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
+                        </Link>
+                      );
+                    }
+
+                    return (
+                      <div key={cat.id} className="border-b border-[#E8E2D9]">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedMobileCatId(isExpanded ? null : cat.id)}
+                          aria-expanded={isExpanded}
+                          className="w-full text-xs uppercase tracking-widest font-bold text-[#1A1613] py-2.5 flex items-center justify-between text-left"
+                        >
+                          <span>{cat.label}</span>
+                          <ChevronDown
+                            className={`w-4 h-4 text-stone-500 transition-transform ${
+                              isExpanded ? "rotate-180 text-[#A8520F]" : ""
+                            }`}
+                          />
+                        </button>
+                        {isExpanded && (
+                          <div className="pb-3 pl-2 space-y-3">
+                            <Link
+                              href={cat.href}
+                              onClick={() => setMobileMenuOpen(false)}
+                              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A8520F] py-1"
+                            >
+                              <span>{cat.ctaLabel || `View All ${cat.label}`}</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                            {cat.columns.map((col) => (
+                              <div key={col.heading} className="space-y-1">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">
+                                  {col.heading}
+                                </span>
+                                <div className="flex flex-col gap-1">
+                                  {col.links.map((sub) => (
+                                    <Link
+                                      key={sub.href + sub.label}
+                                      href={sub.href}
+                                      onClick={() => setMobileMenuOpen(false)}
+                                      className="text-xs text-stone-700 hover:text-[#A8520F] py-1 flex items-center justify-between"
+                                    >
+                                      <span>{sub.label}</span>
+                                      {sub.badge && (
+                                        <span className="text-[10px] bg-amber-50 text-[#A8520F] px-1.5 py-0.5 rounded font-semibold">
+                                          {sub.badge}
+                                        </span>
+                                      )}
+                                    </Link>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                   <Link
                     href="/formulations"
                     onClick={() => setMobileMenuOpen(false)}
@@ -548,159 +605,103 @@ export default function BuyerNavbar() {
         </AnimatePresence>
       </header>
 
-      {/* ── 3. Category Navigation Row (Desktop) ── */}
-      <nav
-        className="hidden md:flex"
-        aria-label="Main categories"
-        style={{
-          background: "#FFFFFF",
-          borderBottom: "1px solid #E8E2D9",
-          padding: "0 clamp(16px, 4vw, 40px)",
-          alignItems: "center",
-          gap: "32px",
-          flexWrap: "wrap",
-        }}
+      {/* ── 3. Category Navigation Row & Vistaprint-Inspired Mega-Menu (Desktop) ── */}
+      <div
+        ref={megaNavRef}
+        className="hidden md:block relative z-40 bg-white border-b border-[#E8E2D9]"
+        onMouseLeave={scheduleCloseMegaMenu}
       >
-        <Link
-          href="/shop"
+        <nav
+          className="flex items-center flex-wrap max-w-[1440px] mx-auto"
+          aria-label="Main categories"
           style={{
-            background: "#A8520F",
-            color: "#fff",
-            fontSize: "13px",
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            padding: "14px 20px",
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
-            textDecoration: "none",
-          }}
-          className="hover:bg-[#8f440b] transition-colors"
-        >
-          <svg
-            aria-hidden="true"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#fff"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            <path d="M4 7h16M4 12h16M4 17h16"></path>
-          </svg>
-          All products
-        </Link>
-        <Link
-          href="/shop?discipline=candle-studio"
-          className="hover:text-[#A8520F] transition-colors"
-          style={{
-            fontSize: "13px",
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            padding: "16px 0",
-            textDecoration: "none",
-            color: "#1A1613",
+            padding: "0 clamp(16px, 4vw, 40px)",
+            gap: "24px",
           }}
         >
-          Candles
-        </Link>
-        <Link
-          href="/shop?discipline=soap-atelier"
-          className="hover:text-[#A8520F] transition-colors"
-          style={{
-            fontSize: "13px",
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            padding: "16px 0",
-            textDecoration: "none",
-            color: "#1A1613",
-          }}
-        >
-          Soap &amp; bath
-        </Link>
-        <Link
-          href="/shop?category=Fragrance%20Oils"
-          className="hover:text-[#A8520F] transition-colors"
-          style={{
-            fontSize: "13px",
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            padding: "16px 0",
-            textDecoration: "none",
-            color: "#1A1613",
-          }}
-        >
-          Perfume &amp; oils
-        </Link>
-        <Link
-          href="/shop?category=Eco-Resin%20%26%20Stone%20Moulds"
-          className="hover:text-[#A8520F] transition-colors"
-          style={{
-            fontSize: "13px",
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            padding: "16px 0",
-            textDecoration: "none",
-            color: "#1A1613",
-          }}
-        >
-          Moulds
-        </Link>
-        <Link
-          href="/shop?department=Vessels%20%26%20Packaging%20Studio"
-          className="hover:text-[#A8520F] transition-colors"
-          style={{
-            fontSize: "13px",
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            padding: "16px 0",
-            textDecoration: "none",
-            color: "#1A1613",
-          }}
-        >
-          Jars &amp; packing
-        </Link>
-        <Link
-          href="/classes"
-          className="hover:text-[#A8520F] transition-colors"
-          style={{
-            fontSize: "13px",
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            padding: "16px 0",
-            textDecoration: "none",
-            color: "#A8520F",
-          }}
-        >
-          Starter kits
-        </Link>
-        <Link
-          href="/shop?sort=new"
-          className="hover:text-[#A8520F] transition-colors"
-          style={{
-            fontSize: "13px",
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            padding: "16px 0",
-            textDecoration: "none",
-            color: "#1A1613",
-          }}
-        >
-          New arrivals
-        </Link>
+          {NAV_CATEGORIES.map((item) => {
+            const isOpen = activeMegaMenuId === item.id;
+            if (item.isPrimaryButton) {
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onMouseEnter={() => openMegaMenu(item.id)}
+                  onClick={() => setActiveMegaMenuId((prev) => (prev === item.id ? null : item.id))}
+                  aria-expanded={isOpen}
+                  className="bg-[#A8520F] hover:bg-[#8f440b] text-white text-[13px] font-bold tracking-[0.08em] uppercase px-5 py-3.5 flex items-center gap-2.5 transition-colors cursor-pointer border-none"
+                >
+                  <svg
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#fff"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  >
+                    <path d="M4 7h16M4 12h16M4 17h16"></path>
+                  </svg>
+                  <span>{item.label}</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+              );
+            }
+
+            if (!item.hasMegaMenu) {
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  onMouseEnter={() => setActiveMegaMenuId(null)}
+                  onClick={() => setActiveMegaMenuId(null)}
+                  className={`py-4 text-[13px] font-bold tracking-[0.08em] uppercase transition-colors no-underline ${
+                    item.isAccentText
+                      ? "text-[#A8520F] hover:text-[#8f440b]"
+                      : "text-[#1A1613] hover:text-[#A8520F]"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            }
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onMouseEnter={() => openMegaMenu(item.id)}
+                onClick={() => setActiveMegaMenuId((prev) => (prev === item.id ? null : item.id))}
+                aria-expanded={isOpen}
+                className={`relative py-4 text-[13px] font-bold tracking-[0.08em] uppercase flex items-center gap-1 bg-transparent border-none cursor-pointer transition-colors ${
+                  isOpen ? "text-[#A8520F]" : "text-[#1A1613] hover:text-[#A8520F]"
+                }`}
+              >
+                <span>{item.label}</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                    isOpen ? "rotate-180 text-[#A8520F]" : "text-stone-400"
+                  }`}
+                />
+                {isOpen && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0 inset-x-0 h-[2.5px] bg-[#A8520F] rounded-full"
+                  />
+                )}
+              </button>
+            );
+          })}
 
         {/* Quick Direct Links for Wide Desktops */}
         <Link
           href="/formulations"
+          onMouseEnter={() => setActiveMegaMenuId(null)}
           className="hidden xl:inline-flex hover:text-[#A8520F] transition-colors"
           style={{
             fontSize: "13px",
@@ -716,6 +717,7 @@ export default function BuyerNavbar() {
         </Link>
         <Link
           href="/tools/fragrance-load-calculator"
+          onMouseEnter={() => setActiveMegaMenuId(null)}
           className="hidden 2xl:inline-flex hover:text-[#A8520F] transition-colors"
           style={{
             fontSize: "13px",
@@ -733,7 +735,10 @@ export default function BuyerNavbar() {
         {/* The Academy Dropdown Menu (Formulations, Sourcing Guides, Fragrance Calculator) */}
         <div
           className="relative ml-auto"
-          onMouseEnter={() => setAcademyMenuOpen(true)}
+          onMouseEnter={() => {
+            setActiveMegaMenuId(null);
+            setAcademyMenuOpen(true);
+          }}
           onMouseLeave={() => setAcademyMenuOpen(false)}
         >
           <button
@@ -840,6 +845,109 @@ export default function BuyerNavbar() {
           </AnimatePresence>
         </div>
       </nav>
+
+        {/* Vistaprint-Inspired Full-Width Category Mega-Menu */}
+        <AnimatePresence>
+          {activeMegaItem && activeMegaItem.columns && (
+            <motion.div
+              key={activeMegaItem.id}
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.14, ease: "easeOut" }}
+              onMouseEnter={() => {
+                if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+              }}
+              onMouseLeave={scheduleCloseMegaMenu}
+              className="absolute inset-x-0 top-full bg-white border-t border-b border-[#E8E2D9] shadow-2xl z-50"
+            >
+              <div className="max-w-[1360px] mx-auto px-6 lg:px-10 py-6 grid grid-cols-12 gap-8 items-stretch">
+                {/* Category Columns */}
+                <div
+                  className={`col-span-8 lg:col-span-9 grid gap-7 ${
+                    activeMegaItem.columns.length >= 3 ? "grid-cols-3" : "grid-cols-2"
+                  }`}
+                >
+                  {activeMegaItem.columns.map((col) => (
+                    <div key={col.heading} className="flex flex-col">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#A8520F] pb-2 mb-2.5 border-b border-[#E8E2D9] block">
+                        {col.heading}
+                      </span>
+                      <ul className="space-y-1 m-0 p-0 list-none">
+                        {col.links.map((subLink) => (
+                          <li key={subLink.href + subLink.label}>
+                            <Link
+                              href={subLink.href}
+                              onClick={() => setActiveMegaMenuId(null)}
+                              className="group flex items-center justify-between gap-2 py-1.5 px-2 -mx-2 rounded-lg text-[13px] font-medium text-[#1A1613] hover:bg-[#FAF8F4] hover:text-[#A8520F] transition-colors no-underline"
+                            >
+                              <span className="truncate">{subLink.label}</span>
+                              <span className="flex items-center gap-1.5 shrink-0">
+                                {subLink.badge && (
+                                  <span className="text-[10px] font-bold bg-amber-50 text-[#A8520F] border border-amber-200/70 px-1.5 py-0.5 rounded-full">
+                                    {subLink.badge}
+                                  </span>
+                                )}
+                                <ChevronRight className="w-3.5 h-3.5 text-stone-300 group-hover:text-[#A8520F] group-hover:translate-x-0.5 transition-all" />
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Right Studio Summary / Direct Action Panel */}
+                <div className="col-span-4 lg:col-span-3 bg-[#FAF8F4] border border-[#E8E2D9] rounded-2xl p-5 flex flex-col justify-between">
+                  <div>
+                    {activeMegaItem.startingBadge && (
+                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#0B6B4E] bg-[#E3F5EE] px-2.5 py-1 rounded-full mb-3">
+                        {activeMegaItem.startingBadge}
+                      </span>
+                    )}
+                    <span className="font-serif text-xl font-bold text-[#1A1613] mb-1.5 block">
+                      {activeMegaItem.label}
+                    </span>
+                    <p className="text-xs text-[#5C534B] leading-relaxed m-0">
+                      {activeMegaItem.tagline}
+                    </p>
+
+                    {activeMegaItem.popularLinks && activeMegaItem.popularLinks.length > 0 && (
+                      <div className="mt-4 pt-3 border-t border-[#E8E2D9] space-y-1.5">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">
+                          Quick Shortcuts
+                        </span>
+                        {activeMegaItem.popularLinks.map((pLink) => (
+                          <Link
+                            key={pLink.href}
+                            href={pLink.href}
+                            onClick={() => setActiveMegaMenuId(null)}
+                            className="block text-xs font-semibold text-[#A8520F] hover:underline py-0.5 no-underline"
+                          >
+                            {pLink.label} &rarr;
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-4 mt-4 border-t border-[#E8E2D9] flex items-center justify-between gap-2">
+                    <Link
+                      href={activeMegaItem.href}
+                      onClick={() => setActiveMegaMenuId(null)}
+                      className="w-full inline-flex items-center justify-center gap-2 bg-[#1A1613] hover:bg-[#A8520F] text-white text-xs font-bold uppercase tracking-wider px-4 py-3 rounded-xl transition-colors no-underline"
+                    >
+                      <span>{activeMegaItem.ctaLabel || `Shop ${activeMegaItem.label}`}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
 
       {/* Dimmed Backdrop Scrim on Mobile */}
       <AnimatePresence>

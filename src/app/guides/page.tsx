@@ -108,9 +108,9 @@ export default function GuidesIndexPage() {
         }}
       />
 
-      <main className="flex-1 pt-20 pb-14 px-4 md:px-6 max-w-7xl mx-auto w-full space-y-8">
+      <main className="flex-1 pt-6 md:pt-8 pb-12 px-4 md:px-6 max-w-7xl mx-auto w-full space-y-6">
         {/* Compact Breadcrumb + Hero */}
-        <section className="bg-white rounded-3xl border border-brand-linen p-6 sm:p-8 shadow-xs space-y-6">
+        <section className="bg-white rounded-3xl border border-brand-linen p-5 sm:p-7 shadow-xs space-y-4">
           <nav aria-label="Breadcrumb" className="text-xs sm:text-sm text-brand-charcoal/60">
             <ol className="flex items-center gap-2">
               <li>

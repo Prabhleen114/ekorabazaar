@@ -181,6 +181,68 @@ export function normalizeProduct(p: any): NormalizedProduct {
   return normalized;
 }
 
+export interface CatalogFacetCounts {
+  departments: Record<string, number>;
+  categories: Record<string, number>;
+  disciplines: Record<string, number>;
+}
+
+/**
+ * Computes accurate facet counts across the full catalog respecting active search,
+ * price, and availability filters (never artificially zeroed by pagination or other facet tabs).
+ */
+export function computeCatalogFacets(
+  rawProducts: any[],
+  params: ProductFilterParams = {}
+): CatalogFacetCounts {
+  const inStockOnly = params.inStockOnly === true || params.inStockOnly === "true";
+  const bounds = parsePriceBounds(params.priceOption, params.minPrice, params.maxPrice);
+  const rawQ = params.q ? String(params.q).trim() : null;
+  const normalizedQ = sanitizeSearchQuery(rawQ);
+  const tokenGroups = normalizedQ ? expandQueryTokenGroups(normalizedQ) : [];
+  const hasSearch = normalizedQ !== null && normalizedQ.length > 0 && tokenGroups.length > 0;
+
+  const normalized: NormalizedProduct[] =
+    rawProducts.length > 0 && rawProducts[0]?._isNormalized
+      ? (rawProducts as NormalizedProduct[])
+      : rawProducts.map(normalizeProduct);
+
+  const departments: Record<string, number> = {};
+  const categories: Record<string, number> = {};
+  const disciplines: Record<string, number> = {};
+
+  for (const p of normalized) {
+    if (inStockOnly && !p.inStock) continue;
+    if (bounds.min !== undefined && p.price < bounds.min) continue;
+    if (bounds.max !== undefined && p.price > bounds.max) continue;
+
+    if (hasSearch) {
+      const searchable = getSearchableText(p);
+      const matchesAll = tokenGroups.every((group) =>
+        group.some((token) => searchable.includes(token))
+      );
+      if (!matchesAll) continue;
+    }
+
+    if (p.department) {
+      departments[p.department] = (departments[p.department] || 0) + 1;
+    }
+    if (p.category) {
+      categories[p.category] = (categories[p.category] || 0) + 1;
+      if (p.category === "Skin Safe Fragrances") {
+        categories["Fragrance Oils"] = (categories["Fragrance Oils"] || 0) + 1;
+      }
+    }
+    if (Array.isArray(p.disciplines)) {
+      for (const d of p.disciplines) {
+        disciplines[d] = (disciplines[d] || 0) + 1;
+      }
+    }
+  }
+
+  return { departments, categories, disciplines };
+}
+
 /**
  * Pure, non-mutating filtering and sorting function for in-memory catalogs (products.json).
  */

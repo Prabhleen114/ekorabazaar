@@ -43,7 +43,10 @@ export function resolveCleanProductDescription(product: {
     "Wholesale Craft Supply"
   );
   const category = String(product.category || "").trim();
-  const rawDesc = String(product.description || "").replace(/\s+/g, " ").trim();
+  const rawDesc = String(product.description || "")
+    .replace(/\b(?:VEDINI|JINDEAL|MATINIMPEX|MATINOL|MATIN)(?=\d|\b)\s*/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
 
   if (rawDesc && rawDesc.length >= 20 && !isWrongMoldBoilerplate(rawDesc, cleanTitle, category)) {
     return rawDesc;

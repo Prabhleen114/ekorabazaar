@@ -75,15 +75,15 @@ export default function FormulationsPage() {
         }}
       />
 
-      <section className="pt-16 md:pt-20 pb-12 px-4 md:px-6 max-w-7xl mx-auto">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h4 className="text-brand-orange font-bold uppercase tracking-[0.2em] mb-4 text-sm">
+      <section className="pt-5 md:pt-8 pb-12 px-4 md:px-6 max-w-7xl mx-auto">
+        <div className="text-center max-w-3xl mx-auto mb-8 md:mb-10">
+          <p className="text-brand-orange font-bold uppercase tracking-[0.2em] mb-2 text-xs sm:text-sm">
             Expert Recipes
-          </h4>
-          <h1 className="text-4xl md:text-6xl font-serif font-bold text-brand-charcoal mb-6">
+          </p>
+          <h1 className="text-3xl md:text-5xl font-serif font-bold text-brand-charcoal mb-3">
             Free Formulations
           </h1>
-          <p className="text-brand-charcoal/70 text-lg leading-relaxed">
+          <p className="text-brand-charcoal/70 text-base md:text-lg leading-relaxed">
             Discover a library of professional formulations for skincare, haircare, and beyond. Designed for makers looking to elevate their craft.
           </p>
         </div>

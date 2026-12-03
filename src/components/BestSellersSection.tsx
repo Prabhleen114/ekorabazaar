@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { getAndIncrementVisitCount, seededShuffle } from "@/lib/visit-tracker";
-import { Flame, Sparkles, ChevronLeft, ChevronRight, Droplet, Layers } from "lucide-react";
+import { Flame, ChevronLeft, ChevronRight, Droplet, Layers } from "lucide-react";
 import QuickAddButton from "@/components/QuickAddButton";
 import ProductImageClient from "@/components/ProductImageClient";
 
@@ -165,20 +165,14 @@ export default function BestSellersSection() {
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 sm:mb-8 gap-4">
           <div>
             <div className="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-[0.14em] text-[#A8520F] mb-1.5">
-              <Flame className="w-4 h-4 text-amber-600 animate-pulse shrink-0" />
+              <Flame className="w-4 h-4 text-amber-600 shrink-0" />
               <span>Best Sellers · Fragrance Oils &amp; Moulds</span>
-              {visitCount > 1 && (
-                <span className="hidden sm:inline-flex items-center gap-1 bg-amber-100/90 text-amber-900 text-xs px-2.5 py-0.5 rounded-full font-medium tracking-normal normal-case">
-                  <Sparkles className="w-3 h-3 text-amber-700" />
-                  Freshly shuffled for Visit #{visitCount}
-                </span>
-              )}
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#1A1613] tracking-tight">
               Top Studio Fragrances &amp; Precision Moulds
             </h2>
             <p className="text-sm sm:text-base text-[#5C534B] mt-1.5 max-w-2xl leading-relaxed">
-              Tested for high cold &amp; hot scent throw and tear-resistant detail casting. Auto-rotating selection updated per visit.
+              Tested for high cold &amp; hot scent throw and tear-resistant detail casting.
             </p>
           </div>
 

@@ -172,9 +172,9 @@ export default async function GuidePage({ params }: Props) {
         }}
       />
 
-      <div className="pt-24 pb-12 px-4 md:px-6 max-w-4xl mx-auto w-full flex-1">
+      <div className="pt-6 md:pt-8 pb-12 px-4 md:px-6 max-w-4xl mx-auto w-full flex-1">
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-brand-charcoal/60">
+        <nav aria-label="Breadcrumb" className="mb-4 text-sm text-brand-charcoal/60">
           <ol className="flex items-center gap-2 flex-wrap">
             <li><Link href="/" className="hover:text-brand-orange transition-colors">Home</Link></li>
             <li aria-hidden="true">›</li>

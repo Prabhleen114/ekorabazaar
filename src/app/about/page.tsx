@@ -64,9 +64,9 @@ export default function AboutPage() {
       />
       <BuyerNavbar />
 
-      <div className="flex-1 py-16 md:py-24">
+      <div className="flex-1 pt-8 md:pt-10 pb-14">
         <div className="max-w-4xl mx-auto px-4 md:px-6">
-          <div className="text-center mb-16">
+          <div className="text-center mb-10">
             <h1 className="text-4xl md:text-6xl font-serif font-bold text-brand-charcoal mb-6">About Ekora Bazaar</h1>
             <p className="text-lg md:text-xl text-brand-charcoal/70 leading-relaxed max-w-2xl mx-auto">
               India's premier creator commerce marketplace and wholesale raw materials platform built for independent artisans, craftspeople, and creative entrepreneurs.

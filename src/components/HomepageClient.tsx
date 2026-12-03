@@ -239,7 +239,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
     {
       name: "Bases",
       blurb: "Wax, soap base, butters and oils: what you melt and pour.",
-      seeAllHref: "/shop?department=Personal%20Care%20%26%20Cosmetic%20Studio",
+      seeAllHref: "/shop?department=Casting%20Mediums%20%26%20Raw%20Bases",
       chips: [
         { label: "Candle Waxes & Additives", href: "/shop?category=Candle%20Waxes%20%26%20Additives" },
         { label: "Artisan Soap Bases", href: "/shop?category=Artisan%20Soap%20Bases" },
@@ -253,7 +253,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
     {
       name: "Scents & Flavours",
       blurb: "Perfume oils, essential oils and food-safe flavours.",
-      seeAllHref: "/shop?department=Aromatics%20%26%20Botanicals%20Studio",
+      seeAllHref: "/shop?department=Scent%20%26%20Flavor%20Lab",
       chips: [
         { label: "Fragrance Oils", href: "/shop?category=Fragrance%20Oils" },
         { label: "Skin Safe Fragrances", href: "/shop?category=Skin%20Safe%20Fragrances" },
@@ -271,7 +271,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
     {
       name: "Moulds",
       blurb: "Silicone moulds for candles, soap, resin, stone and food.",
-      seeAllHref: "/shop?department=Silicone%20%26%20Casting%20Moulds%20Studio",
+      seeAllHref: "/shop?department=Precision%20Studio%20Moulds&sort=price_asc",
       chips: [
         { label: "Candle & Pillar Moulds", href: "/shop?category=Candle%20%26%20Pillar%20Moulds" },
         { label: "Soap & Bar Moulds", href: "/shop?category=Soap%20%26%20Bar%20Moulds" },
@@ -299,7 +299,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
     {
       name: "Tools",
       blurb: "Tools and equipment for your workspace.",
-      seeAllHref: "/shop?q=tools",
+      seeAllHref: "/shop?department=Tools%20%26%20Studio%20Equipment",
       chips: [
         { label: "Weighing Scales & Thermometers", href: "/shop?q=thermometer" },
         { label: "Melting Pots & Pitchers", href: "/shop?q=melting+pot" },
@@ -342,10 +342,10 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
           Fragrance Oils (from ₹109)
         </Link>
         <Link
-          href="/shop?category=Eco-Resin%20%26%20Stone%20Moulds"
+          href="/shop?department=Precision%20Studio%20Moulds&sort=price_asc"
           className="shrink-0 bg-[#F5F2EC] text-[#1A1613] border border-[#E8E2D9] text-xs font-semibold px-3.5 py-2 rounded-full hover:border-[#1A1613]"
         >
-          Silicone Moulds (from ₹35)
+          Silicone Moulds (from ₹38)
         </Link>
         <Link
           href="/shop?discipline=candle-studio"
@@ -376,7 +376,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
       {/* ── 4. Hero Section ── */}
       <section
         style={{
-          padding: "clamp(28px, 5vw, 52px) clamp(16px, 4vw, 40px) clamp(24px, 4vw, 40px)",
+          padding: "clamp(20px, 3.5vw, 38px) clamp(16px, 4vw, 40px) clamp(24px, 4vw, 40px)",
           display: "flex",
           flexWrap: "wrap",
           gap: "32px 56px",
@@ -487,6 +487,26 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
             </Link>
           </div>
 
+          {/* Key Buyer Value Highlights */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            <div className="px-3 py-2 rounded-xl bg-white/90 border border-[#E8E2D9] text-xs">
+              <strong className="block text-[#1A1613]">Low Trial MOQs</strong>
+              <span className="text-[11px] text-[#6B625A]">Test before bulk scaling</span>
+            </div>
+            <div className="px-3 py-2 rounded-xl bg-white/90 border border-[#E8E2D9] text-xs">
+              <strong className="block text-[#1A1613]">Lab &amp; IFRA Docs</strong>
+              <span className="text-[11px] text-[#6B625A]">COA, TDS &amp; purity specs</span>
+            </div>
+            <div className="px-3 py-2 rounded-xl bg-white/90 border border-[#E8E2D9] text-xs">
+              <strong className="block text-[#1A1613]">GST B2B Invoices</strong>
+              <span className="text-[11px] text-[#6B625A]">Instant tax credit slabs</span>
+            </div>
+            <div className="px-3 py-2 rounded-xl bg-white/90 border border-[#E8E2D9] text-xs">
+              <strong className="block text-[#1A1613]">Pan-India Dispatch</strong>
+              <span className="text-[11px] text-[#6B625A]">48-hr factory fulfilment</span>
+            </div>
+          </div>
+
           {/* Quick Studio Tools Bar */}
           <div className="pt-2 flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-[#5C534B]">
             <span className="font-bold text-[#A8520F] uppercase tracking-wider text-[11px] shrink-0">
@@ -516,15 +536,15 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
         {/* Pulse Stat Cards */}
         <div
           style={{
-            flex: "1 1 300px",
+            flex: "1 1 320px",
             minWidth: 0,
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
             gap: "16px",
           }}
         >
           <Link
-            href="/shop?category=Eco-Resin%20%26%20Stone%20Moulds"
+            href="/shop?department=Precision%20Studio%20Moulds&sort=price_asc"
             className="anim-pulse"
             style={{
               background: "#fff",
@@ -547,11 +567,11 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
                 lineHeight: 1,
               }}
             >
-              ₹249
+              ₹38
             </span>
             <span style={{ fontSize: "15px", fontWeight: 700 }}>Moulds start here</span>
             <span style={{ fontSize: "13px", color: "#6B625A", lineHeight: 1.4 }}>
-              Silicone moulds for candles, soap and more
+              All silicone moulds for candles, soap, resin &amp; more (Low to High)
             </span>
           </Link>
 
@@ -584,6 +604,70 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
             <span style={{ fontSize: "15px", fontWeight: 700 }}>Per kg gypsum powder</span>
             <span style={{ fontSize: "13px", color: "#6B625A", lineHeight: 1.4 }}>
               Tested for safety, ready to pour
+            </span>
+          </Link>
+
+          <Link
+            href="/shop?category=Fragrance%20Oils&sort=price_asc"
+            className="anim-pulse"
+            style={{
+              background: "#fff",
+              border: "1.5px solid #E8E2D9",
+              borderRadius: "18px",
+              padding: "22px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "4px",
+              textDecoration: "none",
+              color: "#1A1613",
+            }}
+          >
+            <span
+              style={{
+                fontFamily: "'Playfair Display', Georgia, serif",
+                fontSize: "clamp(36px, 4.5vw, 52px)",
+                fontWeight: 700,
+                color: "#A8520F",
+                lineHeight: 1,
+              }}
+            >
+              ₹109
+            </span>
+            <span style={{ fontSize: "15px", fontWeight: 700 }}>Fragrance oils start here</span>
+            <span style={{ fontSize: "13px", color: "#6B625A", lineHeight: 1.4 }}>
+              IFRA skin &amp; candle-grade concentrated oils
+            </span>
+          </Link>
+
+          <Link
+            href="/shop?department=Vessels%20%26%20Packaging%20Studio&sort=price_asc"
+            className="anim-pulse"
+            style={{
+              background: "#fff",
+              border: "1.5px solid #E8E2D9",
+              borderRadius: "18px",
+              padding: "22px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "4px",
+              textDecoration: "none",
+              color: "#1A1613",
+            }}
+          >
+            <span
+              style={{
+                fontFamily: "'Playfair Display', Georgia, serif",
+                fontSize: "clamp(36px, 4.5vw, 52px)",
+                fontWeight: 700,
+                color: "#A8520F",
+                lineHeight: 1,
+              }}
+            >
+              ₹5
+            </span>
+            <span style={{ fontSize: "15px", fontWeight: 700 }}>Jars &amp; packing from</span>
+            <span style={{ fontSize: "13px", color: "#6B625A", lineHeight: 1.4 }}>
+              Candle jars, attar bottles, mailers &amp; boxes
             </span>
           </Link>
         </div>
@@ -1532,7 +1616,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
               </span>
               <strong style={{ fontSize: "17px" }}>We send it from the factory</strong>
               <span style={{ fontSize: "14px", lineHeight: 1.55, color: "#4A423B" }}>
-                No middleman, so the price stays low. Moulds start at just ₹249.
+                No middleman, so the price stays low. Moulds start at just ₹38.
               </span>
             </div>
           </div>

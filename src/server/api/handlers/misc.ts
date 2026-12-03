@@ -15,7 +15,11 @@ import {
   scoreProduct,
   autocorrectTokenGroups,
 } from '@/lib/search';
-import { filterAndSortCatalogProducts, ProductFilterParams } from '@/lib/product-filters';
+import {
+  computeCatalogFacets,
+  filterAndSortCatalogProducts,
+  ProductFilterParams,
+} from '@/lib/product-filters';
 import { getUnifiedCatalog } from '@/lib/catalog';
 import { getSession } from '@/lib/session';
 import { validateBody, ValidateCouponSchema } from '@/lib/validation';
@@ -1022,9 +1026,10 @@ export async function handleProducts(req: NextRequest) {
     limit: searchParams.get('limit') || '48',
   };
 
-  const { catalog: allProducts, facets: baseFacets } = await getUnifiedCatalog();
+  const { catalog: allProducts } = await getUnifiedCatalog();
 
   const result = filterAndSortCatalogProducts(allProducts, filterParams);
+  const facets = computeCatalogFacets(allProducts, filterParams);
   const normalizedQ = sanitizeSearchQuery(filterParams.q);
   const searchTokens = normalizedQ ? expandQueryTokens(normalizedQ) : [];
   const hasSearch = Boolean(normalizedQ);
@@ -1041,7 +1046,7 @@ export async function handleProducts(req: NextRequest) {
       totalPages: result.totalPages,
       hasMore,
     },
-    facets: baseFacets,
+    facets,
     activeFilters: filterParams,
     meta: {
       query: normalizedQ,

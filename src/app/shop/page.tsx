@@ -5,6 +5,8 @@ import ShopClient from "./ShopClient";
 import { Suspense, cache } from "react";
 import serialize from "serialize-javascript";
 import {
+  computeCatalogFacets,
+  CatalogFacetCounts,
   filterAndSortCatalogProducts,
   NormalizedProduct,
   ProductFilterParams
@@ -16,6 +18,7 @@ interface ResolvedShopData {
   total: number;
   totalPages: number;
   page: number;
+  facets: CatalogFacetCounts;
   source: "db" | "catalog";
 }
 
@@ -40,12 +43,14 @@ const getProductsData = cache(async (params: any): Promise<ResolvedShopData> => 
   // merged with active 3rd-party marketplace seller products
   const { catalog: allProducts } = await getUnifiedCatalog();
   const result = filterAndSortCatalogProducts(allProducts, filterParams);
+  const facets = computeCatalogFacets(allProducts, filterParams);
 
   return {
     products: result.items,
     total: result.total,
     totalPages: result.totalPages,
     page: result.page,
+    facets,
     source: "catalog"
   };
 });
@@ -162,6 +167,7 @@ export default async function ShopPage({
           initialTotal={data.total}
           initialPage={data.page}
           initialTotalPages={data.totalPages}
+          initialFacets={data.facets}
         />
       </Suspense>
 

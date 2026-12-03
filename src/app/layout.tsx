@@ -86,22 +86,18 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon-v2.svg?v=2", type: "image/svg+xml" },
-      { url: "/favicon-v2.ico?v=2" },
-      { url: "/favicon-16x16-v2.png?v=2", sizes: "16x16", type: "image/png" },
-      { url: "/favicon-32x32-v2.png?v=2", sizes: "32x32", type: "image/png" },
-      { url: "/android-chrome-192x192-v2.png?v=2", sizes: "192x192", type: "image/png" },
-      { url: "/android-chrome-512x512-v2.png?v=2", sizes: "512x512", type: "image/png" },
+      { url: "/favicon-32x32-v3.png?v=3", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16-v3.png?v=3", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-v3.ico?v=3" },
+      { url: "/android-chrome-192x192-v3.png?v=3", sizes: "192x192", type: "image/png" },
+      { url: "/android-chrome-512x512-v3.png?v=3", sizes: "512x512", type: "image/png" },
     ],
-    shortcut: "/favicon-v2.ico?v=2",
+    shortcut: "/favicon-v3.ico?v=3",
     apple: [
-      { url: "/apple-touch-icon-v2.png?v=2", sizes: "180x180", type: "image/png" },
-    ],
-    other: [
-      { rel: "mask-icon", url: "/favicon-v2.svg?v=2", color: "#111111" },
+      { url: "/apple-touch-icon-v3.png?v=3", sizes: "180x180", type: "image/png" },
     ],
   },
-  manifest: "/manifest.webmanifest?v=2",
+  manifest: "/manifest.webmanifest?v=3",
 };
 
 

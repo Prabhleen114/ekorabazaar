@@ -113,10 +113,10 @@ export default async function FormulationSinglePage({ params }: { params: Promis
         dangerouslySetInnerHTML={{ __html: serialize([articleSchema, breadcrumbSchema, faqSchema], { isJSON: true }) }}
       />
 
-      <main className="pt-24 md:pt-28 pb-16 md:pb-20 px-4 md:px-6 max-w-3xl mx-auto">
+      <main className="pt-6 md:pt-8 pb-16 px-4 md:px-6 max-w-3xl mx-auto">
         <Link
           href="/formulations"
-          className="inline-flex items-center gap-2 text-brand-charcoal/60 hover:text-brand-orange transition-colors font-medium text-sm mb-12"
+          className="inline-flex items-center gap-2 text-brand-charcoal/60 hover:text-brand-orange transition-colors font-medium text-sm mb-6"
         >
           <ArrowLeft className="w-4 h-4" /> Back to all formulations
         </Link>

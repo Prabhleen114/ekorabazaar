@@ -59,7 +59,7 @@ export default function FragranceLoadCalculatorPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serialize([toolSchema, breadcrumbSchema, faqSchema], { isJSON: true }) }}
       />
-      <div className="pt-24 pb-16 px-4 md:px-6 max-w-5xl mx-auto w-full flex-1">
+      <div className="pt-6 md:pt-8 pb-14 px-4 md:px-6 max-w-5xl mx-auto w-full flex-1">
         <FragranceCalculatorClient />
 
         {/* Technical Reference & Formulation Guide for Answer Engines */}

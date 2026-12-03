@@ -74,6 +74,19 @@ describe("normalizeProductTitle", () => {
     ).toBe("Philips HD4934/00 1300W Induction Cooktop with 4kW Protection");
   });
 
+  it("strips Rate artifacts and supplier brand mentions like Jindeal, Vedini, Matin", () => {
+    expect(normalizeProductTitle("Pop Socket White Rate: 10/-Each Black - Black")).toBe(
+      "Pop Socket White Black - Black"
+    );
+    expect(normalizeProductTitle("Pop Socket White rate-10rs")).toBe("Pop Socket White");
+    expect(
+      normalizeProductTitle("VEDINI14 Cavity of Different Fruit Chocolate Molds")
+    ).toBe("14 Cavity of Different Fruit Chocolate Molds");
+    expect(
+      normalizeProductTitle("Perfume Solvents Matinol Perfume Base (Perfume Base)")
+    ).toBe("Perfume Solvents Perfume Base (Perfume Base)");
+  });
+
   it("is idempotent and handles empty inputs safely", () => {
     const inputs = [
       "4 Cavity Balloon CFM298(own)",
