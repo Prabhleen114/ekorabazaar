@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { computeCatalogFacets, filterAndSortCatalogProducts } from "@/lib/product-filters";
 import { NAV_CATEGORIES } from "@/lib/nav-categories";
+import { DISCIPLINE_HUBS } from "@/lib/taxonomy";
 
 describe("catalog facets and moulds sorting", () => {
   const sampleProducts = [
@@ -75,5 +76,11 @@ describe("catalog facets and moulds sorting", () => {
     expect(soap?.hasMegaMenu).toBe(true);
     expect(moulds?.href).toContain("Precision%20Studio%20Moulds");
     expect(moulds?.href).toContain("sort=price_asc");
+  });
+
+  it("keeps Craft Studio filter entries free of emojis", () => {
+    for (const hub of DISCIPLINE_HUBS) {
+      expect(hub.icon).toBe("");
+    }
   });
 });

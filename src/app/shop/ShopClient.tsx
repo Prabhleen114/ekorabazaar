@@ -453,222 +453,6 @@ export default function ShopClient({
             </div>
           </div>
         </div>
-
-        {/* Active Filter Pills Bar */}
-        {activeFilterCount > 0 && (
-          <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            <span className="text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
-              Applied Filters:
-            </span>
-            {selectedDiscipline && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200/80 px-2.5 py-1 rounded-lg">
-                <span>Studio: {activeDisciplineInfo?.name || selectedDiscipline}</span>
-                <button
-                  type="button"
-                  onClick={() => updateUrlParams({ discipline: null })}
-                  className="hover:text-amber-700"
-                  title="Remove studio filter"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </span>
-            )}
-            {selectedDepartment && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-stone-100 text-stone-800 border border-stone-200 px-2.5 py-1 rounded-lg">
-                <span>Dept: {selectedDepartment}</span>
-                <button
-                  type="button"
-                  onClick={() => updateUrlParams({ department: null, category: null })}
-                  className="hover:text-stone-900"
-                  title="Remove department filter"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </span>
-            )}
-            {selectedCategory && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-stone-100 text-stone-800 border border-stone-200 px-2.5 py-1 rounded-lg">
-                <span>Category: {selectedCategory}</span>
-                <button
-                  type="button"
-                  onClick={() => updateUrlParams({ category: null })}
-                  className="hover:text-stone-900"
-                  title="Remove category filter"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </span>
-            )}
-            {(priceOption !== "all" || minPrice || maxPrice) && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-stone-100 text-stone-800 border border-stone-200 px-2.5 py-1 rounded-lg">
-                <span>
-                  Price:{" "}
-                  {priceOption === "custom"
-                    ? `₹${minPrice || "0"} – ₹${maxPrice || "Any"}`
-                    : priceOption.replace("_", " ")}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => updateUrlParams({ priceOption: null, minPrice: null, maxPrice: null })}
-                  className="hover:text-stone-900"
-                  title="Remove price filter"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </span>
-            )}
-            {inStockOnly && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-stone-100 text-stone-800 border border-stone-200 px-2.5 py-1 rounded-lg">
-                <span>In Stock Only</span>
-                <button
-                  type="button"
-                  onClick={() => updateUrlParams({ inStockOnly: null })}
-                  className="hover:text-stone-900"
-                  title="Remove stock filter"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </span>
-            )}
-            {searchQuery && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-stone-100 text-stone-800 border border-stone-200 px-2.5 py-1 rounded-lg">
-                <span>Search: &ldquo;{searchQuery}&rdquo;</span>
-                <button
-                  type="button"
-                  onClick={() => updateUrlParams({ q: null })}
-                  className="hover:text-stone-900"
-                  title="Remove search term"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={clearAllFilters}
-              className="text-xs font-semibold text-amber-700 hover:text-amber-800 hover:underline ml-1"
-            >
-              Clear All
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Inline Quick Filter Bar (Desktop & Mobile — 1-click Department, Subcategory & Quick Toggles) */}
-      <div className="space-y-2.5">
-        <div className="w-full overflow-x-auto scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0">
-          <div className="flex items-center gap-2 w-max md:w-full md:flex-wrap">
-            <button
-              type="button"
-              onClick={() => updateUrlParams({ department: null, category: null })}
-              className={`shrink-0 px-3.5 py-2 rounded-full border text-xs font-semibold transition-colors ${
-                !selectedDepartment && !selectedCategory
-                  ? "bg-stone-900 border-stone-900 text-white"
-                  : "border-stone-200 bg-white text-stone-700 hover:border-stone-400"
-              }`}
-            >
-              All Products
-            </button>
-            {DEPARTMENTS.map((dept) => {
-              const isSelected = selectedDepartment === dept.name;
-              const count = taxonomyCounts.deptCounts[dept.name] || 0;
-              return (
-                <button
-                  key={dept.name}
-                  type="button"
-                  onClick={() =>
-                    updateUrlParams({
-                      department: isSelected ? null : dept.name,
-                      category: null,
-                    })
-                  }
-                  className={`shrink-0 px-3.5 py-2 rounded-full border text-xs font-semibold transition-colors inline-flex items-center gap-1.5 ${
-                    isSelected
-                      ? "bg-[#A8520F] border-[#A8520F] text-white"
-                      : "border-stone-200 bg-white text-stone-700 hover:border-stone-400 hover:bg-stone-50"
-                  }`}
-                >
-                  <span>{dept.name}</span>
-                  {count > 0 && (
-                    <span
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                        isSelected ? "bg-white/20 text-white" : "bg-stone-100 text-stone-500"
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => updateUrlParams({ inStockOnly: inStockOnly ? null : "true" })}
-              className={`shrink-0 px-3.5 py-2 rounded-full border text-xs font-semibold transition-colors ${
-                inStockOnly
-                  ? "bg-emerald-700 border-emerald-700 text-white"
-                  : "border-stone-200 bg-white text-stone-700 hover:border-stone-400"
-              }`}
-            >
-              In Stock Only
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                updateUrlParams({
-                  priceOption: priceOption === "under_500" ? null : "under_500",
-                  minPrice: null,
-                  maxPrice: null,
-                })
-              }
-              className={`shrink-0 px-3.5 py-2 rounded-full border text-xs font-semibold transition-colors ${
-                priceOption === "under_500"
-                  ? "bg-amber-100 border-amber-400 text-amber-950"
-                  : "border-stone-200 bg-white text-stone-700 hover:border-stone-400"
-              }`}
-            >
-              Under ₹500
-            </button>
-          </div>
-        </div>
-
-        {/* Subcategory Pills when a Department or Category is active */}
-        {(selectedDepartment || selectedCategory) && (
-          <div className="w-full overflow-x-auto scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0">
-            <div className="flex items-center gap-1.5 w-max md:w-full md:flex-wrap bg-stone-50/90 border border-stone-200/80 rounded-2xl p-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 px-2 shrink-0">
-                Categories:
-              </span>
-              {(
-                DEPARTMENTS.find(
-                  (d) =>
-                    d.name === selectedDepartment ||
-                    (selectedCategory ? d.subcategories.includes(selectedCategory) : false)
-                )?.subcategories || []
-              ).map((cat) => {
-                const subCount = taxonomyCounts.catCounts[cat] || 0;
-                const active = selectedCategory === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => updateUrlParams({ category: active ? null : cat })}
-                    className={`shrink-0 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors inline-flex items-center gap-1.5 ${
-                      active
-                        ? "bg-amber-100 border-amber-400 text-amber-950 font-bold"
-                        : "border-stone-200 bg-white text-stone-700 hover:border-stone-400"
-                    }`}
-                  >
-                    <span>{cat}</span>
-                    {subCount > 0 && (
-                      <span className="text-[10px] text-stone-400 font-semibold">{subCount}</span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* ========================================================================= */}
@@ -938,6 +722,99 @@ export default function ShopClient({
 
               {/* Drawer Scrollable Filter Controls */}
               <div className="p-5 overflow-y-auto flex-1 space-y-6">
+                {activeFilterCount > 0 && (
+                  <div className="pb-4 border-b border-stone-200">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400 block mb-2">
+                      Active Filters
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {selectedDiscipline && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200/80 px-2.5 py-1 rounded-lg">
+                          <span>Studio: {activeDisciplineInfo?.shortName || selectedDiscipline}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateUrlParams({ discipline: null })}
+                            className="hover:text-amber-700"
+                            title="Remove studio filter"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      )}
+                      {selectedDepartment && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium bg-stone-100 text-stone-800 border border-stone-200 px-2.5 py-1 rounded-lg">
+                          <span>Dept: {selectedDepartment}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateUrlParams({ department: null, category: null })}
+                            className="hover:text-stone-900"
+                            title="Remove department filter"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      )}
+                      {selectedCategory && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium bg-stone-100 text-stone-800 border border-stone-200 px-2.5 py-1 rounded-lg">
+                          <span>Category: {selectedCategory}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateUrlParams({ category: null })}
+                            className="hover:text-stone-900"
+                            title="Remove category filter"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      )}
+                      {(priceOption !== "all" || minPrice || maxPrice) && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium bg-stone-100 text-stone-800 border border-stone-200 px-2.5 py-1 rounded-lg">
+                          <span>
+                            Price:{" "}
+                            {priceOption === "custom"
+                              ? `₹${minPrice || "0"} – ₹${maxPrice || "Any"}`
+                              : priceOption.replace("_", " ")}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => updateUrlParams({ priceOption: null, minPrice: null, maxPrice: null })}
+                            className="hover:text-stone-900"
+                            title="Remove price filter"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      )}
+                      {inStockOnly && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium bg-stone-100 text-stone-800 border border-stone-200 px-2.5 py-1 rounded-lg">
+                          <span>In Stock Only</span>
+                          <button
+                            type="button"
+                            onClick={() => updateUrlParams({ inStockOnly: null })}
+                            className="hover:text-stone-900"
+                            title="Remove stock filter"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      )}
+                      {searchQuery && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium bg-stone-100 text-stone-800 border border-stone-200 px-2.5 py-1 rounded-lg">
+                          <span>Search: &ldquo;{searchQuery}&rdquo;</span>
+                          <button
+                            type="button"
+                            onClick={() => updateUrlParams({ q: null })}
+                            className="hover:text-stone-900"
+                            title="Remove search term"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 {/* 1. Departments & Categories */}
                 <div>
                   <div className="flex items-center justify-between mb-2.5">
@@ -1160,10 +1037,7 @@ export default function ShopClient({
                               : "border-stone-200 hover:border-stone-300 text-stone-700 hover:bg-stone-50"
                           }`}
                         >
-                          <span className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-sm shrink-0">{hub.icon}</span>
-                            <span className="text-xs font-semibold truncate">{hub.shortName}</span>
-                          </span>
+                          <span className="text-xs font-semibold truncate">{hub.shortName}</span>
                           {studioCount > 0 && (
                             <span className="text-[10px] text-stone-400 font-semibold shrink-0">
                               {studioCount}

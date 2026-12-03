@@ -153,18 +153,21 @@ export default async function FormulationSinglePage({ params }: { params: Promis
           </div>
 
           {formulation.imageUrl && (
-            <div className="w-full mb-12 aspect-[16/9] relative rounded-2xl overflow-hidden shadow-md max-h-[500px]">
+            <div className="w-full mb-12 aspect-[16/9] bg-[#FAF8F5] border border-brand-linen/70 relative rounded-2xl overflow-hidden shadow-md max-h-[500px] flex items-center justify-center">
               <ProductImageClient
                 src={formulation.imageUrl}
                 alt={formulation.title}
                 sizes="(max-width: 1024px) 100vw, 800px"
+                priority
+                ambientFrame
+                className=""
               />
             </div>
           )}
 
           {/* Render the cleaned & sanitized HTML content */}
           <div
-            className="prose prose-lg max-w-none prose-headings:font-serif prose-headings:text-brand-charcoal prose-p:text-brand-charcoal/80 prose-p:leading-relaxed prose-a:text-brand-orange hover:prose-a:text-brand-orange/80 prose-li:text-brand-charcoal/80 prose-img:rounded-xl prose-img:shadow-sm"
+            className="prose prose-lg max-w-none prose-headings:font-serif prose-headings:text-brand-charcoal prose-p:text-brand-charcoal/80 prose-p:leading-relaxed prose-a:text-brand-orange hover:prose-a:text-brand-orange/80 prose-li:text-brand-charcoal/80 prose-img:rounded-xl prose-img:shadow-sm prose-img:w-auto prose-img:max-w-full prose-img:h-auto prose-img:mx-auto prose-img:object-contain"
             dangerouslySetInnerHTML={{ __html: sanitizeHtml(cleanFormulationHtml(formulation.content, formulation.title)) }}
           />
 

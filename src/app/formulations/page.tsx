@@ -95,13 +95,14 @@ export default function FormulationsPage() {
               href={`/formulations/${formulation.slug}`}
               className="group bg-white rounded-2xl overflow-hidden border border-brand-linen hover:border-brand-orange/50 hover:shadow-xl transition-all duration-300 flex flex-col"
             >
-              <div className="aspect-[4/3] bg-brand-charcoal/5 relative overflow-hidden">
+              <div className="aspect-[4/3] bg-[#FAF8F5] relative overflow-hidden flex items-center justify-center border-b border-brand-linen/70">
                 {formulation.imageUrl ? (
                   <ProductImageClient
                     src={formulation.imageUrl}
                     alt={formulation.title}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 33vw, 25vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    ambientFrame
+                    className=""
                   />
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center">

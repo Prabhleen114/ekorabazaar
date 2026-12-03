@@ -13,7 +13,7 @@ import { normalizeTierPriceToRupees } from "@/lib/pricing";
 import BestSellersSection from "@/components/BestSellersSection";
 import WhySourceFromEkora from "@/components/WhySourceFromEkora";
 import BuyerNavbar from "@/components/BuyerNavbar";
-import { X, Search } from "lucide-react";
+import { X, Search, FlaskConical, BookOpen, Scale } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const CRAFT_WORDS = ["Candles", "Soaps", "Perfumes", "Resin art", "Chocolates"];
@@ -516,19 +516,22 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
               href="/formulations"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#D5CDBF] hover:border-[#A8520F] hover:text-[#A8520F] transition-all shadow-xs"
             >
-              <span>🧪 Formulations</span>
+              <FlaskConical className="w-3.5 h-3.5 text-[#A8520F]" aria-hidden="true" />
+              <span>Formulations</span>
             </Link>
             <Link
               href="/guides"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#D5CDBF] hover:border-[#A8520F] hover:text-[#A8520F] transition-all shadow-xs"
             >
-              <span>📖 Sourcing Guides</span>
+              <BookOpen className="w-3.5 h-3.5 text-[#A8520F]" aria-hidden="true" />
+              <span>Sourcing Guides</span>
             </Link>
             <Link
               href="/tools/fragrance-load-calculator"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-300/80 hover:bg-amber-100/80 text-amber-950 font-semibold transition-all shadow-xs"
             >
-              <span>⚖️ Fragrance Calculator</span>
+              <Scale className="w-3.5 h-3.5 text-[#A8520F]" aria-hidden="true" />
+              <span>Fragrance Calculator</span>
             </Link>
           </div>
         </div>
@@ -1704,8 +1707,8 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
             <div className="bg-white border border-[#E8E2D9] rounded-2xl p-6 sm:p-7 flex flex-col justify-between hover:shadow-md transition-shadow group">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="w-12 h-12 rounded-xl bg-amber-50 text-[#A8520F] flex items-center justify-center font-bold text-2xl group-hover:bg-[#A8520F] group-hover:text-white transition-colors">
-                    🧪
+                  <div className="w-12 h-12 rounded-xl bg-amber-50 text-[#A8520F] flex items-center justify-center font-bold group-hover:bg-[#A8520F] group-hover:text-white transition-colors">
+                    <FlaskConical className="w-5 h-5" aria-hidden="true" />
                   </div>
                   <span className="text-[10px] font-bold uppercase tracking-widest text-[#A8520F] bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200/60">
                     20+ Formulations
@@ -1734,8 +1737,8 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
             <div className="bg-white border border-[#E8E2D9] rounded-2xl p-6 sm:p-7 flex flex-col justify-between hover:shadow-md transition-shadow group">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="w-12 h-12 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center font-bold text-2xl group-hover:bg-[#1A1613] group-hover:text-white transition-colors">
-                    📖
+                  <div className="w-12 h-12 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center font-bold group-hover:bg-[#1A1613] group-hover:text-white transition-colors">
+                    <BookOpen className="w-5 h-5" aria-hidden="true" />
                   </div>
                   <span className="text-[10px] font-bold uppercase tracking-widest text-stone-600 bg-stone-100 px-2.5 py-1 rounded-full border border-stone-200">
                     Quality Specs
@@ -1764,8 +1767,8 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
             <div className="bg-white border border-[#E8E2D9] rounded-2xl p-6 sm:p-7 flex flex-col justify-between hover:shadow-md transition-shadow group relative overflow-hidden">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-2xl group-hover:bg-emerald-700 group-hover:text-white transition-colors">
-                    ⚖️
+                  <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold group-hover:bg-emerald-700 group-hover:text-white transition-colors">
+                    <Scale className="w-5 h-5" aria-hidden="true" />
                   </div>
                   <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
                     100% Free Tool
