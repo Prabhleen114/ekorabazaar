@@ -127,7 +127,7 @@ export default async function GuidePage({ params }: Props) {
           "@id": `${BASE_URL}/#organization`,
           "name": "Ekora Bazaar",
           "url": BASE_URL,
-          "logo": { "@type": "ImageObject", "url": `${BASE_URL}/images/logo.jpg` },
+          "logo": { "@type": "ImageObject", "url": `${BASE_URL}/images/2.png` },
         },
         "author": {
           "@type": "Organization",
@@ -146,7 +146,7 @@ export default async function GuidePage({ params }: Props) {
           "@id": `${BASE_URL}/#organization`,
           "name": "Ekora Bazaar",
           "url": BASE_URL,
-          "logo": { "@type": "ImageObject", "url": `${BASE_URL}/images/logo.jpg` },
+          "logo": { "@type": "ImageObject", "url": `${BASE_URL}/images/2.png` },
         },
         "author": {
           "@type": "Organization",
@@ -240,7 +240,7 @@ export default async function GuidePage({ params }: Props) {
 
               {/* Main Guide Body */}
               <div
-                className="prose prose-stone max-w-none prose-headings:font-serif prose-headings:text-brand-charcoal prose-h2:mt-10 prose-h2:mb-4 prose-h3:mt-6 prose-h3:mb-2 prose-a:text-brand-orange prose-a:no-underline hover:prose-a:underline prose-table:text-sm prose-th:bg-stone-100 prose-th:px-3 prose-th:py-2 prose-th:text-left prose-td:px-3 prose-td:py-2 prose-td:border-b prose-td:border-brand-linen"
+                className="prose prose-stone max-w-none prose-headings:font-serif prose-headings:text-brand-charcoal prose-h2:mt-10 prose-h2:mb-4 prose-h3:mt-6 prose-h3:mb-2 prose-a:text-brand-orange prose-a:no-underline hover:prose-a:underline prose-table:text-sm prose-th:bg-stone-100 prose-th:px-3 prose-th:py-2 prose-th:text-left prose-td:px-3 prose-td:py-2 prose-td:border-b prose-td:border-brand-linen prose-img:rounded-xl prose-img:w-auto prose-img:max-w-full prose-img:h-auto prose-img:mx-auto prose-img:object-contain"
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(customGuide.mainHtml) }}
               />
             </>
