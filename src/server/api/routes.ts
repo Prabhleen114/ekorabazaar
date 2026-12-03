@@ -96,10 +96,8 @@ import {
   handleRazorpayWebhook,
   handleShiprocketWebhook,
   handleCronRestoreExpired,
-  handleCronIntelligence,
 } from './handlers/webhooks-cron';
 import {
-  handleCollect,
   handleEvents,
   handleTrending,
   handleSearchSuggestions,
@@ -107,14 +105,6 @@ import {
   handleApply,
   handleProducts,
   handleCouponsValidate,
-  handleTrackHesitation,
-  handleAdminIntelligence,
-  handleAdminIntelligenceAnalytics,
-  handleAdminIntelligenceCustomers,
-  handleAdminIntelligenceResolve,
-  handleAdminIntelligenceRunJobs,
-  handleAdminIntelligenceE2EGet,
-  handleAdminIntelligenceE2EPost,
 } from './handlers/misc';
 import {
   handleGetProductReviews,
@@ -229,10 +219,8 @@ export const allRoutes: RouteDefinition[] = [
   { method: 'POST', pattern: '/webhooks/razorpay', handler: handleRazorpayWebhook },
   { method: 'POST', pattern: '/webhooks/shiprocket', handler: handleShiprocketWebhook },
   { method: 'GET', pattern: '/cron/restore-expired', handler: handleCronRestoreExpired },
-  { method: 'GET', pattern: '/cron/intelligence', handler: handleCronIntelligence },
 
   // Misc
-  { method: 'POST', pattern: '/collect', handler: handleCollect },
   { method: 'POST', pattern: '/events', handler: handleEvents },
   { method: 'GET', pattern: '/trending', handler: handleTrending },
   { method: 'GET', pattern: '/search/suggestions', handler: handleSearchSuggestions },
@@ -244,13 +232,4 @@ export const allRoutes: RouteDefinition[] = [
   { method: 'POST', pattern: '/products/:id/reviews', handler: handlePostProductReview },
   { method: 'GET', pattern: '/reviews/verify-token', handler: handleVerifyReviewToken },
   { method: 'POST', pattern: '/coupons/validate', handler: handleCouponsValidate },
-  { method: 'POST', pattern: '/track-hesitation', handler: handleTrackHesitation },
-  { method: 'POST', pattern: '/intelligence/track-hesitation', handler: handleTrackHesitation },
-  { method: 'GET', pattern: '/admin/intelligence', handler: handleAdminIntelligence },
-  { method: 'GET', pattern: '/admin/intelligence/analytics', handler: handleAdminIntelligenceAnalytics },
-  { method: 'GET', pattern: '/admin/intelligence/customers', handler: handleAdminIntelligenceCustomers },
-  { method: 'POST', pattern: '/admin/intelligence/resolve', handler: handleAdminIntelligenceResolve },
-  { method: 'POST', pattern: '/admin/intelligence/run-jobs', handler: handleAdminIntelligenceRunJobs },
-  { method: 'GET', pattern: '/admin/intelligence-e2e', handler: handleAdminIntelligenceE2EGet },
-  { method: 'POST', pattern: '/admin/intelligence-e2e', handler: handleAdminIntelligenceE2EPost },
 ];

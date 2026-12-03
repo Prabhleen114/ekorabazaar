@@ -11,7 +11,6 @@ import {
   finalizeRazorpayPaymentTx,
   runPostOrderCaptureSideEffects,
 } from '@/lib/checkout-finalizer';
-import { GET as customerIntelligenceCronGet } from '@/customer-intelligence/api/cron/route';
 
 function timingSafeEqualStr(a: string, b: string): boolean {
   const bufA = Buffer.from(a);
@@ -341,8 +340,4 @@ export async function handleCronRestoreExpired(req: NextRequest) {
     console.error('Cron restore expired orders error:', error);
     return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 });
   }
-}
-
-export async function handleCronIntelligence(req: NextRequest) {
-  return customerIntelligenceCronGet(req);
 }
