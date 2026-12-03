@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { trackCI } from "@/lib/ci-tracker";
 
 export function HesitationTracker() {
   const hoverTimers = useRef<{ [key: string]: NodeJS.Timeout }>({});
@@ -67,16 +68,11 @@ export function HesitationTracker() {
     };
   }, []);
 
-  const trackHesitationEvent = async (type: string, data: any) => {
+  const trackHesitationEvent = (type: string, data: any) => {
     try {
-      const currentUrl = typeof window !== "undefined" ? (window.location.href || window.location.pathname) : "";
-      await fetch("/api/intelligence/track-hesitation", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, data, url: currentUrl }),
-      });
-    } catch (e) {
-      console.error("Failed to track hesitation", e);
+      trackCI("hesitation_" + type, { props: data });
+    } catch {
+      // Silent fallback
     }
   };
 

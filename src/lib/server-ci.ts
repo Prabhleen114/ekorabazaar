@@ -1,6 +1,8 @@
-import prisma from "@/lib/db";
-import { ciStore } from "@/lib/e2e-store";
-import crypto from "crypto";
+import crypto from "node:crypto";
+import {
+  ingestEventsToCI,
+  sendOrderWebhookToCI,
+} from "@/lib/ci-client";
 
 export interface ServerEventData {
   eventName: string;
@@ -8,6 +10,7 @@ export interface ServerEventData {
   anonymousId?: string;
   customerId?: string | null;
   productId?: string | null;
+  orderId?: string | null;
   pagePath?: string;
   device?: "mobile" | "desktop" | "tablet";
   props?: Record<string, any>;
@@ -16,56 +19,37 @@ export interface ServerEventData {
 }
 
 /**
- * Server-side Customer Intelligence event logger.
- * Writes to PostgreSQL ci_events table and updates the in-memory fallback ciStore.
+ * Non-blocking server-side telemetry adapter forwarding events to the external
+ * Customer Intelligence service via HTTP API (ci-client.ts).
+ * Guaranteed no-op if CI_BASE_URL is unset or CI is offline.
  */
 export async function logServerCI(data: ServerEventData): Promise<void> {
-  const eventId = "srv_" + crypto.randomUUID();
-  const ts = new Date();
+  const eventId = crypto.randomUUID();
+  const ts = new Date().toISOString();
   const sessionId = data.sessionId || "ses_srv_" + (data.customerId || "guest");
   const anonymousId = data.anonymousId || "anon_srv_" + (data.customerId || "guest");
 
-  const record = {
-    event_id: eventId,
-    ts: ts.toISOString(),
-    anonymous_id: anonymousId,
-    session_id: sessionId,
-    customer_id: data.customerId || null,
-    event_name: data.eventName,
-    product_id: data.productId || null,
-    page_path: data.pagePath || "/api",
-    device: data.device || "desktop",
-    utm: data.utm,
-    props: data.props,
-    is_bot: false,
-    is_internal: false,
-    is_synthetic: data.isSynthetic || false,
-  };
-
-  ciStore.rawEvents.push(record as any);
-
   try {
-    await prisma.cIEvent.create({
-      data: {
-        eventId,
+    await ingestEventsToCI([
+      {
+        event_id: eventId,
         ts,
-        anonymousId,
-        sessionId,
-        customerId: data.customerId || null,
-        eventName: data.eventName,
-        productId: data.productId || null,
-        pagePath: data.pagePath || "/api",
+        anonymous_id: anonymousId,
+        session_id: sessionId,
+        customer_id: data.customerId || null,
+        event_name: data.eventName,
+        product_id: data.productId || null,
+        order_id: data.orderId || null,
+        page_path: data.pagePath || "/api",
         device: data.device || "desktop",
-        utm: data.utm || undefined,
-        props: data.props || undefined,
-        isBot: false,
-        isInternal: false,
-        isSynthetic: data.isSynthetic || false,
+        utm: data.utm,
+        props: data.props,
+        is_synthetic: Boolean(data.isSynthetic),
+        consent_granted: true,
       },
-    });
-  } catch (err) {
-    // Telemetry must never crash the primary business logic
-    console.error("[Server CI telemetry write error]:", err);
+    ]);
+  } catch {
+    // Telemetry must never affect primary Ekora Bazaar commerce flows
   }
 }
 
@@ -80,6 +64,7 @@ export async function logPaymentAttempt(params: {
     eventName: "payment_attempt",
     customerId: params.customerId,
     sessionId: params.sessionId,
+    orderId: params.orderId,
     pagePath: "/api/checkout/create-order",
     props: {
       orderId: params.orderId,
@@ -101,6 +86,7 @@ export async function logPaymentFail(params: {
     eventName: "payment_fail",
     customerId: params.customerId,
     sessionId: params.sessionId,
+    orderId: params.orderId || null,
     pagePath: "/api/checkout/payment-fail",
     props: {
       orderId: params.orderId,
@@ -119,18 +105,36 @@ export async function logPurchase(params: {
   sessionId?: string;
   source?: string;
 }) {
-  return logServerCI({
-    eventName: "purchase",
-    customerId: params.customerId,
-    sessionId: params.sessionId,
-    pagePath: "/api/checkout/confirm-payment",
-    props: {
+  const nowIso = new Date().toISOString();
+  await Promise.allSettled([
+    logServerCI({
+      eventName: "purchase",
+      customerId: params.customerId,
+      sessionId: params.sessionId,
       orderId: params.orderId,
-      amount: params.amount,
-      itemCount: params.itemCount,
-      source: params.source || "website",
-    },
-  });
+      pagePath: "/api/checkout/confirm-payment",
+      props: {
+        orderId: params.orderId,
+        amount: params.amount,
+        net_revenue: params.amount,
+        itemCount: params.itemCount,
+        source: params.source || "website",
+      },
+    }),
+    sendOrderWebhookToCI({
+      idempotency_key: `order.paid:${params.orderId}`,
+      event_type: "order.paid",
+      occurred_at: nowIso,
+      order: {
+        external_order_id: params.orderId,
+        external_customer_id: params.customerId || null,
+        status: "PAID",
+        total_inr: Number(params.amount || 0),
+        order_source: params.source || "website",
+        created_at: nowIso,
+      },
+    }),
+  ]);
 }
 
 export async function logApiError(params: {

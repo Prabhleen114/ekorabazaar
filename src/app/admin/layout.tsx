@@ -87,10 +87,17 @@ export default function AdminDashboardLayout({ children }: { children: ReactNode
           <Link href="/admin/reviews" className="block px-4 py-2 text-sm font-medium text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white">
             Reviews
           </Link>
-          <Link href="/admin/intelligence" className="px-4 py-2 text-sm font-medium text-amber-300 bg-gray-700/50 rounded-lg hover:bg-gray-700 hover:text-white flex items-center justify-between">
-            <span>Customer Intelligence</span>
-            <span className="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-mono font-bold">B2B</span>
-          </Link>
+          {process.env.NEXT_PUBLIC_CI_DASHBOARD_URL && (
+            <a
+              href={process.env.NEXT_PUBLIC_CI_DASHBOARD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2 text-sm font-medium text-amber-300 bg-gray-700/50 rounded-lg hover:bg-gray-700 hover:text-white flex items-center justify-between"
+            >
+              <span>Customer Intelligence</span>
+              <ExternalLink className="w-3.5 h-3.5 text-amber-300" />
+            </a>
+          )}
         </nav>
 
         <div className="p-4 border-t border-gray-700">

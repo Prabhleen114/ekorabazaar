@@ -150,35 +150,48 @@ export function hasUserConsent(): boolean {
   }
 }
 
+function resolveCIIngestEndpoint(): string | null {
+  const direct = (process.env.NEXT_PUBLIC_CI_INGEST_URL || "").trim();
+  if (direct && /^https?:\/\//i.test(direct)) return direct;
+  const base = (process.env.NEXT_PUBLIC_CI_BASE_URL || "").trim().replace(/\/+$/, "");
+  if (base && /^https?:\/\//i.test(base)) return `${base}/api/v1/events/ingest`;
+  return null;
+}
+
 /**
- * Flushes all pending events to /api/collect
+ * Flushes pending events non-blockingly to the decoupled external CI service.
+ * Completely silent no-op if NEXT_PUBLIC_CI_INGEST_URL / NEXT_PUBLIC_CI_BASE_URL is unset.
  */
 export function flushCIQueue() {
   if (eventQueue.length === 0) return;
+  const endpoint = resolveCIIngestEndpoint();
+  if (!endpoint) {
+    eventQueue = [];
+    return;
+  }
+
   const batch = [...eventQueue];
   eventQueue = [];
 
   const payload = JSON.stringify({ events: batch });
+  const publicKey = (process.env.NEXT_PUBLIC_CI_INGEST_KEY || "").trim();
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (publicKey) headers["X-CI-Ingest-Key"] = publicKey;
 
-  if (typeof navigator !== "undefined" && navigator.sendBeacon) {
-    const blob = new Blob([payload], { type: "application/json" });
-    const success = navigator.sendBeacon("/api/collect", blob);
-    if (!success) {
-      // Fallback if beacon buffer full
-      fetch("/api/collect", {
+  try {
+    if (typeof fetch !== "undefined") {
+      fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: payload,
         keepalive: true,
       }).catch(() => {});
+    } else if (typeof navigator !== "undefined" && navigator.sendBeacon) {
+      const blob = new Blob([payload], { type: "application/json" });
+      navigator.sendBeacon(endpoint, blob);
     }
-  } else if (typeof fetch !== "undefined") {
-    fetch("/api/collect", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: payload,
-      keepalive: true,
-    }).catch(() => {});
+  } catch {
+    // Never affect Ekora Bazaar UX if CI service is offline
   }
 }
 
