@@ -5,9 +5,11 @@ import { verifyWebhookSignature } from '@/lib/razorpay';
 import { PaymentStatus, OrderStatus, ShippingStatus } from '@prisma/client';
 import { logPaymentFail } from '@/lib/server-ci';
 import { restoreExpiredOrders } from '@/lib/orders-server';
-import { upsertOrderLead } from '@/lib/leads-server';
+import { upsertOrderLead, markCustomerLeadsConverted } from '@/lib/leads-server';
+import { reconcilePendingOrdersWithRazorpay } from '@/lib/razorpay-reconcile';
 import { invalidateCatalogCache } from '@/lib/catalog';
 import {
+  PaymentVerificationError,
   finalizeRazorpayPaymentTx,
   runPostOrderCaptureSideEffects,
 } from '@/lib/checkout-finalizer';
@@ -42,6 +44,7 @@ export async function handleRazorpayWebhook(req: NextRequest) {
     }
 
     const paymentEntity = event?.payload?.payment?.entity || null;
+    const orderEntity = event?.payload?.order?.entity || null;
     const refundEntity = event?.payload?.refund?.entity || null;
 
     const existingEvent = await prisma.webhookEvent.findUnique({
@@ -59,17 +62,37 @@ export async function handleRazorpayWebhook(req: NextRequest) {
       return NextResponse.json({ success: true, message: 'Event already processed' });
     }
 
-    let restoredStockOnFail = false;
+    let duplicateEvent = false;
+    let refundedOrderInfo: { orderId: string; status: OrderStatus } | null = null;
+
+    const sanitizedWebhookPayload = {
+      eventId,
+      eventType: String(event.event || ''),
+      razorpayOrderId: paymentEntity?.order_id || orderEntity?.id || null,
+      razorpayPaymentId: paymentEntity?.id || refundEntity?.payment_id || null,
+      refundId: refundEntity?.id || null,
+      amount: paymentEntity?.amount ?? refundEntity?.amount ?? orderEntity?.amount ?? null,
+      currency: paymentEntity?.currency ?? orderEntity?.currency ?? null,
+      status: paymentEntity?.status ?? refundEntity?.status ?? orderEntity?.status ?? null,
+    };
 
     const txResult = await prisma.$transaction(async (tx) => {
-      await tx.webhookEvent.create({
-        data: {
-          eventId,
-          eventType: event.event,
-          payload: JSON.stringify(paymentEntity || refundEntity || event.payload || {}),
-          processed: true,
-        },
-      });
+      try {
+        await tx.webhookEvent.create({
+          data: {
+            eventId,
+            eventType: event.event,
+            payload: sanitizedWebhookPayload as any,
+            processed: true,
+          },
+        });
+      } catch (createErr: any) {
+        if (createErr?.code === 'P2002') {
+          duplicateEvent = true;
+          return { capturedResult: null, failedOrderId: null };
+        }
+        throw createErr;
+      }
 
       if (event.event === 'payment.captured' || event.event === 'order.paid') {
         const razorpayOrderId = paymentEntity?.order_id;
@@ -77,11 +100,33 @@ export async function handleRazorpayWebhook(req: NextRequest) {
         if (!razorpayOrderId || !razorpayPaymentId) {
           return { capturedResult: null, failedOrderId: null };
         }
-        const capturedResult = await finalizeRazorpayPaymentTx(tx, {
-          razorpayOrderId,
-          razorpayPaymentId,
-        });
-        return { capturedResult, failedOrderId: null };
+        if (orderEntity?.id && orderEntity.id !== razorpayOrderId) {
+          console.warn('Razorpay webhook order.paid entity mismatch:', {
+            orderEntityId: orderEntity.id,
+            paymentOrderId: razorpayOrderId,
+          });
+          return { capturedResult: null, failedOrderId: null };
+        }
+        if (paymentEntity?.status !== 'captured' && paymentEntity?.captured !== true) {
+          return { capturedResult: null, failedOrderId: null };
+        }
+        try {
+          const capturedResult = await finalizeRazorpayPaymentTx(tx, {
+            razorpayOrderId,
+            razorpayPaymentId,
+            expectedAmount:
+              paymentEntity?.amount !== undefined ? Number(paymentEntity.amount) : undefined,
+            expectedCurrency:
+              typeof paymentEntity?.currency === 'string' ? paymentEntity.currency : undefined,
+          });
+          return { capturedResult, failedOrderId: null };
+        } catch (verifyErr) {
+          if (verifyErr instanceof PaymentVerificationError) {
+            console.warn('Razorpay webhook payment verification rejected:', verifyErr.message);
+            return { capturedResult: null, failedOrderId: null };
+          }
+          throw verifyErr;
+        }
       }
 
       if (event.event === 'payment.failed') {
@@ -92,10 +137,27 @@ export async function handleRazorpayWebhook(req: NextRequest) {
 
         const payment = await tx.payment.findUnique({
           where: { razorpayOrderId },
-          include: { order: { include: { items: true } } },
+          include: { order: { include: { items: true, payments: true } } },
         });
 
         if (payment) {
+          const orderHasPaidPayment = payment.order?.payments?.some(
+            (p) => p.status === PaymentStatus.CAPTURED || p.status === PaymentStatus.REFUNDED
+          );
+          // Never downgrade an already captured or refunded payment/order (e.g. delayed failure from earlier attempt)
+          if (
+            payment.status === PaymentStatus.CAPTURED ||
+            payment.status === PaymentStatus.REFUNDED ||
+            payment.order?.paymentStatus === PaymentStatus.CAPTURED ||
+            payment.order?.paymentStatus === PaymentStatus.REFUNDED ||
+            orderHasPaidPayment ||
+            (payment.order &&
+              payment.order.status !== OrderStatus.PAYMENT_PENDING &&
+              payment.order.status !== OrderStatus.CANCELLED)
+          ) {
+            return { capturedResult: null, failedOrderId: null };
+          }
+
           await tx.payment.updateMany({
             where: { id: payment.id, status: PaymentStatus.PENDING },
             data: {
@@ -112,27 +174,19 @@ export async function handleRazorpayWebhook(req: NextRequest) {
             customerId: payment.userId,
           }).catch(() => {});
 
-          if (payment.orderId && payment.order) {
-            const cancelLock = await tx.order.updateMany({
-              where: { id: payment.orderId, status: OrderStatus.PAYMENT_PENDING },
+          if (payment.orderId && payment.order && payment.order.status === OrderStatus.PAYMENT_PENDING) {
+            // Mark paymentStatus FAILED while keeping Order in PAYMENT_PENDING so an immediate
+            // in-modal retry can still succeed; restoreExpiredOrders(30) cancels unretried orders.
+            await tx.order.updateMany({
+              where: {
+                id: payment.orderId,
+                status: OrderStatus.PAYMENT_PENDING,
+                paymentStatus: PaymentStatus.PENDING,
+              },
               data: {
                 paymentStatus: PaymentStatus.FAILED,
-                status: OrderStatus.CANCELLED,
-                cancellationReason: 'Payment failed via gateway webhook',
               },
             });
-            if (cancelLock.count === 1) {
-              await tx.orderStatusHistory.create({
-                data: { orderId: payment.orderId, status: OrderStatus.CANCELLED },
-              });
-              for (const item of payment.order.items) {
-                await tx.product.update({
-                  where: { id: item.productId },
-                  data: { stock: { increment: item.quantity } },
-                }).catch(() => {});
-              }
-              restoredStockOnFail = true;
-            }
           }
         }
         return { capturedResult: null, failedOrderId: payment?.orderId || null };
@@ -144,10 +198,13 @@ export async function handleRazorpayWebhook(req: NextRequest) {
         event.event === 'payment.refunded'
       ) {
         const paymentIdRef = refundEntity?.payment_id || paymentEntity?.id;
+        const orderIdRef = paymentEntity?.order_id;
         const refundAmount = Number(refundEntity?.amount || paymentEntity?.amount_refunded || 0);
-        if (paymentIdRef) {
+        if (paymentIdRef || orderIdRef) {
           const payment = await tx.payment.findFirst({
-            where: { razorpayPaymentId: paymentIdRef },
+            where: paymentIdRef
+              ? { razorpayPaymentId: paymentIdRef }
+              : { razorpayOrderId: orderIdRef },
             include: { order: true },
           });
           if (payment?.orderId && payment.order) {
@@ -161,9 +218,13 @@ export async function handleRazorpayWebhook(req: NextRequest) {
               data: { status: PaymentStatus.REFUNDED },
             });
 
-            const nextOrderStatus = isFullRefund
-              ? OrderStatus.REFUNDED
-              : OrderStatus.REFUND_INITIATED;
+            // Preserve CANCELLED order status if the order was already cancelled, while updating paymentStatus = REFUNDED
+            const nextOrderStatus =
+              payment.order.status === OrderStatus.CANCELLED
+                ? OrderStatus.CANCELLED
+                : isFullRefund
+                ? OrderStatus.REFUNDED
+                : OrderStatus.REFUND_INITIATED;
             await tx.order.update({
               where: { id: payment.orderId },
               data: {
@@ -172,8 +233,16 @@ export async function handleRazorpayWebhook(req: NextRequest) {
               },
             });
             await tx.orderStatusHistory.create({
-              data: { orderId: payment.orderId, status: nextOrderStatus },
+              data: {
+                orderId: payment.orderId,
+                status: nextOrderStatus,
+                notes:
+                  payment.order.status === OrderStatus.CANCELLED
+                    ? 'Refund recorded on cancelled order'
+                    : undefined,
+              },
             });
+            refundedOrderInfo = { orderId: payment.orderId, status: nextOrderStatus };
           }
         }
         return { capturedResult: null, failedOrderId: null };
@@ -182,8 +251,8 @@ export async function handleRazorpayWebhook(req: NextRequest) {
       return { capturedResult: null, failedOrderId: null };
     });
 
-    if (restoredStockOnFail) {
-      invalidateCatalogCache();
+    if (duplicateEvent) {
+      return NextResponse.json({ success: true, message: 'Event already processed' });
     }
 
     if (txResult?.capturedResult?.found) {
@@ -197,6 +266,15 @@ export async function handleRazorpayWebhook(req: NextRequest) {
 
     if (txResult?.failedOrderId) {
       await upsertOrderLead(txResult.failedOrderId).catch(() => {});
+    }
+
+    if (refundedOrderInfo) {
+      const info: { orderId: string; status: OrderStatus } = refundedOrderInfo;
+      if (info.status === OrderStatus.CANCELLED) {
+        await upsertOrderLead(info.orderId).catch(() => {});
+      } else {
+        await markCustomerLeadsConverted({ orderId: info.orderId }).catch(() => {});
+      }
     }
 
     return NextResponse.json({ success: true });
@@ -316,8 +394,25 @@ export async function handleShiprocketWebhook(req: NextRequest) {
   }
 }
 
+interface CronRestoreRunResult {
+  reconciled: { checked: number; captured: number };
+  restoredCount: number;
+  timestamp: string;
+}
+
+const globalForCron = globalThis as unknown as {
+  __ekoraCronRestoreInflight?: Promise<CronRestoreRunResult> | null;
+};
+
 export async function handleCronRestoreExpired(req: NextRequest) {
   try {
+    if (req.method !== 'POST') {
+      return NextResponse.json(
+        { error: 'Method Not Allowed. Use POST.' },
+        { status: 405, headers: { Allow: 'POST' } }
+      );
+    }
+
     const authHeader = req.headers.get('authorization');
     const cronSecret = process.env.CRON_SECRET;
 
@@ -330,12 +425,50 @@ export async function handleCronRestoreExpired(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const restoredCount = await restoreExpiredOrders(30);
-    return NextResponse.json({
-      success: true,
-      restoredCount,
-      timestamp: new Date().toISOString(),
-    });
+    // Coalesce overlapping retries/concurrent cron executions in-process while keeping DB transactions atomic
+    if (globalForCron.__ekoraCronRestoreInflight) {
+      const coalescedResult = await globalForCron.__ekoraCronRestoreInflight;
+      return NextResponse.json({
+        success: true,
+        coalesced: true,
+        ...coalescedResult,
+      });
+    }
+
+    const runPromise = (async (): Promise<CronRestoreRunResult> => {
+      const reconciled = await reconcilePendingOrdersWithRazorpay({
+        limit: 25,
+        force: true,
+      }).catch(() => ({ checked: 0, captured: 0 }));
+      const restoredCount = await restoreExpiredOrders(30);
+      try {
+        const leadsMod = await import('@/lib/leads-server');
+        if (typeof leadsMod.syncLeadsFromExistingData === 'function') {
+          await leadsMod.syncLeadsFromExistingData({
+            force: true,
+            reconcileWithRazorpay: false,
+          });
+        }
+      } catch {
+        // Best-effort lead reconciliation during cron execution
+      }
+      return {
+        reconciled,
+        restoredCount,
+        timestamp: new Date().toISOString(),
+      };
+    })();
+
+    globalForCron.__ekoraCronRestoreInflight = runPromise;
+    try {
+      const result = await runPromise;
+      return NextResponse.json({
+        success: true,
+        ...result,
+      });
+    } finally {
+      globalForCron.__ekoraCronRestoreInflight = null;
+    }
   } catch (error: any) {
     console.error('Cron restore expired orders error:', error);
     return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 });

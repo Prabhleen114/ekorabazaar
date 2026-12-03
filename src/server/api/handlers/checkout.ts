@@ -415,7 +415,7 @@ export async function handleCreateOrder(req: Request) {
     if (!validation.success) {
       return NextResponse.json({ error: validation.error }, { status: 400 });
     }
-    const { items, addressId, guestAddress, couponCode, pointsRequested = 0 } = validation.data;
+    const { items, addressId, guestAddress, couponCode, pointsRequested = 0, checkoutSessionKey } = validation.data;
 
     let addressSnapshot: any = null;
     let customerPhone = '';
@@ -850,7 +850,7 @@ export async function handleCreateOrder(req: Request) {
       customerId: finalUserId,
     }).catch(() => {});
 
-    upsertOrderLead(createdOrder.id).catch(() => {});
+    upsertOrderLead(createdOrder.id, { checkoutSessionKey: checkoutSessionKey || undefined }).catch(() => {});
 
     return NextResponse.json({
       success: true,
@@ -931,6 +931,7 @@ export async function handleConfirmPayment(req: Request) {
       finalizeRazorpayPaymentTx(tx, {
         razorpayOrderId,
         razorpayPaymentId,
+        razorpaySignature,
         expectedUserId: userId,
       })
     );
@@ -1018,6 +1019,7 @@ export async function handleCallback(req: Request) {
       finalizeRazorpayPaymentTx(tx, {
         razorpayOrderId,
         razorpayPaymentId,
+        razorpaySignature,
       })
     );
 

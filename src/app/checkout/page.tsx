@@ -34,6 +34,12 @@ export default function CheckoutPage() {
   const [businessName, setBusinessName] = useState('')
   const gstFocusedRef = useRef(false)
   const paymentCompletedRef = useRef(false)
+  const paymentInitiatedRef = useRef(false)
+  const abandonSentRef = useRef(false)
+  const checkoutSessionKeyRef = useRef('')
+  const activeAbandonContactRef = useRef<{ customerName?: string; customerPhone?: string } | null>(null)
+  const itemsRef = useRef<any[]>([])
+  const appliedCouponRef = useRef<AppliedCoupon | null>(null)
   const cartTotalRef = useRef(0)
   const itemCountRef = useRef(0)
 
@@ -43,7 +49,19 @@ export default function CheckoutPage() {
   const { checkout, isProcessing } = useRazorpayCheckout()
 
   useEffect(() => {
+    itemsRef.current = items
+  }, [items])
+
+  useEffect(() => {
+    appliedCouponRef.current = appliedCoupon
+  }, [appliedCoupon])
+
+  useEffect(() => {
     if (typeof window !== "undefined") {
+      if (!checkoutSessionKeyRef.current) {
+        checkoutSessionKeyRef.current =
+          'chk_' + (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2))
+      }
       const savedPin = localStorage.getItem("ekora_delivery_pincode");
       if (savedPin && savedPin.length === 6) {
         setNewAddress(prev => ({ ...prev, pincode: savedPin }));
@@ -57,7 +75,56 @@ export default function CheckoutPage() {
     }
     fetchData()
 
+    const sendAbandonIfNeeded = () => {
+      if (
+        abandonSentRef.current ||
+        paymentCompletedRef.current ||
+        paymentInitiatedRef.current ||
+        itemsRef.current.length === 0 ||
+        !activeAbandonContactRef.current
+      ) {
+        return
+      }
+      abandonSentRef.current = true
+      const payload = JSON.stringify({
+        sessionKey: checkoutSessionKeyRef.current,
+        customerName: activeAbandonContactRef.current.customerName,
+        customerPhone: activeAbandonContactRef.current.customerPhone,
+        items: itemsRef.current.map((i: any) => ({
+          productId: i.productId || i.id,
+          title: i.product?.title || i.title || 'Product',
+          price: i.effectivePrice || 0,
+          quantity: i.quantity || 1,
+        })),
+        totalINR: Math.max(
+          0,
+          cartTotalRef.current +
+            TEMP_FLAT_SHIPPING_CHARGE -
+            (appliedCouponRef.current?.discountAmountRupees || 0)
+        ),
+      })
+      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+        const blob = new Blob([payload], { type: 'application/json' })
+        navigator.sendBeacon('/api/checkout/abandon', blob)
+      } else {
+        fetch('/api/checkout/abandon', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true,
+        }).catch(() => {})
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('pagehide', sendAbandonIfNeeded)
+    }
+
     return () => {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('pagehide', sendAbandonIfNeeded)
+      }
+      sendAbandonIfNeeded()
       if (!paymentCompletedRef.current && cartTotalRef.current > 0) {
         if (gstFocusedRef.current) {
           trackEvent("gst_field_abandon", {
@@ -215,7 +282,12 @@ export default function CheckoutPage() {
         setAddresses(userAddrs)
         if (userAddrs.length > 0) {
           const def = userAddrs.find((a: any) => a.isDefault)
-          setSelectedAddressId(def ? def.id : userAddrs[0].id)
+          const chosen = def || userAddrs[0]
+          setSelectedAddressId(chosen.id)
+          activeAbandonContactRef.current = {
+            customerName: chosen.name || chosen.fullName,
+            customerPhone: chosen.phone,
+          }
         } else {
           setShowNewAddressForm(true)
         }
@@ -234,23 +306,12 @@ export default function CheckoutPage() {
     e.preventDefault()
     setErrorMsg('')
     try {
-      // Non-blocking abandoned checkout lead capture when shipping details are entered
+      // Record contact info for abandonment beacon only if the customer actually leaves without initiating payment
       const captureLeadPayload = (addrObj: any) => {
-        fetch('/api/checkout/abandon', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            customerName: addrObj.name,
-            customerPhone: addrObj.phone,
-            items: items.map((i: any) => ({
-              productId: i.productId || i.id,
-              title: i.product?.title || i.title || 'Product',
-              price: i.effectivePrice || 0,
-              quantity: i.quantity || 1,
-            })),
-            totalINR: Math.max(0, total + TEMP_FLAT_SHIPPING_CHARGE - (appliedCoupon?.discountAmountRupees || 0)),
-          }),
-        }).catch(() => {})
+        activeAbandonContactRef.current = {
+          customerName: addrObj?.name || addrObj?.fullName,
+          customerPhone: addrObj?.phone,
+        }
       }
 
       // If we don't have a session, we just use the address directly for guest checkout
@@ -318,6 +379,7 @@ export default function CheckoutPage() {
       pincode: activeAddr.pincode,
     } : null
 
+    paymentInitiatedRef.current = true
     checkout({
       apiCreateRoute: '/api/checkout/create-order',
       apiVerifyRoute: '/api/checkout/confirm-payment',
@@ -333,6 +395,7 @@ export default function CheckoutPage() {
         gstin: gstin.trim() || undefined,
         businessName: businessName.trim() || undefined,
         couponCode: appliedCoupon ? appliedCoupon.code : undefined,
+        checkoutSessionKey: checkoutSessionKeyRef.current || undefined,
       },
       name: 'Ekora Bazaar Checkout',
       description: `Payment for ${items.length} items`,

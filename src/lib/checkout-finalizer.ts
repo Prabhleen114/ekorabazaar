@@ -26,6 +26,8 @@ export interface FinalizePaymentTxResult {
   orderId: string | null;
   sellerId: string | null;
   userId: string;
+  customerEmail?: string | null;
+  customerPhone?: string | null;
   amount: number;
   itemCount: number;
 }
@@ -47,14 +49,31 @@ export async function finalizeRazorpayPaymentTx(
   params: {
     razorpayOrderId: string;
     razorpayPaymentId: string;
+    razorpaySignature?: string;
     expectedUserId?: string | null;
+    expectedAmount?: number;
+    expectedCurrency?: string;
   }
 ): Promise<FinalizePaymentTxResult> {
-  const { razorpayOrderId, razorpayPaymentId, expectedUserId } = params;
+  const {
+    razorpayOrderId,
+    razorpayPaymentId,
+    razorpaySignature,
+    expectedUserId,
+    expectedAmount,
+    expectedCurrency,
+  } = params;
 
   const payment = await tx.payment.findUnique({
     where: { razorpayOrderId },
-    include: { order: { include: { items: true } } },
+    include: {
+      order: {
+        include: {
+          items: true,
+          customer: { select: { email: true, phone: true } },
+        },
+      },
+    },
   });
 
   if (!payment) {
@@ -64,6 +83,8 @@ export async function finalizeRazorpayPaymentTx(
       orderId: null,
       sellerId: null,
       userId: '',
+      customerEmail: null,
+      customerPhone: null,
       amount: 0,
       itemCount: 0,
     };
@@ -77,9 +98,88 @@ export async function finalizeRazorpayPaymentTx(
     throw new PaymentVerificationError(401, 'Unauthorized payment manipulation.');
   }
 
+  // Ensure Razorpay order ID matches the linked internal order when present
+  if (payment.order?.razorpayOrderId && payment.order.razorpayOrderId !== razorpayOrderId) {
+    throw new PaymentVerificationError(400, 'Razorpay order mismatch.');
+  }
+
+  // Ensure payment amount & currency match internal payment/order records when supplied
+  if (expectedAmount !== undefined) {
+    if (
+      !Number.isFinite(expectedAmount) ||
+      expectedAmount !== payment.amount ||
+      (payment.order && expectedAmount !== payment.order.total)
+    ) {
+      throw new PaymentVerificationError(400, 'Payment amount mismatch.');
+    }
+  }
+  if (expectedCurrency !== undefined) {
+    const normalizedExpectedCurrency = expectedCurrency.trim().toUpperCase();
+    const paymentCurrency = String(payment.currency || 'INR').toUpperCase();
+    const orderCurrency = payment.order ? String(payment.order.currency || 'INR').toUpperCase() : paymentCurrency;
+    if (!normalizedExpectedCurrency || normalizedExpectedCurrency !== paymentCurrency || normalizedExpectedCurrency !== orderCurrency) {
+      throw new PaymentVerificationError(400, 'Payment currency mismatch.');
+    }
+  }
+
+  // Guard against reusing a Razorpay payment ID belonging to a different Payment row
+  let conflictingPayment: { id: string } | null = null;
+  try {
+    if (typeof tx.payment?.findFirst === 'function') {
+      conflictingPayment =
+        (await tx.payment.findFirst({
+          where: {
+            razorpayPaymentId,
+            id: { not: payment.id },
+          },
+          select: { id: true },
+        })) || null;
+    }
+  } catch {
+    conflictingPayment = null;
+  }
+  if (conflictingPayment) {
+    throw new PaymentVerificationError(409, 'Payment ID is already linked to another payment record.');
+  }
+
+  const addrSnap = (payment.order?.addressSnapshot as { email?: string; phone?: string } | null) || null;
+  const rawCustomerEmail = payment.order?.customer?.email || addrSnap?.email || null;
+  const resolvedCustomerEmail =
+    rawCustomerEmail &&
+    rawCustomerEmail.startsWith('guest_') &&
+    rawCustomerEmail.endsWith('@guest.ekorabazaar.local')
+      ? addrSnap?.email || null
+      : rawCustomerEmail;
+  const resolvedCustomerPhone = addrSnap?.phone || payment.order?.customer?.phone || null;
+
   const itemCount = payment.order?.items?.length || 1;
 
-  if (payment.status === PaymentStatus.CAPTURED) {
+  if (payment.status === PaymentStatus.CAPTURED || payment.status === PaymentStatus.REFUNDED) {
+    // Heal out-of-sync order if payment was already captured/refunded but order stayed PAYMENT_PENDING
+    if (
+      payment.type === PaymentType.CUSTOMER_ORDER &&
+      payment.orderId &&
+      payment.order &&
+      payment.order.status === OrderStatus.PAYMENT_PENDING
+    ) {
+      const targetOrderStatus =
+        payment.status === PaymentStatus.REFUNDED ? OrderStatus.REFUNDED : OrderStatus.PAID;
+      await tx.order.update({
+        where: { id: payment.orderId },
+        data: {
+          status: targetOrderStatus,
+          paymentStatus: payment.status,
+        },
+      });
+      await tx.orderStatusHistory.create({
+        data: {
+          orderId: payment.orderId,
+          status: targetOrderStatus,
+          notes: 'Synced order status with existing captured payment',
+        },
+      });
+    }
+
     return {
       found: true,
       alreadyVerified: true,
@@ -87,17 +187,24 @@ export async function finalizeRazorpayPaymentTx(
       orderId: payment.orderId,
       sellerId: payment.sellerId,
       userId: payment.userId,
+      customerEmail: resolvedCustomerEmail,
+      customerPhone: resolvedCustomerPhone,
       amount: payment.amount,
       itemCount,
     };
   }
 
-  // Optimistic atomic state transition: only one worker can capture PENDING -> CAPTURED
+  // Optimistic atomic state transition: allows recovering PENDING or FAILED (e.g., retry or delayed webhook) -> CAPTURED
   const lock = await tx.payment.updateMany({
-    where: { id: payment.id, status: PaymentStatus.PENDING },
+    where: {
+      id: payment.id,
+      status: { in: [PaymentStatus.PENDING, PaymentStatus.FAILED] },
+    },
     data: {
       status: PaymentStatus.CAPTURED,
       razorpayPaymentId,
+      ...(razorpaySignature ? { razorpaySignature } : {}),
+      failureReason: null,
     },
   });
 
@@ -109,6 +216,8 @@ export async function finalizeRazorpayPaymentTx(
       orderId: payment.orderId,
       sellerId: payment.sellerId,
       userId: payment.userId,
+      customerEmail: resolvedCustomerEmail,
+      customerPhone: resolvedCustomerPhone,
       amount: payment.amount,
       itemCount,
     };
@@ -131,6 +240,8 @@ export async function finalizeRazorpayPaymentTx(
       orderId: payment.orderId,
       sellerId: payment.sellerId,
       userId: payment.userId,
+      customerEmail: resolvedCustomerEmail,
+      customerPhone: resolvedCustomerPhone,
       amount: payment.amount,
       itemCount: 0,
     };
@@ -142,21 +253,52 @@ export async function finalizeRazorpayPaymentTx(
   }
 
   const order = payment.order;
+  const wasCancelled = order.status === OrderStatus.CANCELLED;
+  const shouldPromoteToPaid =
+    order.status === OrderStatus.PAYMENT_PENDING || order.status === OrderStatus.CANCELLED;
 
-  await tx.order.update({
-    where: { id: order.id },
-    data: {
-      status: OrderStatus.PAID,
-      paymentStatus: PaymentStatus.CAPTURED,
-    },
-  });
+  if (shouldPromoteToPaid) {
+    const orderLock = await tx.order.updateMany({
+      where: {
+        id: order.id,
+        status: { in: [OrderStatus.PAYMENT_PENDING, OrderStatus.CANCELLED] },
+      },
+      data: {
+        status: OrderStatus.PAID,
+        paymentStatus: PaymentStatus.CAPTURED,
+        ...(wasCancelled ? { cancellationReason: null } : {}),
+      },
+    });
 
-  await tx.orderStatusHistory.create({
-    data: {
-      orderId: order.id,
-      status: OrderStatus.PAID,
-    },
-  });
+    if (orderLock.count === 1) {
+      await tx.orderStatusHistory.create({
+        data: {
+          orderId: order.id,
+          status: OrderStatus.PAID,
+          ...(wasCancelled ? { notes: 'Recovered from CANCELLED after delayed payment capture' } : {}),
+        },
+      });
+
+      // If order was previously cancelled (which restored stock), re-reserve available stock once safely
+      if (wasCancelled && Array.isArray(order.items)) {
+        for (const item of order.items) {
+          await tx.product
+            .updateMany({
+              where: { id: item.productId, stock: { gte: item.quantity } },
+              data: { stock: { decrement: item.quantity } },
+            })
+            .catch(() => {});
+        }
+      }
+    }
+  } else if (order.paymentStatus !== PaymentStatus.CAPTURED && order.paymentStatus !== PaymentStatus.REFUNDED) {
+    await tx.order.update({
+      where: { id: order.id },
+      data: {
+        paymentStatus: PaymentStatus.CAPTURED,
+      },
+    });
+  }
 
   interface PricingSnapshotData {
     couponApplied?: boolean;
@@ -328,6 +470,8 @@ export async function finalizeRazorpayPaymentTx(
     orderId: order.id,
     sellerId: payment.sellerId,
     userId: payment.userId,
+    customerEmail: resolvedCustomerEmail,
+    customerPhone: resolvedCustomerPhone,
     amount: payment.amount,
     itemCount,
   };
@@ -340,9 +484,10 @@ export async function runPostOrderCaptureSideEffects(params: {
   result: FinalizePaymentTxResult;
   razorpayOrderId: string;
   razorpayPaymentId: string;
-  source: 'website' | 'checkout_callback' | 'razorpay_webhook';
+  source: 'website' | 'checkout_callback' | 'razorpay_webhook' | 'razorpay_reconcile';
+  checkoutSessionKey?: string;
 }) {
-  const { result, razorpayOrderId, razorpayPaymentId, source } = params;
+  const { result, razorpayOrderId, razorpayPaymentId, source, checkoutSessionKey } = params;
   if (!result.found || result.paymentType !== PaymentType.CUSTOMER_ORDER || !result.orderId) {
     return;
   }
@@ -350,6 +495,9 @@ export async function runPostOrderCaptureSideEffects(params: {
   await markCustomerLeadsConverted({
     orderId: result.orderId,
     customerId: result.userId,
+    customerEmail: result.customerEmail,
+    customerPhone: result.customerPhone,
+    checkoutSessionKey,
   }).catch(() => {});
 
   if (!result.alreadyVerified) {

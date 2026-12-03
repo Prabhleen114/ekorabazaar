@@ -41,9 +41,11 @@ import {
   handlePatchAdminCouponById,
   handleDeleteAdminCouponById,
   handleGetAdminLeads,
+  handlePostAdminLeadsSync,
   handleGetAdminLeadById,
   handlePatchAdminLeadById,
   handleGetAdminOrders,
+  handlePostAdminOrdersReconcile,
   handlePostAdminOrdersRestoreExpired,
   handleGetAdminOrderById,
   handlePatchAdminOrderById,
@@ -162,10 +164,11 @@ export const allRoutes: RouteDefinition[] = [
   { method: 'PATCH', pattern: '/admin/coupons/:id', handler: handlePatchAdminCouponById },
   { method: 'DELETE', pattern: '/admin/coupons/:id', handler: handleDeleteAdminCouponById },
   { method: 'GET', pattern: '/admin/leads', handler: handleGetAdminLeads },
+  { method: 'POST', pattern: '/admin/leads/sync', handler: handlePostAdminLeadsSync },
   { method: 'GET', pattern: '/admin/leads/:id', handler: handleGetAdminLeadById },
   { method: 'PATCH', pattern: '/admin/leads/:id', handler: handlePatchAdminLeadById },
   { method: 'GET', pattern: '/admin/orders', handler: handleGetAdminOrders },
-  { method: 'GET', pattern: '/admin/orders/restore-expired', handler: handlePostAdminOrdersRestoreExpired },
+  { method: 'POST', pattern: '/admin/orders/reconcile', handler: handlePostAdminOrdersReconcile },
   { method: 'POST', pattern: '/admin/orders/restore-expired', handler: handlePostAdminOrdersRestoreExpired },
   { method: 'GET', pattern: '/admin/orders/:id', handler: handleGetAdminOrderById },
   { method: 'PATCH', pattern: '/admin/orders/:id', handler: handlePatchAdminOrderById },
@@ -218,7 +221,7 @@ export const allRoutes: RouteDefinition[] = [
   // Webhooks & Cron
   { method: 'POST', pattern: '/webhooks/razorpay', handler: handleRazorpayWebhook },
   { method: 'POST', pattern: '/webhooks/shiprocket', handler: handleShiprocketWebhook },
-  { method: 'GET', pattern: '/cron/restore-expired', handler: handleCronRestoreExpired },
+  { method: 'POST', pattern: '/cron/restore-expired', handler: handleCronRestoreExpired },
 
   // Misc
   { method: 'POST', pattern: '/events', handler: handleEvents },

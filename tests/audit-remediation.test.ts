@@ -184,14 +184,25 @@ describe('Audit Remediation Regression Suite', () => {
     expect(getClientIp(spoofedReq)).toBe('203.0.113.42');
   });
 
-  it('handleCronRestoreExpired fails closed without CRON_SECRET and validates bearer token', async () => {
+  it('handleCronRestoreExpired requires POST, fails closed without CRON_SECRET, and validates bearer token', async () => {
+    process.env.CRON_SECRET = 'secret-cron-xyz';
+    const reqGet = new NextRequest('https://ekorabazaar.in/api/cron/restore-expired', {
+      method: 'GET',
+      headers: { authorization: 'Bearer secret-cron-xyz' },
+    });
+    const resGet = await handleCronRestoreExpired(reqGet);
+    expect(resGet.status).toBe(405);
+
     delete process.env.CRON_SECRET;
-    const reqNoEnv = new NextRequest('https://ekorabazaar.in/api/cron/restore-expired');
+    const reqNoEnv = new NextRequest('https://ekorabazaar.in/api/cron/restore-expired', {
+      method: 'POST',
+    });
     const resNoEnv = await handleCronRestoreExpired(reqNoEnv);
     expect(resNoEnv.status).toBe(500);
 
     process.env.CRON_SECRET = 'secret-cron-xyz';
     const reqWrong = new NextRequest('https://ekorabazaar.in/api/cron/restore-expired', {
+      method: 'POST',
       headers: { authorization: 'Bearer wrong' },
     });
     const resWrong = await handleCronRestoreExpired(reqWrong);
@@ -199,6 +210,7 @@ describe('Audit Remediation Regression Suite', () => {
 
     mockPrisma.order.findMany.mockResolvedValue([]);
     const reqValid = new NextRequest('https://ekorabazaar.in/api/cron/restore-expired', {
+      method: 'POST',
       headers: { authorization: 'Bearer secret-cron-xyz' },
     });
     const resValid = await handleCronRestoreExpired(reqValid);

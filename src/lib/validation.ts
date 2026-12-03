@@ -48,6 +48,7 @@ export const CreateOrderSchema = z.object({
   businessName: z.string().optional().nullable(),
   couponCode: z.string().trim().max(50).optional().nullable(),
   pointsRequested: z.number().int().min(0).max(100000).optional().default(0),
+  checkoutSessionKey: z.string().trim().max(128).optional().nullable(),
 })
 
 // --- Coupons ---

@@ -14,16 +14,25 @@ import {
 import {
   CONFIRMED_ORDER_STATUSES,
   CONFIRMED_ORDER_WHERE,
+  PAID_PAYMENT_STATUSES,
+  hasSuccessfulPayment,
   isConfirmedOrder,
   syncLeadsFromExistingData,
   upsertOrderLead,
   markCustomerLeadsConverted,
 } from '@/lib/leads-server';
+import {
+  reconcilePendingOrdersWithRazorpay,
+  reconcileRazorpayOrderById,
+} from '@/lib/razorpay-reconcile';
 import { normalizeCouponCode, getCouponComputedStatus } from '@/lib/coupons';
 import {
   CouponStatus,
   DiscountType,
+  LeadSource,
+  LeadStatus,
   OrderStatus,
+  PaymentStatus,
   ProductStatus,
   SellerAccountStatus,
   SellerApplicationStatus,
@@ -414,7 +423,6 @@ export async function handleDeleteAdminCouponById(_req: NextRequest, { params }:
 export async function handleGetAdminLeads(req: NextRequest) {
   try {
     await requireAdmin();
-    await syncLeadsFromExistingData();
 
     const { searchParams } = new URL(req.url);
     const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
@@ -427,24 +435,74 @@ export async function handleGetAdminLeads(req: NextRequest) {
     const VALID_SOURCES = ['CANCELLED_ORDER', 'INCOMPLETE_CHECKOUT', 'ABANDONED_CHECKOUT'];
     const VALID_STATUSES = ['NEW', 'CONTACTED', 'CONVERTED', 'LOST'];
 
+    const nonPaidActiveLeadFilter: any = {
+      AND: [
+        { status: { not: LeadStatus.CONVERTED } },
+        {
+          OR: [
+            { orderId: null },
+            { source: LeadSource.CANCELLED_ORDER },
+            {
+              order: {
+                AND: [
+                  { status: { notIn: CONFIRMED_ORDER_STATUSES } },
+                  { status: { not: OrderStatus.CANCELLED } },
+                  { paymentStatus: { notIn: PAID_PAYMENT_STATUSES } },
+                  { payments: { none: { status: { in: PAID_PAYMENT_STATUSES } } } },
+                ],
+              },
+            },
+          ],
+        },
+        {
+          OR: [
+            { convertedOrderId: null },
+            {
+              convertedOrder: {
+                AND: [
+                  { status: { notIn: CONFIRMED_ORDER_STATUSES } },
+                  { paymentStatus: { notIn: PAID_PAYMENT_STATUSES } },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    };
+
     const where: any = {};
+    const andClauses: any[] = [];
     if (sourceFilter !== 'ALL' && VALID_SOURCES.includes(sourceFilter)) {
       where.source = sourceFilter;
     }
     if (statusFilter !== 'ALL' && VALID_STATUSES.includes(statusFilter)) {
       where.status = statusFilter;
     }
-    if (q) {
-      where.OR = [
-        { customerName: { contains: q, mode: 'insensitive' } },
-        { customerEmail: { contains: q, mode: 'insensitive' } },
-        { customerPhone: { contains: q, mode: 'insensitive' } },
-        { orderId: { contains: q, mode: 'insensitive' } },
-        { id: { contains: q, mode: 'insensitive' } },
-      ];
+
+    // Paid / confirmed orders must NEVER appear under Incomplete Checkouts or Abandoned Checkouts.
+    // Default ALL view also shows only active unconverted leads (while explicit status=CONVERTED preserves history).
+    const isIncompleteOrAbandonedTab =
+      sourceFilter === 'INCOMPLETE_CHECKOUT' || sourceFilter === 'ABANDONED_CHECKOUT';
+    if (isIncompleteOrAbandonedTab || statusFilter !== 'CONVERTED') {
+      andClauses.push(nonPaidActiveLeadFilter);
     }
 
-    const [leads, total, groupedBySource, groupedByStatus] = await Promise.all([
+    if (q) {
+      andClauses.push({
+        OR: [
+          { customerName: { contains: q, mode: 'insensitive' } },
+          { customerEmail: { contains: q, mode: 'insensitive' } },
+          { customerPhone: { contains: q, mode: 'insensitive' } },
+          { orderId: { contains: q, mode: 'insensitive' } },
+          { id: { contains: q, mode: 'insensitive' } },
+        ],
+      });
+    }
+    if (andClauses.length > 0) {
+      where.AND = andClauses;
+    }
+
+    const [rawLeads, total, groupedBySource, groupedByStatus] = await Promise.all([
       prisma.lead.findMany({
         skip,
         take: limit,
@@ -458,7 +516,7 @@ export async function handleGetAdminLeads(req: NextRequest) {
               paymentStatus: true,
               cancellationReason: true,
               payments: {
-                take: 1,
+                take: 3,
                 orderBy: { createdAt: 'desc' },
                 select: {
                   id: true,
@@ -466,26 +524,52 @@ export async function handleGetAdminLeads(req: NextRequest) {
                   amount: true,
                   currency: true,
                   razorpayOrderId: true,
+                  razorpayPaymentId: true,
                   failureReason: true,
                 },
               },
             },
           },
           convertedOrder: {
-            select: { id: true, status: true, total: true, createdAt: true },
+            select: { id: true, status: true, paymentStatus: true, total: true, createdAt: true },
           },
         },
       }),
       prisma.lead.count({ where }),
-      prisma.lead.groupBy({
-        by: ['source'],
-        _count: { _all: true },
-      }).catch(() => []),
-      prisma.lead.groupBy({
-        by: ['status'],
-        _count: { _all: true },
-      }).catch(() => []),
+      prisma.lead
+        .groupBy({
+          by: ['source'],
+          where: nonPaidActiveLeadFilter,
+          _count: { _all: true },
+        })
+        .catch(() => []),
+      prisma.lead
+        .groupBy({
+          by: ['status'],
+          _count: { _all: true },
+        })
+        .catch(() => []),
     ]);
+
+    // Defense-in-depth classification filter (ensures consistency even with stale/out-of-sync rows)
+    const leads = rawLeads.filter((lead: any) => {
+      if (isIncompleteOrAbandonedTab || statusFilter !== 'CONVERTED') {
+        if (lead.status === LeadStatus.CONVERTED) return false;
+        if (
+          lead.convertedOrder &&
+          (CONFIRMED_ORDER_STATUSES.includes(lead.convertedOrder.status) ||
+            PAID_PAYMENT_STATUSES.includes(lead.convertedOrder.paymentStatus))
+        ) {
+          return false;
+        }
+        if (lead.source !== LeadSource.CANCELLED_ORDER && lead.order) {
+          if (lead.order.status === OrderStatus.CANCELLED || hasSuccessfulPayment(lead.order)) {
+            return false;
+          }
+        }
+      }
+      return true;
+    });
 
     const sourceCounts: Record<string, number> = {
       ALL: 0,
@@ -609,6 +693,51 @@ export async function handleGetAdminOrders(req: NextRequest) {
   }
 }
 
+export async function handlePostAdminOrdersReconcile(req: NextRequest) {
+  try {
+    const admin = await requireAdmin();
+    const body = await req.json().catch(() => ({}));
+    const orderId = typeof body?.orderId === 'string' ? body.orderId.trim() : '';
+    const limit = Math.min(50, Math.max(1, Number(body?.limit) || 25));
+
+    if (orderId) {
+      const result = await reconcileRazorpayOrderById(orderId, { force: true });
+      await syncLeadsFromExistingData({ force: true, reconcileWithRazorpay: false });
+      await logAudit(admin.userId!, 'ADMIN_RECONCILE_PAYMENT', orderId, result).catch(() => {});
+      return NextResponse.json({ success: true, ...result });
+    }
+
+    const result = await reconcilePendingOrdersWithRazorpay({ limit, force: true });
+    await syncLeadsFromExistingData({ force: true, reconcileWithRazorpay: false });
+    await logAudit(admin.userId!, 'ADMIN_RECONCILE_PAYMENTS', 'batch', result).catch(() => {});
+    return NextResponse.json({ success: true, ...result });
+  } catch (error: any) {
+    const authRes = handleAuthError(error);
+    if (authRes) return authRes;
+    console.error('Admin orders reconcile error:', error);
+    return NextResponse.json({ error: error?.message || 'Internal Server Error' }, { status: 500 });
+  }
+}
+
+export async function handlePostAdminLeadsSync(req: NextRequest) {
+  try {
+    const admin = await requireAdmin();
+    const body = await req.json().catch(() => ({}));
+    const reconcileWithRazorpay = body?.reconcileWithRazorpay !== false;
+
+    await syncLeadsFromExistingData({ force: true, reconcileWithRazorpay });
+    await logAudit(admin.userId!, 'ADMIN_SYNC_LEADS', 'batch', {
+      reconcileWithRazorpay,
+    }).catch(() => {});
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    const authRes = handleAuthError(error);
+    if (authRes) return authRes;
+    console.error('Admin leads sync error:', error);
+    return NextResponse.json({ error: error?.message || 'Internal Server Error' }, { status: 500 });
+  }
+}
+
 export async function handlePostAdminOrdersRestoreExpired() {
   try {
     await requireAdmin();
@@ -727,6 +856,8 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
         orderUpdateData.shippingStatus = ShippingStatus.DELIVERED;
       } else if (status === 'CANCELLED') {
         orderUpdateData.shippingStatus = ShippingStatus.CANCELLED;
+      } else if (status === 'REFUNDED' && order.paymentStatus === PaymentStatus.CAPTURED) {
+        orderUpdateData.paymentStatus = PaymentStatus.REFUNDED;
       }
 
       const updatedOrder = await tx.order.update({
@@ -1521,42 +1652,48 @@ export async function handleGetAdminOverview(_req: NextRequest) {
   try {
     await requireAdmin();
 
-    const [
-      totalSellers,
-      pendingSellers,
-      activeSellers,
-      suspendedSellers,
-      totalProducts,
-      pendingProducts,
-      totalOrders,
-      paidOrders,
-      pendingOrders,
-      failedOrders,
-      salesData
-    ] = await Promise.all([
-      prisma.seller.count(),
-      prisma.seller.count({ where: { applicationStatus: 'UNDER_REVIEW' } }),
-      prisma.seller.count({ where: { accountStatus: 'ACTIVE' } }),
-      prisma.seller.count({ where: { accountStatus: 'SUSPENDED' } }),
-      prisma.product.count({
-        where: {
-          status: 'PUBLISHED',
-          OR: [
-            { sellerId: null },
-            { seller: { accountStatus: 'ACTIVE' } }
-          ]
-        }
-      }),
-      prisma.product.count({ where: { status: 'PENDING_APPROVAL' } }),
-      prisma.order.count(),
-      prisma.order.count({ where: { status: 'PAID' as any } }),
-      prisma.order.count({ where: { status: 'PAYMENT_PENDING' as any } }),
-      prisma.order.count({ where: { status: { in: ['CANCELLED' as any] } } }),
-      prisma.order.aggregate({
-        _sum: { total: true },
-        where: { status: 'PAID' as any }
-      })
-    ]);
+    // Run compact/sequential queries to avoid exhausting the DB connection pool
+    const totalSellers = await prisma.seller.count();
+    const pendingSellers = await prisma.seller.count({ where: { applicationStatus: 'UNDER_REVIEW' } });
+    const activeSellers = await prisma.seller.count({ where: { accountStatus: 'ACTIVE' } });
+    const suspendedSellers = await prisma.seller.count({ where: { accountStatus: 'SUSPENDED' } });
+
+    const totalProducts = await prisma.product.count({
+      where: {
+        status: 'PUBLISHED',
+        OR: [{ sellerId: null }, { seller: { accountStatus: 'ACTIVE' } }],
+      },
+    });
+    const pendingProducts = await prisma.product.count({
+      where: { status: 'PENDING_APPROVAL' },
+    });
+
+    let totalOrders = 0;
+    let paidOrders = 0;
+    let pendingOrders = 0;
+    let failedOrders = 0;
+    if (typeof prisma.order.groupBy === 'function') {
+      const ordersByStatus = await prisma.order.groupBy({
+        by: ['status'],
+        _count: { _all: true },
+      });
+      for (const row of ordersByStatus) {
+        const cnt = row._count._all;
+        totalOrders += cnt;
+        if (row.status === 'PAID') paidOrders = cnt;
+        else if (row.status === 'PAYMENT_PENDING') pendingOrders = cnt;
+        else if (row.status === 'CANCELLED') failedOrders = cnt;
+      }
+    } else {
+      totalOrders = await prisma.order.count();
+      paidOrders = await prisma.order.count({ where: { status: 'PAID' as any } });
+      pendingOrders = await prisma.order.count({ where: { status: 'PAYMENT_PENDING' as any } });
+      failedOrders = await prisma.order.count({ where: { status: { in: ['CANCELLED' as any] } } });
+    }
+    const salesData = await prisma.order.aggregate({
+      _sum: { total: true },
+      where: { status: 'PAID' as any },
+    });
 
     const totalSalesINR = (salesData._sum.total || 0) / 100;
 

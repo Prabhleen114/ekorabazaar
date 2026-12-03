@@ -54,6 +54,17 @@ interface AdminLeadRow {
   orderValue?: number
   lastActivityAt?: string
   createdAt: string
+  order?: {
+    id: string
+    status: string
+    paymentStatus: string
+    cancellationReason?: string | null
+    payments?: Array<{
+      id: string
+      status: string
+      razorpayPaymentId?: string | null
+    }>
+  } | null
 }
 
 export default function AdminLeadsPage() {
@@ -65,6 +76,7 @@ export default function AdminLeadsPage() {
     ABANDONED_CHECKOUT: 0,
   })
   const [loading, setLoading] = useState(true)
+  const [syncing, setSyncing] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [sourceTab, setSourceTab] = useState<SourceTab>('ALL')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL')
@@ -123,6 +135,27 @@ export default function AdminLeadsPage() {
     fetchLeads(page, sourceTab, statusFilter, searchQuery)
   }
 
+  async function handleSyncLeads() {
+    setSyncing(true)
+    setErrorMsg('')
+    try {
+      const res = await fetch('/api/admin/leads/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reconcileWithRazorpay: true }),
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || 'Failed to sync leads.')
+      }
+      await fetchLeads(page, sourceTab, statusFilter, searchQuery)
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : 'Error syncing leads')
+    } finally {
+      setSyncing(false)
+    }
+  }
+
   return (
     <div className="p-4 sm:p-8">
       {/* Header */}
@@ -139,13 +172,22 @@ export default function AdminLeadsPage() {
             {totalCount} Matching
           </span>
         </div>
-        <button
-          onClick={handleRefresh}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-sm rounded-lg hover:bg-black transition-colors"
-        >
-          <RefreshCw className="w-4 h-4" />
-          Refresh
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleSyncLeads}
+            disabled={syncing}
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-gray-300 text-gray-800 text-sm rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+          >
+            {syncing ? 'Syncing...' : 'Sync & Reconcile'}
+          </button>
+          <button
+            onClick={handleRefresh}
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-sm rounded-lg hover:bg-black transition-colors"
+          >
+            <RefreshCw className="w-4 h-4" />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {errorMsg && (
@@ -278,6 +320,20 @@ export default function AdminLeadsPage() {
                             Order #{lead.orderId.substring(0, 8)}
                           </div>
                         )}
+                        {lead.source === 'CANCELLED_ORDER' &&
+                          (lead.order?.paymentStatus === 'CAPTURED' || lead.order?.paymentStatus === 'REFUNDED') && (
+                            <div className="mt-1">
+                              <span
+                                className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${
+                                  lead.order.paymentStatus === 'REFUNDED'
+                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                    : 'bg-amber-50 text-amber-800 border border-amber-200'
+                                }`}
+                              >
+                                {lead.order.paymentStatus === 'REFUNDED' ? 'Payment Refunded' : 'Payment Captured'}
+                              </span>
+                            </div>
+                          )}
                       </td>
                       <td className="p-4 text-sm text-gray-600 whitespace-nowrap">
                         {new Date(lead.lastActivityAt || lead.createdAt).toLocaleString('en-IN', {

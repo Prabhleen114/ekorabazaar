@@ -41,6 +41,8 @@ export default function AdminOrdersPage() {
   
   const [counts,     setCounts]     = useState<Record<string, number>>(defaultCounts)
   const [loading,    setLoading]    = useState(true)
+  const [reconciling, setReconciling] = useState(false)
+  const [reconcileNote, setReconcileNote] = useState('')
   const [errorMsg,   setErrorMsg]   = useState('')
   const [activeTab,  setActiveTab]  = useState<TabStatus>('ALL')
   const [page,       setPage]       = useState(1)
@@ -99,18 +101,57 @@ export default function AdminOrdersPage() {
   function handleRefresh() { fetchCounts(); fetchOrders(page, activeTab) }
   function goPage(p: number) { setPage(p); fetchOrders(p, activeTab) }
 
+  async function handleReconcilePayments() {
+    setReconciling(true)
+    setReconcileNote('')
+    setErrorMsg('')
+    try {
+      const res = await fetch('/api/admin/orders/reconcile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ limit: 25 }),
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || 'Failed to reconcile payments.')
+      }
+      const data = await res.json()
+      setReconcileNote(`Checked ${data.checked || 0} pending orders; ${data.captured || 0} captured payments reconciled.`)
+      await Promise.all([fetchCounts(), fetchOrders(page, activeTab)])
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Error reconciling payments')
+    } finally {
+      setReconciling(false)
+    }
+  }
+
   return (
     <div className="p-8">
       {/* Header */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Orders</h1>
-        <button
-          onClick={handleRefresh}
-          className="px-4 py-2 bg-gray-900 text-white text-sm rounded hover:bg-black transition-colors"
-        >
-          Refresh
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleReconcilePayments}
+            disabled={reconciling}
+            className="px-4 py-2 bg-white border border-gray-300 text-gray-800 text-sm rounded hover:bg-gray-50 transition-colors disabled:opacity-50"
+          >
+            {reconciling ? 'Reconciling...' : 'Reconcile Payments'}
+          </button>
+          <button
+            onClick={handleRefresh}
+            className="px-4 py-2 bg-gray-900 text-white text-sm rounded hover:bg-black transition-colors"
+          >
+            Refresh
+          </button>
+        </div>
       </div>
+
+      {reconcileNote && (
+        <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
+          {reconcileNote}
+        </div>
+      )}
 
       {errorMsg && (
         <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm flex items-center justify-between">

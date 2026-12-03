@@ -9,7 +9,7 @@ Verify or configure these in the Railway production service variables:
 | Variable | Requirement | Purpose |
 | :--- | :--- | :--- |
 | `JWT_SECRET` (or `SESSION_SECRET`) | **Mandatory** | Dedicated HMAC-SHA256 signing secret for sessions, order summary access tokens, and password reset tokens. Do NOT reuse `SUPABASE_SERVICE_ROLE_KEY`. |
-| `CRON_SECRET` | **Mandatory** | Bearer token protecting `GET /api/cron/restore-expired` and `GET /api/cron/intelligence`. Now fail-closed (`500`/`401` if unset). |
+| `CRON_SECRET` | **Mandatory** | Bearer token protecting `POST /api/cron/restore-expired` and `GET /api/cron/intelligence`. Now fail-closed (`500`/`401` if unset). |
 | `RESEND_API_KEY` | **Recommended** | Required for admin order notification emails and customer password reset emails. |
 | `RESEND_FROM_EMAIL` | **Recommended** | Verified Resend sender domain identity (e.g. `Ekora Bazaar Orders <orders@ekorabazaar.in>`). |
 | `SHIPROCKET_WEBHOOK_TOKEN` | **Recommended** | Shared secret verified with `crypto.timingSafeEqual` on `POST /api/webhooks/shiprocket`. |
@@ -34,7 +34,7 @@ Safe production rollout sequence:
 
 Because production runs on Railway (`NIXPACKS`), `vercel.json` cron entries do not execute automatically. Configure a Railway Cron service or external scheduler calling:
 
-- Every 15 minutes: `GET https://ekorabazaar.in/api/cron/restore-expired`
+- Every 15 minutes: `POST https://ekorabazaar.in/api/cron/restore-expired`
   Header: `Authorization: Bearer <CRON_SECRET>`
 - Daily / Hourly per schedule: `GET https://ekorabazaar.in/api/cron/intelligence`
   Header: `Authorization: Bearer <CRON_SECRET>`

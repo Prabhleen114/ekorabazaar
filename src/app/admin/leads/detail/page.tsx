@@ -25,6 +25,7 @@ interface LeadOrderItem {
 interface LeadPaymentItem {
   id: string
   razorpayOrderId?: string | null
+  razorpayPaymentId?: string | null
   status: string
   failureReason?: string | null
   amount: number
@@ -338,6 +339,7 @@ function AdminLeadDetailContent() {
                   {lead.order.payments.map((pay) => {
                     let badge = 'bg-gray-100 text-gray-600'
                     if (pay.status === 'CAPTURED') badge = 'bg-green-100 text-green-800'
+                    if (pay.status === 'REFUNDED') badge = 'bg-blue-100 text-blue-800'
                     if (pay.status === 'FAILED') badge = 'bg-red-100 text-red-800'
                     if (pay.status === 'PENDING') badge = 'bg-yellow-100 text-yellow-800'
 
@@ -351,6 +353,11 @@ function AdminLeadDetailContent() {
                             {pay.status}
                           </span>
                         </div>
+                        {pay.razorpayPaymentId && (
+                          <div className="font-mono text-[11px] text-gray-600 mt-1">
+                            PG Payment: {pay.razorpayPaymentId}
+                          </div>
+                        )}
                         {pay.failureReason && (
                           <div className="text-xs text-red-600 mt-1">{pay.failureReason}</div>
                         )}
