@@ -14,7 +14,6 @@ import BestSellersSection from "@/components/BestSellersSection";
 import WhySourceFromEkora from "@/components/WhySourceFromEkora";
 import BuyerNavbar from "@/components/BuyerNavbar";
 import { X, Search, FlaskConical, BookOpen, Scale } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 
 const CRAFT_WORDS = ["Candles", "Soaps", "Perfumes", "Resin art", "Chocolates"];
 
@@ -428,18 +427,12 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
                 overflow: "hidden",
               }}
             >
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={craftWordIndex}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -16 }}
-                  transition={{ duration: 0.35, ease: "easeInOut" }}
-                  style={{ display: "inline-block", whiteSpace: "nowrap" }}
-                >
-                  {CRAFT_WORDS[craftWordIndex]}
-                </motion.span>
-              </AnimatePresence>
+              <span
+                key={craftWordIndex}
+                className="inline-block whitespace-nowrap transition-opacity duration-300 motion-reduce:transition-none"
+              >
+                {CRAFT_WORDS[craftWordIndex]}
+              </span>
             </span>
           </h1>
 

@@ -1445,6 +1445,7 @@ export async function handlePostAdminSellerApprove(_req: NextRequest, { params }
       }),
     ]);
 
+    invalidateCatalogCache();
     await logAudit(session.userId!, 'ADMIN_APPROVE_SELLER', sellerId, {
       oldAppStatus: seller.applicationStatus,
       newAppStatus: updatedSeller.applicationStatus,
@@ -1494,6 +1495,7 @@ export async function handlePostAdminSellerReactivate(_req: NextRequest, { param
       },
     });
 
+    invalidateCatalogCache();
     await logAudit(session.userId!, 'ADMIN_REACTIVATE_SELLER', sellerId, {
       oldAccStatus: seller.accountStatus,
     });
@@ -1652,49 +1654,68 @@ export async function handleGetAdminOverview(_req: NextRequest) {
   try {
     await requireAdmin();
 
-    // Run compact/sequential queries to avoid exhausting the DB connection pool
-    const totalSellers = await prisma.seller.count();
-    const pendingSellers = await prisma.seller.count({ where: { applicationStatus: 'UNDER_REVIEW' } });
-    const activeSellers = await prisma.seller.count({ where: { accountStatus: 'ACTIVE' } });
-    const suspendedSellers = await prisma.seller.count({ where: { accountStatus: 'SUSPENDED' } });
+    const orderSummaryPromise =
+      typeof prisma.order.groupBy === 'function'
+        ? prisma.order
+            .groupBy({
+              by: ['status'],
+              _count: { _all: true },
+            })
+            .then((ordersByStatus) => {
+              let totalOrders = 0;
+              let paidOrders = 0;
+              let pendingOrders = 0;
+              let failedOrders = 0;
+              for (const row of ordersByStatus) {
+                const cnt = row._count._all;
+                totalOrders += cnt;
+                if (row.status === 'PAID') paidOrders = cnt;
+                else if (row.status === 'PAYMENT_PENDING') pendingOrders = cnt;
+                else if (row.status === 'CANCELLED') failedOrders = cnt;
+              }
+              return { totalOrders, paidOrders, pendingOrders, failedOrders };
+            })
+        : Promise.all([
+            prisma.order.count(),
+            prisma.order.count({ where: { status: 'PAID' as any } }),
+            prisma.order.count({ where: { status: 'PAYMENT_PENDING' as any } }),
+            prisma.order.count({ where: { status: { in: ['CANCELLED' as any] } } }),
+          ]).then(([totalOrders, paidOrders, pendingOrders, failedOrders]) => ({
+            totalOrders,
+            paidOrders,
+            pendingOrders,
+            failedOrders,
+          }));
 
-    const totalProducts = await prisma.product.count({
-      where: {
-        status: 'PUBLISHED',
-        OR: [{ sellerId: null }, { seller: { accountStatus: 'ACTIVE' } }],
-      },
-    });
-    const pendingProducts = await prisma.product.count({
-      where: { status: 'PENDING_APPROVAL' },
-    });
+    const [
+      totalSellers,
+      pendingSellers,
+      activeSellers,
+      suspendedSellers,
+      totalProducts,
+      pendingProducts,
+      orderSummary,
+      salesData,
+    ] = await Promise.all([
+      prisma.seller.count(),
+      prisma.seller.count({ where: { applicationStatus: 'UNDER_REVIEW' } }),
+      prisma.seller.count({ where: { accountStatus: 'ACTIVE' } }),
+      prisma.seller.count({ where: { accountStatus: 'SUSPENDED' } }),
+      prisma.product.count({
+        where: {
+          status: 'PUBLISHED',
+          OR: [{ sellerId: null }, { seller: { accountStatus: 'ACTIVE' } }],
+        },
+      }),
+      prisma.product.count({ where: { status: 'PENDING_APPROVAL' } }),
+      orderSummaryPromise,
+      prisma.order.aggregate({
+        _sum: { total: true },
+        where: { status: 'PAID' as any },
+      }),
+    ]);
 
-    let totalOrders = 0;
-    let paidOrders = 0;
-    let pendingOrders = 0;
-    let failedOrders = 0;
-    if (typeof prisma.order.groupBy === 'function') {
-      const ordersByStatus = await prisma.order.groupBy({
-        by: ['status'],
-        _count: { _all: true },
-      });
-      for (const row of ordersByStatus) {
-        const cnt = row._count._all;
-        totalOrders += cnt;
-        if (row.status === 'PAID') paidOrders = cnt;
-        else if (row.status === 'PAYMENT_PENDING') pendingOrders = cnt;
-        else if (row.status === 'CANCELLED') failedOrders = cnt;
-      }
-    } else {
-      totalOrders = await prisma.order.count();
-      paidOrders = await prisma.order.count({ where: { status: 'PAID' as any } });
-      pendingOrders = await prisma.order.count({ where: { status: 'PAYMENT_PENDING' as any } });
-      failedOrders = await prisma.order.count({ where: { status: { in: ['CANCELLED' as any] } } });
-    }
-    const salesData = await prisma.order.aggregate({
-      _sum: { total: true },
-      where: { status: 'PAID' as any },
-    });
-
+    const { totalOrders, paidOrders, pendingOrders, failedOrders } = orderSummary;
     const totalSalesINR = (salesData._sum.total || 0) / 100;
 
     return NextResponse.json({

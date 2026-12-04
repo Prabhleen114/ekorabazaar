@@ -44,24 +44,10 @@ export default function ProductImageClient({
   return (
     <>
       {ambientFrame && (
-        <>
-          {/* Soft blurred ambient bleed fills vertical/horizontal aspect gaps naturally without cropping the product */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={imgSrc}
-            alt=""
-            aria-hidden="true"
-            loading={priority ? "eager" : "lazy"}
-            decoding="async"
-            className={`pointer-events-none select-none absolute inset-0 h-full w-full object-cover scale-125 blur-2xl saturate-110 transition-opacity duration-500 ease-out motion-reduce:transition-none ${
-              isLoaded ? "opacity-55" : "opacity-0"
-            }`}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[#FAF8F5]/25"
-          />
-        </>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[#FAF8F5]/65"
+        />
       )}
       <Image
         ref={(node) => {

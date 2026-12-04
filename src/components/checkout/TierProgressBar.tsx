@@ -2,7 +2,6 @@
 
 import React from "react";
 import { Check, Percent, Gift } from "lucide-react";
-import { motion } from "framer-motion";
 import { TierRewardProgress } from "@/lib/pricing/pricing-engine";
 
 interface TierProgressBarProps {
@@ -80,11 +79,9 @@ export default function TierProgressBar({ progress, className = "" }: TierProgre
         <div className="absolute top-5 left-8 right-8 h-1 bg-stone-200 rounded-full -translate-y-1/2 z-0" />
 
         {/* Animated Filled Track */}
-        <motion.div
-          className="absolute top-5 left-8 h-1 bg-gradient-to-r from-red-600 to-rose-700 rounded-full -translate-y-1/2 z-0"
-          initial={{ width: 0 }}
-          animate={{ width: `calc((100% - 4rem) * ${fillPercentage / 100})` }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
+        <div
+          className="absolute top-5 left-8 h-1 bg-gradient-to-r from-red-600 to-rose-700 rounded-full -translate-y-1/2 z-0 transition-all duration-500 ease-out motion-reduce:transition-none"
+          style={{ width: `calc((100% - 4rem) * ${fillPercentage / 100})` }}
         />
 
         {/* Milestone Markers */}
@@ -94,21 +91,19 @@ export default function TierProgressBar({ progress, className = "" }: TierProgre
             return (
               <div key={tier.min} className="flex flex-col items-center">
                 {/* Badge Node */}
-                <motion.div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center transition-all shadow-2xs ${
+                <div
+                  className={`w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 shadow-2xs motion-reduce:transition-none ${
                     isUnlocked
-                      ? "bg-red-800 text-white ring-2 ring-red-200"
+                      ? "bg-red-800 text-white ring-2 ring-red-200 scale-105"
                       : "bg-white border border-stone-300 text-stone-400"
                   }`}
-                  animate={{ scale: isUnlocked ? [1, 1.12, 1] : 1 }}
-                  transition={{ duration: 0.3 }}
                 >
                   {isUnlocked ? (
                     <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                   ) : (
                     <Percent className="w-3 h-3" />
                   )}
-                </motion.div>
+                </div>
 
                 {/* Amount & Reward Description */}
                 <div className="text-center mt-1">

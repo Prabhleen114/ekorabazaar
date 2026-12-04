@@ -371,6 +371,38 @@ export function filterAndSortCatalogProducts(
 }
 
 /**
+ * Projects a catalog product onto the minimal card DTO serialized to `/shop` HTML and `/api/products`.
+ * Strips heavy server-only fields (`_searchText`, `_isNormalized`, `description`, `tags`, `tiers`)
+ * while preserving variant count/first-label semantics required by `ShopClient`.
+ */
+export function toProductCardDto(p: NormalizedProduct): NormalizedProduct {
+  const variants = Array.isArray(p.variants) && p.variants.length > 0
+    ? p.variants.map((v, idx) =>
+        idx === 0
+          ? { id: v?.id, size: v?.size, price: v?.price }
+          : { size: v?.size, price: v?.price }
+      )
+    : [];
+
+  return {
+    id: p.id,
+    name: p.name,
+    category: p.category,
+    department: p.department,
+    disciplines: Array.isArray(p.disciplines) ? p.disciplines : [],
+    price: p.price,
+    ...(p.mrp !== undefined ? { mrp: p.mrp } : {}),
+    image: p.image,
+    inStock: p.inStock,
+    bulkDiscountAvailable: p.bulkDiscountAvailable,
+    maxDiscount: p.maxDiscount,
+    packagingUnit: p.packagingUnit ?? null,
+    variants,
+    isQuoteOnly: p.isQuoteOnly,
+  };
+}
+
+/**
  * Translates HTTP query parameters into Prisma where, orderBy, take, skip clauses.
  */
 export function buildPrismaProductQuery(params: ProductFilterParams): {

@@ -24,44 +24,62 @@ export async function generateSitemaps() {
 
 async function getCategoriesWithProducts() {
   const definitions = getAllWholesaleDefinitions();
-  const finalCategories: { cat: WholesaleCategoryDefinition, lastModified?: Date }[] = [];
-  
+  const finalCategories: { cat: WholesaleCategoryDefinition; lastModified?: Date }[] = [];
+
+  const dbCategoryLatest = new Map<string, Date>();
+  try {
+    const grouped = await prisma.product.groupBy({
+      by: ['category'],
+      where: {
+        status: ProductStatus.PUBLISHED,
+        isActive: true,
+        category: { not: null },
+        OR: [{ sellerId: null }, { seller: { accountStatus: 'ACTIVE' } }],
+      },
+      _max: { updatedAt: true },
+    });
+    for (const row of grouped) {
+      if (row.category && row._max?.updatedAt) {
+        const key = row.category.toLowerCase();
+        const prev = dbCategoryLatest.get(key);
+        if (!prev || row._max.updatedAt > prev) {
+          dbCategoryLatest.set(key, row._max.updatedAt);
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("Could not batch-load sitemap categories from DB:", err);
+  }
+
+  const jsonCategorySet = new Set<string>();
+  for (const p of getCatalogJsonProducts() as Array<{ category?: unknown }>) {
+    if (typeof p.category === 'string' && p.category.trim()) {
+      jsonCategorySet.add(p.category.toLowerCase());
+    }
+  }
+
   for (const cat of definitions) {
     const categoryNames = cat.includeCategories && cat.includeCategories.length > 0
       ? cat.includeCategories
       : [cat.id];
-    try {
-      const latestProduct = await prisma.product.findFirst({
-        where: {
-          OR: categoryNames.map((name) => ({ category: { equals: name, mode: 'insensitive' as const } })),
-          status: ProductStatus.PUBLISHED,
-          isActive: true,
-          AND: [
-            {
-              OR: [
-                { sellerId: null },
-                { seller: { accountStatus: 'ACTIVE' } }
-              ]
-            }
-          ]
-        },
-        orderBy: { updatedAt: 'desc' },
-        select: { updatedAt: true }
-      });
-      
-      if (latestProduct) {
-        finalCategories.push({ cat, lastModified: latestProduct.updatedAt });
-        continue;
+    const categoryNamesLower = categoryNames.map((name) => name.toLowerCase());
+
+    let latestFromDb: Date | undefined;
+    for (const key of categoryNamesLower) {
+      const dt = dbCategoryLatest.get(key);
+      if (dt && (!latestFromDb || dt > latestFromDb)) {
+        latestFromDb = dt;
       }
-    } catch (err) {
-      console.warn("Could not check category count:", err);
     }
 
-    // Check fallback products.json
-    const categoryNamesLower = new Set(categoryNames.map((c) => c.toLowerCase()));
-    const hasStatic = (getCatalogJsonProducts() as any[]).some((p: any) =>
-      p.category && (categoryNamesLower.has(String(p.category).toLowerCase()) || String(p.category).toLowerCase() === cat.label.toLowerCase())
-    );
+    if (latestFromDb) {
+      finalCategories.push({ cat, lastModified: latestFromDb });
+      continue;
+    }
+
+    const hasStatic =
+      categoryNamesLower.some((key) => jsonCategorySet.has(key)) ||
+      jsonCategorySet.has(cat.label.toLowerCase());
     if (hasStatic) {
       finalCategories.push({ cat });
     }

@@ -18,6 +18,7 @@ import {
   computeCatalogFacets,
   filterAndSortCatalogProducts,
   ProductFilterParams,
+  toProductCardDto,
 } from '@/lib/product-filters';
 import { getUnifiedCatalog } from '@/lib/catalog';
 import { getSession } from '@/lib/session';
@@ -334,7 +335,7 @@ export async function handleSearchSuggestions(req: NextRequest) {
 
       const whereClause = Prisma.join(conditions, ' AND ');
       const dbMatches = await prisma.$queryRaw<any[]>`
-        SELECT p.id, p.title, p.category, p.price, p."customerPrice", p."imageUrl", p.description,
+        SELECT p.id, p.title, p.category, p.price, p."customerPrice", p."imageUrl", LEFT(p.description, 200) as description,
                strict_word_similarity(${normalized}, p.title) as db_score
         FROM "Product" p
         WHERE ${whereClause}
@@ -795,14 +796,15 @@ export async function handleProducts(req: NextRequest) {
 
   const result = filterAndSortCatalogProducts(allProducts, filterParams);
   const facets = computeCatalogFacets(allProducts, filterParams);
+  const cardItems = result.items.map(toProductCardDto);
   const normalizedQ = sanitizeSearchQuery(filterParams.q);
   const searchTokens = normalizedQ ? expandQueryTokens(normalizedQ) : [];
   const hasSearch = Boolean(normalizedQ);
   const hasMore = result.page * result.limit < result.total;
 
   return NextResponse.json({
-    items: result.items,
-    products: result.items,
+    items: cardItems,
+    products: cardItems,
     total: result.total,
     pagination: {
       page: result.page,

@@ -17,7 +17,6 @@ import {
   LayoutGrid
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import { DEPARTMENTS, DISCIPLINE_HUBS } from "@/lib/taxonomy";
 import QuickAddButton from "@/components/QuickAddButton";
 import { ALL_CATEGORIES } from "@/lib/categories";
@@ -670,23 +669,14 @@ export default function ShopClient({
       {/* ========================================================================= */}
       {/* SLIDE-OVER FILTER DRAWER */}
       {/* ========================================================================= */}
-      <AnimatePresence>
-        {isFilterDrawerOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-50 bg-stone-950/40 backdrop-blur-xs flex justify-end"
+      {isFilterDrawerOpen && (
+          <div
+            className="fixed inset-0 z-50 bg-stone-950/40 backdrop-blur-xs flex justify-end transition-opacity duration-150 motion-reduce:transition-none"
             onClick={() => setIsFilterDrawerOpen(false)}
           >
-            <motion.div
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 260 }}
+            <div
               onClick={(e) => e.stopPropagation()}
-              className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl overflow-hidden"
+              className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl overflow-hidden transition-transform duration-200 motion-reduce:transition-none"
             >
               {/* Drawer Header */}
               <div className="p-5 px-4 md:px-6 border-b border-stone-200 flex items-center justify-between bg-white shrink-0">
@@ -1083,10 +1073,9 @@ export default function ShopClient({
                   </button>
                 </div>
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
     </div>
   );
 }

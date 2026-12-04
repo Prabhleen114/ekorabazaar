@@ -17,10 +17,10 @@ Verify or configure these in the Railway production service variables:
 
 ## 2. Database Migration Reconciliation (Supabase PostgreSQL)
 
-Pre-existing baseline audit observed `6` local migrations absent from `_prisma_migrations` (`20260907000000_add_customer_cart_address`, `20260914000000_shiprocket_integration`, `20260915100000_add_dispatched_at_and_intelligence`, `20261112150000_add_coupon_system`, `20261120000000_add_checkout_growth_system`, `20261128000000_admin_portal_enhancements`), plus the new additive migration `20261129000000_audit_log_indexes_and_cascade`.
+Pre-existing baseline audit observed older local migrations absent from `_prisma_migrations` (`20260907000000_add_customer_cart_address`, `20260914000000_shiprocket_integration`, `20260915100000_add_dispatched_at_and_intelligence`, `20261112150000_add_coupon_system`, `20261120000000_add_checkout_growth_system`, `20261128000000_admin_portal_enhancements`), plus additive index migrations `20261129000000_audit_log_indexes_and_cascade` and `20261204000000_perf_catalog_order_indexes` (reconciling missing `Product` and `Order` indexes against live PostgreSQL).
 
 Safe production rollout sequence:
-1. Inspect live `_prisma_migrations` and confirm whether objects from those 6 older migrations are already applied in PostgreSQL.
+1. Inspect live `_prisma_migrations` and confirm whether objects from those older migrations are already applied in PostgreSQL.
 2. For each already-present migration, mark it resolved without re-running destructive SQL:
    ```bash
    npx prisma migrate resolve --applied <migration_name>
@@ -29,6 +29,12 @@ Safe production rollout sequence:
    ```bash
    npx prisma migrate deploy
    ```
+
+## 3. Infrastructure & Latency Recommendations (Railway / Supabase / Cloudflare)
+
+- **Supabase <-> Railway region alignment (verify in Railway runtime)**: External HTTP headers on `ekorabazaar.in` report edge `sin1` while the configured database pooler hostname resolves to `aws-0-ap-northeast-1.pooler.supabase.com`. Verify actual Railway-to-Supabase query RTT from inside the production Railway runtime; if cross-region latency is confirmed, co-locating the Supabase database or read replica closer to the Railway region will reduce uncached DB round-trip time.
+- **Railway `DB_POOL_MAX`**: Ensure `DATABASE_URL` points to the Supabase transaction pooler (`:6543`) and keep `DB_POOL_MAX=10` to avoid connection exhaustion during SSR bursts.
+- **DNS / Edge Routing**: `www.ekorabazaar.in` currently proxies via Cloudflare (`A` + `AAAA`) and `301`-redirects to apex `ekorabazaar.in` (`153.52.255.1` on Railway). Keep canonical links pointing to `https://ekorabazaar.in` to avoid the extra redirect hop, and verify IPv6 connectivity if proxying apex through Cloudflare.
 
 ## 3. Railway Scheduled Cron Replacement (`vercel.json`)
 

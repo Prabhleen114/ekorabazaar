@@ -61,19 +61,22 @@ export async function handleMe(_req: NextRequest) {
       user.email.split('@')[0];
     const contactPhone = user.phone || user.addresses?.[0]?.phone || null;
 
-    return NextResponse.json({
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name || null,
-        phone: contactPhone,
-        businessName: user.businessName || null,
-        role: user.role,
-        displayName,
-        createdAt: user.createdAt,
-        seller: user.seller || null,
+    return NextResponse.json(
+      {
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name || null,
+          phone: contactPhone,
+          businessName: user.businessName || null,
+          role: user.role,
+          displayName,
+          createdAt: user.createdAt,
+          seller: user.seller || null,
+        },
       },
-    });
+      { headers: { 'Cache-Control': 'private, no-store' } }
+    );
   } catch (error: any) {
     console.error('GET /api/auth/me error:', error);
     return NextResponse.json({ user: null });

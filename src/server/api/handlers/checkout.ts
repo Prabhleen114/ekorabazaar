@@ -113,23 +113,23 @@ export async function handleQuote(req: Request) {
     const { items = [], couponCode, pointsRequested = 0, sessionId } = body;
     const cookieVariants = readCartVariantsCookie(req);
 
-    const tiers = await getActiveCheckoutTiers();
-    const config = await getCheckoutConfig();
+    const productIds = (items as any[]).map((i) => String(i.productId || i.id));
+
+    const [tiers, config, dbProducts] = await Promise.all([
+      getActiveCheckoutTiers(),
+      getCheckoutConfig(),
+      productIds.length > 0
+        ? prisma.product
+            .findMany({ where: { id: { in: productIds } } })
+            .catch((err) => {
+              console.warn('DB product lookup error during quote:', err);
+              return [] as any[];
+            })
+        : Promise.resolve([] as any[]),
+    ]);
 
     // Resolve live prices from database + variant rules to prevent client tampering
     const resolvedItems: CartLineItem[] = [];
-    const productIds = (items as any[]).map((i) => String(i.productId || i.id));
-
-    let dbProducts: any[] = [];
-    if (productIds.length > 0) {
-      try {
-        dbProducts = await prisma.product.findMany({
-          where: { id: { in: productIds } },
-        });
-      } catch (err) {
-        console.warn('DB product lookup error during quote:', err);
-      }
-    }
 
     const variantDbMap = await loadCheckoutVariantDbMap(
       productIds,
@@ -187,53 +187,51 @@ export async function handleQuote(req: Request) {
       }
     }
 
-    // Resolve Coupon if provided
+    const hasCoupon = Boolean(couponCode && typeof couponCode === 'string' && couponCode.trim());
+    const [couponRow, ledgerRows] = await Promise.all([
+      hasCoupon
+        ? prisma.coupon
+            .findUnique({ where: { code: normalizeCouponCode(couponCode) } })
+            .catch((couponErr) => {
+              console.warn('Coupon lookup error during quote:', couponErr);
+              return null;
+            })
+        : Promise.resolve(null),
+      userId
+        ? (prisma as any).ekoraPointsLedger
+            .findMany({
+              where: {
+                userId,
+                status: 'available',
+                remaining: { gt: 0 },
+                OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+              },
+              select: { remaining: true },
+            })
+            .catch((pointsErr: unknown) => {
+              console.warn('Points balance lookup error:', pointsErr);
+              return [];
+            })
+        : Promise.resolve([]),
+    ]);
+
     let couponInput: CouponInput | null = null;
-    if (couponCode && typeof couponCode === 'string' && couponCode.trim()) {
-      const norm = normalizeCouponCode(couponCode);
-      try {
-        const couponRow = await prisma.coupon.findUnique({
-          where: { code: norm },
-        });
-
-        if (couponRow && couponRow.status === 'ACTIVE') {
-          couponInput = {
-            code: couponRow.code,
-            discountType: couponRow.discountType,
-            discountValue:
-              couponRow.discountType === 'PERCENTAGE'
-                ? couponRow.discountValue
-                : couponRow.discountValue / 100, // convert paise to rupees
-            maxDiscountAmount: couponRow.maxDiscountAmount ? couponRow.maxDiscountAmount / 100 : null,
-            minOrderAmount: couponRow.minOrderAmount ? couponRow.minOrderAmount / 100 : 0,
-          };
-        }
-      } catch (couponErr) {
-        console.warn('Coupon lookup error during quote:', couponErr);
-      }
+    if (couponRow && couponRow.status === 'ACTIVE') {
+      couponInput = {
+        code: couponRow.code,
+        discountType: couponRow.discountType,
+        discountValue:
+          couponRow.discountType === 'PERCENTAGE'
+            ? couponRow.discountValue
+            : couponRow.discountValue / 100, // convert paise to rupees
+        maxDiscountAmount: couponRow.maxDiscountAmount ? couponRow.maxDiscountAmount / 100 : null,
+        minOrderAmount: couponRow.minOrderAmount ? couponRow.minOrderAmount / 100 : 0,
+      };
     }
 
-    // Resolve user points balance
-    let userPointsBalance = 0;
-    if (userId) {
-      try {
-        const ledgerRows = await (prisma as any).ekoraPointsLedger.findMany({
-          where: {
-            userId,
-            status: 'available',
-            remaining: { gt: 0 },
-            OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-          },
-          select: { remaining: true },
-        });
-        userPointsBalance = (ledgerRows || []).reduce(
-          (sum: number, r: any) => sum + (r.remaining || 0),
-          0
-        );
-      } catch (pointsErr) {
-        console.warn('Points balance lookup error:', pointsErr);
-      }
-    }
+    const userPointsBalance = Array.isArray(ledgerRows)
+      ? ledgerRows.reduce((sum: number, r: any) => sum + (r.remaining || 0), 0)
+      : 0;
 
     // Compute Quote
     const quote = computePricingQuote({
@@ -422,8 +420,17 @@ export async function handleCreateOrder(req: Request) {
     let customerName = 'Guest Customer';
     let customerEmail = '';
 
+    const [address, customer] = await Promise.all([
+      addressId && userId ? prisma.address.findUnique({ where: { id: addressId } }) : Promise.resolve(null),
+      userId
+        ? prisma.user.findUnique({
+            where: { id: userId },
+            select: { name: true, email: true, phone: true },
+          })
+        : Promise.resolve(null),
+    ]);
+
     if (addressId && userId) {
-      const address = await prisma.address.findUnique({ where: { id: addressId } });
       if (!address || address.userId !== userId) {
         return NextResponse.json({ error: 'Invalid delivery address.' }, { status: 400 });
       }
@@ -437,13 +444,6 @@ export async function handleCreateOrder(req: Request) {
     } else {
       return NextResponse.json({ error: 'A delivery address is required.' }, { status: 400 });
     }
-
-    const customer = userId
-      ? await prisma.user.findUnique({
-          where: { id: userId },
-          select: { name: true, email: true, phone: true },
-        })
-      : null;
 
     if (customer) {
       customerEmail = customer.email || '';
@@ -841,6 +841,10 @@ export async function handleCreateOrder(req: Request) {
 
       return [order, payment];
     });
+
+    if (sortedProductIds.length > 0) {
+      invalidateCatalogCache();
+    }
 
     const orderAccessToken = await signOrderAccessToken(createdOrder.id);
 

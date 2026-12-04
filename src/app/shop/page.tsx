@@ -9,7 +9,8 @@ import {
   CatalogFacetCounts,
   filterAndSortCatalogProducts,
   NormalizedProduct,
-  ProductFilterParams
+  ProductFilterParams,
+  toProductCardDto,
 } from "@/lib/product-filters";
 import { getUnifiedCatalog } from "@/lib/catalog";
 
@@ -46,7 +47,7 @@ const getProductsData = cache(async (params: any): Promise<ResolvedShopData> => 
   const facets = computeCatalogFacets(allProducts, filterParams);
 
   return {
-    products: result.items,
+    products: result.items.map(toProductCardDto),
     total: result.total,
     totalPages: result.totalPages,
     page: result.page,

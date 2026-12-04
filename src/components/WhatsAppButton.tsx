@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { usePageEngagement, trackWhatsAppClick } from "@/lib/tracking";
 
@@ -27,17 +26,12 @@ export default function WhatsAppButton() {
       className="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-40 flex items-center justify-end pointer-events-none"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
-      <motion.a
+      <a
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         onClick={handleClick}
-        className="pointer-events-auto flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white p-3 md:px-4 md:py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#25D366] focus:ring-offset-2"
-        initial={{ opacity: 0, scale: 0.8, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ delay: 0.8, duration: 0.5, type: "spring" }}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
+        className="pointer-events-auto flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] hover:scale-105 active:scale-95 text-white p-3 md:px-4 md:py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#25D366] focus:ring-offset-2 motion-reduce:transition-none"
         title="Chat on WhatsApp"
         aria-label="Chat on WhatsApp"
       >
@@ -47,7 +41,7 @@ export default function WhatsAppButton() {
         <span className="hidden md:inline text-xs font-semibold tracking-wide">
           Chat with us
         </span>
-      </motion.a>
+      </a>
     </div>
   );
 }

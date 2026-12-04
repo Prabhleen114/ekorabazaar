@@ -74,8 +74,11 @@ export default function NavbarSearchBox({
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
   }, []);
 
-  // Fetch initial trending searches
+  // Refresh trending searches only when user first opens search box (DEFAULT_TRENDING renders immediately)
+  const trendingLoadedRef = useRef(false);
   useEffect(() => {
+    if (!isOpen || trendingLoadedRef.current) return;
+    trendingLoadedRef.current = true;
     fetch("/api/search/suggestions?q=")
       .then(res => res.json())
       .then(data => {
@@ -84,7 +87,7 @@ export default function NavbarSearchBox({
         }
       })
       .catch(() => {});
-  }, []);
+  }, [isOpen]);
 
   // Fetch suggestions
   const fetchSuggestions = useCallback(async (q: string) => {

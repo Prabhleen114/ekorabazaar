@@ -363,6 +363,10 @@ export async function handlePatchSellerProductById(req: NextRequest, { params }:
     });
 
     invalidateCatalogCache();
+    try {
+      revalidatePath(`/products/${productId}`);
+      revalidatePath('/shop');
+    } catch {}
     return NextResponse.json({ success: true, product: updatedProduct });
   } catch (error: any) {
     console.error('Edit Seller Product Error:', error);
@@ -849,8 +853,10 @@ export async function handleDeleteSellerProductById(_req: NextRequest, { params 
 
     await prisma.product.delete({ where: { id: productId } });
 
+    invalidateCatalogCache();
     try {
       revalidatePath(`/products/${productId}`);
+      revalidatePath('/shop');
     } catch {}
 
     return NextResponse.json({ success: true });

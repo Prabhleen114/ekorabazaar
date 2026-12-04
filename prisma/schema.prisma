@@ -121,6 +121,7 @@ model Product {
   @@index([status, category])
   @@index([status, sellerId])
   @@index([status, isActive])
+  @@index([status, isActive, updatedAt(sort: Desc)])
   @@index([updatedAt(sort: Desc)])
 }
 

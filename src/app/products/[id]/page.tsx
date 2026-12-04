@@ -1,5 +1,6 @@
 import prisma from "@/lib/db";
 import { ProductStatus } from "@prisma/client";
+import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import BuyerNavbar from "@/components/BuyerNavbar";
 import BuyerFooter from "@/components/BuyerFooter";
@@ -60,7 +61,7 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
-async function getProductData(id: string): Promise<ProductDetailView | null> {
+const getProductData = cache(async (id: string): Promise<ProductDetailView | null> => {
   // 1. Try DB first
   let dbProductFound = false;
   try {
@@ -275,7 +276,7 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
   }
 
   return null;
-}
+});
 
 // Generate SEO Metadata dynamically
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -298,13 +299,20 @@ export default async function ProductDetailsPage({ params }: Props) {
   if (isDeprecatedProductId(id)) {
     permanentRedirect(`/products/${getCanonicalProductId(id)}`);
   }
-  const productData = await getProductData(id);
+  const canonicalId = getCanonicalProductId(id);
+  const [productData, initialReviewData] = await Promise.all([
+    getProductData(canonicalId),
+    getPublicProductReviews(canonicalId),
+  ]);
 
   if (!productData) {
     notFound();
   }
 
-  const reviewData = await getPublicProductReviews(productData.id);
+  const reviewData =
+    productData.id === canonicalId
+      ? initialReviewData
+      : await getPublicProductReviews(productData.id);
 
   const displayProduct = {
     id: productData.id,

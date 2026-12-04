@@ -119,17 +119,22 @@ export default function BestSellersSection() {
     return true;
   });
 
+  const slideIndexRef = useRef(0);
+  slideIndexRef.current = currentSlideIndex;
+
   // 3. Auto-rotation timer (cycles every 4.5 seconds, pauses when touched/hovered)
   useEffect(() => {
     if (isPaused || displayedItems.length <= 1) return;
 
     autoRotateTimerRef.current = setInterval(() => {
-      setCurrentSlideIndex((prev) => (prev + 1) % displayedItems.length);
+      const nextIndex = (slideIndexRef.current + 1) % displayedItems.length;
+      slideIndexRef.current = nextIndex;
+      setCurrentSlideIndex(nextIndex);
       // Auto-scroll slider track smoothly
       if (sliderRef.current) {
         const itemWidth = 260; // Card width approx
-        const maxScroll = sliderRef.current.scrollWidth - sliderRef.current.clientWidth;
-        const targetScroll = ((currentSlideIndex + 1) * itemWidth) % (maxScroll + itemWidth);
+        const maxScroll = Math.max(itemWidth, sliderRef.current.scrollWidth - sliderRef.current.clientWidth);
+        const targetScroll = (nextIndex * itemWidth) % (maxScroll + itemWidth);
         sliderRef.current.scrollTo({ left: targetScroll, behavior: "smooth" });
       }
     }, 4500);
@@ -137,7 +142,7 @@ export default function BestSellersSection() {
     return () => {
       if (autoRotateTimerRef.current) clearInterval(autoRotateTimerRef.current);
     };
-  }, [isPaused, displayedItems.length, currentSlideIndex]);
+  }, [isPaused, displayedItems.length]);
 
   const handlePrev = () => {
     if (sliderRef.current) {

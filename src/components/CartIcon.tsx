@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ShoppingBag } from 'lucide-react'
 import { getGuestCart } from '@/lib/guest-cart'
 import { openMiniCart } from '@/components/MiniCartDrawer'
+import { getClientAuthUser } from '@/lib/client-auth'
 
 export default function CartIcon() {
   const [count, setCount] = useState(0)
@@ -14,9 +15,8 @@ export default function CartIcon() {
   const fetchCartCount = async () => {
     try {
       let newCount = 0;
-      const authRes = await fetch('/api/auth/me')
-      const authData = authRes.ok ? await authRes.json().catch(() => null) : null
-      if (!authData?.user) {
+      const user = await getClientAuthUser(false, '/api/auth/me')
+      if (!user) {
         const guestItems = getGuestCart()
         newCount = guestItems.reduce((acc, item) => acc + item.quantity, 0)
       } else {

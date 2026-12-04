@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { ProductStatus } from "@prisma/client";
 import prisma from "@/lib/db";
 import serialize from "serialize-javascript";
@@ -24,6 +25,7 @@ import { Metadata } from "next";
 import { getPostsByCategory } from "@/lib/blog";
 
 export const dynamicParams = false;
+export const revalidate = 300;
 
 type Props = {
   params: Promise<{ category: string }>;
@@ -80,7 +82,22 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
             : []),
         ],
       },
-      include: { seller: true },
+      select: {
+        id: true,
+        title: true,
+        category: true,
+        price: true,
+        customerPrice: true,
+        mrp: true,
+        source: true,
+        imageUrl: true,
+        images: true,
+        moq: true,
+        stock: true,
+        wholesaleTiers: true,
+        sellerId: true,
+        seller: { select: { id: true, brandName: true, accountStatus: true } },
+      },
       take: patterns.length > 0 ? 120 : 40,
       orderBy: [{ stock: "desc" }, { createdAt: "desc" }],
     });
@@ -174,13 +191,19 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
   });
 }
 
+const getCachedWholesaleProductsBySlug = cache(async (slug: string): Promise<ProductType[]> => {
+  const categoryObj = slugToCategoryLabel(slug);
+  if (!categoryObj) return [];
+  return getWholesaleProducts(categoryObj);
+});
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category: slug } = await params;
   const categoryObj = slugToCategoryLabel(slug);
 
   if (!categoryObj) return { title: "Wholesale Category Not Found" };
 
-  const products = await getWholesaleProducts(categoryObj);
+  const products = await getCachedWholesaleProductsBySlug(slug);
 
   if (products.length === 0) {
     return {
@@ -217,7 +240,7 @@ export default async function WholesaleCategoryPage({ params }: Props) {
     notFound();
   }
 
-  const products = await getWholesaleProducts(categoryObj);
+  const products = await getCachedWholesaleProductsBySlug(slug);
   const relatedArticles = getPostsByCategory(
     categoryObj.includeCategories?.[0] || categoryObj.label
   ).slice(0, 3);

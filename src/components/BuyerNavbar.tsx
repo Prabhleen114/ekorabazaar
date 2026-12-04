@@ -18,11 +18,11 @@ import {
   Calculator,
   ArrowRight,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import NavbarSearchBox from "./NavbarSearchBox";
 import CartIcon from "./CartIcon";
 import { getGuestCart } from "@/lib/guest-cart";
 import { NAV_CATEGORIES } from "@/lib/nav-categories";
+import { getClientAuthUser, clearClientAuthCache } from "@/lib/client-auth";
 
 export default function BuyerNavbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -36,13 +36,15 @@ export default function BuyerNavbar() {
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    // Check auth
-    fetch("/api/auth/me")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.user) setCurrentUser(data.user);
+    let active = true;
+    getClientAuthUser()
+      .then((user) => {
+        if (active && user) setCurrentUser(user);
       })
       .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Sync cart count across guest and customer sessions
@@ -69,6 +71,7 @@ export default function BuyerNavbar() {
 
   const handleNavbarLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
+    clearClientAuthCache();
     setCurrentUser(null);
     window.location.href = "/";
   };
@@ -238,16 +241,11 @@ export default function BuyerNavbar() {
         </div>
 
         {/* ── Menu Drawer (Operational on Laptop, Tablet & Mobile) ── */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              id="main-menu-drawer"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
-              className="border-t border-[#E8E2D9] bg-[#FAF8F4] px-4 sm:px-6 md:px-12 py-5 shadow-sm mt-3 -mx-4 sm:-mx-6 md:-mx-12 max-h-[calc(100vh-140px)] overflow-y-auto overscroll-contain"
-            >
+        {mobileMenuOpen && (
+          <div
+            id="main-menu-drawer"
+            className="border-t border-[#E8E2D9] bg-[#FAF8F4] px-4 sm:px-6 md:px-12 py-5 shadow-sm mt-3 -mx-4 sm:-mx-6 md:-mx-12 max-h-[calc(100vh-140px)] overflow-y-auto overscroll-contain transition-opacity duration-150 motion-reduce:transition-none"
+          >
               <div className="max-w-[1360px] mx-auto">
                 {/* Desktop 3-Column Luxury Layout */}
                 <div className="hidden md:grid md:grid-cols-3 gap-8 py-2">
@@ -600,9 +598,8 @@ export default function BuyerNavbar() {
                   </div>
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+          </div>
+        )}
       </header>
 
       {/* ── 3. Category Navigation Row & Vistaprint-Inspired Mega-Menu (Desktop) ── */}
@@ -755,15 +752,10 @@ export default function BuyerNavbar() {
             />
           </button>
 
-          <AnimatePresence>
-            {academyMenuOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                transition={{ duration: 0.15, ease: "easeOut" }}
-                className="absolute right-0 top-full w-84 bg-white rounded-xl shadow-xl border border-[#E8E2D9] p-3 z-50 flex flex-col gap-1.5"
-              >
+          {academyMenuOpen && (
+            <div
+              className="absolute right-0 top-full w-84 bg-white rounded-xl shadow-xl border border-[#E8E2D9] p-3 z-50 flex flex-col gap-1.5 transition-all duration-150 motion-reduce:transition-none"
+            >
                 <div className="px-3 py-2 border-b border-stone-100 mb-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#A8520F] block">
                     Makers Studio Resources
@@ -840,27 +832,21 @@ export default function BuyerNavbar() {
                     <span>&rarr;</span>
                   </Link>
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+            </div>
+          )}
         </div>
       </nav>
 
         {/* Vistaprint-Inspired Full-Width Category Mega-Menu */}
-        <AnimatePresence>
-          {activeMegaItem && activeMegaItem.columns && (
-            <motion.div
-              key={activeMegaItem.id}
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.14, ease: "easeOut" }}
-              onMouseEnter={() => {
-                if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
-              }}
-              onMouseLeave={scheduleCloseMegaMenu}
-              className="absolute inset-x-0 top-full bg-white border-t border-b border-[#E8E2D9] shadow-2xl z-50"
-            >
+        {activeMegaItem && activeMegaItem.columns && (
+          <div
+            key={activeMegaItem.id}
+            onMouseEnter={() => {
+              if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+            }}
+            onMouseLeave={scheduleCloseMegaMenu}
+            className="absolute inset-x-0 top-full bg-white border-t border-b border-[#E8E2D9] shadow-2xl z-50 transition-opacity duration-150 motion-reduce:transition-none"
+          >
               <div className="max-w-[1360px] mx-auto px-6 lg:px-10 py-6 grid grid-cols-12 gap-8 items-stretch">
                 {/* Category Columns */}
                 <div
@@ -944,24 +930,17 @@ export default function BuyerNavbar() {
                   </div>
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+          </div>
+        )}
       </div>
 
       {/* Dimmed Backdrop Scrim on Mobile */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-stone-950/30 backdrop-blur-xs z-40 md:hidden"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-        )}
-      </AnimatePresence>
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-stone-950/30 backdrop-blur-xs z-40 md:hidden transition-opacity duration-200 motion-reduce:transition-none"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
     </>
   );
 }

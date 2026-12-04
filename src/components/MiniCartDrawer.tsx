@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { getClientAuthUser } from "@/lib/client-auth";
 import {
   X,
   ShoppingBag,
@@ -103,12 +103,14 @@ export default function MiniCartDrawer() {
     []
   );
 
+  const isOpenRef = useRef(false);
+  isOpenRef.current = isOpen;
+
   const loadCartData = useCallback(async () => {
     setLoading(true);
     try {
-      const authRes = await fetch("/api/auth/me");
-      const authData = authRes.ok ? await authRes.json().catch(() => null) : null;
-      const res = authData?.user ? await fetch("/api/cart") : null;
+      const user = await getClientAuthUser(false, "/api/auth/me");
+      const res = user ? await fetch("/api/cart") : null;
       let currentItems: CartDrawerItem[] = [];
 
       if (!res || res.status === 401 || res.status === 403) {
@@ -199,7 +201,9 @@ export default function MiniCartDrawer() {
     };
 
     const handleCartUpdate = () => {
-      loadCartData();
+      if (isOpenRef.current) {
+        loadCartData();
+      }
     };
 
     window.addEventListener("open-mini-cart", handleOpen);
@@ -313,27 +317,19 @@ export default function MiniCartDrawer() {
   const gapToNext = quote?.progress?.next?.gap || 0;
 
   return (
-    <AnimatePresence>
+    <>
       {isOpen && (
         <div className="fixed inset-0 z-50 overflow-hidden">
           {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+          <div
             onClick={() => setIsOpen(false)}
-            className="absolute inset-0 bg-stone-950/60 backdrop-blur-xs"
+            className="absolute inset-0 bg-stone-950/60 backdrop-blur-xs transition-opacity duration-200 motion-reduce:transition-none"
           />
 
           {/* Drawer: Bottom sheet on mobile (< md), Slide-over on desktop (>= md) */}
           <div className="fixed inset-x-0 bottom-0 md:inset-y-0 md:left-auto md:right-0 max-w-full md:max-w-md w-full flex">
-            <motion.div
-              initial={{ y: "100%", x: 0 }}
-              animate={{ y: 0, x: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 280 }}
-              className="w-full bg-stone-50 max-h-[92vh] md:max-h-full h-full flex flex-col rounded-t-3xl md:rounded-none shadow-2xl overflow-hidden"
+            <div
+              className="w-full bg-stone-50 max-h-[92vh] md:max-h-full h-full flex flex-col rounded-t-3xl md:rounded-none shadow-2xl overflow-hidden transition-transform duration-200 motion-reduce:transition-none"
               style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
             >
               {/* Mobile Drag Pill */}
@@ -706,10 +702,10 @@ export default function MiniCartDrawer() {
                   </div>
                 </div>
               )}
-            </motion.div>
+            </div>
           </div>
         </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }
