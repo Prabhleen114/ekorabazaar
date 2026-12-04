@@ -161,16 +161,23 @@ async function getProductData(id: string): Promise<ProductDetailView | null> {
             : [imageUrl]);
 
       const normalizedDbTitle = normalizeProductTitle(product.title);
+      const dbTags = Array.isArray((product as any).tags)
+        ? ((product as any).tags as string[]).filter(Boolean)
+        : [];
+      const resolvedTags =
+        dbTags.length > 0
+          ? dbTags
+          : (Array.isArray(catalogItem?.tags) ? catalogItem.tags : []);
 
       return {
-        rawProduct: { ...product, title: normalizedDbTitle },
+        rawProduct: { ...product, title: normalizedDbTitle, tags: resolvedTags },
         id: product.id,
         name: normalizedDbTitle,
         image: imageUrl,
         images: galleryImages,
         category,
         department,
-        tags: [] as string[],
+        tags: resolvedTags,
         price: effectivePrice,
         mrp: mrpINR,
         moq: product.moq || 1,

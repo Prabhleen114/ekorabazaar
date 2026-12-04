@@ -162,6 +162,7 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
                 moq: true,
                 imageUrl: true,
                 images: true,
+                tags: true,
                 category: true,
                 stock: true,
                 status: true,
@@ -278,7 +279,8 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
     });
     const tiers = isQuoteOnly ? [] : resolvedTiers;
 
-    const tagsArr = Array.isArray(baseProd.tags) ? baseProd.tags : [];
+    const dbTags = Array.isArray((dbRow as any).tags) ? ((dbRow as any).tags as string[]).filter(Boolean) : [];
+    const tagsArr = dbTags.length > 0 ? dbTags : (Array.isArray(baseProd.tags) ? baseProd.tags : []);
     const searchText = `${title} ${cat} ${dept} ${tagsArr.join(" ")} ${desc} ${idStr}`.toLowerCase();
 
     mergedBaseCatalog.push({
@@ -289,6 +291,8 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
       price: effectivePriceINR,
       mrp: mrpINR,
       image,
+      ...(dbImages.length > 1 ? { images: dbImages } : {}),
+      tags: tagsArr,
       inStock: dbRow.stock > 0 && !isQuoteOnly,
       bulkDiscountAvailable: isQuoteOnly ? false : tiers.length > 1,
       description: desc,
@@ -331,7 +335,8 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
     const isQuoteOnly = p.stock <= 0 || effectivePriceINR <= 0;
     const desc = p.description || "";
     const normalizedTitle = normalizeProductTitle(p.title);
-    const searchText = `${normalizedTitle} ${cat} ${dept} ${desc} ${idStr}`.toLowerCase();
+    const dbTags = Array.isArray((p as any).tags) ? ((p as any).tags as string[]).filter(Boolean) : [];
+    const searchText = `${normalizedTitle} ${cat} ${dept} ${dbTags.join(" ")} ${desc} ${idStr}`.toLowerCase();
     const dbImages = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
     const image = p.imageUrl || dbImages[0] || "/og-image.jpg";
     const {
@@ -353,11 +358,12 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
       price: effectivePriceINR,
       mrp: mrpINR,
       image,
+      ...(dbImages.length > 1 ? { images: dbImages } : {}),
       inStock: p.stock > 0 && !isQuoteOnly,
       bulkDiscountAvailable: isQuoteOnly ? false : tiers.length > 1,
       maxDiscount: 0,
       description: desc,
-      tags: [],
+      tags: dbTags,
       packagingUnit: extraPackagingUnit,
       tiers,
       variants: resolvedExtraVariants,

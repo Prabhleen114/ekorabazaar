@@ -31,6 +31,10 @@ export async function exportCatalogJson(): Promise<number> {
       stock: true,
       supplierAvailable: true,
       imageUrl: true,
+      images: true,
+      tags: true,
+      adminManaged: true,
+      lockedFields: true,
       description: true,
       wholesaleTiers: true,
     },
@@ -56,8 +60,14 @@ export async function exportCatalogJson(): Promise<number> {
     }
   }
 
-  const isCuratedStudioPhoto = (url?: string | null) =>
-    url && (url.startsWith('/images/products/') || url.startsWith('/images/custom/') || url.startsWith('/images/'));
+  const isProtectedPhoto = (url?: string | null) =>
+    Boolean(
+      url &&
+      (url.startsWith('/images/') ||
+        url.startsWith('/placeholder') ||
+        url === '/og-image.jpg' ||
+        url.includes('supabase.co/storage'))
+    );
 
   const formatted = dbProducts.map((p) => {
     const existing = existingMap.get(String(p.id));
@@ -85,13 +95,39 @@ export async function exportCatalogJson(): Promise<number> {
 
     const bulkDiscountAvailable = !isOutOfStock && tiers.length > 1;
 
-    // Photo Protection: If existing catalog has a curated studio photo, preserve it
-    const finalImage = isCuratedStudioPhoto(existing?.image)
-      ? existing.image
+    // Photo Protection: Preserve user-added placeholders, studio photos, and locked media
+    const locked = Array.isArray((p as any).lockedFields) ? ((p as any).lockedFields as string[]) : [];
+    const dbImages = Array.isArray((p as any).images) ? ((p as any).images as string[]).filter(Boolean) : [];
+    const existingImages = Array.isArray(existing?.images) ? (existing.images as string[]).filter(Boolean) : [];
+
+    const finalImage = isProtectedPhoto(existing?.image)
+      ? (isProtectedPhoto(p.imageUrl) ? p.imageUrl! : existing.image)
       : (p.imageUrl || existing?.image || '');
+
+    const hasProtectedMedia =
+      isProtectedPhoto(finalImage) ||
+      existingImages.some((im) => isProtectedPhoto(im)) ||
+      locked.includes('imageUrl') ||
+      locked.includes('images');
+
+    const finalImages = hasProtectedMedia
+      ? (existingImages.length > 0
+          ? existingImages
+          : (dbImages.length > 0 ? Array.from(new Set([finalImage, ...dbImages].filter(Boolean))) : [finalImage].filter(Boolean)))
+      : (dbImages.length > 0
+          ? Array.from(new Set([finalImage, ...dbImages].filter(Boolean)))
+          : (existingImages.length > 0 ? existingImages : [finalImage].filter(Boolean)));
 
     // Variant Protection: Preserve existing variant options
     const variants = existing?.variants || undefined;
+
+    // Preserve DB 30 hyper-specific tags or existing curated tags
+    const dbTags = Array.isArray((p as any).tags) ? ((p as any).tags as string[]).filter(Boolean) : [];
+    const existingTags = Array.isArray(existing?.tags) ? (existing.tags as string[]).filter(Boolean) : [];
+    const resolvedTags =
+      dbTags.length > 0
+        ? dbTags
+        : (existingTags.length > 0 ? existingTags : [categoryName.toLowerCase()]);
 
     const normalizedName = normalizeProductTitle(p.title);
     return {
@@ -108,19 +144,10 @@ export async function exportCatalogJson(): Promise<number> {
       bulkDiscountAvailable,
       maxDiscount: bulkDiscountAvailable ? 10 : 0,
       image: finalImage,
+      ...(finalImages.length > 1 ? { images: finalImages } : {}),
       tiers,
       ...(variants && variants.length > 0 ? { variants } : {}),
-      tags: [
-        categoryName.toLowerCase(),
-        'wholesale',
-        'b2b',
-        'bulk',
-        'supplies',
-        'india',
-        'craft',
-        'quality',
-        'ekora',
-      ],
+      tags: resolvedTags,
       department: departmentName,
       disciplines: ['candle-studio', 'resin-lab', 'soap-atelier'],
       isQuoteOnly: isOutOfStock,
