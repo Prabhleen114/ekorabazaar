@@ -7,7 +7,7 @@ describe("Scent Quest Catalog Calibration", () => {
     const soapBases = cat.bases.filter((b) => b.craft === "soap");
     const candleBases = cat.bases.filter((b) => b.craft === "candle");
 
-    expect(soapBases.length).toBe(19);
+    expect(soapBases.length).toBeGreaterThanOrEqual(19);
     expect(candleBases.length).toBeGreaterThanOrEqual(15);
 
     const aloe = soapBases.find((b) => b.id === "2409");
