@@ -11,7 +11,7 @@ import {
 } from '@/lib/session';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 import { validateBody, SignupSchema } from '@/lib/validation';
-import { sanitizeRedirectPath } from '@/lib/redirect';
+import { sanitizeRedirectPath, getPublicOrigin } from '@/lib/redirect';
 import crypto from 'crypto';
 import { Resend } from 'resend';
 
@@ -250,69 +250,7 @@ export async function handleLogout(req?: NextRequest) {
   return response;
 }
 
-/**
- * Resolves the trusted public origin for OAuth flows and redirects.
- * Prioritizes:
- * 1. Explicitly configured APP_URL or NEXT_PUBLIC_APP_URL
- * 2. Reverse proxy headers (x-forwarded-host, x-forwarded-proto) set by Railway / Cloudflare
- * 3. RAILWAY_PUBLIC_DOMAIN (Railway platform environment variable)
- * 4. Production canonical domain (https://ekorabazaar.in) or localhost in development
- */
-export function getAuthOrigin(req?: NextRequest): string {
-  // 1. Explicitly configured canonical application URL
-  const configuredUrl = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL;
-  if (configuredUrl) {
-    try {
-      const parsed = new URL(configuredUrl.trim());
-      return parsed.origin;
-    } catch {
-      // Ignore invalid configured URL and proceed to dynamic detection
-    }
-  }
-
-  // 2. Request header inspection (supporting reverse proxy forwarding)
-  if (req) {
-    const forwardedHost = req.headers.get('x-forwarded-host');
-    const rawHost = forwardedHost ? forwardedHost.split(',')[0].trim() : req.headers.get('host')?.trim();
-
-    const forwardedProto = req.headers.get('x-forwarded-proto');
-    let proto = forwardedProto ? forwardedProto.split(',')[0].trim() : '';
-
-    if (rawHost) {
-      const isLocal =
-        rawHost.includes('localhost') ||
-        rawHost.startsWith('127.0.0.1') ||
-        rawHost.startsWith('0.0.0.0');
-
-      if (!proto) {
-        proto = isLocal ? 'http' : 'https';
-      }
-
-      // Enforce HTTPS in production for public hosts
-      if (!isLocal && process.env.NODE_ENV === 'production') {
-        proto = 'https';
-      }
-
-      // If host resolves to localhost/0.0.0.0 inside a production container (e.g. Railway internal container address)
-      if (isLocal && (process.env.NODE_ENV === 'production' || process.env.RAILWAY_ENVIRONMENT)) {
-        if (process.env.RAILWAY_PUBLIC_DOMAIN) {
-          return `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`;
-        }
-        return 'https://ekorabazaar.in';
-      }
-
-      return `${proto}://${rawHost}`;
-    }
-  }
-
-  // 3. Fallback to Railway default domain if provided by Railway environment
-  if (process.env.RAILWAY_PUBLIC_DOMAIN) {
-    return `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`;
-  }
-
-  // 4. Default fallback: production domain or localhost
-  return process.env.NODE_ENV === 'production' ? 'https://ekorabazaar.in' : 'http://localhost:3000';
-}
+export const getAuthOrigin = getPublicOrigin;
 
 /**
  * Returns the exact Google OAuth callback URI for a given origin.
@@ -402,7 +340,7 @@ export async function handleGoogle(req: NextRequest) {
     return response;
   } catch (err: any) {
     console.error('Google OAuth init error:', err);
-    return NextResponse.redirect(new URL('/login?error=oauth_init_failed', req.url));
+    return NextResponse.redirect(new URL('/login?error=oauth_init_failed', getPublicOrigin(req)));
   }
 }
 
