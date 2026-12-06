@@ -11,10 +11,19 @@ export const UpdateCartItemSchema = z.object({
   quantity: z.number().int().min(1, 'Quantity must be at least 1').max(500, 'Maximum 500 units per item'),
 })
 
+const optionalEmailField = z
+  .union([
+    z.string().trim().email('Please enter a valid email address').max(254),
+    z.literal(''),
+  ])
+  .optional()
+  .nullable()
+
 // --- Address ---
 export const AddressSchema = z.object({
   name: z.string().optional(),
   fullName: z.string().optional(),
+  email: optionalEmailField,
   phone: z.string().min(10, 'Phone must be at least 10 digits').max(15),
   line1: z.string().optional(),
   addressLine1: z.string().optional(),
@@ -29,6 +38,7 @@ export const AddressSchema = z.object({
   ...val,
   name: val.name || val.fullName || 'Customer',
   fullName: val.fullName || val.name || 'Customer',
+  email: val.email && val.email.trim() ? val.email.trim().toLowerCase() : undefined,
   line1: val.line1 || val.addressLine1 || '',
   addressLine1: val.addressLine1 || val.line1 || '',
   line2: val.line2 || val.addressLine2 || '',
@@ -44,6 +54,7 @@ export const CreateOrderSchema = z.object({
   })).min(1, 'At least one item required').max(50, 'Maximum 50 items per order'),
   addressId: z.string().optional().nullable(),
   guestAddress: AddressSchema.optional().nullable(),
+  customerEmail: optionalEmailField,
   gstin: z.string().optional().nullable(),
   businessName: z.string().optional().nullable(),
   couponCode: z.string().trim().max(50).optional().nullable(),
