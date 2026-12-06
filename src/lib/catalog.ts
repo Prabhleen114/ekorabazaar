@@ -180,6 +180,7 @@ const CATALOG_CACHE_TTL_MS = Math.max(
   15 * 60 * 1000,
   Number(process.env.CATALOG_CACHE_TTL_MS) || DEFAULT_CATALOG_CACHE_TTL_MS
 );
+const CATALOG_FALLBACK_COOLDOWN_MS = 60 * 1000; // 60s retry cooldown on DB failure/timeout
 
 /**
  * Fetches only the requested product IDs (plus any linked JSON variant IDs) without
@@ -568,7 +569,10 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
             }
           }
         } catch {
-          // Keep serving last known good catalog snapshot
+          // Keep serving last known good catalog snapshot with a 60s retry cooldown
+          if (dbCache.epoch === startEpoch) {
+            dbCache.at = Date.now() - CATALOG_CACHE_TTL_MS + CATALOG_FALLBACK_COOLDOWN_MS;
+          }
         } finally {
           dbCache.swrPromise = null;
         }
@@ -579,6 +583,7 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
 
   let dbRows: any[] = [];
   let unpublishedIds = new Set<string>();
+  let fetchFailed = false;
   const coldEpoch = dbCache.epoch;
 
   if (!dbCache.rows || !dbCache.unpublishedIds || now - dbCache.at > CATALOG_CACHE_TTL_MS) {
@@ -597,6 +602,10 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
         }
       }
     } catch (_err) {
+      fetchFailed = true;
+      if (dbCache.epoch === coldEpoch) {
+        dbCache.at = Date.now() - CATALOG_CACHE_TTL_MS + CATALOG_FALLBACK_COOLDOWN_MS;
+      }
       if (dbCache.mergedCatalog && dbCache.mergedFacets) {
         return { catalog: dbCache.mergedCatalog, facets: dbCache.mergedFacets };
       }
@@ -611,7 +620,13 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
   }
 
   if (dbRows.length === 0 && unpublishedIds.size === 0) {
-    return { catalog: [...baseCatalog], facets: baseFacets };
+    const fallbackCatalog = [...baseCatalog];
+    if (dbCache.epoch === coldEpoch && (fetchFailed || dbCache.at === 0)) {
+      dbCache.mergedCatalog = fallbackCatalog;
+      dbCache.mergedFacets = baseFacets;
+      dbCache.at = Date.now() - CATALOG_CACHE_TTL_MS + CATALOG_FALLBACK_COOLDOWN_MS;
+    }
+    return { catalog: fallbackCatalog, facets: baseFacets };
   }
 
   const built = buildMergedCatalogSnapshot(baseCatalog, dbRows, unpublishedIds);
