@@ -84,6 +84,7 @@ model Product {
   rejectionReason          String?
   imageUrl                 String?
   images                   String[]                 @default([])
+  tags                     String[]                 @default([])
   sellerId                 String?
   createdByAdminId         String?
   source                   String                   @default("SELLER")
@@ -714,6 +715,7 @@ enum StagingChangeType {
   PRICE_CHANGED
   DISCONTINUED
   REAPPEARED
+  MEDIA_UPDATED
 }
 
 enum StagingStatus {

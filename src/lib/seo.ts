@@ -109,7 +109,15 @@ export function generateProductMetadata(product: any): Metadata {
   const imageUrl = rawImg.startsWith('http') ? rawImg : `${BASE_URL}${rawImg.startsWith('/') ? rawImg : `/${rawImg}`}`;
   const path = `/products/${canonicalId}`;
 
-  return generateStandardMetadata(title, description, path, imageUrl);
+  const baseMeta = generateStandardMetadata(title, description, path, imageUrl);
+  const productTags = Array.isArray(product.tags)
+    ? product.tags.map((t: unknown) => String(t).trim()).filter(Boolean).slice(0, 30)
+    : [];
+
+  return {
+    ...baseMeta,
+    ...(productTags.length > 0 ? { keywords: productTags } : {}),
+  };
 }
 
 /**
@@ -226,16 +234,26 @@ export function generateProductSchema(
   }
 
   const normalizedName = normalizeProductTitle(product.title || product.name, 'Wholesale Craft Supply');
+  const rawGallery = Array.from(
+    new Set(
+      [
+        product.imageUrl || product.image || "",
+        ...(Array.isArray(product.images) ? product.images : []),
+      ]
+        .map((u) => String(u || "").trim())
+        .filter(Boolean)
+    )
+  );
+  const schemaImages = (rawGallery.length > 0 ? rawGallery : ["/og-image.jpg"]).map((u) =>
+    u.startsWith("http") ? u : `${BASE_URL}${u.startsWith("/") ? u : `/${u}`}`
+  );
+
   const schema: any = {
     "@context": "https://schema.org",
     "@type": "Product",
     "@id": `${BASE_URL}/products/${canonicalId}#product`,
     "name": normalizedName,
-    "image": [
-      (product.imageUrl || product.image || "").startsWith("http")
-        ? (product.imageUrl || product.image)
-        : `${BASE_URL}${product.imageUrl || product.image || "/og-image.jpg"}`
-    ],
+    "image": schemaImages,
     "description": resolveCleanProductDescription({
       title: normalizedName,
       category: product.category,
