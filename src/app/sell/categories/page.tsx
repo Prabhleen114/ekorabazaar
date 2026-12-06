@@ -288,7 +288,7 @@ export default function CategoriesPage() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
-              href="/sell/start-selling"
+              href="/start-selling"
               className="w-full sm:w-auto bg-brand-orange hover:bg-brand-terracotta text-white px-8 py-3.5 rounded-xl font-bold text-sm transition-all shadow-md shadow-brand-orange/20"
             >
               Apply as a Supplier

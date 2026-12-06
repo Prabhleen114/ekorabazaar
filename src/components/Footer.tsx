@@ -94,9 +94,10 @@ export default function Footer() {
           <div>
             <h2 className="text-brand-charcoal font-semibold mb-6 font-serif">Legal</h2>
             <ul className="space-y-4 text-sm text-brand-charcoal/60 font-medium">
-              <li><Link href="/terms" className="hover:text-brand-charcoal transition-colors">Terms of Service</Link></li>
+              <li><Link href="/terms" className="hover:text-brand-charcoal transition-colors">Terms &amp; Conditions</Link></li>
               <li><Link href="/privacy" className="hover:text-brand-charcoal transition-colors">Privacy Policy</Link></li>
               <li><Link href="/refund-policy" className="hover:text-brand-charcoal transition-colors">Refund Policy</Link></li>
+              <li><Link href="/shipping-policy" className="hover:text-brand-charcoal transition-colors">Shipping Policy</Link></li>
               <li><Link href="/creator-guidelines" className="hover:text-brand-charcoal transition-colors">Creator Guidelines</Link></li>
               <li><Link href="/contact" className="hover:text-brand-charcoal transition-colors text-brand-orange">Contact Us</Link></li>
             </ul>

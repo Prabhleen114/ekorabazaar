@@ -112,9 +112,10 @@ export default function BuyerFooter() {
       <div className="pt-8 border-t border-brand-linen flex flex-col md:flex-row items-start justify-between gap-4 text-sm font-medium text-brand-charcoal/40">
         <div className="flex flex-col gap-2">
           <ul className="flex flex-wrap gap-4 md:gap-6">
-            <li><Link href="/terms" className="hover:text-brand-charcoal transition-colors">Terms of Service</Link></li>
+            <li><Link href="/terms" className="hover:text-brand-charcoal transition-colors">Terms &amp; Conditions</Link></li>
             <li><Link href="/privacy" className="hover:text-brand-charcoal transition-colors">Privacy Policy</Link></li>
             <li><Link href="/refund-policy" className="hover:text-brand-charcoal transition-colors">Refund Policy</Link></li>
+            <li><Link href="/shipping-policy" className="hover:text-brand-charcoal transition-colors">Shipping Policy</Link></li>
             <li><Link href="/contact" className="hover:text-brand-charcoal transition-colors text-brand-orange">Contact Us</Link></li>
           </ul>
           <div className="text-xs text-brand-charcoal/40 mt-2">

@@ -111,6 +111,16 @@ const nextConfig: NextConfig = {
         destination: "/sitemap_index.xml",
         permanent: true,
       },
+      {
+        source: "/terms-and-conditions",
+        destination: "/terms",
+        permanent: true,
+      },
+      {
+        source: "/terms-of-service",
+        destination: "/terms",
+        permanent: true,
+      },
       // Confirmed duplicate product redirects to canonical SKUs
       { source: "/products/399", destination: "/products/375", permanent: true },
       { source: "/products/2383", destination: "/products/854", permanent: true },

@@ -20,6 +20,7 @@ import ProductCard from "@/components/ProductCard";
 import CategoryIntro from "@/components/CategoryIntro";
 import NoResults from "@/components/NoResults";
 import { findCatalogJsonProductById, getCatalogJsonProducts } from "@/lib/catalog-json";
+import { isDeprecatedProductId } from "@/lib/product-redirects";
 import Link from "next/link";
 import { Metadata } from "next";
 import { getPostsByCategory } from "@/lib/blog";
@@ -117,17 +118,18 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
       .filter((x) => x.score > 0)
       .sort((a, b) => b.score - a.score)
       .map((x) => x.p);
-    products = scored.slice(0, 24);
+    products = scored.slice(0, 36);
   } else {
     products = products
       .sort((a, b) => ((b.stock > 0 && (b.customerPrice ?? b.price) > 0 ? 1 : 0) - (a.stock > 0 && (a.customerPrice ?? a.price) > 0 ? 1 : 0)))
-      .slice(0, 24);
+      .slice(0, 36);
   }
 
   // Fallback to static catalog if DB returned 0 products and there are no search queries applied
   if (products.length === 0 && !searchParamsObj?.q) {
     const matching = (getCatalogJsonProducts() as any[])
       .filter((p) => {
+        if (isDeprecatedProductId(String(p.id))) return false;
         const pCat = normalizeCategoryName(p.category);
         if (!categorySetLower.has(pCat) && pCat !== canonicalCategory && p.category !== categoryObj.label) {
           return false;
@@ -138,7 +140,7 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
         }
         return true;
       })
-      .slice(0, 24);
+      .slice(0, 36);
 
     return matching.map((p) => {
       const rawPrice = typeof p.price === "number" ? p.price : parseFloat(p.price || "0");

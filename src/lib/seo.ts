@@ -98,9 +98,12 @@ export function generateProductMetadata(product: any): Metadata {
     rawCleanDesc.length >= 40 && !isWrongMoldBoilerplate(rawCleanDesc, rawTitle, category);
   let description: string;
   if (hasValidRawDesc) {
-    const budget = Math.max(75, 158 - refSnippet.length - priceSnippet.length - catSnippet.length);
+    const titlePrefixCheck = rawTitle.toLowerCase().slice(0, Math.min(20, rawTitle.length));
+    const titleAlreadyIncluded = rawCleanDesc.toLowerCase().includes(titlePrefixCheck);
+    const titlePrefix = titleAlreadyIncluded ? '' : `${rawTitle}: `;
+    const budget = Math.max(75, 158 - refSnippet.length - priceSnippet.length - catSnippet.length - titlePrefix.length);
     const body = rawCleanDesc.length > budget ? `${rawCleanDesc.slice(0, budget - 3).trimEnd()}...` : rawCleanDesc;
-    description = `${catSnippet}${refSnippet}${priceSnippet}${body}`;
+    description = `${catSnippet}${titlePrefix}${refSnippet}${priceSnippet}${body}`;
   } else {
     description = `${catSnippet}Buy ${rawTitle} (${refSnippet ? `#${shortRef}, ` : ''}India wholesale). ${priceSnippet}Trial packs & bulk GST supply on Ekora Bazaar.`;
   }
@@ -109,7 +112,14 @@ export function generateProductMetadata(product: any): Metadata {
   const imageUrl = rawImg.startsWith('http') ? rawImg : `${BASE_URL}${rawImg.startsWith('/') ? rawImg : `/${rawImg}`}`;
   const path = `/products/${canonicalId}`;
 
-  return generateStandardMetadata(title, description, path, imageUrl);
+  const metadata = generateStandardMetadata(title, description, path, imageUrl);
+  if (basePrice <= 0 || product.isQuoteOnly === true) {
+    return {
+      ...metadata,
+      robots: { index: false, follow: true },
+    };
+  }
+  return metadata;
 }
 
 /**
