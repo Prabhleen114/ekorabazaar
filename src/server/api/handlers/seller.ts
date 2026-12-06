@@ -852,6 +852,7 @@ export async function handleDeleteSellerProductById(_req: NextRequest, { params 
     }
 
     await prisma.product.delete({ where: { id: productId } });
+    invalidateCatalogCache();
 
     invalidateCatalogCache();
     try {

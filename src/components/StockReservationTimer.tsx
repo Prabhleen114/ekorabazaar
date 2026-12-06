@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Clock, AlertCircle } from "lucide-react";
 
 interface StockReservationTimerProps {
-  variant?: "compact" | "banner";
+  variant?: "compact" | "banner" | "pill";
   className?: string;
 }
 
@@ -51,12 +51,47 @@ export default function StockReservationTimer({
   const timeFormatted = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 
   if (!mounted) {
-    // Avoid hydration mismatch by rendering default skeleton
+    if (variant === "pill") {
+      return (
+        <div
+          aria-hidden="true"
+          className={`inline-flex items-center gap-2 rounded-lg border border-amber-200/80 bg-amber-50/70 px-3 py-1.5 text-xs text-stone-700 ${className}`}
+        >
+          <Clock className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+          <span>Stock held for</span>
+          <span className="font-mono font-bold text-amber-900">15:00</span>
+        </div>
+      );
+    }
     return null;
   }
 
   const isExpiringSoon = secondsRemaining > 0 && secondsRemaining <= 180; // under 3 mins
   const isExpired = secondsRemaining === 0;
+
+  if (variant === "pill") {
+    return (
+      <div
+        className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs transition-colors ${
+          isExpired
+            ? "border-red-200 bg-red-50 text-red-900"
+            : isExpiringSoon
+            ? "border-red-200 bg-red-50/80 text-red-900"
+            : "border-amber-200/90 bg-amber-50/80 text-stone-800"
+        } ${className}`}
+      >
+        <Clock className={`w-3.5 h-3.5 shrink-0 ${isExpired || isExpiringSoon ? "text-red-700" : "text-amber-700"}`} />
+        <span className="font-medium">
+          {isExpired ? "Reservation expired — complete order to re-lock stock" : "Stock reserved for"}
+        </span>
+        {!isExpired && (
+          <span className="font-mono font-bold tabular-nums px-1.5 py-0.5 rounded bg-white/90 border border-amber-200/80 text-amber-950">
+            {timeFormatted}
+          </span>
+        )}
+      </div>
+    );
+  }
 
   if (variant === "compact") {
     return (

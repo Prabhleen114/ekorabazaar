@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { decrypt } from '@/lib/session'
-import { sanitizeRedirectPath } from '@/lib/redirect'
+import { sanitizeRedirectPath, getPublicOrigin } from '@/lib/redirect'
 
 // Protect these UI routes (guest checkout is intentionally allowed on /checkout)
 const protectedRoutes = ['/admin', '/seller/dashboard', '/account']
@@ -15,7 +15,10 @@ const sellerApplicantPaymentRoutes = [
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
-  const host = request.headers.get('host')?.toLowerCase() || ''
+  const forwardedHost = request.headers.get('x-forwarded-host')
+  const host = (forwardedHost ? forwardedHost.split(',')[0] : request.headers.get('host') || '')
+    .trim()
+    .toLowerCase()
 
   // 0. Subdomain rewrite: quest.ekorabazaar.in -> /scent-quest
   if (host.startsWith('quest.') && pathname === '/') {
@@ -53,29 +56,30 @@ export async function proxy(request: NextRequest) {
   const isProtected = protectedRoutes.some((route) => pathname.startsWith(route))
 
   if (isProtected) {
+    const origin = getPublicOrigin(request)
     const safeReturnPath = sanitizeRedirectPath(pathname, '/')
     const sessionCookie = request.cookies.get('session')?.value
 
     if (!sessionCookie) {
-      const loginUrl = new URL('/login', request.url)
+      const loginUrl = new URL('/login', origin)
       loginUrl.searchParams.set('redirect', safeReturnPath)
       return NextResponse.redirect(loginUrl)
     }
 
     const session = await decrypt(sessionCookie)
     if (!session) {
-      const loginUrl = new URL('/login', request.url)
+      const loginUrl = new URL('/login', origin)
       loginUrl.searchParams.set('redirect', safeReturnPath)
       return NextResponse.redirect(loginUrl)
     }
 
     // Role-based route protection
     if (pathname.startsWith('/admin') && session.role !== 'ADMIN') {
-      return NextResponse.redirect(new URL('/', request.url))
+      return NextResponse.redirect(new URL('/', origin))
     }
 
     if (pathname.startsWith('/seller') && session.role !== 'SELLER' && session.role !== 'ADMIN') {
-      return NextResponse.redirect(new URL('/', request.url))
+      return NextResponse.redirect(new URL('/', origin))
     }
   }
 

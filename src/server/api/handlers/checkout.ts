@@ -29,6 +29,7 @@ import { logCheckoutEvent } from '@/lib/checkout-events';
 import { logPaymentAttempt, logApiError, logPaymentFail } from '@/lib/server-ci';
 import { upsertOrderLead, captureAbandonedCheckoutLead } from '@/lib/leads-server';
 import { invalidateCatalogCache } from '@/lib/catalog';
+import { getPublicOrigin } from '@/lib/redirect';
 import {
   finalizeRazorpayPaymentTx,
   runPostOrderCaptureSideEffects,
@@ -413,7 +414,15 @@ export async function handleCreateOrder(req: Request) {
     if (!validation.success) {
       return NextResponse.json({ error: validation.error }, { status: 400 });
     }
-    const { items, addressId, guestAddress, couponCode, pointsRequested = 0, checkoutSessionKey } = validation.data;
+    const {
+      items,
+      addressId,
+      guestAddress,
+      customerEmail: requestedCustomerEmail,
+      couponCode,
+      pointsRequested = 0,
+      checkoutSessionKey,
+    } = validation.data;
 
     let addressSnapshot: any = null;
     let customerPhone = '';
@@ -430,15 +439,27 @@ export async function handleCreateOrder(req: Request) {
         : Promise.resolve(null),
     ]);
 
+    const explicitEmail =
+      (requestedCustomerEmail && requestedCustomerEmail.trim().toLowerCase()) ||
+      (guestAddress?.email && guestAddress.email.trim().toLowerCase()) ||
+      '';
+
     if (addressId && userId) {
       if (!address || address.userId !== userId) {
         return NextResponse.json({ error: 'Invalid delivery address.' }, { status: 400 });
       }
-      addressSnapshot = address;
+      addressSnapshot = {
+        ...address,
+        ...(explicitEmail ? { email: explicitEmail } : customer?.email ? { email: customer.email } : {}),
+      };
       customerPhone = address.phone || '';
       customerName = address.name || 'Customer';
     } else if (guestAddress) {
-      addressSnapshot = { ...guestAddress, id: `guest_addr_${crypto.randomUUID()}` };
+      addressSnapshot = {
+        ...guestAddress,
+        ...(explicitEmail ? { email: explicitEmail } : {}),
+        id: `guest_addr_${crypto.randomUUID()}`,
+      };
       customerPhone = guestAddress.phone;
       customerName = guestAddress.name || guestAddress.fullName || 'Guest Customer';
     } else {
@@ -446,9 +467,11 @@ export async function handleCreateOrder(req: Request) {
     }
 
     if (customer) {
-      customerEmail = customer.email || '';
+      customerEmail = explicitEmail || customer.email || '';
       customerPhone = customerPhone || customer.phone || '';
       customerName = customer.name || customerName;
+    } else if (explicitEmail) {
+      customerEmail = explicitEmail;
     }
 
     const cookieVariants = readCartVariantsCookie(req);
@@ -867,7 +890,7 @@ export async function handleCreateOrder(req: Request) {
       couponCode: pricingQuote.couponApplied ? appliedCoupon?.code || null : null,
       customer: {
         name: (addressSnapshot as any)?.name || customer?.name || customerName,
-        email: customer?.email || '',
+        email: customerEmail || customer?.email || '',
         phone: (addressSnapshot as any)?.phone || customer?.phone || customerPhone,
       },
     });
@@ -993,6 +1016,7 @@ export async function handleConfirmPayment(req: Request) {
 // 5. POST /api/checkout/callback
 // ---------------------------------------------------------------------------
 export async function handleCallback(req: Request) {
+  const origin = getPublicOrigin(req);
   try {
     const formData = await req.formData();
     const razorpayOrderId = formData.get('razorpay_order_id') as string;
@@ -1001,7 +1025,7 @@ export async function handleCallback(req: Request) {
 
     if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
       return NextResponse.redirect(
-        new URL('/checkout?error=Missing+payment+parameters', req.url),
+        new URL('/checkout?error=Missing+payment+parameters', origin),
         303
       );
     }
@@ -1014,7 +1038,7 @@ export async function handleCallback(req: Request) {
 
     if (!isValid) {
       return NextResponse.redirect(
-        new URL('/checkout?error=Invalid+payment+signature', req.url),
+        new URL('/checkout?error=Invalid+payment+signature', origin),
         303
       );
     }
@@ -1029,14 +1053,14 @@ export async function handleCallback(req: Request) {
 
     if (!result.found) {
       return NextResponse.redirect(
-        new URL('/checkout?error=Payment+record+not+found', req.url),
+        new URL('/checkout?error=Payment+record+not+found', origin),
         303
       );
     }
 
     if (result.paymentType === PaymentType.SELLER_ONBOARDING) {
       return NextResponse.redirect(
-        new URL('/sell/start-selling?payment=success', req.url),
+        new URL('/start-selling?payment=success', origin),
         303
       );
     }
@@ -1049,7 +1073,7 @@ export async function handleCallback(req: Request) {
     });
 
     const token = result.orderId ? await signOrderAccessToken(result.orderId) : '';
-    const successUrl = new URL('/checkout/success', req.url);
+    const successUrl = new URL('/checkout/success', origin);
     if (result.orderId) successUrl.searchParams.set('orderId', result.orderId);
     if (token) successUrl.searchParams.set('token', token);
 
@@ -1057,7 +1081,7 @@ export async function handleCallback(req: Request) {
   } catch (error: any) {
     console.error('Razorpay Callback Error:', error);
     return NextResponse.redirect(
-      new URL('/checkout?error=Payment+verification+failed', req.url),
+      new URL('/checkout?error=Payment+verification+failed', origin),
       303
     );
   }

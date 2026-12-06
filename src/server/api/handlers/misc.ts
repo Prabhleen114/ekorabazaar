@@ -21,6 +21,7 @@ import {
   toProductCardDto,
 } from '@/lib/product-filters';
 import { getUnifiedCatalog } from '@/lib/catalog';
+import { getPublicOrigin } from '@/lib/redirect';
 import { getSession } from '@/lib/session';
 import { validateBody, ValidateCouponSchema } from '@/lib/validation';
 import {
@@ -646,7 +647,7 @@ export async function handleDocs(req: NextRequest, { params }: RouteContext) {
     Object.prototype.hasOwnProperty.call(product.documentUrls, docType)
   ) {
     const candidateUrl = product.documentUrls[docType];
-    const trustedUrl = getTrustedDocUrl(candidateUrl, req.url);
+    const trustedUrl = getTrustedDocUrl(candidateUrl, getPublicOrigin(req));
 
     if (trustedUrl) {
       return NextResponse.redirect(trustedUrl);

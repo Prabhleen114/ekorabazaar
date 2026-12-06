@@ -103,8 +103,13 @@ export async function sendAdminOrderNotification(order: any, payment: any) {
 
   const customerNameRaw = order.addressSnapshot?.name || order.customer?.name || 'Guest';
   const customerPhoneRaw = order.addressSnapshot?.phone || 'N/A';
+  const snapshotEmail = order.addressSnapshot?.email;
+  const accountEmail =
+    order.customer?.email && !order.customer.email.endsWith('@guest.ekorabazaar.local')
+      ? order.customer.email
+      : '';
   const customerName = escapeHtml(customerNameRaw);
-  const customerEmail = escapeHtml(order.customer?.email || 'N/A');
+  const customerEmail = escapeHtml(snapshotEmail || accountEmail || order.customer?.email || 'N/A');
   const customerPhone = escapeHtml(customerPhoneRaw);
 
   const address = order.addressSnapshot ? `

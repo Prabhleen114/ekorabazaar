@@ -371,6 +371,33 @@ textarea,
   scroll-snap-align: start;
 }
 
+/* ── Accessible form validation (defer until after interaction) ── */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.checkout-field :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+  border-color: #c23b22;
+  background-color: #fef6f4;
+}
+
+.checkout-field :is(input, select, textarea):is(:user-valid, .user-valid-fallback) {
+  border-color: #2f7a4d;
+}
+
+.checkout-field :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) + .checkout-error-msg,
+.checkout-field :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) ~ .checkout-error-msg {
+  display: flex;
+}
+
 @media (min-width: 640px) {
   .domain-pill-strip {
     flex-wrap: wrap;

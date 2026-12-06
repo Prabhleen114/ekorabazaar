@@ -1,5 +1,5 @@
-import { getProductApplicationSubtext } from "@/lib/catalog-subtext";
-import { normalizeProductTitle } from "@/lib/product-title";
+import { getProductApplicationSubtext } from "./catalog-subtext";
+import { normalizeProductTitle } from "./product-title";
 
 const MOLD_TERM_RE = /\bmoulds?|\bmolds?/i;
 const MOLD_BOILERPLATE_RE =
