@@ -15,7 +15,10 @@ const sellerApplicantPaymentRoutes = [
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
-  const host = request.headers.get('host')?.toLowerCase() || ''
+  const forwardedHost = request.headers.get('x-forwarded-host')
+  const host = (forwardedHost ? forwardedHost.split(',')[0] : request.headers.get('host') || '')
+    .trim()
+    .toLowerCase()
 
   // 0. Subdomain rewrite: quest.ekorabazaar.in -> /scent-quest
   if (host.startsWith('quest.') && pathname === '/') {

@@ -414,7 +414,15 @@ export async function handleCreateOrder(req: Request) {
     if (!validation.success) {
       return NextResponse.json({ error: validation.error }, { status: 400 });
     }
-    const { items, addressId, guestAddress, couponCode, pointsRequested = 0, checkoutSessionKey } = validation.data;
+    const {
+      items,
+      addressId,
+      guestAddress,
+      customerEmail: requestedCustomerEmail,
+      couponCode,
+      pointsRequested = 0,
+      checkoutSessionKey,
+    } = validation.data;
 
     let addressSnapshot: any = null;
     let customerPhone = '';
@@ -431,15 +439,27 @@ export async function handleCreateOrder(req: Request) {
         : Promise.resolve(null),
     ]);
 
+    const explicitEmail =
+      (requestedCustomerEmail && requestedCustomerEmail.trim().toLowerCase()) ||
+      (guestAddress?.email && guestAddress.email.trim().toLowerCase()) ||
+      '';
+
     if (addressId && userId) {
       if (!address || address.userId !== userId) {
         return NextResponse.json({ error: 'Invalid delivery address.' }, { status: 400 });
       }
-      addressSnapshot = address;
+      addressSnapshot = {
+        ...address,
+        ...(explicitEmail ? { email: explicitEmail } : customer?.email ? { email: customer.email } : {}),
+      };
       customerPhone = address.phone || '';
       customerName = address.name || 'Customer';
     } else if (guestAddress) {
-      addressSnapshot = { ...guestAddress, id: `guest_addr_${crypto.randomUUID()}` };
+      addressSnapshot = {
+        ...guestAddress,
+        ...(explicitEmail ? { email: explicitEmail } : {}),
+        id: `guest_addr_${crypto.randomUUID()}`,
+      };
       customerPhone = guestAddress.phone;
       customerName = guestAddress.name || guestAddress.fullName || 'Guest Customer';
     } else {
@@ -447,9 +467,11 @@ export async function handleCreateOrder(req: Request) {
     }
 
     if (customer) {
-      customerEmail = customer.email || '';
+      customerEmail = explicitEmail || customer.email || '';
       customerPhone = customerPhone || customer.phone || '';
       customerName = customer.name || customerName;
+    } else if (explicitEmail) {
+      customerEmail = explicitEmail;
     }
 
     const cookieVariants = readCartVariantsCookie(req);
@@ -868,7 +890,7 @@ export async function handleCreateOrder(req: Request) {
       couponCode: pricingQuote.couponApplied ? appliedCoupon?.code || null : null,
       customer: {
         name: (addressSnapshot as any)?.name || customer?.name || customerName,
-        email: customer?.email || '',
+        email: customerEmail || customer?.email || '',
         phone: (addressSnapshot as any)?.phone || customer?.phone || customerPhone,
       },
     });
@@ -1038,7 +1060,7 @@ export async function handleCallback(req: Request) {
 
     if (result.paymentType === PaymentType.SELLER_ONBOARDING) {
       return NextResponse.redirect(
-        new URL('/sell/start-selling?payment=success', origin),
+        new URL('/start-selling?payment=success', origin),
         303
       );
     }
