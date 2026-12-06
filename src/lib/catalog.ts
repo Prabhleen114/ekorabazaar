@@ -175,7 +175,11 @@ function normalizeJsonProductFast(p: Record<string, unknown>): NormalizedProduct
   } as NormalizedProduct;
 }
 
-const CATALOG_CACHE_TTL_MS = 300_000;
+const DEFAULT_CATALOG_CACHE_TTL_MS = 20 * 60 * 1000; // 20 minutes
+const CATALOG_CACHE_TTL_MS = Math.max(
+  15 * 60 * 1000,
+  Number(process.env.CATALOG_CACHE_TTL_MS) || DEFAULT_CATALOG_CACHE_TTL_MS
+);
 
 /**
  * Fetches only the requested product IDs (plus any linked JSON variant IDs) without
@@ -310,7 +314,7 @@ export async function getCatalogProductsByIds(ids: string[]): Promise<Normalized
   return results;
 }
 
-async function fetchCatalogSnapshotFromDb(): Promise<{ rows: any[]; unpublishedIds: Set<string> }> {
+async function fetchCatalogSnapshotFromDb(baseCatalogIds: string[]): Promise<{ rows: any[]; unpublishedIds: Set<string> }> {
   const dbCache = getDbCacheState();
   if (!dbCache.inflight) {
     const timeoutMs = process.env.NEXT_PHASE === "phase-production-build" ? 2000 : 10000;
@@ -325,13 +329,11 @@ async function fetchCatalogSnapshotFromDb(): Promise<{ rows: any[]; unpublishedI
             select: {
               id: true,
               title: true,
-              description: true,
               price: true,
               customerPrice: true,
               mrp: true,
               moq: true,
               imageUrl: true,
-              images: true,
               category: true,
               stock: true,
               status: true,
@@ -346,14 +348,15 @@ async function fetchCatalogSnapshotFromDb(): Promise<{ rows: any[]; unpublishedI
           }),
           prisma.product.findMany({
             where: {
+              id: { in: baseCatalogIds },
               OR: [{ status: { not: ProductStatus.PUBLISHED } }, { isActive: false }],
             },
-            select: { id: true, status: true, isActive: true },
+            select: { id: true },
           }),
         ]);
         const unpubSet = new Set<string>();
         for (const row of nonPubRows || []) {
-          if (row && (row.status !== ProductStatus.PUBLISHED || row.isActive === false)) {
+          if (row?.id) {
             unpubSet.add(String(row.id));
           }
         }
@@ -409,10 +412,9 @@ function buildMergedCatalogSnapshot(
     const cat = dbRow.categoryRef?.name || normalizeCategoryName(dbRow.category) || baseProd.category;
     const dept = getDepartmentForCategory(cat) || baseProd.department || "Precision Studio Moulds";
     const isQuoteOnly = dbRow.stock <= 0 || effectivePriceINR <= 0;
-    const desc = dbRow.description || baseProd.description || "";
+    const desc = baseProd.description || "";
     const title = normalizeProductTitle(dbRow.title || baseProd.name);
-    const dbImages = Array.isArray(dbRow.images) ? dbRow.images.filter(Boolean) : [];
-    const image = dbRow.imageUrl || dbImages[0] || baseProd.image;
+    const image = dbRow.imageUrl || baseProd.image;
 
     const {
       tiers: resolvedTiers,
@@ -475,11 +477,10 @@ function buildMergedCatalogSnapshot(
     const cat = p.categoryRef?.name || normalizeCategoryName(p.category) || "General Silicone Moulds";
     const dept = getDepartmentForCategory(cat) || "Precision Studio Moulds";
     const isQuoteOnly = p.stock <= 0 || effectivePriceINR <= 0;
-    const desc = p.description || "";
+    const desc = "";
     const normalizedTitle = normalizeProductTitle(p.title);
-    const searchText = `${normalizedTitle} ${cat} ${dept} ${desc} ${idStr}`.toLowerCase();
-    const dbImages = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
-    const image = p.imageUrl || dbImages[0] || "/og-image.jpg";
+    const searchText = `${normalizedTitle} ${cat} ${dept} ${idStr}`.toLowerCase();
+    const image = p.imageUrl || "/og-image.jpg";
     const {
       tiers: resolvedExtraTiers,
       variants: resolvedExtraVariants,
@@ -541,6 +542,7 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
   const dbCache = getDbCacheState();
   const now = Date.now();
   const { catalog: baseCatalog, facets: baseFacets } = getSingletonCatalog();
+  const baseCatalogIds = baseCatalog.map((p) => String(p.id));
 
   // Fast path: return cached merged catalog & facets within TTL (0 DB queries, 0 merge loops)
   if (dbCache.mergedCatalog && dbCache.mergedFacets && now - dbCache.at <= CATALOG_CACHE_TTL_MS) {
@@ -554,7 +556,7 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
       const startEpoch = dbCache.epoch;
       dbCache.swrPromise = (async () => {
         try {
-          const fetched = await fetchCatalogSnapshotFromDb();
+          const fetched = await fetchCatalogSnapshotFromDb(baseCatalogIds);
           if (fetched && Array.isArray(fetched.rows) && dbCache.epoch === startEpoch) {
             const next = buildMergedCatalogSnapshot(baseCatalog, fetched.rows, fetched.unpublishedIds);
             if (dbCache.epoch === startEpoch) {
@@ -581,7 +583,7 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
 
   if (!dbCache.rows || !dbCache.unpublishedIds || now - dbCache.at > CATALOG_CACHE_TTL_MS) {
     try {
-      const fetched = await fetchCatalogSnapshotFromDb();
+      const fetched = await fetchCatalogSnapshotFromDb(baseCatalogIds);
 
       if (fetched && Array.isArray(fetched.rows)) {
         dbRows = fetched.rows;

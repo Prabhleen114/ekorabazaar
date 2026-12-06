@@ -2,6 +2,7 @@ import prisma from '@/lib/db'
 import { findCatalogJsonProductById } from '@/lib/catalog-json'
 import { ProductStatus } from '@prisma/client'
 import { normalizeProductTitle } from './product-title'
+import { invalidateCatalogCache } from './catalog'
 
 /**
  * Checks for missing catalog products in the DB and upserts them.
@@ -61,6 +62,9 @@ export async function syncCatalogProducts(productIds: string[]) {
       });
       syncedProducts.push(newProduct);
     }
+  }
+  if (syncedProducts.length > 0) {
+    invalidateCatalogCache();
   }
   return syncedProducts;
 }
