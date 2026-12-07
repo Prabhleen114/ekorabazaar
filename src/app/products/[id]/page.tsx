@@ -20,12 +20,14 @@ import { getProductApplicationSubtext } from "@/lib/catalog-subtext";
 import ProductKeySpecs from "@/components/ProductKeySpecs";
 import ProductFaqSection from "@/components/ProductFaqSection";
 import ProductReviewsSection from "@/components/ProductReviewsSection";
+import ProductCard, { type ProductCardItem } from "@/components/ProductCard";
 import { getPublicProductReviews } from "@/lib/reviews-server";
-import { findCatalogJsonProductById } from "@/lib/catalog-json";
+import { findCatalogJsonProductById, getCatalogJsonProducts } from "@/lib/catalog-json";
+import { normalizeCategoryName } from "@/lib/categories";
 import { getPostsByCategory } from "@/lib/blog";
 import { isDeprecatedProductId, getCanonicalProductId } from "@/lib/product-redirects";
 import { normalizeProductBasePriceToINR, normalizeProductMrpToINR } from "@/lib/pricing";
-import { resolveProductVariantsAndUnit, type ProductVariantNormalized } from "@/lib/variants";
+import { extractPackagingUnitFromProduct, resolveProductVariantsAndUnit, type ProductVariantNormalized } from "@/lib/variants";
 import { normalizeProductTitle } from "@/lib/product-title";
 import { resolveCleanProductDescription } from "@/lib/product-description";
 
@@ -367,6 +369,41 @@ export default async function ProductDetailsPage({ params }: Props) {
 
   const relatedGuides = getPostsByCategory(displayProduct.category).slice(0, 3);
 
+  const normalizedCat = normalizeCategoryName(displayProduct.category).toLowerCase();
+  const categoryPool = (getCatalogJsonProducts() as any[]).filter((item) => {
+    const pid = String(item?.id || "");
+    if (!pid || pid === displayProduct.id || isDeprecatedProductId(pid)) return false;
+    const rawPrice = typeof item.price === "number" ? item.price : parseFloat(item.price || "0");
+    if (item.isQuoteOnly === true || item.inStock === false || isNaN(rawPrice) || rawPrice <= 0) return false;
+    return normalizeCategoryName(item.category).toLowerCase() === normalizedCat;
+  });
+
+  const relatedProducts: ProductCardItem[] = [];
+  if (categoryPool.length > 0) {
+    let startIdx = categoryPool.findIndex((item) => String(item.id) > displayProduct.id);
+    if (startIdx === -1) startIdx = 0;
+    const count = Math.min(4, categoryPool.length);
+    for (let i = 0; i < count; i++) {
+      const p = categoryPool[(startIdx + i) % categoryPool.length];
+      const rawPrice = typeof p.price === "number" ? p.price : parseFloat(p.price || "0");
+      const validTiers = (Array.isArray(p.tiers) ? p.tiers : [])
+        .filter((t: any) => t && Number(t.price) > 0)
+        .map((t: any) => ({ ...t, price: Math.round(Number(t.price) * 100) }));
+      relatedProducts.push({
+        id: String(p.id),
+        title: normalizeProductTitle(p.name || p.title),
+        category: p.category || displayProduct.category,
+        price: Math.round(rawPrice * 100),
+        source: "CATALOG",
+        imageUrl: p.image || p.imageUrl || "/og-image.jpg",
+        wholesaleTiers: validTiers,
+        variants: p.variants || [],
+        packagingUnit: extractPackagingUnitFromProduct(null, p, Array.isArray(p.variants) ? p.variants : []),
+        isQuoteOnly: false,
+      });
+    }
+  }
+
   const bulkWhatsappUrl = `https://wa.me/919041500605?text=${encodeURIComponent(
     `Hi Ekora! I need 100+ units of ${displayProduct.name} (ID: ${displayProduct.id}) for studio production. Please share volume tier quote and dispatch lead time.`
   )}`;
@@ -546,7 +583,7 @@ export default async function ProductDetailsPage({ params }: Props) {
                   <a
                     href={`/api/docs/${displayProduct.id}/coa`}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="nofollow noopener noreferrer"
                     className="p-3 border border-stone-200 bg-stone-50/70 hover:bg-stone-100 flex items-center justify-between text-stone-800 transition-colors"
                   >
                     <span className="flex items-center gap-2">
@@ -559,7 +596,7 @@ export default async function ProductDetailsPage({ params }: Props) {
                   <a
                     href={`/api/docs/${displayProduct.id}/tds`}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="nofollow noopener noreferrer"
                     className="p-3 border border-stone-200 bg-stone-50/70 hover:bg-stone-100 flex items-center justify-between text-stone-800 transition-colors"
                   >
                     <span className="flex items-center gap-2">
@@ -572,7 +609,7 @@ export default async function ProductDetailsPage({ params }: Props) {
                   <a
                     href={`/api/docs/${displayProduct.id}/msds`}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="nofollow noopener noreferrer"
                     className="p-3 border border-stone-200 bg-stone-50/70 hover:bg-stone-100 flex items-center justify-between text-stone-800 transition-colors"
                   >
                     <span className="flex items-center gap-2">
@@ -586,7 +623,7 @@ export default async function ProductDetailsPage({ params }: Props) {
                     <a
                       href={`/api/docs/${displayProduct.id}/ifra`}
                       target="_blank"
-                      rel="noopener noreferrer"
+                      rel="nofollow noopener noreferrer"
                       className="p-3 border border-stone-200 bg-stone-50/70 hover:bg-stone-100 flex items-center justify-between text-stone-800 transition-colors"
                     >
                       <span className="flex items-center gap-2">
@@ -672,6 +709,37 @@ export default async function ProductDetailsPage({ params }: Props) {
           price={displayProduct.price}
         />
       </div>
+
+      {/* Related Products in Category */}
+      {relatedProducts.length > 0 && (
+        <div className="max-w-6xl mx-auto px-4 md:px-6 w-full pb-14">
+          <div className="bg-white p-6 md:p-10 rounded-2xl border border-stone-200">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <h2 className="text-2xl font-bold font-serif text-brand-charcoal">
+                  More {displayProduct.category}
+                </h2>
+                <p className="text-xs md:text-sm text-brand-charcoal/60 mt-1">
+                  Compare related wholesale supplies and pack sizes in {displayProduct.category}.
+                </p>
+              </div>
+              {categorySlug && (
+                <Link
+                  href={`/wholesale/${categorySlug}`}
+                  className="text-brand-orange text-xs md:text-sm font-semibold hover:underline"
+                >
+                  View All {displayProduct.category} &rarr;
+                </Link>
+              )}
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+              {relatedProducts.map((relProduct, idx) => (
+                <ProductCard key={relProduct.id} product={relProduct} index={idx} priority={false} />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 12. Related Guides & Maker Tutorials */}
       {relatedGuides.length > 0 && (

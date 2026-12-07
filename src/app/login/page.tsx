@@ -293,7 +293,7 @@ function LoginForm() {
               </div>
               <div>
                 <Link
-                  href="/sell/start-selling"
+                  href="/start-selling"
                   className="text-[11px] text-neutral-400 hover:text-neutral-700 underline transition-colors"
                 >
                   Raw Material Manufacturer? Apply as Seller

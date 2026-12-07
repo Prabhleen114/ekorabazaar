@@ -90,7 +90,7 @@ export default function Navbar() {
               Creator Login
             </Link>
             <Link
-              href="/sell/start-selling"
+              href="/start-selling"
               className="hidden md:inline-flex items-center justify-center bg-brand-orange hover:bg-brand-terracotta text-white rounded-full px-5 py-2.5 text-sm font-semibold transition-all shadow-md shadow-brand-orange/10 hover:scale-[1.02]"
             >
               Start Selling
@@ -139,7 +139,7 @@ export default function Navbar() {
                 Creator Login
               </Link>
               <Link
-                href="/sell/start-selling"
+                href="/start-selling"
                 className="flex items-center justify-center bg-brand-orange text-white rounded-xl px-4 md:px-6 py-4 text-lg font-semibold w-full hover:bg-brand-terracotta transition-all shadow-lg shadow-brand-orange/15 text-center"
                 onClick={() => setMobileMenuOpen(false)}
               >

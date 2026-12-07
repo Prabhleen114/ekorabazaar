@@ -4,6 +4,8 @@ import { ProductStatus } from '@prisma/client';
 import { getAllWholesaleDefinitions, WholesaleCategoryDefinition } from '@/lib/fragrance-collections';
 import { getCatalogJsonProducts } from '@/lib/catalog-json';
 import { isDeprecatedProductId } from '@/lib/product-redirects';
+import { normalizeProductBasePriceToINR } from '@/lib/pricing';
+import { normalizeProductTitle } from '@/lib/product-title';
 
 const BASE_URL = 'https://ekorabazaar.in';
 export const revalidate = 3600;
@@ -103,7 +105,10 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
       { path: '/about', priority: 0.8, changeFrequency: 'monthly' },
       { path: '/contact', priority: 0.7, changeFrequency: 'monthly' },
       { path: '/classes', priority: 0.8, changeFrequency: 'weekly' },
+      { path: '/scent-quest', priority: 0.7, changeFrequency: 'weekly' },
       { path: '/tools/fragrance-load-calculator', priority: 0.8, changeFrequency: 'monthly' },
+      { path: '/tools/soap-lye-calculator', priority: 0.8, changeFrequency: 'monthly' },
+      { path: '/tools/batch-cost-and-test-log', priority: 0.8, changeFrequency: 'monthly' },
       { path: '/sell', priority: 0.8, changeFrequency: 'weekly' },
       { path: '/sell/how-it-works', priority: 0.7, changeFrequency: 'weekly' },
       { path: '/sell/categories', priority: 0.7, changeFrequency: 'weekly' },
@@ -163,23 +168,33 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
   if (id === 'products') {
     const routes: MetadataRoute.Sitemap = [];
     const inactiveDbIds = new Set<string>();
+    const seenStrictSignatures = new Set<string>();
     
     try {
       const allDbProducts = await prisma.product.findMany({
         select: {
           id: true,
+          title: true,
+          category: true,
+          price: true,
+          customerPrice: true,
+          source: true,
+          wholesaleTiers: true,
           status: true,
           isActive: true,
           sellerId: true,
           seller: { select: { accountStatus: true } },
           updatedAt: true,
         },
+        orderBy: { createdAt: 'asc' },
       });
 
       for (const product of allDbProducts) {
+        const effectiveInrPrice = normalizeProductBasePriceToINR(product);
         const isPublic =
           product.status === ProductStatus.PUBLISHED &&
           product.isActive !== false &&
+          effectiveInrPrice > 0 &&
           (product.sellerId === null || product.seller?.accountStatus === 'ACTIVE');
 
         if (!isPublic) {
@@ -187,6 +202,14 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
           continue;
         }
         if (isDeprecatedProductId(product.id)) continue;
+        const dbTitleKey = normalizeProductTitle(String(product.title || ''), '').trim().toLowerCase();
+        const dbCatKey = String(product.category || '').trim().toLowerCase();
+        const sellerKey = product.sellerId || 'official';
+        const sig = `${dbTitleKey}||${dbCatKey}||${effectiveInrPrice}||${sellerKey}`;
+        if (dbTitleKey) {
+          if (seenStrictSignatures.has(sig)) continue;
+          seenStrictSignatures.add(sig);
+        }
         routes.push({
           url: `${BASE_URL}/products/${product.id}`,
           lastModified: product.updatedAt,
@@ -198,7 +221,7 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
       console.warn("Could not load dynamic products for sitemap:", err);
     }
     
-    // Fallback: append any from products.json that weren't in DB (and not inactive/draft in DB)
+    // Fallback: append valid, buyable, non-duplicate products from products.json
     const existingIds = new Set(routes.map(r => {
       const parts = r.url.split('/');
       return parts[parts.length - 1];
@@ -206,13 +229,24 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
     
     for (const p of getCatalogJsonProducts() as any[]) {
       const pid = String(p.id);
-      if (!existingIds.has(pid) && !inactiveDbIds.has(pid) && !isDeprecatedProductId(pid)) {
-        routes.push({
-          url: `${BASE_URL}/products/${pid}`,
-          changeFrequency: 'weekly',
-          priority: 0.8,
-        });
-      }
+      if (existingIds.has(pid) || inactiveDbIds.has(pid) || isDeprecatedProductId(pid)) continue;
+      const rawPrice = typeof p.price === 'number' ? p.price : parseFloat(p.price || '0');
+      if (p.isQuoteOnly === true || isNaN(rawPrice) || rawPrice <= 0) continue;
+
+      const sig = [
+        normalizeProductTitle(String(p.name || p.title || ''), '').trim().toLowerCase(),
+        String(p.category || '').trim().toLowerCase(),
+        String(rawPrice),
+        'official',
+      ].join('||');
+      if (seenStrictSignatures.has(sig)) continue;
+      seenStrictSignatures.add(sig);
+
+      routes.push({
+        url: `${BASE_URL}/products/${pid}`,
+        changeFrequency: 'weekly',
+        priority: 0.8,
+      });
     }
 
     return routes;

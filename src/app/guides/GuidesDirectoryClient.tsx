@@ -7,13 +7,18 @@ import {
   GUIDE_DOMAINS,
   type GuideCardEntry,
   type GuideDomainId,
+  type TopicBankLink,
 } from "@/lib/guide-domains";
 
 interface GuidesDirectoryClientProps {
   entries: GuideCardEntry[];
+  topicLinks?: TopicBankLink[];
 }
 
-export default function GuidesDirectoryClient({ entries }: GuidesDirectoryClientProps) {
+export default function GuidesDirectoryClient({
+  entries,
+  topicLinks = [],
+}: GuidesDirectoryClientProps) {
   const [selectedDomain, setSelectedDomain] = useState<GuideDomainId | "all">("all");
   const [query, setQuery] = useState("");
 
@@ -252,6 +257,64 @@ export default function GuidesDirectoryClient({ entries }: GuidesDirectoryClient
                   </article>
                 ))}
               </div>
+
+              {/* Domain Tutorial Curriculum (Beginner -> Intermediate -> Expert) */}
+              {(() => {
+                const domainPosts = topicLinks.filter((t) => t.domainId === domain.id);
+                if (domainPosts.length === 0) return null;
+                const levels: Array<"Beginner" | "Intermediate" | "Expert"> = [
+                  "Beginner",
+                  "Intermediate",
+                  "Expert",
+                ];
+                return (
+                  <details
+                    className="bg-white rounded-2xl border border-brand-linen p-4 sm:p-5 group"
+                    open={selectedDomain === domain.id}
+                  >
+                    <summary className="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-brand-charcoal select-none">
+                      <span className="inline-flex items-center gap-2">
+                        <BookOpen aria-hidden="true" className="w-4 h-4 text-brand-orange" />
+                        <span>
+                          {domain.label} Learning Path: {domainPosts.length} Step-by-Step Blog Guides
+                          (Beginner · Intermediate · Expert)
+                        </span>
+                      </span>
+                      <span className="text-xs font-mono text-brand-orange group-open:hidden">
+                        Show all {domainPosts.length} →
+                      </span>
+                      <span className="text-xs font-mono text-brand-stone hidden group-open:inline">
+                        Collapse ↑
+                      </span>
+                    </summary>
+
+                    <div className="mt-4 pt-4 border-t border-brand-linen grid grid-cols-1 lg:grid-cols-3 gap-5">
+                      {levels.map((lvl) => {
+                        const lvlPosts = domainPosts.filter((p) => p.level === lvl);
+                        return (
+                          <div key={lvl} className="space-y-2">
+                            <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-brand-terracotta">
+                              {lvl} ({lvlPosts.length})
+                            </h4>
+                            <ol className="space-y-1.5 text-xs sm:text-sm">
+                              {lvlPosts.map((p) => (
+                                <li key={p.slug}>
+                                  <Link
+                                    href={`/blog/${p.slug}`}
+                                    className="text-brand-charcoal/85 hover:text-brand-orange hover:underline leading-snug block"
+                                  >
+                                    {p.num}. {p.title}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ol>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </details>
+                );
+              })()}
             </section>
           ))}
         </div>

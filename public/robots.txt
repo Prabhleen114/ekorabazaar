@@ -3,9 +3,9 @@ Allow: /
 Disallow: /api/
 Disallow: /seller/dashboard/
 Disallow: /admin/
-Disallow: /start-selling
 Disallow: /login
 Disallow: /signup
+Disallow: /forgot-password
 Disallow: /account/
 Disallow: /checkout/
 Disallow: /cart/
@@ -16,6 +16,9 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /seller/dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
 Disallow: /account/
 Disallow: /checkout/
 Disallow: /cart/
@@ -25,6 +28,9 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /seller/dashboard/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
 Disallow: /account/
 Disallow: /checkout/
 Disallow: /cart/

@@ -10,6 +10,8 @@ import type { FaqItem } from "@/lib/faqs";
 import {
   GUIDE_DOMAIN_MAP,
   type GuideCardEntry,
+  type GuideDomainId,
+  type TopicBankLink,
 } from "@/lib/guide-domains";
 
 const GUIDES_DIR = path.join(process.cwd(), "content/guides");
@@ -240,4 +242,41 @@ export function getGuidesDirectoryEntries(): GuideCardEntry[] {
       searchKeywords: `${def.label} ${title} ${description} ${domainMeta?.keywords ?? ""}`.toLowerCase(),
     };
   });
+}
+
+const MANIFEST_PATH = path.join(process.cwd(), "content", "blog-topic-bank-manifest.json");
+const CAT_TO_DOMAIN_ID: Record<string, GuideDomainId> = {
+  candle: "candle",
+  soap: "soap",
+  perfume: "perfume-attar",
+  shampoo: "shampoo-base",
+};
+
+export function getAllTopicBankLinks(): TopicBankLink[] {
+  if (!fs.existsSync(MANIFEST_PATH)) return [];
+  try {
+    const raw = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf-8"));
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .map((item: any): TopicBankLink | null => {
+        const domainId = CAT_TO_DOMAIN_ID[String(item.cat || "")];
+        if (!domainId || !item.slug || !item.title) return null;
+        return {
+          slug: String(item.slug),
+          title: String(item.title),
+          level: item.level,
+          num: Number(item.num || 0),
+          domainId,
+        };
+      })
+      .filter((x: TopicBankLink | null): x is TopicBankLink => x !== null);
+  } catch {
+    return [];
+  }
+}
+
+export function getTopicBankClusterForGuideSlug(slug: string): TopicBankLink[] {
+  const domainId = GUIDE_DOMAIN_MAP[slug]?.domainId;
+  if (!domainId) return [];
+  return getAllTopicBankLinks().filter((item) => item.domainId === domainId);
 }

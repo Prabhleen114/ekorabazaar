@@ -307,7 +307,7 @@ function SignupForm() {
               </div>
               <div>
                 <Link
-                  href="/sell/start-selling"
+                  href="/start-selling"
                   className="text-xs text-neutral-400 hover:text-neutral-700 underline transition-colors"
                 >
                   Raw Material Manufacturer? Apply as Seller

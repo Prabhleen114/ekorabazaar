@@ -40,7 +40,7 @@ export default function Hero({ count = 84 }: { count?: number }) {
 
           <div className="flex flex-col sm:flex-row items-center gap-6 w-full sm:w-auto">
             <Link
-              href="/sell/start-selling"
+              href="/start-selling"
               className="w-full sm:w-auto bg-brand-orange text-white px-8 py-4 rounded-xl text-base font-semibold hover:bg-brand-terracotta hover:scale-[1.02] active:scale-[0.98] transition-all text-center shadow-lg shadow-brand-orange/20"
             >
               Sell with us

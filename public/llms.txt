@@ -47,6 +47,8 @@ Ekora Bazaar connects Indian artisans, perfumery blenders, candle makers, soap a
 - [Formulations Library](https://ekorabazaar.in/formulations): Cosmetic and craft formulation recipes with phase percentages.
 - [Artisan Maker Blog](https://ekorabazaar.in/blog): Technical guides covering fragrance vs essential oils, candle fragrance selection, soap fragrance manufacturing, perfumery blending, and aromatherapy oil applications.
 - [Candle Fragrance Load Calculator](https://ekorabazaar.in/tools/fragrance-load-calculator): Interactive gram weight calculator for candle wax and fragrance oil percentages.
+- [Soap Lye & Fatty Acid Calculator](https://ekorabazaar.in/tools/soap-lye-calculator): Interactive NaOH/KOH lye, distilled water, superfatting, and bar quality calculator for cold and hot process soap making.
+- [Batch Cost Calculator & Wick Burn Test Log](https://ekorabazaar.in/tools/batch-cost-and-test-log): INR per-unit batch costing calculator and downloadable CSV wick burn test log & studio batch sheet templates.
 - [Merchant Product Feed (XML)](https://ekorabazaar.in/feeds/products.xml): Structured RSS 2.0 / Google Merchant XML feed of public active catalogue items with INR pricing and availability.
 
 ## Key Public URLs

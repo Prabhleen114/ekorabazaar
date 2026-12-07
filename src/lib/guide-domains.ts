@@ -28,6 +28,14 @@ export interface GuideCardEntry {
   searchKeywords: string;
 }
 
+export interface TopicBankLink {
+  slug: string;
+  title: string;
+  level: "Beginner" | "Intermediate" | "Expert";
+  num: number;
+  domainId: GuideDomainId;
+}
+
 export const GUIDE_DOMAINS: GuideDomainConfig[] = [
   {
     id: "candle",
