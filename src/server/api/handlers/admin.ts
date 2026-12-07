@@ -26,6 +26,7 @@ import {
   reconcileRazorpayOrderById,
 } from '@/lib/razorpay-reconcile';
 import { normalizeCouponCode, getCouponComputedStatus } from '@/lib/coupons';
+import { syncOrderLifecycleToCI } from '@/lib/server-ci';
 import {
   CouponStatus,
   DiscountType,
@@ -899,6 +900,32 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
       await upsertOrderLead(id).catch(() => {});
     } else if (isConfirmedOrder({ status, paymentStatus: updated.paymentStatus, payments: order.payments })) {
       await markCustomerLeadsConverted({ orderId: id, customerId: updated.customerId }).catch(() => {});
+    }
+
+    const ciEventMap: Record<string, 'order.paid' | 'order.dispatched' | 'order.delivered' | 'order.cancelled' | 'order.refunded'> = {
+      PAID: 'order.paid',
+      SHIPPED: 'order.dispatched',
+      DELIVERED: 'order.delivered',
+      CANCELLED: 'order.cancelled',
+      REFUNDED: 'order.refunded',
+    };
+    const ciEventType = ciEventMap[status];
+    if (ciEventType) {
+      void syncOrderLifecycleToCI({
+        event_type: ciEventType,
+        occurred_at: (updated.updatedAt || new Date()).toISOString(),
+        order: {
+          external_order_id: updated.id,
+          external_customer_id: updated.customerId,
+          status: updated.status,
+          total_inr: Math.round(Number(updated.total || 0)) / 100,
+          order_source: updated.source || 'website',
+          dispatched_at: updated.dispatchedAt ? updated.dispatchedAt.toISOString() : null,
+          cancel_reason: updated.cancellationReason ?? null,
+          is_synthetic: Boolean(updated.isSynthetic),
+          created_at: updated.createdAt.toISOString(),
+        },
+      }).catch(() => {});
     }
 
     return NextResponse.json({ order: updated });

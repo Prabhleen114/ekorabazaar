@@ -22,6 +22,7 @@ export interface CITelemetryEventPayload {
 export interface CIOrderWebhookPayload {
   idempotency_key: string;
   event_type:
+    | "order.created"
     | "order.paid"
     | "order.dispatched"
     | "order.delivered"
@@ -53,6 +54,42 @@ export interface CIOrderWebhookPayload {
   };
 }
 
+export interface CICustomerWebhookPayload {
+  idempotency_key: string;
+  event_type: "customer.created" | "customer.updated";
+  occurred_at: string;
+  customer: {
+    external_customer_id: string;
+    email?: string | null;
+    phone?: string | null;
+    name?: string | null;
+    business_name?: string | null;
+    city?: string | null;
+    state?: string | null;
+    role?: string;
+    is_internal?: boolean;
+    created_at?: string;
+  };
+}
+
+export interface CICatalogWebhookPayload {
+  idempotency_key: string;
+  event_type: "catalog.product_upserted" | "catalog.product_deleted";
+  occurred_at: string;
+  product: {
+    external_product_id: string;
+    external_seller_id?: string | null;
+    seller_name?: string | null;
+    title?: string | null;
+    category?: string | null;
+    price_inr?: number | null;
+    stock?: number | null;
+    has_coa_doc?: boolean;
+    has_photos?: boolean;
+    is_active?: boolean;
+  };
+}
+
 export interface CICustomerInsights {
   external_customer_id: string;
   segment: string;
@@ -68,6 +105,7 @@ export interface CICustomerInsights {
 export interface CIClientCallResult {
   ok: boolean;
   skipped?: boolean;
+  stale?: boolean;
   status?: number;
   accepted?: number;
   deduplicated?: number;
@@ -169,9 +207,10 @@ async function fetchWithTimeout(
   return fetch(url, { ...init, signal });
 }
 
-async function postIdempotent(
+async function requestSigned(
+  method: "POST" | "DELETE",
   path: string,
-  bodyObj: unknown,
+  bodyObj?: unknown,
   timeoutMs = Number(process.env.CI_TIMEOUT_MS || DEFAULT_WRITE_TIMEOUT_MS)
 ): Promise<CIClientCallResult> {
   if (!isCIConfigured()) {
@@ -181,7 +220,7 @@ async function postIdempotent(
     return { ok: false, skipped: true, reason: "circuit_open" };
   }
 
-  const rawBody = JSON.stringify(bodyObj);
+  const rawBody = bodyObj !== undefined ? JSON.stringify(bodyObj) : "";
   const url = `${getBaseUrl()}${path}`;
   const maxAttempts = 2; // 1 initial + 1 transient retry
 
@@ -190,9 +229,9 @@ async function postIdempotent(
       const res = await fetchWithTimeout(
         url,
         {
-          method: "POST",
+          method,
           headers: buildAuthHeaders(rawBody),
-          body: rawBody,
+          ...(method === "POST" ? { body: rawBody } : {}),
         },
         timeoutMs
       );
@@ -205,6 +244,8 @@ async function postIdempotent(
           status: res.status,
           accepted: json.accepted,
           deduplicated: json.deduplicated,
+          stale: Boolean(json.stale),
+          reason: json.reason,
         };
       }
 
@@ -235,7 +276,7 @@ export async function ingestEventsToCI(
   if (!events || events.length === 0) {
     return { ok: true, skipped: true, reason: "empty_batch" };
   }
-  return postIdempotent("/api/v1/events/ingest", {
+  return requestSigned("POST", "/api/v1/events/ingest", {
     events,
     consent_granted: consentGranted,
   });
@@ -244,7 +285,31 @@ export async function ingestEventsToCI(
 export async function sendOrderWebhookToCI(
   payload: CIOrderWebhookPayload
 ): Promise<CIClientCallResult> {
-  return postIdempotent("/api/v1/webhooks/orders", payload);
+  return requestSigned("POST", "/api/v1/webhooks/orders", payload);
+}
+
+export async function sendCustomerWebhookToCI(
+  payload: CICustomerWebhookPayload
+): Promise<CIClientCallResult> {
+  return requestSigned("POST", "/api/v1/webhooks/customers", payload);
+}
+
+export async function sendCatalogWebhookToCI(
+  payload: CICatalogWebhookPayload
+): Promise<CIClientCallResult> {
+  return requestSigned("POST", "/api/v1/webhooks/catalog", payload);
+}
+
+export async function deleteCustomerFromCI(
+  externalCustomerId: string
+): Promise<CIClientCallResult> {
+  if (!externalCustomerId) {
+    return { ok: true, skipped: true, reason: "missing_customer_id" };
+  }
+  return requestSigned(
+    "DELETE",
+    `/api/v1/customers/${encodeURIComponent(externalCustomerId)}`
+  );
 }
 
 export async function getCustomerInsightsFromCI(

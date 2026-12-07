@@ -14,6 +14,7 @@ import { validateBody, SignupSchema } from '@/lib/validation';
 import { sanitizeRedirectPath, getPublicOrigin } from '@/lib/redirect';
 import crypto from 'crypto';
 import { Resend } from 'resend';
+import { syncCustomerToCI } from '@/lib/server-ci';
 
 export async function handleMe(_req: NextRequest) {
   try {
@@ -211,6 +212,20 @@ export async function handleSignup(req: NextRequest) {
         role: 'CUSTOMER',
       },
     });
+
+    void syncCustomerToCI({
+      event_type: 'customer.created',
+      occurred_at: (user.createdAt || new Date()).toISOString(),
+      customer: {
+        external_customer_id: user.id,
+        email: user.email,
+        phone: user.phone,
+        name: user.name,
+        business_name: user.businessName,
+        role: user.role,
+        created_at: user.createdAt.toISOString(),
+      },
+    }).catch(() => {});
 
     await createSession({ userId: user.id, role: user.role, sellerId: null });
     return NextResponse.json({ success: true, redirectUrl: '/' }, { status: 201 });
@@ -501,6 +516,17 @@ export async function handleGoogleCallback(req: NextRequest) {
           },
           include: { seller: true },
         });
+        void syncCustomerToCI({
+          event_type: 'customer.created',
+          occurred_at: (user.createdAt || new Date()).toISOString(),
+          customer: {
+            external_customer_id: user.id,
+            email: user.email,
+            name: user.name,
+            role: user.role,
+            created_at: user.createdAt.toISOString(),
+          },
+        }).catch(() => {});
       }
     } catch (dbErr: any) {
       console.error('[Google OAuth Callback] Database operation failed during user sync:', dbErr);

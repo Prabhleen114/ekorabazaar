@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import prisma from '@/lib/db';
 import { verifyWebhookSignature } from '@/lib/razorpay';
 import { PaymentStatus, OrderStatus, ShippingStatus } from '@prisma/client';
-import { logPaymentFail } from '@/lib/server-ci';
+import { logPaymentFail, syncOrderLifecycleToCI } from '@/lib/server-ci';
 import { restoreExpiredOrders } from '@/lib/orders-server';
 import { upsertOrderLead, markCustomerLeadsConverted } from '@/lib/leads-server';
 import { reconcilePendingOrdersWithRazorpay } from '@/lib/razorpay-reconcile';
@@ -363,7 +363,7 @@ export async function handleShiprocketWebhook(req: NextRequest) {
     }
 
     if (newShippingStatus !== order.shippingStatus || newOrderStatus !== order.status) {
-      await prisma.order.update({
+      const updatedOrder = await prisma.order.update({
         where: { id: order.id },
         data: {
           shippingStatus: newShippingStatus,
@@ -372,6 +372,28 @@ export async function handleShiprocketWebhook(req: NextRequest) {
           deliveredAt,
         },
       });
+      const ciEvtType =
+        newOrderStatus === OrderStatus.DELIVERED
+          ? 'order.delivered'
+          : newOrderStatus === OrderStatus.SHIPPED
+          ? 'order.dispatched'
+          : null;
+      if (ciEvtType) {
+        void syncOrderLifecycleToCI({
+          event_type: ciEvtType,
+          occurred_at: (updatedOrder.updatedAt || new Date()).toISOString(),
+          order: {
+            external_order_id: updatedOrder.id,
+            external_customer_id: updatedOrder.customerId,
+            status: updatedOrder.status,
+            total_inr: Math.round(Number(updatedOrder.total || 0)) / 100,
+            order_source: updatedOrder.source || 'website',
+            dispatched_at: updatedOrder.dispatchedAt ? updatedOrder.dispatchedAt.toISOString() : null,
+            is_synthetic: Boolean(updatedOrder.isSynthetic),
+            created_at: updatedOrder.createdAt.toISOString(),
+          },
+        }).catch(() => {});
+      }
     }
 
     // Sync matching OrderShipment rows if present
