@@ -287,14 +287,11 @@ export async function runVerification() {
   results.push(await testConsolidatedRoute('/api/cron/restore-expired', 'POST', 'http://localhost:3000/api/cron/restore-expired', {
     method: 'POST',
   }));
-  results.push(await testConsolidatedRoute('/api/cron/intelligence', 'GET', 'http://localhost:3000/api/cron/intelligence'));
+  results.push(await testConsolidatedRoute('/api/cron/ci-reconcile', 'POST', 'http://localhost:3000/api/cron/ci-reconcile', {
+    method: 'POST',
+  }));
 
   // 8. Misc routes
-  results.push(await testConsolidatedRoute('/api/collect', 'POST', 'http://localhost:3000/api/collect', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({}),
-  }));
   results.push(await testConsolidatedRoute('/api/events', 'POST', 'http://localhost:3000/api/events', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

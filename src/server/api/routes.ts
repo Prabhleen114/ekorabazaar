@@ -99,6 +99,7 @@ import {
   handleShiprocketWebhook,
   handleCronRestoreExpired,
 } from './handlers/webhooks-cron';
+import { handleCronCIReconcile } from './handlers/ci-reconcile';
 import {
   handleEvents,
   handleTrending,
@@ -222,6 +223,7 @@ export const allRoutes: RouteDefinition[] = [
   { method: 'POST', pattern: '/webhooks/razorpay', handler: handleRazorpayWebhook },
   { method: 'POST', pattern: '/webhooks/shiprocket', handler: handleShiprocketWebhook },
   { method: 'POST', pattern: '/cron/restore-expired', handler: handleCronRestoreExpired },
+  { method: 'POST', pattern: '/cron/ci-reconcile', handler: handleCronCIReconcile },
 
   // Misc
   { method: 'POST', pattern: '/events', handler: handleEvents },

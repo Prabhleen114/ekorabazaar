@@ -1,0 +1,20 @@
+name: Nightly Customer Intelligence Webhook Reconcile
+
+on:
+  schedule:
+    - cron: '30 20 * * *'
+  workflow_dispatch:
+
+jobs:
+  ci-reconcile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reconcile Recent EB Orders & Customers to External CI Service
+        run: |
+          if [ -z "${{ secrets.CRON_SECRET }}" ]; then
+            echo "CRON_SECRET secret is not configured"
+            exit 1
+          fi
+          curl -fsS -X POST "https://www.ekorabazaar.in/api/cron/ci-reconcile" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            --max-time 60
