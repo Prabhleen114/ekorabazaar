@@ -911,19 +911,21 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
     };
     const ciEventType = ciEventMap[status];
     if (ciEventType) {
+      const occurredAt = updated.updatedAt ? new Date(updated.updatedAt) : new Date();
+      const createdAt = updated.createdAt ? new Date(updated.createdAt) : occurredAt;
       void syncOrderLifecycleToCI({
         event_type: ciEventType,
-        occurred_at: (updated.updatedAt || new Date()).toISOString(),
+        occurred_at: occurredAt.toISOString(),
         order: {
           external_order_id: updated.id,
           external_customer_id: updated.customerId,
           status: updated.status,
           total_inr: Math.round(Number(updated.total || 0)) / 100,
           order_source: updated.source || 'website',
-          dispatched_at: updated.dispatchedAt ? updated.dispatchedAt.toISOString() : null,
+          dispatched_at: updated.dispatchedAt ? new Date(updated.dispatchedAt).toISOString() : null,
           cancel_reason: updated.cancellationReason ?? null,
           is_synthetic: Boolean(updated.isSynthetic),
-          created_at: updated.createdAt.toISOString(),
+          created_at: createdAt.toISOString(),
         },
       }).catch(() => {});
     }

@@ -378,19 +378,21 @@ export async function handleShiprocketWebhook(req: NextRequest) {
           : newOrderStatus === OrderStatus.SHIPPED
           ? 'order.dispatched'
           : null;
-      if (ciEvtType) {
+      if (ciEvtType && updatedOrder) {
+        const occurredAt = updatedOrder.updatedAt ? new Date(updatedOrder.updatedAt) : new Date();
+        const createdAt = updatedOrder.createdAt ? new Date(updatedOrder.createdAt) : occurredAt;
         void syncOrderLifecycleToCI({
           event_type: ciEvtType,
-          occurred_at: (updatedOrder.updatedAt || new Date()).toISOString(),
+          occurred_at: occurredAt.toISOString(),
           order: {
             external_order_id: updatedOrder.id,
             external_customer_id: updatedOrder.customerId,
             status: updatedOrder.status,
             total_inr: Math.round(Number(updatedOrder.total || 0)) / 100,
             order_source: updatedOrder.source || 'website',
-            dispatched_at: updatedOrder.dispatchedAt ? updatedOrder.dispatchedAt.toISOString() : null,
+            dispatched_at: updatedOrder.dispatchedAt ? new Date(updatedOrder.dispatchedAt).toISOString() : null,
             is_synthetic: Boolean(updatedOrder.isSynthetic),
-            created_at: updatedOrder.createdAt.toISOString(),
+            created_at: createdAt.toISOString(),
           },
         }).catch(() => {});
       }

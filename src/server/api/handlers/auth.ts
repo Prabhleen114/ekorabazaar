@@ -213,9 +213,10 @@ export async function handleSignup(req: NextRequest) {
       },
     });
 
+    const userCreatedAt = user.createdAt ? new Date(user.createdAt) : new Date();
     void syncCustomerToCI({
       event_type: 'customer.created',
-      occurred_at: (user.createdAt || new Date()).toISOString(),
+      occurred_at: userCreatedAt.toISOString(),
       customer: {
         external_customer_id: user.id,
         email: user.email,
@@ -223,7 +224,7 @@ export async function handleSignup(req: NextRequest) {
         name: user.name,
         business_name: user.businessName,
         role: user.role,
-        created_at: user.createdAt.toISOString(),
+        created_at: userCreatedAt.toISOString(),
       },
     }).catch(() => {});
 
@@ -516,15 +517,16 @@ export async function handleGoogleCallback(req: NextRequest) {
           },
           include: { seller: true },
         });
+        const oauthCreatedAt = user.createdAt ? new Date(user.createdAt) : new Date();
         void syncCustomerToCI({
           event_type: 'customer.created',
-          occurred_at: (user.createdAt || new Date()).toISOString(),
+          occurred_at: oauthCreatedAt.toISOString(),
           customer: {
             external_customer_id: user.id,
             email: user.email,
             name: user.name,
             role: user.role,
-            created_at: user.createdAt.toISOString(),
+            created_at: oauthCreatedAt.toISOString(),
           },
         }).catch(() => {});
       }

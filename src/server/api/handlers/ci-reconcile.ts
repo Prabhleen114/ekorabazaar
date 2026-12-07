@@ -75,7 +75,7 @@ export async function reconcileOrdersAndCustomersToCI(options?: {
       },
       include: {
         items: {
-          select: { productId: true, quantity: true, price: true },
+          select: { productId: true, quantity: true, priceSnapshot: true },
         },
       },
       orderBy: { updatedAt: "asc" },
@@ -135,7 +135,7 @@ export async function reconcileOrdersAndCustomersToCI(options?: {
             ? o.items.map((item) => ({
                 external_product_id: item.productId,
                 quantity: item.quantity,
-                unit_price_inr: Math.round(Number(item.price || 0)) / 100,
+                unit_price_inr: Math.round(Number(item.priceSnapshot || 0)) / 100,
               }))
             : undefined,
         },

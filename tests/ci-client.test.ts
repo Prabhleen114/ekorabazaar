@@ -6,10 +6,10 @@ const { afterCallbacks, nextServerState, prismaMock } = vi.hoisted(() => ({
   nextServerState: { throwOutsideScope: true },
   prismaMock: {
     user: {
-      findMany: vi.fn(async () => []),
+      findMany: vi.fn<() => Promise<any[]>>(async () => []),
     },
     order: {
-      findMany: vi.fn(async () => []),
+      findMany: vi.fn<() => Promise<any[]>>(async () => []),
     },
   },
 }));
