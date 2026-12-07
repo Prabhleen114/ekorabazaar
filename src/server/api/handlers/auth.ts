@@ -14,7 +14,7 @@ import { validateBody, SignupSchema } from '@/lib/validation';
 import { sanitizeRedirectPath, getPublicOrigin } from '@/lib/redirect';
 import crypto from 'crypto';
 import { Resend } from 'resend';
-import { syncCustomerToCI } from '@/lib/server-ci';
+import { syncCustomerToCI } from '@/lib/ci-sync';
 
 export async function handleMe(_req: NextRequest) {
   try {

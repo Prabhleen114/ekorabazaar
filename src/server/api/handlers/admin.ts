@@ -26,7 +26,7 @@ import {
   reconcileRazorpayOrderById,
 } from '@/lib/razorpay-reconcile';
 import { normalizeCouponCode, getCouponComputedStatus } from '@/lib/coupons';
-import { syncOrderLifecycleToCI } from '@/lib/server-ci';
+import { syncOrderLifecycleToCI } from '@/lib/ci-sync';
 import {
   CouponStatus,
   DiscountType,
