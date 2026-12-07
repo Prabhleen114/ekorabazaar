@@ -7,6 +7,10 @@ export interface BlogFrontmatter {
   publishedAt: string; // ISO date string
   updatedAt?: string;
   author: string;
+  reviewedBy?: string;
+  domain?: string;
+  level?: "Beginner" | "Intermediate" | "Expert";
+  topicNumber?: number;
   tags: string[]; // category labels from ALL_CATEGORIES used for RelatedProducts
   readingTimeMinutes: number;
   featuredImage?: string;
@@ -53,7 +57,7 @@ function parseFrontmatter(raw: string): { frontmatter: BlogFrontmatter; content:
     } else if (val === "" || val === undefined) {
       // Multi-line array handled below
     } else {
-      val = val.replace(/^["']|["']$/g, "");
+      val = val.replace(/^["']|["']$/g, "").replace(/\\"/g, '"');
     }
 
     fm[key] = val;
@@ -67,12 +71,20 @@ function parseFrontmatter(raw: string): { frontmatter: BlogFrontmatter; content:
       currentKey = line.slice(0, line.indexOf(":")).trim();
     } else if (currentKey && /^\s+-\s+/.test(line)) {
       if (!arrayAccumulator[currentKey]) arrayAccumulator[currentKey] = [];
-      arrayAccumulator[currentKey].push(line.replace(/^\s+-\s+/, "").trim().replace(/^["']|["']$/g, ""));
+      arrayAccumulator[currentKey].push(
+        line.replace(/^\s+-\s+/, "").trim().replace(/^["']|["']$/g, "").replace(/\\"/g, '"')
+      );
     }
   }
   for (const [k, v] of Object.entries(arrayAccumulator)) {
     fm[k] = v;
   }
+
+  const rawLevel = String(fm.level || "").trim();
+  const level =
+    rawLevel === "Beginner" || rawLevel === "Intermediate" || rawLevel === "Expert"
+      ? rawLevel
+      : undefined;
 
   return {
     frontmatter: {
@@ -81,6 +93,10 @@ function parseFrontmatter(raw: string): { frontmatter: BlogFrontmatter; content:
       publishedAt: fm.publishedAt || fm.published_at || new Date().toISOString(),
       updatedAt: fm.updatedAt || fm.updated_at,
       author: fm.author || "Ekora Bazaar Editorial Team",
+      reviewedBy: fm.reviewedBy || fm.reviewed_by,
+      domain: fm.domain,
+      level,
+      topicNumber: fm.topicNumber ? parseInt(fm.topicNumber, 10) : undefined,
       tags: Array.isArray(fm.tags) ? fm.tags : (fm.tags ? [fm.tags] : []),
       readingTimeMinutes: parseInt(fm.readingTimeMinutes || fm.reading_time || "5", 10),
       draft: fm.draft === "true" || fm.draft === true,
@@ -264,5 +280,36 @@ export function getPostsByCategory(categoryOrTag: string): BlogPost[] {
     )
   );
   return matched.length > 0 ? matched : all.slice(0, 3);
+}
+
+/**
+ * Extract FAQ question/answer pairs from "## Frequently Asked Questions" markdown sections
+ * so BlogArticlePage can emit FAQPage JSON-LD for AEO/GEO without duplicating markup.
+ */
+export function extractBlogFaqs(md: string): Array<{ question: string; answer: string }> {
+  const faqSectionMatch = md.match(/## Frequently Asked Questions\s*([\s\S]*?)(?=\n## |$)/i);
+  if (!faqSectionMatch) return [];
+
+  const section = faqSectionMatch[1].trim();
+  if (!section) return [];
+
+  return section
+    .split(/(?=^### )/m)
+    .map((block) => {
+      const lines = block.trim().split(/\r?\n/);
+      const question = (lines[0] || "").replace(/^###\s+(?:\d+\.\s*)?/, "").trim();
+      const answer = lines
+        .slice(1)
+        .join(" ")
+        .replace(/<!--[\s\S]*?-->/g, "")
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+        .replace(/\*\*([^*]+)\*\*/g, "$1")
+        .replace(/\*([^*]+)\*/g, "$1")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/\s+/g, " ")
+        .trim();
+      return { question, answer };
+    })
+    .filter((item) => item.question.length > 0 && item.answer.length > 0);
 }
 

@@ -2,7 +2,7 @@ import BuyerNavbar from "@/components/BuyerNavbar";
 import BuyerFooter from "@/components/BuyerFooter";
 import Link from "next/link";
 import { Metadata } from "next";
-import { getGuidesDirectoryEntries } from "@/lib/guides";
+import { getAllTopicBankLinks, getGuidesDirectoryEntries } from "@/lib/guides";
 import GuidesDirectoryClient from "./GuidesDirectoryClient";
 import serialize from "serialize-javascript";
 import {
@@ -67,6 +67,7 @@ const GUIDES_HUB_FAQS = [
 
 export default function GuidesIndexPage() {
   const entries = getGuidesDirectoryEntries();
+  const topicLinks = getAllTopicBankLinks();
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -146,11 +147,25 @@ export default function GuidesIndexPage() {
                 <span>Fragrance Load Calculator</span>
               </Link>
               <Link
+                href="/tools/soap-lye-calculator"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200/80 text-brand-charcoal text-xs sm:text-sm font-semibold transition-colors"
+              >
+                <Calculator aria-hidden="true" className="w-4 h-4 text-brand-orange" />
+                <span>Soap Lye Calculator</span>
+              </Link>
+              <Link
+                href="/tools/batch-cost-and-test-log"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200/80 text-brand-charcoal text-xs sm:text-sm font-semibold transition-colors"
+              >
+                <BookOpen aria-hidden="true" className="w-4 h-4 text-brand-orange" />
+                <span>Cost &amp; Wick Logs</span>
+              </Link>
+              <Link
                 href="/formulations"
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200/80 text-brand-charcoal text-xs sm:text-sm font-semibold transition-colors"
               >
                 <FlaskConical aria-hidden="true" className="w-4 h-4 text-brand-orange" />
-                <span>Free Formulation Recipes</span>
+                <span>Free Recipes</span>
               </Link>
             </div>
           </div>
@@ -196,7 +211,7 @@ export default function GuidesIndexPage() {
         </section>
 
         {/* Categorised Domain Directory */}
-        <GuidesDirectoryClient entries={entries} />
+        <GuidesDirectoryClient entries={entries} topicLinks={topicLinks} />
 
         {/* Beginner Troubleshooting FAQs */}
         <section

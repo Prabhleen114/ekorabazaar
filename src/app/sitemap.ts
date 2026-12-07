@@ -107,6 +107,8 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
       { path: '/classes', priority: 0.8, changeFrequency: 'weekly' },
       { path: '/scent-quest', priority: 0.7, changeFrequency: 'weekly' },
       { path: '/tools/fragrance-load-calculator', priority: 0.8, changeFrequency: 'monthly' },
+      { path: '/tools/soap-lye-calculator', priority: 0.8, changeFrequency: 'monthly' },
+      { path: '/tools/batch-cost-and-test-log', priority: 0.8, changeFrequency: 'monthly' },
       { path: '/sell', priority: 0.8, changeFrequency: 'weekly' },
       { path: '/sell/how-it-works', priority: 0.7, changeFrequency: 'weekly' },
       { path: '/sell/categories', priority: 0.7, changeFrequency: 'weekly' },
