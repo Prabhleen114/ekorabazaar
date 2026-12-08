@@ -15,7 +15,9 @@ describe('AEO (Answer Engine Optimization) & Direct Answer Verification', () => 
 
     const shippingFaq = HOMEPAGE_FAQS.find(f => f.question.toLowerCase().includes('delivery'));
     expect(shippingFaq).toBeDefined();
-    expect(shippingFaq!.answer).toContain('₹90');
+    expect(shippingFaq!.answer).toContain('₹100/kg');
+    expect(shippingFaq!.answer).toContain('₹200/kg');
+    expect(shippingFaq!.answer).toContain('₹2,000/kg');
 
     const gstFaq = HOMEPAGE_FAQS.find(f => f.question.toLowerCase().includes('gst'));
     expect(gstFaq).toBeDefined();

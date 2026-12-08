@@ -189,7 +189,7 @@ export function generateProductSchema(
     "@type": "OfferShippingDetails",
     "shippingRate": {
       "@type": "MonetaryAmount",
-      "value": 90,
+      "value": Math.max(1, Math.ceil(Number(product.weightKg) || 0.25)) * 100,
       "currency": "INR"
     },
     "shippingDestination": {

@@ -438,7 +438,7 @@ const INTROS: Record<string, React.ReactNode> = {
         {" · "}
         <Link href="/wholesale/candle-waxes-additives" className="underline hover:text-brand-orange">Candle Waxes &amp; Additives</Link>
         {" · "}
-        <Link href="/wholesale/diffuser-bottles-accessories" className="underline hover:text-brand-orange">Diffuser Bottles</Link>
+        <Link href="/wholesale/diffuser-bottles-reed-sticks" className="underline hover:text-brand-orange">Diffuser Bottles &amp; Reed Sticks</Link>
       </p>
     </>
   ),
@@ -517,7 +517,7 @@ const INTROS: Record<string, React.ReactNode> = {
         {" · "}
         <Link href="/wholesale/raw-butters-carrier-oils" className="underline hover:text-brand-orange">Carrier Oils</Link>
         {" · "}
-        <Link href="/wholesale/diffuser-bottles-accessories" className="underline hover:text-brand-orange">Diffuser Accessories</Link>
+        <Link href="/wholesale/diffuser-bottles-reed-sticks" className="underline hover:text-brand-orange">Diffuser Bottles &amp; Reed Sticks</Link>
       </p>
     </>
   ),
@@ -845,7 +845,7 @@ const INTROS: Record<string, React.ReactNode> = {
         {" · "}
         <Link href="/wholesale/wick-systems-hardware" className="underline hover:text-brand-orange">Wick Systems &amp; Hardware</Link>
         {" · "}
-        <Link href="/wholesale/lids-caps-closures" className="underline hover:text-brand-orange">Lids, Caps &amp; Closures</Link>
+        <Link href="/wholesale/cosmetic-jars-bottles" className="underline hover:text-brand-orange">Cosmetic Jars &amp; Bottles</Link>
       </p>
     </>
   ),
@@ -882,15 +882,15 @@ const INTROS: Record<string, React.ReactNode> = {
         {" · "}
         <Link href="/wholesale/essential-oils" className="underline hover:text-brand-orange">Essential Oils</Link>
         {" · "}
-        <Link href="/wholesale/lids-caps-closures" className="underline hover:text-brand-orange">Lids, Caps &amp; Closures</Link>
+        <Link href="/wholesale/cosmetic-jars-bottles" className="underline hover:text-brand-orange">Cosmetic Jars &amp; Bottles</Link>
       </p>
     </>
   ),
 
-  "Diffuser Bottles & Accessories": (
+  "Diffuser Bottles & Reed Sticks": (
     <>
       <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
-        Reed Diffuser Bottles & Accessories: Setting Up Your Home Fragrance Range
+        Diffuser Bottles &amp; Reed Sticks: Setting Up Your Home Fragrance Range
       </h2>
       <p className="mb-4">
         Reed diffusers are a low-complexity entry point for home fragrance brands because they
@@ -916,9 +916,37 @@ const INTROS: Record<string, React.ReactNode> = {
         Related categories:{" "}
         <Link href="/wholesale/fragrance-oils" className="underline hover:text-brand-orange">Fragrance Oils</Link>
         {" · "}
-        <Link href="/wholesale/attar-perfume-bottles" className="underline hover:text-brand-orange">Attar &amp; Perfume Bottles</Link>
+        <Link href="/wholesale/car-hanging-diffusers" className="underline hover:text-brand-orange">Car Hanging Diffusers</Link>
         {" · "}
-        <Link href="/wholesale/candle-jars-containers" className="underline hover:text-brand-orange">Candle Jars &amp; Containers</Link>
+        <Link href="/wholesale/attar-perfume-bottles" className="underline hover:text-brand-orange">Attar &amp; Perfume Bottles</Link>
+      </p>
+    </>
+  ),
+
+  "Car Hanging Diffusers": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Car Hanging Diffusers: Refillable Glass Pendants &amp; Vent Clips
+      </h2>
+      <p className="mb-4">
+        Car hanging diffusers pair compact 5ml–13ml thick-walled glass bottles with porous wooden
+        caps and braided hanging cords so fragrance oils evaporate gradually as the cap absorbs
+        the scent blend. They are a fast-moving gifting and automotive fragrance SKU for studio
+        brands across India.
+      </p>
+      <p className="mb-4">
+        Every hanging bottle relies on a snug inner plastic stopper plug during transit and
+        storage. Instruct end buyers to remove the inner stopper briefly, invert the bottle for
+        2–3 seconds to saturate the wooden cap, and re-insert the plug if driving on rough
+        roads to prevent spills inside warm vehicles.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/diffuser-bottles-reed-sticks" className="underline hover:text-brand-orange">Diffuser Bottles &amp; Reed Sticks</Link>
+        {" · "}
+        <Link href="/wholesale/fragrance-oils" className="underline hover:text-brand-orange">Fragrance Oils</Link>
+        {" · "}
+        <Link href="/wholesale/attar-perfume-bottles" className="underline hover:text-brand-orange">Attar &amp; Perfume Bottles</Link>
       </p>
     </>
   ),
@@ -952,7 +980,7 @@ const INTROS: Record<string, React.ReactNode> = {
         Related categories:{" "}
         <Link href="/wholesale/skincare-body-bases" className="underline hover:text-brand-orange">Skincare &amp; Body Bases</Link>
         {" · "}
-        <Link href="/wholesale/lids-caps-closures" className="underline hover:text-brand-orange">Lids, Caps &amp; Closures</Link>
+        <Link href="/wholesale/cosmetic-jars-bottles" className="underline hover:text-brand-orange">Cosmetic Jars &amp; Bottles</Link>
         {" · "}
         <Link href="/wholesale/packaging-boxes-mailers" className="underline hover:text-brand-orange">Packaging Boxes</Link>
       </p>
@@ -990,7 +1018,7 @@ const INTROS: Record<string, React.ReactNode> = {
         {" · "}
         <Link href="/wholesale/candle-jars-containers" className="underline hover:text-brand-orange">Candle Jars &amp; Containers</Link>
         {" · "}
-        <Link href="/wholesale/lids-caps-closures" className="underline hover:text-brand-orange">Lids, Caps &amp; Closures</Link>
+        <Link href="/wholesale/cosmetic-jars-bottles" className="underline hover:text-brand-orange">Cosmetic Jars &amp; Bottles</Link>
       </p>
     </>
   ),

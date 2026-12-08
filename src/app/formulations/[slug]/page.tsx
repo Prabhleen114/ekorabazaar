@@ -197,7 +197,7 @@ export default async function FormulationSinglePage({ params }: { params: Promis
               Source Professional Ingredients for This Formulation
             </h3>
             <p className="text-sm text-stone-600 mb-5 leading-relaxed">
-              Ekora Bazaar supplies batch-tested raw ingredients, cosmetic bases, essential oils, and packaging containers with tiered wholesale pricing and ₹90 pan-India delivery.
+              Ekora Bazaar supplies batch-tested raw ingredients, cosmetic bases, essential oils, and packaging containers with tiered wholesale pricing and weight-based delivery (₹100/kg Standard, ₹200/kg Express across India; ₹2,000/kg International).
             </p>
             <div className="flex flex-wrap gap-3">
               <Link

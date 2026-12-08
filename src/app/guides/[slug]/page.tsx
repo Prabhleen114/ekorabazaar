@@ -1,6 +1,7 @@
 import {
   getAllGuideDefinitions,
   getGuideContentBySlug,
+  getTopicBankClusterForGuideSlug,
   resolveGuideDefinitionBySlug,
 } from "@/lib/guides";
 import { notFound } from "next/navigation";
@@ -160,6 +161,7 @@ export default async function GuidePage({ params }: Props) {
       ? customGuide.faqs
       : getWholesaleCategoryFaqs(categoryObj.label);
   const faqSchema = generateFaqSchema(categoryFaqs);
+  const clusterPosts = getTopicBankClusterForGuideSlug(slug);
 
   return (
     <main className="min-h-screen bg-brand-bg flex flex-col">
@@ -279,8 +281,8 @@ export default async function GuidePage({ params }: Props) {
                     <p>Store raw ingredients in dark, airtight containers below 25°C to prevent thermal degradation, oxidation, and humidity sweating in Indian summers.</p>
                   </div>
                   <div className="space-y-1">
-                    <strong className="block text-brand-charcoal font-semibold">4. Pan-India Delivery &amp; Invoicing:</strong>
-                    <p>Ekora Bazaar charges flat ₹90 shipping across India with automatic B2B GST tax invoices for full Input Tax Credit (ITC) eligibility.</p>
+                    <strong className="block text-brand-charcoal font-semibold">4. Weight-Based Delivery &amp; Invoicing:</strong>
+                    <p>Ekora Bazaar estimates shipping by total order weight (₹100/kg Standard, ₹200/kg Express across India; ₹2,000/kg International) with automatic B2B GST tax invoices for full Input Tax Credit (ITC) eligibility.</p>
                   </div>
                 </div>
               </div>
@@ -313,6 +315,42 @@ export default async function GuidePage({ params }: Props) {
                 performs best in your specific use case. Most suppliers are able to provide sample
                 quantities before a bulk purchase.
               </p>
+            </div>
+          )}
+
+          {/* Learning Cluster (Beginner -> Intermediate -> Expert) */}
+          {clusterPosts.length > 0 && (
+            <div className="not-prose mt-12 pt-8 border-t border-brand-linen">
+              <span className="text-xs font-mono uppercase tracking-wider text-brand-orange block mb-1">
+                Topic Cluster &bull; Step-by-Step Curriculum
+              </span>
+              <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-5">
+                {categoryObj.label}: Beginner to Expert Guides ({clusterPosts.length})
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {(["Beginner", "Intermediate", "Expert"] as const).map((lvl) => {
+                  const lvlPosts = clusterPosts.filter((p) => p.level === lvl);
+                  return (
+                    <div key={lvl} className="p-4 bg-stone-50 rounded-2xl border border-brand-linen/80 space-y-2.5">
+                      <h3 className="text-xs font-mono uppercase tracking-wider font-bold text-brand-terracotta">
+                        {lvl} ({lvlPosts.length})
+                      </h3>
+                      <ol className="space-y-1.5 text-xs sm:text-sm">
+                        {lvlPosts.map((p) => (
+                          <li key={p.slug}>
+                            <Link
+                              href={`/blog/${p.slug}`}
+                              className="text-brand-charcoal/85 hover:text-brand-orange hover:underline leading-snug block"
+                            >
+                              {p.num}. {p.title}
+                            </Link>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
 

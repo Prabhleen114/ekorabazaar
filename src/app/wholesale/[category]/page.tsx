@@ -374,8 +374,8 @@ export default async function WholesaleCategoryPage({ params }: Props) {
             <strong className="text-xs sm:text-sm text-brand-charcoal font-semibold">From 1 Unit / Trial Pack</strong>
           </div>
           <div className="p-3 bg-stone-50/70 rounded-xl border border-stone-200/50">
-            <span className="text-[10px] font-mono uppercase text-brand-charcoal/50 block mb-0.5">Pan-India Delivery</span>
-            <strong className="text-xs sm:text-sm text-brand-charcoal font-semibold">Flat ₹90 Standard Shipping</strong>
+            <span className="text-[10px] font-mono uppercase text-brand-charcoal/50 block mb-0.5">Shipping Rates</span>
+            <strong className="text-xs sm:text-sm text-brand-charcoal font-semibold">₹100/kg Standard &bull; ₹200/kg Express</strong>
           </div>
           <div className="p-3 bg-stone-50/70 rounded-xl border border-stone-200/50">
             <span className="text-[10px] font-mono uppercase text-brand-charcoal/50 block mb-0.5">Tax Compliance</span>

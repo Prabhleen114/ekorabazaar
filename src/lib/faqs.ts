@@ -24,9 +24,9 @@ export const HOMEPAGE_FAQS: FaqItem[] = [
     tag: "Commercial Policy"
   },
   {
-    question: "How is delivery charged for bulk orders?",
+    question: "How is delivery charged for bulk and international orders?",
     answer:
-      "Ekora Bazaar applies a standard flat delivery charge of ₹90 per order across India, regardless of the number of items or total weight, dispatched within 24 hours directly from our verified regional hubs.",
+      "Ekora Bazaar calculates shipping transparently by total order weight (rounded to the nearest 1 kg slab, minimum 1 kg): ₹100/kg for Domestic Standard, ₹200/kg for Domestic Express, and ₹2,000/kg for International air shipping (destination customs duties payable by the customer).",
     tag: "Shipping Rate"
   },
   {
@@ -274,8 +274,8 @@ export function getCategoryFaqs(productName: string, category: string): FaqItem[
       tag: "B2B Pricing"
     },
     {
-      question: `What is the delivery turnaround timeline across India?`,
-      answer: `We dispatch within 24 to 48 hours via express couriers (Bluedart, Delhivery, DTDC). Expected delivery is 4–6 days for metros and 6–8 days for regional destinations. Standard shipping is a flat ₹90 across India.`,
+      question: `What is the delivery turnaround timeline and shipping rate across India?`,
+      answer: `We dispatch within 24 to 48 hours via express couriers (Bluedart, Delhivery, DTDC). Expected delivery is 4–7 days for Standard (₹100/kg) and 2–3 days for Express (₹200/kg). International shipping is ₹2,000/kg with destination customs payable by the customer.`,
       tag: "Shipping"
     }
   ];
@@ -301,7 +301,7 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
       },
       {
         question: `Can I order sample moulds before bulk wholesale cartons?`,
-        answer: `Yes. Single-unit trial orders ship pan-India for a flat ₹90 fee with automatic GST invoicing and bulk tier discounts on studio restocks.`
+        answer: `Yes. Single-unit trial orders ship pan-India from ₹100/kg (Standard) or ₹200/kg (Express) with automatic GST invoicing and bulk tier discounts on studio restocks.`
       }
     ];
   }
@@ -315,7 +315,7 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
     return [
       {
         question: `How do I buy wholesale ${categoryLabel} on Ekora Bazaar?`,
-        answer: `Browse our ${categoryLabel} catalog above with transparent INR unit and carton pricing. Order single trial pieces or scale to wholesale bulk packs with flat ₹90 pan-India shipping and automatic B2B GST invoicing.`
+        answer: `Browse our ${categoryLabel} catalog above with transparent INR unit and carton pricing. Order single trial pieces or scale to wholesale bulk packs with weight-based shipping (₹100/kg Standard, ₹200/kg Express) and automatic B2B GST invoicing.`
       },
       {
         question: `Are glass jars, bottles, and tins packed safely for transit across India?`,
@@ -349,7 +349,7 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
       },
       {
         question: `Do you provide GST invoices for commercial perfumery brands?`,
-        answer: `Yes. Every order includes an itemized GST tax invoice with your company GSTIN when entered at checkout, shipped pan-India for a flat ₹90 fee.`
+        answer: `Yes. Every domestic order includes an itemized GST tax invoice with your company GSTIN when entered at checkout, with weight-based shipping from ₹100/kg.`
       }
     ];
   }
@@ -371,7 +371,7 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
       },
       {
         question: `Can studios order trial sizes before bulk 1 Litre bottles?`,
-        answer: `Yes. Most essential oils and floral hydrosols offer small sampling sizes alongside bulk studio volumes, shipped pan-India with flat ₹90 delivery.`
+        answer: `Yes. Most essential oils and floral hydrosols offer small sampling sizes alongside bulk studio volumes, shipped pan-India from ₹100/kg Standard or ₹200/kg Express.`
       }
     ];
   }
@@ -389,7 +389,7 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
       },
       {
         question: `How are liquid fragrance oils packed to prevent leaking during shipping?`,
-        answer: `Concentrated fragrance oils are filled in sealed amber bottles or durable HDPE containers with protective cushioning and pan-India courier tracking for a flat ₹90 shipping fee.`
+        answer: `Concentrated fragrance oils are filled in sealed amber bottles or durable HDPE containers with protective cushioning and pan-India courier tracking (₹100/kg Standard, ₹200/kg Express; ₹2,000/kg International).`
       },
       {
         question: `Can I buy trial samples before ordering 500ml or 1 Litre packs?`,
@@ -429,7 +429,7 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
       },
       {
         question: `What volume tiers are available for cosmetic brands?`,
-        answer: `Butters and carrier oils are available from 100g/100ml trial packs up to 5kg, 25kg, and commercial bulk tiers with GST invoicing and flat ₹90 pan-India delivery.`
+        answer: `Butters and carrier oils are available from 100g/100ml trial packs up to 5kg, 25kg, and commercial bulk tiers with GST invoicing and ₹100/kg pan-India delivery.`
       }
     ];
   }
@@ -439,7 +439,7 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
     return [
       {
         question: `How do I buy wholesale candle waxes and additives on Ekora Bazaar?`,
-        answer: `Browse our verified Indian wax suppliers above. Volume tiers (e.g. 1kg, 5kg slabs, and 25kg master cartons) with automatic wholesale pricing are clearly shown on every product page. Place your order online with instant ₹90 pan-India shipping and automatic GST input tax credit (ITC) invoices.`
+        answer: `Browse our verified Indian wax suppliers above. Volume tiers (e.g. 1kg, 5kg slabs, and 25kg master cartons) with automatic wholesale pricing are clearly shown on every product page. Place your order online with transparent ₹100/kg pan-India shipping (₹200/kg Express) and automatic GST input tax credit (ITC) invoices.`
       },
       {
         question: `What is the difference between container soy wax and pillar soy wax?`,
@@ -455,7 +455,7 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
       },
       {
         question: `What is the shipping cost for heavy 25kg bulk wax cartons?`,
-        answer: `Ekora Bazaar charges a flat delivery fee of only ₹90 per order across India, regardless of package weight or unit count, dispatched directly from our verified regional fulfillment centers.`
+        answer: `Ekora Bazaar calculates shipping by total order weight: ₹100/kg for Domestic Standard, ₹200/kg for Domestic Express, and ₹2,000/kg for International air shipping (customs payable by the customer).`
       }
     ];
   }
@@ -486,7 +486,7 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
   return [
     {
       question: `How do I buy ${categoryLabel} in bulk on Ekora Bazaar?`,
-      answer: `You can purchase ${categoryLabel} directly online through Ekora Bazaar. Browse our verified manufacturers above, review their automated wholesale tiers and minimum order quantities (MOQ), and checkout securely with flat ₹90 pan-India shipping.`
+      answer: `You can purchase ${categoryLabel} directly online through Ekora Bazaar. Browse our verified manufacturers above, review their automated wholesale tiers and minimum order quantities (MOQ), and checkout securely with weight-based pan-India shipping (₹100/kg Standard, ₹200/kg Express).`
     },
     {
       question: `Are batch documents and quality specifications available?`,

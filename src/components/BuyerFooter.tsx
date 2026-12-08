@@ -71,6 +71,7 @@ export default function BuyerFooter() {
               <li><Link href="/sell/faq" className="hover:text-brand-charcoal transition-colors">Supplier FAQ</Link></li>
               <li><Link href="/sell/why-ekora" className="hover:text-brand-charcoal transition-colors">Why Sell With Us</Link></li>
               <li><Link href="/shipping-policy" className="hover:text-brand-charcoal transition-colors">Shipping Policy</Link></li>
+              <li><Link href="/export" className="hover:text-brand-charcoal transition-colors text-brand-orange font-semibold">Global Export</Link></li>
             </ul>
           </div>
 

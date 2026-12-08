@@ -8,7 +8,7 @@ import {
   normalizeTierPriceToRupees,
   normalizeTierPriceToINR,
   normalizeProductBasePriceToINR,
-  TEMP_FLAT_SHIPPING_CHARGE,
+  STANDARD_SHIPPING_RATE_PER_KG,
 } from '@/lib/pricing';
 
 describe('Product Pricing Consistency Suite', () => {
@@ -137,15 +137,15 @@ describe('Product Pricing Consistency Suite', () => {
       const qty = 1;
       const unitPriceINR = calculateItemPrice(product2408, qty);
       const subtotalINR = unitPriceINR * qty;
-      const shippingINR = TEMP_FLAT_SHIPPING_CHARGE; // ₹90
+      const shippingINR = STANDARD_SHIPPING_RATE_PER_KG; // ₹100 for 1 kg slab
 
       const checkoutPayableINR = subtotalINR + shippingINR;
-      expect(checkoutPayableINR).toBe(330); // ₹330.00
+      expect(checkoutPayableINR).toBe(340); // ₹340.00
 
       // Razorpay order creation options.amount strictly equals checkout payable amount in integer paise
       const razorpayAmount = inrToPaise(checkoutPayableINR);
-      expect(razorpayAmount).toBe(33000);
-      expect(razorpayAmount).toBe((240 + TEMP_FLAT_SHIPPING_CHARGE) * 100);
+      expect(razorpayAmount).toBe(34000);
+      expect(razorpayAmount).toBe((240 + STANDARD_SHIPPING_RATE_PER_KG) * 100);
     });
   });
 

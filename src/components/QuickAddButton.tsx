@@ -1,7 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import { sendGAEvent } from '@next/third-parties/google'
 import { openMiniCart } from '@/components/MiniCartDrawer'
+import { trackWhatsAppClick } from '@/lib/tracking'
 
 export default function QuickAddButton({ productId, productName, basePrice, category, inStock = true, variantLabel }: { productId: string, productName?: string, basePrice?: number, category?: string, inStock?: boolean, variantLabel?: string }) {
   const [loading, setLoading] = useState(false)
@@ -9,14 +11,29 @@ export default function QuickAddButton({ productId, productName, basePrice, cate
   const [errorMsg, setErrorMsg] = useState('')
   const isZeroPrice = basePrice !== undefined && (isNaN(basePrice) || basePrice <= 0);
   if (!inStock || isZeroPrice) {
+    const label = isZeroPrice ? "Request Quote" : "Inquire Restock";
+    const msg = isZeroPrice
+      ? `Hi Ekora Team, I would like a wholesale quote for: ${productName || 'Wholesale Product'} (ID: ${productId}).`
+      : `Hi Ekora Team, when will ${productName || 'Wholesale Product'} (ID: ${productId}) be back in stock?`;
     return (
-      <button
-        disabled={true}
-        type="button"
-        className="mt-2 w-full text-[10px] uppercase tracking-widest py-2.5 bg-stone-100 border border-stone-200 text-stone-500 cursor-not-allowed font-semibold md:opacity-0 md:group-hover:opacity-100 transition-all select-none"
+      <a
+        href={`https://wa.me/919041500605?text=${encodeURIComponent(msg)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => {
+          e.stopPropagation();
+          trackWhatsAppClick({
+            location: "catalog_card_quote",
+            productId,
+            productName,
+            category,
+            customIntent: isZeroPrice ? "wholesale_quote" : "out_of_stock_inquiry",
+          });
+        }}
+        className="mt-2 block w-full text-center text-[10px] uppercase tracking-widest py-2.5 bg-stone-100 hover:bg-stone-900 hover:text-white border border-stone-200 text-stone-700 font-semibold md:opacity-0 md:group-hover:opacity-100 transition-all"
       >
-        {isZeroPrice ? "Quote on Request" : "Out of Stock"}
-      </button>
+        {label}
+      </a>
     );
   }
 
@@ -45,6 +62,11 @@ export default function QuickAddButton({ productId, productName, basePrice, cate
         })
         const { notifyCartUpdated } = await import('@/lib/guest-cart')
         notifyCartUpdated()
+        sendGAEvent('event', 'add_to_cart', {
+          currency: 'INR',
+          value: basePrice || 0,
+          items: [{ item_id: productId, item_name: productName, item_category: category, price: basePrice || 0, quantity: 1 }],
+        })
         setSuccess(true)
         openMiniCart()
         setTimeout(() => setSuccess(false), 2000)
@@ -58,6 +80,11 @@ export default function QuickAddButton({ productId, productName, basePrice, cate
 
       const { notifyCartUpdated } = await import('@/lib/guest-cart')
       notifyCartUpdated()
+      sendGAEvent('event', 'add_to_cart', {
+        currency: 'INR',
+        value: basePrice || 0,
+        items: [{ item_id: productId, item_name: productName, item_category: category, price: basePrice || 0, quantity: 1 }],
+      })
       setSuccess(true)
       openMiniCart()
       setTimeout(() => setSuccess(false), 2000)

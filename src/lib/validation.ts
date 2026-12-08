@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isIndiaCountry, splitPhoneCountryCode } from '@/lib/checkout-countries'
 
 // --- Cart ---
 export const AddToCartSchema = z.object({
@@ -24,16 +25,62 @@ export const AddressSchema = z.object({
   name: z.string().optional(),
   fullName: z.string().optional(),
   email: optionalEmailField,
-  phone: z.string().min(10, 'Phone must be at least 10 digits').max(15),
+  phone: z.string().trim().min(7, 'Enter a valid phone number').max(20, 'Phone number is too long'),
   line1: z.string().optional(),
   addressLine1: z.string().optional(),
   line2: z.string().optional().nullable(),
   addressLine2: z.string().optional().nullable(),
   city: z.string().min(1, 'City is required').max(100),
-  state: z.string().min(1, 'State is required').max(100),
-  pincode: z.string().regex(/^\d{6}$/, 'PIN code must be exactly 6 digits'),
+  state: z.string().min(1, 'State or region is required').max(100),
+  pincode: z.string().trim().min(3, 'Postal / PIN code is required').max(12, 'Postal / PIN code is too long'),
+  country: z.string().trim().min(1).max(80).optional().default('India'),
   isDefault: z.boolean().optional(),
   id: z.string().optional(),
+}).superRefine((val, ctx) => {
+  const trimmedPhone = val.phone.trim();
+  const localDigits = trimmedPhone.startsWith('+')
+    ? splitPhoneCountryCode(trimmedPhone).localNumber
+    : trimmedPhone.replace(/\D/g, '');
+
+  if (localDigits.length > 10) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['phone'],
+      message: 'Phone number cannot exceed 10 digits',
+    });
+  }
+
+  if (isIndiaCountry(val.country)) {
+    if (!/^\d{6}$/.test(val.pincode.trim())) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['pincode'],
+        message: 'PIN code must be exactly 6 digits',
+      });
+    }
+    if (localDigits.length !== 10) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['phone'],
+        message: 'Enter a valid 10-digit Indian mobile number',
+      });
+    }
+  } else {
+    if (!/^[A-Za-z0-9\s-]{3,12}$/.test(val.pincode.trim())) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['pincode'],
+        message: 'Enter a valid postal or ZIP code (3–12 characters)',
+      });
+    }
+    if (localDigits.length < 7 || localDigits.length > 10) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['phone'],
+        message: 'Enter a valid phone number (7–10 digits)',
+      });
+    }
+  }
 }).transform(val => ({
   ...val,
   name: val.name || val.fullName || 'Customer',
@@ -42,8 +89,25 @@ export const AddressSchema = z.object({
   line1: val.line1 || val.addressLine1 || '',
   addressLine1: val.addressLine1 || val.line1 || '',
   line2: val.line2 || val.addressLine2 || '',
-  addressLine2: val.addressLine2 || val.line2 || ''
+  addressLine2: val.addressLine2 || val.line2 || '',
+  country: val.country?.trim() || 'India',
 }))
+
+export const InternationalQuoteSchema = z.object({
+  sessionKey: z.string().trim().max(128).optional().nullable(),
+  customerEmail: z.string().trim().email('Please enter a valid email address').max(254),
+  customerPhone: z.string().trim().min(7, 'Please enter a valid phone number').max(24),
+  address: AddressSchema,
+  items: z.array(z.object({
+    productId: z.union([z.string(), z.number()]).transform(val => String(val)),
+    title: z.string().max(200).optional(),
+    price: z.number().min(0).optional(),
+    quantity: z.number().int().min(1).max(500),
+    variantLabel: z.string().trim().max(120).optional().nullable(),
+  })).min(1, 'At least one item required').max(50),
+  totalINR: z.number().min(0).optional(),
+  notes: z.string().trim().max(500).optional().nullable(),
+})
 
 // --- Checkout ---
 export const CreateOrderSchema = z.object({
@@ -60,6 +124,7 @@ export const CreateOrderSchema = z.object({
   couponCode: z.string().trim().max(50).optional().nullable(),
   pointsRequested: z.number().int().min(0).max(100000).optional().default(0),
   checkoutSessionKey: z.string().trim().max(128).optional().nullable(),
+  shippingMethod: z.enum(['STANDARD', 'EXPRESS', 'INTERNATIONAL']).optional().default('STANDARD'),
 })
 
 // --- Coupons ---

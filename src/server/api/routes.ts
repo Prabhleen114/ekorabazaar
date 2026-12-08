@@ -26,6 +26,7 @@ import {
   handleCheckoutCallback,
   handleGetOrderSummary,
   handleCheckoutAbandon,
+  handleInternationalQuote,
 } from './handlers/checkout';
 import {
   handleGetAccountOrders,
@@ -149,6 +150,7 @@ export const allRoutes: RouteDefinition[] = [
   { method: 'POST', pattern: '/checkout/callback', handler: handleCheckoutCallback },
   { method: 'GET', pattern: '/checkout/order-summary', handler: handleGetOrderSummary },
   { method: 'POST', pattern: '/checkout/abandon', handler: handleCheckoutAbandon },
+  { method: 'POST', pattern: '/checkout/international-quote', handler: handleInternationalQuote },
 
   // Account & Addresses
   { method: 'GET', pattern: '/account/orders', handler: handleGetAccountOrders },

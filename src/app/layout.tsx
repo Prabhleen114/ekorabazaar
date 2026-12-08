@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Lato, Playfair_Display } from "next/font/google";
-import { GoogleAnalytics } from "@next/third-parties/google";
-import Script from "next/script";
 import serialize from "serialize-javascript";
 import "./globals.css";
 
@@ -106,6 +104,7 @@ import MiniCartDrawer from "@/components/MiniCartDrawer";
 import CookieConsent from "@/components/CookieConsent";
 import { HesitationTracker } from "@/components/HesitationTracker";
 import CITracker from "@/components/CITracker";
+import ProductionAnalytics from "@/components/ProductionAnalytics";
 
 export default function RootLayout({
   children,
@@ -147,7 +146,7 @@ export default function RootLayout({
             telephone: "+91-9041500605",
             contactType: "customer service",
             email: "ekorabazaar@gmail.com",
-            areaServed: "IN",
+            areaServed: ["IN", "US", "GB", "AE", "SG", "AU", "CA", "DE"],
             availableLanguage: ["en", "hi"],
           },
         ],
@@ -199,20 +198,7 @@ export default function RootLayout({
         <MiniCartDrawer />
         <WhatsAppButton />
         <CookieConsent />
-        {process.env.NODE_ENV === "production" && (
-          <GoogleAnalytics gaId="G-YTRDDR6JBB" />
-        )}
-        {process.env.NODE_ENV === "production" && (
-          <Script id="microsoft-clarity" strategy="afterInteractive">
-            {`
-              (function(c,l,a,r,i,t,y){
-                  c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-                  t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-                  y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-              })(window, document, "clarity", "script", "xl8241neb6");
-            `}
-          </Script>
-        )}
+        {process.env.NODE_ENV === "production" && <ProductionAnalytics />}
       </body>
     </html>
   );

@@ -28,7 +28,8 @@ export const FRAGRANCE_PRIORITY_SLUGS = [
   "hydrosols-floral-waters",
   "food-grade-flavor-oils",
   "attar-perfume-bottles",
-  "diffuser-bottles-accessories",
+  "diffuser-bottles-reed-sticks",
+  "car-hanging-diffusers",
 ] as const;
 
 export const FRAGRANCE_INTENT_COLLECTIONS: WholesaleCategoryDefinition[] = [
@@ -158,10 +159,16 @@ export const CORE_CATEGORY_SEO_OVERRIDES: Record<string, Partial<WholesaleCatego
       "Source wholesale glass perfume bottles, roll-on attar vials, EDP fine-mist atomizers, and perfumery carrier bases across India on Ekora Bazaar.",
     isFragranceRelated: true,
   },
-  "diffuser-bottles-accessories": {
-    seoTitle: "Reed Diffuser Bottles & Fibre Sticks Wholesale India | Ekora Bazaar",
+  "diffuser-bottles-reed-sticks": {
+    seoTitle: "Diffuser Bottles & Reed Sticks Wholesale India | Ekora Bazaar",
     seoDescription:
-      "Buy refillable car and room diffuser bottles, glass reed decanters, and high-absorbency fibre diffuser sticks in bulk on Ekora Bazaar.",
+      "Buy heavy-base glass reed diffuser bottles, high-absorbency rattan & fibre diffuser sticks, and ceramic aroma diffusers in bulk on Ekora Bazaar.",
+    isFragranceRelated: true,
+  },
+  "car-hanging-diffusers": {
+    seoTitle: "Car Hanging Diffusers & Perfume Bottles Wholesale India | Ekora Bazaar",
+    seoDescription:
+      "Source refillable glass car hanging diffuser bottles, wooden-cap air freshener pendants, and car vent diffuser clips in bulk across India on Ekora Bazaar.",
     isFragranceRelated: true,
   },
 };
@@ -240,5 +247,7 @@ export const FRAGRANCE_RELATED_CROSS_LINKS = [
   { label: "Aromatherapy Oils", href: "/wholesale/aromatherapy-oils" },
   { label: "Hydrosols & Floral Waters", href: "/wholesale/hydrosols-floral-waters" },
   { label: "Attar & Perfume Bottles", href: "/wholesale/attar-perfume-bottles" },
+  { label: "Diffuser Bottles & Reed Sticks", href: "/wholesale/diffuser-bottles-reed-sticks" },
+  { label: "Car Hanging Diffusers", href: "/wholesale/car-hanging-diffusers" },
   { label: "Fragrance Load Calculator", href: "/tools/fragrance-load-calculator" },
 ];

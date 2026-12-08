@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
+import { sendGAEvent } from '@next/third-parties/google';
 import { CheckCircle2, Package, Truck, MessageCircle, ArrowRight, ShieldCheck, Video } from 'lucide-react';
 import { clearGuestCart } from '@/lib/guest-cart';
 import { normalizeProductTitle } from '@/lib/product-title';
@@ -49,6 +50,30 @@ export default function OrderSuccessClient({ order, error }: OrderSummaryProps) 
       sessionStorage.removeItem('ekora_applied_coupon');
     }
   }, []);
+
+  useEffect(() => {
+    // Fire GA4 purchase idempotently so redirect-based UPI callbacks also record conversions
+    if (!order || order.paymentStatus !== 'CAPTURED' || typeof window === 'undefined') return;
+    const dedupeKey = `ekora_ga_purchase_${order.id}`;
+    try {
+      if (sessionStorage.getItem(dedupeKey)) return;
+      sessionStorage.setItem(dedupeKey, '1');
+      sendGAEvent('event', 'purchase', {
+        transaction_id: order.id,
+        value: Number((order.total / 100).toFixed(2)),
+        currency: 'INR',
+        shipping: Number((order.shipping / 100).toFixed(2)),
+        items: order.items.map((item) => ({
+          item_id: item.id,
+          item_name: normalizeProductTitle(item.productNameSnapshot),
+          price: Number((item.priceSnapshot / 100).toFixed(2)),
+          quantity: item.quantity,
+        })),
+      });
+    } catch {
+      // Non-blocking analytics
+    }
+  }, [order]);
 
   if (error || !order) {
     return (
@@ -180,7 +205,7 @@ export default function OrderSuccessClient({ order, error }: OrderSummaryProps) 
           <strong className="font-semibold block mb-1">
             Important Return &amp; Replacement Policy:
           </strong>
-          To qualify for transit damage replacement, please record a continuous, uncut 360° unboxing video showing the outer sealed courier package, shipping label, and internal item inspection upon arrival.
+          To qualify for transit damage replacement, please report within <strong>48 hours of delivery</strong> with a continuous, uncut 360° unboxing video showing the outer sealed courier package, shipping label, and internal item inspection upon arrival.
         </div>
       </div>
 
@@ -215,7 +240,7 @@ export default function OrderSuccessClient({ order, error }: OrderSummaryProps) 
             <span>₹{(order.subtotal / 100).toFixed(2)}</span>
           </div>
           <div className="flex justify-between text-sm text-stone-600">
-            <span>Standard Flat Shipping</span>
+            <span>Weight-Based Shipping</span>
             <span>₹{(order.shipping / 100).toFixed(2)}</span>
           </div>
           {order.discount > 0 && (

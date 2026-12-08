@@ -20,7 +20,9 @@ import {
   SellerAccountStatus,
 } from '@prisma/client';
 import { findCatalogJsonProductById } from '@/lib/catalog-json';
-import { validateBody, CreateOrderSchema } from '@/lib/validation';
+import { validateBody, CreateOrderSchema, InternationalQuoteSchema } from '@/lib/validation';
+import { isIndiaCountry } from '@/lib/checkout-countries';
+import { resolveItemUnitWeightKg, resolveShippingMethod } from '@/lib/shipping';
 import { normalizeCouponCode, validateCouponEligibility } from '@/lib/coupons';
 import { IS_CHECKOUT_PAUSED, CHECKOUT_PAUSED_MESSAGE } from '@/config/checkout-protection';
 import { computePricingQuote, CartLineItem, CouponInput } from '@/lib/pricing/pricing-engine';
@@ -111,7 +113,14 @@ export async function handleQuote(req: Request) {
     }
 
     const body = await req.json();
-    const { items = [], couponCode, pointsRequested = 0, sessionId } = body;
+    const {
+      items = [],
+      couponCode,
+      pointsRequested = 0,
+      sessionId,
+      shippingMethod,
+      country = 'India',
+    } = body;
     const cookieVariants = readCartVariantsCookie(req);
 
     const productIds = (items as any[]).map((i) => String(i.productId || i.id));
@@ -157,11 +166,19 @@ export async function handleQuote(req: Request) {
           quantity: qty,
           variantDbMap,
         });
+        const unitWeightKg = resolveItemUnitWeightKg({
+          product: product as unknown as Record<string, unknown>,
+          catalogItem,
+          variantLabel,
+          packagingUnit: pricing.packagingUnit,
+          variantDbMap,
+        });
         resolvedItems.push({
           productId: pId,
           title: pricing.displayTitle || product.title || product.name || 'Item',
           price: pricing.unitPriceINR,
           quantity: qty,
+          weightKg: unitWeightKg,
           image: product.imageUrl || product.image,
           isGift,
           excludedFromTiers: Boolean(product.excludedFromTiers),
@@ -175,11 +192,19 @@ export async function handleQuote(req: Request) {
           variantDbMap,
         });
         if (pricing.unitPriceINR > 0) {
+          const unitWeightKg = resolveItemUnitWeightKg({
+            product: null,
+            catalogItem,
+            variantLabel,
+            packagingUnit: pricing.packagingUnit,
+            variantDbMap,
+          });
           resolvedItems.push({
             productId: pId,
             title: pricing.displayTitle || String(catalogItem.name || catalogItem.title || 'Item'),
             price: pricing.unitPriceINR,
             quantity: qty,
+            weightKg: unitWeightKg,
             image: String(catalogItem.image || catalogItem.imageUrl || ''),
             isGift,
             excludedFromTiers: false,
@@ -234,6 +259,9 @@ export async function handleQuote(req: Request) {
       ? ledgerRows.reduce((sum: number, r: any) => sum + (r.remaining || 0), 0)
       : 0;
 
+    const destCountry = typeof country === 'string' && country.trim() ? country.trim() : 'India';
+    const resolvedMethod = resolveShippingMethod(shippingMethod, destCountry);
+
     // Compute Quote
     const quote = computePricingQuote({
       items: resolvedItems,
@@ -242,6 +270,8 @@ export async function handleQuote(req: Request) {
       coupon: couponInput,
       pointsRequested: Number(pointsRequested) || 0,
       userPointsBalance,
+      shippingMethod: resolvedMethod,
+      country: destCountry,
     });
 
     // Fire non-blocking tier_evaluated event
@@ -422,6 +452,7 @@ export async function handleCreateOrder(req: Request) {
       couponCode,
       pointsRequested = 0,
       checkoutSessionKey,
+      shippingMethod,
     } = validation.data;
 
     let addressSnapshot: any = null;
@@ -474,6 +505,9 @@ export async function handleCreateOrder(req: Request) {
       customerEmail = explicitEmail;
     }
 
+    const destinationCountry = String(addressSnapshot?.country || 'India').trim() || 'India';
+    const resolvedShippingMethod = resolveShippingMethod(shippingMethod, destinationCountry);
+
     const cookieVariants = readCartVariantsCookie(req);
     const normalizedRequestedItems = items.map((it) => ({
       productId: String(it.productId),
@@ -498,6 +532,7 @@ export async function handleCreateOrder(req: Request) {
       priceSnapshot: number;
       quantity: number;
       subtotal: number;
+      weightKg: number;
     }> = [];
     let materializedFromCatalog = false;
 
@@ -613,6 +648,14 @@ export async function handleCreateOrder(req: Request) {
 
       totalAmountPaise += itemSubtotalPaise;
 
+      const unitWeightKg = resolveItemUnitWeightKg({
+        product: product as unknown as Record<string, unknown>,
+        catalogItem,
+        variantLabel: item.variantLabel,
+        packagingUnit: pricing.packagingUnit,
+        variantDbMap,
+      });
+
       validOrderItems.push({
         productId: product.id,
         sellerId: product.sellerId || null,
@@ -620,6 +663,7 @@ export async function handleCreateOrder(req: Request) {
         priceSnapshot: unitPricePaise,
         quantity: item.quantity,
         subtotal: itemSubtotalPaise,
+        weightKg: unitWeightKg,
       });
     }
 
@@ -704,6 +748,7 @@ export async function handleCreateOrder(req: Request) {
       title: vi.productNameSnapshot,
       price: vi.priceSnapshot / 100,
       quantity: vi.quantity,
+      weightKg: vi.weightKg,
     }));
 
     const pricingQuote = computePricingQuote({
@@ -713,7 +758,11 @@ export async function handleCreateOrder(req: Request) {
       coupon: couponForQuote,
       pointsRequested: userId ? pointsRequested : 0,
       userPointsBalance,
+      shippingMethod: resolvedShippingMethod,
+      country: destinationCountry,
     });
+
+    const dbOrderItems = validOrderItems.map(({ weightKg: _w, ...rest }) => rest);
 
     const finalAmountPaise = Math.round(pricingQuote.grandTotal * 100);
     const subtotalPaise = Math.round(pricingQuote.eligibleSubtotal * 100);
@@ -814,7 +863,7 @@ export async function handleCreateOrder(req: Request) {
           addressId: addressId && userId ? addressId : null,
           addressSnapshot: addressSnapshot ? JSON.parse(JSON.stringify(addressSnapshot)) : null,
           items: {
-            create: validOrderItems,
+            create: dbOrderItems,
           },
           statusHistory: {
             create: {
@@ -1233,6 +1282,84 @@ export async function handleCheckoutAbandon(req: Request) {
   } catch (err: any) {
     console.error('Checkout abandon capture error:', err);
     return NextResponse.json({ success: false }, { status: 200 });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 8. POST /api/checkout/international-quote
+// ---------------------------------------------------------------------------
+export async function handleInternationalQuote(req: Request) {
+  try {
+    const ip = getClientIp(req);
+    const limitResult = rateLimit(`intl-quote:${ip}`, { limit: 15, windowMs: 60000 });
+    if (!limitResult.success) {
+      return NextResponse.json(
+        { error: `Too many requests. Please wait ${limitResult.reset} seconds.` },
+        { status: 429, headers: { 'Retry-After': String(limitResult.reset) } }
+      );
+    }
+
+    let userId: string | null = null;
+    try {
+      const session = await requireAuth();
+      userId = session.userId;
+    } catch {
+      // Guest export quote flow allowed
+    }
+
+    const rawBody = await req.json().catch(() => null);
+    const validation = validateBody(InternationalQuoteSchema, rawBody);
+    if (!validation.success) {
+      return NextResponse.json({ error: validation.error }, { status: 400 });
+    }
+
+    const { sessionKey, customerEmail, customerPhone, address, items, totalINR } = validation.data;
+    if (isIndiaCountry(address.country)) {
+      return NextResponse.json(
+        { error: 'Please select an international destination country for export freight quotes.' },
+        { status: 400 }
+      );
+    }
+
+    const resolvedItems = items.slice(0, 50).map((it) => {
+      const unitINR = Math.max(0, Number(it.price ?? 0));
+      const unitPaise = Math.round(unitINR * 100);
+      return {
+        productId: it.productId.slice(0, 100),
+        productName: `${String(it.title || 'Product')}${it.variantLabel ? ` (${it.variantLabel})` : ''}`.slice(0, 200),
+        quantity: it.quantity,
+        unitPricePaise: unitPaise,
+        subtotalPaise: unitPaise * it.quantity,
+      };
+    });
+
+    const computedTotalPaise =
+      totalINR && totalINR > 0 && Number.isFinite(totalINR)
+        ? Math.round(totalINR * 100)
+        : resolvedItems.reduce((sum, i) => sum + i.subtotalPaise, 0);
+
+    const safeSessionKey = `intl_${sessionKey || crypto.randomUUID()}`;
+    const addressSummary = `${address.line1}${address.line2 ? `, ${address.line2}` : ''}, ${address.city}, ${address.state} ${address.pincode}, ${address.country}`;
+    const reason = `International Export Quote (${address.country}) — Ship to: ${addressSummary} — Air freight quoted by weight (~₹2,000/kg benchmark); destination customs/duties payable by buyer`;
+
+    const lead = await captureAbandonedCheckoutLead({
+      sessionKey: safeSessionKey,
+      customerId: userId,
+      customerName: address.name || address.fullName || 'International Buyer',
+      customerEmail,
+      customerPhone,
+      items: resolvedItems,
+      orderValuePaise: computedTotalPaise,
+      reason: reason.slice(0, 250),
+    });
+
+    return NextResponse.json({
+      success: true,
+      referenceId: lead?.id ? `EXP-${lead.id.slice(0, 8).toUpperCase()}` : `EXP-${Date.now().toString(36).toUpperCase()}`,
+    });
+  } catch (err: any) {
+    console.error('International quote error:', err);
+    return NextResponse.json({ error: 'Unable to submit export quote request.' }, { status: 500 });
   }
 }
 

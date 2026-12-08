@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calculateItemPrice, inrToPaise, paiseToINR, TEMP_FLAT_SHIPPING_CHARGE } from '@/lib/pricing';
+import { calculateItemPrice, inrToPaise, paiseToINR, STANDARD_SHIPPING_RATE_PER_KG } from '@/lib/pricing';
 import { calculateCouponDiscount, validateCouponEligibility } from '@/lib/coupons';
 import { CouponStatus, DiscountType } from '@prisma/client';
 
@@ -131,14 +131,14 @@ describe('Cart Pricing & Line Total Verification Suite', () => {
       const subtotalINR = lineTotals.reduce((a, b) => a + b, 0);
       expect(subtotalINR).toBe(900); // ₹900
 
-      const deliveryINR = TEMP_FLAT_SHIPPING_CHARGE;
-      expect(deliveryINR).toBe(90);
+      const deliveryINR = STANDARD_SHIPPING_RATE_PER_KG; // 1 kg slab = ₹100
+      expect(deliveryINR).toBe(100);
 
       const totalINR = subtotalINR + deliveryINR;
-      expect(totalINR).toBe(990); // ₹990
+      expect(totalINR).toBe(1000); // ₹1000
 
       // Razorpay boundary check
-      expect(inrToPaise(totalINR)).toBe(99000);
+      expect(inrToPaise(totalINR)).toBe(100000);
     });
 
     it('accurately updates subtotal when an item is removed', () => {
@@ -190,11 +190,11 @@ describe('Cart Pricing & Line Total Verification Suite', () => {
       expect(eligibility.valid).toBe(true);
       expect(eligibility.discountPaise).toBe(9000); // 10% of 900 = ₹90
 
-      const shippingPaise = TEMP_FLAT_SHIPPING_CHARGE * 100;
+      const shippingPaise = STANDARD_SHIPPING_RATE_PER_KG * 100;
       const finalAmountPaise = Math.max(0, Math.round(subtotalPaise - eligibility.discountPaise + shippingPaise));
 
-      expect(finalAmountPaise).toBe(90000); // 900 - 90 + 90 = ₹900 = 90000 paise
-      expect(finalAmountPaise / 100).toBe(900);
+      expect(finalAmountPaise).toBe(91000); // 900 - 90 + 100 = ₹910 = 91000 paise
+      expect(finalAmountPaise / 100).toBe(910);
     });
 
     it('guarantees Razorpay receives the exact integer paise amount', () => {

@@ -181,7 +181,7 @@ export default function FragranceLoadCalculatorPage() {
                 Ready to source candle waxes and fragrance oils in India?
               </h3>
               <p className="text-xs sm:text-sm text-brand-charcoal/70">
-                Trial vials, bulk packs, flat ₹90 pan-India shipping, and automatic GST invoices.
+                Trial vials, bulk packs, ₹100/kg pan-India shipping (₹200/kg Express), and automatic GST invoices.
               </p>
             </div>
             <div className="flex gap-3 shrink-0">

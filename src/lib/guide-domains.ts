@@ -236,12 +236,19 @@ export const GUIDE_DOMAIN_MAP: Record<
   },
 
   // 4. Reed Diffusers & Home Scent
-  "diffuser-bottles-accessories": {
+  "diffuser-bottles-reed-sticks": {
     domainId: "reed-diffuser",
     title: "Reed Diffuser Bottles, Bases & Fibre Sticks: Stop Clogged Reeds",
     description:
-      "Pair porous fibre reeds with alcohol-free diffuser bases and hanging car bottles so scent travels evenly without evaporating overnight.",
-    keywords: "reed sticks fibre rattan car hanging diffuser base oil ratio",
+      "Pair porous rattan and fibre reeds with heavy-base glass decanters so home fragrance diffuses evenly without evaporating overnight.",
+    keywords: "reed sticks fibre rattan diffuser bottle oil ratio",
+  },
+  "car-hanging-diffusers": {
+    domainId: "reed-diffuser",
+    title: "Car Hanging Diffusers: Wooden Cap Wicking & Leak-Proof Glass Pendants",
+    description:
+      "Choose thick-walled hanging car perfume bottles, breathable beechwood caps, and tight silicone stopper plugs to prevent summer cabin leaks.",
+    keywords: "car hanging diffuser bottle wooden cap rope vent clip air freshener",
   },
   "aromatherapy-oils": {
     domainId: "reed-diffuser",
@@ -385,13 +392,6 @@ export const GUIDE_DOMAIN_MAP: Record<
     description:
       "Check seam tightness and heat transfer on aluminium tins—tins conduct heat faster than glass and need smaller wicks.",
     keywords: "aluminium candle tin balm tin seam leak heat transfer",
-  },
-  "lids-caps-closures": {
-    domainId: "packaging-tools",
-    title: "Lids, Caps & Closures: Neck Sizing (mm) & Induction Seals",
-    description:
-      "Match 20 mm / 24 mm / 28 mm bottle necks, oil-resistant phenolic caps, and wooden jar lids without rattling or leaks.",
-    keywords: "neck size 20mm 24mm dropper sprayer induction liner cap",
   },
   "packaging-boxes-mailers": {
     domainId: "packaging-tools",

@@ -7,6 +7,7 @@ import {
   resolveWholesaleCategoryBySlug,
   resolveCategoryBreadcrumbSlug,
 } from "@/lib/fragrance-collections";
+import { getAllGuideDefinitions } from "@/lib/guides";
 import {
   generateProductMetadata,
   generateCategoryMetadata,
@@ -148,6 +149,7 @@ describe("Fragrance SEO & AI Discoverability Enhancements", () => {
 
   it("has zero broken /wholesale/, /guides/, or /blog/ internal links across content/blog markdown", () => {
     const validWholesale = new Set(getAllWholesaleDefinitions().map((d) => d.slug));
+    const validGuides = new Set(getAllGuideDefinitions().map((d) => d.slug));
     const blogFiles = fs.readdirSync("content/blog").filter((f) => f.endsWith(".md"));
     const validBlogs = new Set(blogFiles.map((f) => f.replace(/\.md$/, "")));
 
@@ -160,7 +162,7 @@ describe("Fragrance SEO & AI Discoverability Enhancements", () => {
           expect(validWholesale.has(slug), `Broken wholesale link ${url} in ${file}`).toBe(true);
         } else if (url.startsWith("/guides/")) {
           const slug = url.slice("/guides/".length);
-          expect(validWholesale.has(slug), `Broken guide link ${url} in ${file}`).toBe(true);
+          expect(validGuides.has(slug), `Broken guide link ${url} in ${file}`).toBe(true);
         } else if (url.startsWith("/blog/")) {
           const slug = url.slice("/blog/".length);
           expect(validBlogs.has(slug), `Broken blog link ${url} in ${file}`).toBe(true);

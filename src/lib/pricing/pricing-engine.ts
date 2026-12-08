@@ -1,11 +1,16 @@
 import { CheckoutTierRecord, CheckoutRuntimeConfig, FALLBACK_TIERS, FALLBACK_CONFIG } from '@/lib/checkout-config';
-import { TEMP_FLAT_SHIPPING_CHARGE } from '@/lib/pricing';
+import {
+  calculateWeightBasedShipping,
+  type ShippingBreakdown,
+  type ShippingMethod,
+} from '@/lib/shipping';
 
 export interface CartLineItem {
   productId: string;
   title: string;
   price: number; // in Rupees
   quantity: number;
+  weightKg?: number;
   image?: string;
   isGift?: boolean;
   excludedFromTiers?: boolean;
@@ -27,6 +32,8 @@ export interface PricingEngineInput {
   pointsRequested?: number;
   userPointsBalance?: number;
   shippingCharge?: number;
+  shippingMethod?: ShippingMethod;
+  country?: string;
 }
 
 export interface TierRewardProgress {
@@ -78,6 +85,7 @@ export interface PricingQuote {
   };
   
   shipping: number;
+  shippingBreakdown: ShippingBreakdown;
   tax: number; // inclusive GST
   grandTotal: number;
   totalSavings: number;
@@ -103,8 +111,6 @@ export function computePricingQuote(input: PricingEngineInput): PricingQuote {
         .sort((a, b) => a.minSubtotal - b.minSubtotal)
     : [];
 
-  const shippingCharge = input.shippingCharge !== undefined ? input.shippingCharge : TEMP_FLAT_SHIPPING_CHARGE;
-
   // 1. Calculate eligible subtotal (excluding gift lines and excluded products)
   let eligibleSubtotal = 0;
   const cleanItems: CartLineItem[] = [];
@@ -123,6 +129,18 @@ export function computePricingQuote(input: PricingEngineInput): PricingQuote {
     }
   }
   eligibleSubtotal = roundHalfUp(eligibleSubtotal);
+
+  const computedShipping = calculateWeightBasedShipping({
+    items: cleanItems,
+    shippingMethod: input.shippingMethod,
+    country: input.country,
+  });
+  const shippingCharge =
+    input.shippingCharge !== undefined ? input.shippingCharge : computedShipping.shippingChargeINR;
+  const shippingBreakdown: ShippingBreakdown =
+    input.shippingCharge !== undefined
+      ? { ...computedShipping, shippingChargeINR: input.shippingCharge }
+      : computedShipping;
 
   // 2. Determine qualifying milestone tier
   let activeTier: CheckoutTierRecord | null = null;
@@ -313,6 +331,7 @@ export function computePricingQuote(input: PricingEngineInput): PricingQuote {
       pointsEarned,
     },
     shipping: shippingCharge,
+    shippingBreakdown,
     tax,
     grandTotal,
     totalSavings,

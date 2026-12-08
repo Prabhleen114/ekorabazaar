@@ -118,8 +118,18 @@ export async function exportCatalogJson(): Promise<number> {
           ? Array.from(new Set([finalImage, ...dbImages].filter(Boolean)))
           : (existingImages.length > 0 ? existingImages : [finalImage].filter(Boolean)));
 
-    // Variant Protection: Preserve existing variant options
-    const variants = existing?.variants || undefined;
+    // Variant Protection: Preserve existing variant options or DB-consolidated wholesaleTiers.variants
+    const dbObjVariants =
+      p.wholesaleTiers &&
+      !Array.isArray(p.wholesaleTiers) &&
+      Array.isArray((p.wholesaleTiers as any).variants) &&
+      (p.wholesaleTiers as any).variants.length > 0
+        ? (p.wholesaleTiers as any).variants
+        : undefined;
+    const variants =
+      Array.isArray(existing?.variants) && existing.variants.length > 0
+        ? existing.variants
+        : dbObjVariants;
 
     // Preserve DB 30 hyper-specific tags or existing curated tags
     const dbTags = Array.isArray((p as any).tags) ? ((p as any).tags as string[]).filter(Boolean) : [];

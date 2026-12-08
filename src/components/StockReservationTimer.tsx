@@ -193,12 +193,12 @@ export default function StockReservationTimer({
         <p className="text-xs md:text-sm text-stone-700 font-sans leading-relaxed">
           {isExpired ? (
             <span className="text-red-700 font-medium">
-              15 minute ka hold time poora ho chuka hai. Agar aapka cart kisi aur maker ne book kar liya toh stock khatam ho sakta hai. Abhi complete karein!
+              Your 15-minute stock hold has expired. Complete checkout now to lock factory allocation before stock is released.
             </span>
           ) : (
             <>
-              <strong>Aapka raw material stock 15 minute ke liye hold par hai.</strong>{" "}
-              Order complete karein taaki aaj hi factory godown se direct dispatch ho sake aur stock release na ho.
+              <strong>Your raw material stock is reserved for 15 minutes.</strong>{" "}
+              Complete your order to lock your batch for direct dispatch within 48 hours.
             </>
           )}
         </p>
@@ -208,10 +208,10 @@ export default function StockReservationTimer({
             📦 Direct Factory Stock
           </span>
           <span className="inline-flex items-center gap-1 bg-white/90 border border-stone-200/80 px-2 py-0.5 rounded-md">
-            ⚡ 24h Express Dispatch
+            ⚡ 48h Dispatch
           </span>
           <span className="inline-flex items-center gap-1 bg-white/90 border border-stone-200/80 px-2 py-0.5 rounded-md">
-            🚚 Flat ₹90 Shipping
+            🚚 Weight-Based Shipping (₹100/kg)
           </span>
         </div>
       </div>

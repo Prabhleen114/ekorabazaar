@@ -16,10 +16,26 @@ import {
   Truck,
   ArrowLeft,
   ChevronDown,
+  Globe,
+  MessageCircle,
 } from 'lucide-react'
+import {
+  CHECKOUT_COUNTRIES,
+  PHONE_COUNTRY_CODES,
+  isIndiaCountry,
+  getDialCodeForCountry,
+  formatPhoneWithCountryCode,
+  splitPhoneCountryCode,
+} from '@/lib/checkout-countries'
 import { TrackBeginCheckout } from '@/components/GA4Tracker'
 import { sendGAEvent } from '@next/third-parties/google'
-import { TEMP_FLAT_SHIPPING_CHARGE } from '@/lib/pricing'
+import {
+  calculateWeightBasedShipping,
+  STANDARD_SHIPPING_RATE_PER_KG,
+  EXPRESS_SHIPPING_RATE_PER_KG,
+  INTERNATIONAL_SHIPPING_RATE_PER_KG,
+  type ShippingMethod,
+} from '@/lib/shipping'
 import { trackEvent } from '@/lib/tracking'
 import StockReservationTimer from '@/components/StockReservationTimer'
 import WhatsAppCheckoutAssistant from '@/components/WhatsAppCheckoutAssistant'
@@ -73,6 +89,7 @@ interface AddressFormState {
   city: string
   state: string
   pincode: string
+  country: string
 }
 
 function isRealEmail(email?: string | null): boolean {
@@ -99,6 +116,7 @@ export default function CheckoutPage() {
 
   // Step 1: Contact State
   const [contactEmail, setContactEmail] = useState('')
+  const [phoneCountryCode, setPhoneCountryCode] = useState('+91')
   const [contactPhone, setContactPhone] = useState('')
 
   // Step 2: Delivery Address State
@@ -111,8 +129,17 @@ export default function CheckoutPage() {
     city: '',
     state: '',
     pincode: '',
+    country: 'India',
   })
+  const [customCountryName, setCustomCountryName] = useState('')
+  const [shippingMethod, setShippingMethod] = useState<'STANDARD' | 'EXPRESS'>('STANDARD')
   const [savingAddress, setSavingAddress] = useState(false)
+  const [exportQuoteSubmitting, setExportQuoteSubmitting] = useState(false)
+  const [exportQuoteResult, setExportQuoteResult] = useState<{
+    referenceId: string
+    whatsappUrl: string
+    country: string
+  } | null>(null)
 
   // Step 3: GST & Business Invoicing State
   const [showGstForm, setShowGstForm] = useState(false)
@@ -195,6 +222,10 @@ export default function CheckoutPage() {
         if (savedCoupon) {
           setAppliedCoupon(JSON.parse(savedCoupon))
         }
+        const savedShipping = sessionStorage.getItem('ekora_shipping_method')
+        if (savedShipping === 'EXPRESS' || savedShipping === 'STANDARD') {
+          setShippingMethod(savedShipping)
+        }
       } catch {
         // Ignore storage errors
       }
@@ -226,7 +257,7 @@ export default function CheckoutPage() {
         totalINR: Math.max(
           0,
           cartTotalRef.current +
-            TEMP_FLAT_SHIPPING_CHARGE -
+            (quote?.shipping ?? 0) -
             (appliedCouponRef.current?.discountAmountRupees || 0)
         ),
       })
@@ -255,27 +286,46 @@ export default function CheckoutPage() {
       if (!paymentCompletedRef.current && cartTotalRef.current > 0) {
         if (gstFocusedRef.current) {
           trackEvent('gst_field_abandon', {
-            cart_total: cartTotalRef.current + TEMP_FLAT_SHIPPING_CHARGE,
+            cart_total: cartTotalRef.current + (quote?.shipping ?? 0),
             item_count: itemCountRef.current,
           })
         }
         trackEvent('checkout_step_abandon', {
           step: 'payment',
-          cart_total: cartTotalRef.current + TEMP_FLAT_SHIPPING_CHARGE,
+          cart_total: cartTotalRef.current + (quote?.shipping ?? 0),
           item_count: itemCountRef.current,
         })
       }
     }
   }, [])
 
+  const selectedSavedAddress = addresses.find((a: any) => a.id === selectedAddressId) || null
+  const resolvedInlineCountry =
+    newAddress.country === 'Other International'
+      ? customCountryName.trim() || 'Other International'
+      : newAddress.country || 'India'
+  const activeCountry =
+    !showNewAddressForm && selectedSavedAddress
+      ? selectedSavedAddress.country || 'India'
+      : resolvedInlineCountry
+  const isIndiaActive = isIndiaCountry(activeCountry)
+  const isInternationalOrder = !isIndiaActive
+  const effectiveShippingMethod: ShippingMethod = isInternationalOrder ? 'INTERNATIONAL' : shippingMethod
+
   const syncQuote = async (
     currentItems: Array<{ productId?: string; id?: string; quantity?: number }>,
-    couponCode?: string | null
+    couponCode?: string | null,
+    methodOverride?: ShippingMethod,
+    countryOverride?: string
   ) => {
     if (!currentItems || currentItems.length === 0) {
       setQuote(null)
       return
     }
+    const targetCountry = countryOverride || activeCountry || 'India'
+    const targetMethod: ShippingMethod = !isIndiaCountry(targetCountry)
+      ? 'INTERNATIONAL'
+      : methodOverride || shippingMethod
     try {
       const res = await fetch('/api/checkout/quote', {
         method: 'POST',
@@ -287,6 +337,8 @@ export default function CheckoutPage() {
             quantity: i.quantity || 1,
           })),
           couponCode: couponCode || undefined,
+          shippingMethod: targetMethod,
+          country: targetCountry,
         }),
       })
       if (res.ok) {
@@ -331,14 +383,14 @@ export default function CheckoutPage() {
         }
       }
       if (active) {
-        await syncQuote(items, nextCouponCode)
+        await syncQuote(items, nextCouponCode, effectiveShippingMethod, activeCountry)
       }
     }
     void run()
     return () => {
       active = false
     }
-  }, [total, items.length])
+  }, [total, items.length, shippingMethod, activeCountry])
 
   const handleApplyCoupon = (coupon: AppliedCoupon) => {
     setAppliedCoupon(coupon)
@@ -372,7 +424,9 @@ export default function CheckoutPage() {
           setContactEmail(loggedUser.email)
         }
         if (loggedUser.phone) {
-          setContactPhone(loggedUser.phone)
+          const parsedPhone = splitPhoneCountryCode(loggedUser.phone)
+          setPhoneCountryCode(parsedPhone.dialCode)
+          setContactPhone(parsedPhone.localNumber.slice(0, 10))
         }
         if (loggedUser.name) {
           setNewAddress((prev) => ({ ...prev, name: prev.name || loggedUser.name }))
@@ -415,7 +469,7 @@ export default function CheckoutPage() {
       itemCountRef.current = availableItems.length
 
       trackEvent('begin_checkout', {
-        cart_total: cartTotal + TEMP_FLAT_SHIPPING_CHARGE,
+        cart_total: cartTotal,
         item_count: availableItems.length,
       })
 
@@ -428,7 +482,9 @@ export default function CheckoutPage() {
           const chosen = def || userAddrs[0]
           setSelectedAddressId(chosen.id)
           if (chosen.phone) {
-            setContactPhone((prev) => prev || chosen.phone)
+            const parsedAddrPhone = splitPhoneCountryCode(chosen.phone)
+            setPhoneCountryCode((prev) => (contactPhone ? prev : parsedAddrPhone.dialCode))
+            setContactPhone((prev) => prev || parsedAddrPhone.localNumber.slice(0, 10))
           }
           activeAbandonContactRef.current = {
             customerName: chosen.name || chosen.fullName,
@@ -448,18 +504,42 @@ export default function CheckoutPage() {
     }
   }
 
+  const localShippingEstimate = calculateWeightBasedShipping({
+    items: items.map((i) => ({
+      weightKg: i.unitWeightKg ?? i.product?.weightKg,
+      quantity: i.quantity || 1,
+    })),
+    shippingMethod: effectiveShippingMethod,
+    country: activeCountry,
+  })
+  const shippingBreakdown = quote?.shippingBreakdown ?? localShippingEstimate
+  const shippingChargeINR = quote?.shipping ?? localShippingEstimate.shippingChargeINR
+
   // Per-field validation helper (runs on blur if edited, or on submit)
-  const validateSingleField = (field: string, value: string): string => {
+  const validateSingleField = (field: string, value: string, countryOverride?: string): string => {
     const v = value.trim()
+    const indiaMode = isIndiaCountry(countryOverride ?? activeCountry)
     switch (field) {
       case 'email':
         if (!v) return 'Enter your email address for order confirmation and receipts.'
         if (!EMAIL_REGEX.test(v)) return 'Enter an email address in the format you@example.com.'
         return ''
       case 'phone': {
-        const digits = v.replace(/\D/g, '')
-        if (!digits) return 'Enter a 10-digit mobile number for courier delivery updates.'
-        if (digits.length < 10 || digits.length > 15) return 'Enter a valid 10-digit Indian mobile number.'
+        const localRaw = v.startsWith('+') ? splitPhoneCountryCode(v).localNumber : v
+        const digits = localRaw.replace(/\D/g, '')
+        if (!digits) {
+          return indiaMode
+            ? 'Enter a 10-digit mobile number for courier delivery updates.'
+            : 'Enter a phone number (up to 10 digits) for courier updates.'
+        }
+        if (digits.length > 10) {
+          return 'Phone number cannot exceed 10 digits.'
+        }
+        if (indiaMode) {
+          if (digits.length !== 10) return 'Enter a valid 10-digit Indian mobile number.'
+        } else {
+          if (digits.length < 7) return 'Enter a valid phone number (7–10 digits).'
+        }
         return ''
       }
       case 'name':
@@ -469,14 +549,19 @@ export default function CheckoutPage() {
         if (!v) return 'Enter flat, house/building number, and street.'
         return ''
       case 'pincode':
-        if (!v) return 'Enter a 6-digit delivery PIN code.'
-        if (!/^\d{6}$/.test(v)) return 'PIN code must be exactly 6 digits (e.g. 110001).'
+        if (indiaMode) {
+          if (!v) return 'Enter a 6-digit delivery PIN code.'
+          if (!/^\d{6}$/.test(v)) return 'PIN code must be exactly 6 digits (e.g. 110001).'
+        } else {
+          if (!v) return 'Enter your postal or ZIP code.'
+          if (!/^[A-Za-z0-9\s-]{3,12}$/.test(v)) return 'Enter a valid postal or ZIP code (3–12 characters).'
+        }
         return ''
       case 'city':
         if (!v) return 'Enter city or district name.'
         return ''
       case 'state':
-        if (!v) return 'Enter state or union territory.'
+        if (!v) return indiaMode ? 'Enter state or union territory.' : 'Enter state, province, or region.'
         return ''
       default:
         return ''
@@ -580,11 +665,19 @@ export default function CheckoutPage() {
       return null
     }
 
-    const phoneVal = (contactPhone || newAddress.phone).trim()
+    const localPhoneVal = (contactPhone || newAddress.phone).trim()
+    const formattedPhoneVal = formatPhoneWithCountryCode(phoneCountryCode, localPhoneVal)
+    const effectiveCountry = resolvedInlineCountry
 
     if (!signedInUser) {
       const tempId = 'guest_addr_' + Date.now()
-      const guestAddr = { ...newAddress, phone: phoneVal, email: contactEmail.trim(), id: tempId }
+      const guestAddr = {
+        ...newAddress,
+        country: effectiveCountry,
+        phone: formattedPhoneVal,
+        email: contactEmail.trim(),
+        id: tempId,
+      }
       setAddresses([guestAddr])
       setSelectedAddressId(tempId)
       setShowNewAddressForm(false)
@@ -596,7 +689,12 @@ export default function CheckoutPage() {
       const res = await fetch('/api/addresses', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...newAddress, phone: phoneVal, setDefault: true }),
+        body: JSON.stringify({
+          ...newAddress,
+          country: effectiveCountry,
+          phone: formattedPhoneVal,
+          setDefault: true,
+        }),
       })
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}))
@@ -628,18 +726,19 @@ export default function CheckoutPage() {
     }
 
     const cleanEmail = contactEmail.trim().toLowerCase()
-    const cleanPhone = (
+    const rawLocalPhone = (
       contactPhone ||
       newAddress.phone ||
       addresses.find((a) => a.id === selectedAddressId)?.phone ||
       ''
     ).trim()
+    const cleanPhone = formatPhoneWithCountryCode(phoneCountryCode, rawLocalPhone) || rawLocalPhone
 
     let resolvedAddressId = selectedAddressId
     let activeAddr = addresses.find((a: any) => a.id === selectedAddressId) || null
 
     // If user is signed in and filled the inline new-address form without clicking "Save Address" first,
-    // save it seamlessly before initiating Razorpay so there is zero wasted click.
+    // save it seamlessly before initiating Razorpay or Export Quote so there is zero wasted click.
     if (usingInlineAddress) {
       if (signedInUser) {
         const saved = await handleSaveNewAddressBook()
@@ -649,6 +748,7 @@ export default function CheckoutPage() {
       } else {
         activeAddr = {
           ...newAddress,
+          country: resolvedInlineCountry,
           phone: cleanPhone,
           email: cleanEmail,
         }
@@ -661,11 +761,17 @@ export default function CheckoutPage() {
       return
     }
 
+    const destinationCountry = activeAddr?.country || activeCountry || 'India'
+    const orderShippingMethod: ShippingMethod = isIndiaCountry(destinationCountry)
+      ? shippingMethod
+      : 'INTERNATIONAL'
+
     import('@next/third-parties/google').then(({ sendGAEvent }) => {
       sendGAEvent('event', 'add_payment_info', {
         currency: 'INR',
-        value: total + TEMP_FLAT_SHIPPING_CHARGE,
+        value: payableAmount,
         payment_type: 'Razorpay',
+        shipping_method: orderShippingMethod,
         items: items.map((item) => ({
           item_id: item.productId || item.id,
           item_name: item.product?.title || item.title,
@@ -688,6 +794,7 @@ export default function CheckoutPage() {
           city: activeAddr.city,
           state: activeAddr.state,
           pincode: activeAddr.pincode,
+          country: destinationCountry,
         }
       : null
 
@@ -711,6 +818,7 @@ export default function CheckoutPage() {
         businessName: businessName.trim() || undefined,
         couponCode: appliedCoupon ? appliedCoupon.code : undefined,
         checkoutSessionKey: checkoutSessionKeyRef.current || undefined,
+        shippingMethod: orderShippingMethod,
       },
       name: 'Ekora Bazaar Checkout',
       description: `Order payment (${items.length} ${items.length === 1 ? 'item' : 'items'})`,
@@ -723,12 +831,16 @@ export default function CheckoutPage() {
       onSuccess: (data) => {
         if (typeof window !== 'undefined') {
           sessionStorage.removeItem('ekora_applied_coupon')
+          if (data.orderId) {
+            sessionStorage.setItem(`ekora_ga_purchase_${data.orderId}`, '1')
+          }
         }
         try {
           sendGAEvent('event', 'purchase', {
             transaction_id: data.orderId,
-            value: Math.max(0, total - (appliedCoupon?.discountAmountRupees || 0) + TEMP_FLAT_SHIPPING_CHARGE),
+            value: payableAmount,
             currency: 'INR',
+            shipping: shippingChargeINR,
             items: items.map((item) => ({
               item_id: item.productId || item.id,
               item_name: item.product?.title || item.title,
@@ -743,8 +855,9 @@ export default function CheckoutPage() {
         paymentCompletedRef.current = true
         trackEvent('purchase', {
           order_id: data.orderId,
-          cart_total: Math.max(0, total - (appliedCoupon?.discountAmountRupees || 0) + TEMP_FLAT_SHIPPING_CHARGE),
+          cart_total: payableAmount,
           item_count: items.length,
+          shipping_method: orderShippingMethod,
           gst_provided: !!gstin.trim(),
         })
 
@@ -758,22 +871,115 @@ export default function CheckoutPage() {
     })
   }
 
+  const handleRequestExportQuote = async () => {
+    setErrorMsg('')
+    const usingInlineAddress = showNewAddressForm || !selectedAddressId
+    const { valid, firstErrorMsg } = validateAllInputs(usingInlineAddress)
+    if (!valid) {
+      setErrorMsg(firstErrorMsg)
+      return
+    }
+    const cleanEmail = contactEmail.trim().toLowerCase()
+    const rawLocalPhone = (
+      contactPhone ||
+      newAddress.phone ||
+      addresses.find((a) => a.id === selectedAddressId)?.phone ||
+      ''
+    ).trim()
+    const cleanPhone = formatPhoneWithCountryCode(phoneCountryCode, rawLocalPhone) || rawLocalPhone
+    const activeAddr =
+      usingInlineAddress
+        ? { ...newAddress, country: resolvedInlineCountry, phone: cleanPhone }
+        : addresses.find((a: any) => a.id === selectedAddressId)
+    const destinationCountry = activeAddr?.country || activeCountry
+
+    setExportQuoteSubmitting(true)
+    try {
+      const quotePayload = {
+        sessionKey: checkoutSessionKeyRef.current || undefined,
+        customerEmail: cleanEmail,
+        customerPhone: cleanPhone || activeAddr?.phone || '',
+        address: {
+          name: activeAddr?.name || activeAddr?.fullName || 'International Buyer',
+          fullName: activeAddr?.fullName || activeAddr?.name || 'International Buyer',
+          email: cleanEmail,
+          phone: cleanPhone || activeAddr?.phone || '',
+          line1: activeAddr?.line1 || activeAddr?.addressLine1 || '',
+          line2: activeAddr?.line2 || activeAddr?.addressLine2 || '',
+          city: activeAddr?.city || '',
+          state: activeAddr?.state || '',
+          pincode: activeAddr?.pincode || '',
+          country: destinationCountry,
+        },
+        items: items.map((i) => ({
+          productId: String(i.productId),
+          title: normalizeProductTitle(i.product?.title || i.title),
+          price: i.effectivePrice || 0,
+          quantity: i.quantity || 1,
+          ...(i.variantLabel ? { variantLabel: i.variantLabel } : {}),
+        })),
+        totalINR: payableAmount,
+      }
+      const res = await fetch('/api/checkout/international-quote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(quotePayload),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        throw new Error(data.error || 'Unable to submit export quote request.')
+      }
+      const refId = data.referenceId || 'EXP-QUOTE'
+      const itemsText = items
+        .slice(0, 10)
+        .map(
+          (i) =>
+            `${i.quantity}x ${normalizeProductTitle(i.product?.title || i.title)}${
+              i.variantLabel ? ` (${i.variantLabel})` : ''
+            }`
+        )
+        .join(', ')
+      const waMsg = `Hi Ekora Export Desk! Reference: ${refId}\nDestination: ${destinationCountry} (${activeAddr?.city || ''}, ${activeAddr?.pincode || ''})\nContact: ${cleanEmail} | ${cleanPhone}\nItems: ${itemsText}\nEst. Parcel Weight: ${shippingBreakdown.totalWeightKg} kg (${shippingBreakdown.billableWeightKg} kg billable @ ₹${INTERNATIONAL_SHIPPING_RATE_PER_KG}/kg)\nTotal with Export Shipping: ₹${payableAmount.toLocaleString('en-IN')}\n\nPlease share proforma invoice. Understood that destination customs duties are payable by the customer.`
+      setExportQuoteResult({
+        referenceId: refId,
+        country: destinationCountry,
+        whatsappUrl: `https://wa.me/919041500605?text=${encodeURIComponent(waMsg)}`,
+      })
+      trackEvent('international_export_quote_request', {
+        country: destinationCountry,
+        item_count: items.length,
+        subtotal_inr: total,
+      })
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Unable to submit export quote request.')
+    } finally {
+      setExportQuoteSubmitting(false)
+    }
+  }
+
   // Live step completion state for clear visual hierarchy
+  const step1PhoneDigits = (() => {
+    const raw = (contactPhone || addresses.find((a) => a.id === selectedAddressId)?.phone || '').trim()
+    const local = raw.startsWith('+') ? splitPhoneCountryCode(raw).localNumber : raw
+    return local.replace(/\D/g, '')
+  })()
   const step1Complete =
     EMAIL_REGEX.test(contactEmail.trim()) &&
-    (contactPhone || addresses.find((a) => a.id === selectedAddressId)?.phone || '').replace(/\D/g, '').length >= 10
+    step1PhoneDigits.length <= 10 &&
+    step1PhoneDigits.length >= (isIndiaActive ? 10 : 7)
 
   const step2Complete =
     (!showNewAddressForm && Boolean(selectedAddressId)) ||
     (Boolean(newAddress.name.trim()) &&
       Boolean(newAddress.line1.trim()) &&
-      /^\d{6}$/.test(newAddress.pincode.trim()) &&
+      (isIndiaActive
+        ? /^\d{6}$/.test(newAddress.pincode.trim())
+        : /^[A-Za-z0-9\s-]{3,12}$/.test(newAddress.pincode.trim())) &&
       Boolean(newAddress.city.trim()) &&
       Boolean(newAddress.state.trim()))
 
-  const payableAmount =
-    quote?.grandTotal ??
-    Math.max(0, total - (appliedCoupon?.discountAmountRupees || 0) + TEMP_FLAT_SHIPPING_CHARGE)
+  const itemsOnlyPayable = Math.max(0, total - (appliedCoupon?.discountAmountRupees || 0))
+  const payableAmount = quote?.grandTotal ?? itemsOnlyPayable + shippingChargeINR
 
   if (loading) {
     return (
@@ -881,7 +1087,7 @@ export default function CheckoutPage() {
         </div>
       </header>
 
-      <TrackBeginCheckout items={items} value={total + TEMP_FLAT_SHIPPING_CHARGE} />
+      <TrackBeginCheckout items={items} value={payableAmount} />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 md:py-7">
         {/* Compact Title & Stock Reservation Pill Row */}
@@ -1015,46 +1221,75 @@ export default function CheckoutPage() {
                     )}
                   </div>
 
-                  {/* Mobile Number Field */}
+                  {/* Mobile / WhatsApp Number Field with Country Code */}
                   <div className="checkout-field flex flex-col gap-1">
                     <label
                       htmlFor={`${formId}-phone`}
                       className="text-xs font-bold uppercase tracking-wider text-stone-800"
                     >
-                      Mobile Number <span className="text-[#A8520F]" aria-hidden="true">*</span>
+                      Mobile / WhatsApp Number <span className="text-[#A8520F]" aria-hidden="true">*</span>
                     </label>
                     <span id={`${formId}-phone-hint`} className="text-[11px] text-stone-500">
-                      10-digit WhatsApp &amp; courier dispatch contact
+                      {isIndiaActive
+                        ? 'Select country code + 10-digit mobile number'
+                        : 'Select country code + phone number (max 10 digits)'}
                     </span>
-                    <input
-                      ref={phoneInputRef}
-                      id={`${formId}-phone`}
-                      name="tel"
-                      type="tel"
-                      inputMode="numeric"
-                      autoComplete="tel"
-                      enterKeyHint="next"
-                      pattern="[0-9+\-\s]{10,15}"
-                      required
-                      placeholder="e.g. 9876543210"
-                      value={contactPhone}
-                      aria-invalid={Boolean(touchedFields.phone && fieldErrors.phone)}
-                      aria-describedby={
-                        touchedFields.phone && fieldErrors.phone
-                          ? `${formId}-phone-hint ${formId}-phone-error`
-                          : `${formId}-phone-hint`
-                      }
-                      onBlur={(e) => handleFieldBlur('phone', 'Mobile Number', e.target.value)}
-                      onChange={(e) => {
-                        const val = e.target.value
-                        setContactPhone(val)
-                        setNewAddress((prev) => ({ ...prev, phone: val }))
-                        clearFieldErrorOnInput('phone', val)
-                      }}
-                      className={`${inputBaseClass} ${
-                        touchedFields.phone && fieldErrors.phone ? 'user-invalid-fallback' : ''
-                      }`}
-                    />
+                    <div className="flex items-stretch gap-2">
+                      <select
+                        aria-label="Phone country code"
+                        value={phoneCountryCode}
+                        onChange={(e) => {
+                          setPhoneCountryCode(e.target.value)
+                          setExportQuoteResult(null)
+                        }}
+                        className="rounded-lg border border-stone-300 bg-white px-2.5 py-2.5 text-sm font-semibold text-stone-900 focus:border-[#A8520F] focus:outline-2 focus:outline-offset-0 focus:outline-[#A8520F]/25 min-h-[44px] shrink-0"
+                      >
+                        {PHONE_COUNTRY_CODES.map((c) => (
+                          <option key={c.iso} value={c.dialCode}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        ref={phoneInputRef}
+                        id={`${formId}-phone`}
+                        name="tel"
+                        type="tel"
+                        inputMode="numeric"
+                        autoComplete="tel-national"
+                        enterKeyHint="next"
+                        maxLength={10}
+                        pattern="[0-9]{7,10}"
+                        required
+                        placeholder={isIndiaActive ? '10-digit number' : 'Up to 10 digits'}
+                        value={contactPhone}
+                        aria-invalid={Boolean(touchedFields.phone && fieldErrors.phone)}
+                        aria-describedby={
+                          touchedFields.phone && fieldErrors.phone
+                            ? `${formId}-phone-hint ${formId}-phone-error`
+                            : `${formId}-phone-hint`
+                        }
+                        onBlur={(e) => handleFieldBlur('phone', 'Mobile Number', e.target.value)}
+                        onChange={(e) => {
+                          let raw = e.target.value.trim()
+                          if (raw.startsWith('+')) {
+                            const parsed = splitPhoneCountryCode(raw)
+                            if (parsed.dialCode !== '+') {
+                              setPhoneCountryCode(parsed.dialCode)
+                            }
+                            raw = parsed.localNumber
+                          }
+                          const digitsOnly = raw.replace(/\D/g, '').slice(0, 10)
+                          setContactPhone(digitsOnly)
+                          setNewAddress((prev) => ({ ...prev, phone: digitsOnly }))
+                          setExportQuoteResult(null)
+                          clearFieldErrorOnInput('phone', digitsOnly)
+                        }}
+                        className={`${inputBaseClass} flex-1 min-w-0 tabular-nums ${
+                          touchedFields.phone && fieldErrors.phone ? 'user-invalid-fallback' : ''
+                        }`}
+                      />
+                    </div>
                     {touchedFields.phone && fieldErrors.phone && (
                       <div
                         id={`${formId}-phone-error`}
@@ -1125,8 +1360,13 @@ export default function CheckoutPage() {
                             aria-pressed={isSelected}
                             onClick={() => {
                               setSelectedAddressId(addr.id)
+                              setExportQuoteResult(null)
                               if (addr.phone && !contactPhone) {
-                                setContactPhone(addr.phone)
+                                const parsed = splitPhoneCountryCode(addr.phone)
+                                setPhoneCountryCode(parsed.dialCode)
+                                setContactPhone(parsed.localNumber)
+                              } else if (addr.country) {
+                                setPhoneCountryCode(getDialCodeForCountry(addr.country))
                               }
                             }}
                             className={`text-left p-3.5 rounded-xl border-2 transition-all relative cursor-pointer ${
@@ -1147,6 +1387,7 @@ export default function CheckoutPage() {
                             </p>
                             <p className="text-xs text-stone-600 break-words">
                               {addr.city}, {addr.state} &ndash; {addr.pincode}
+                              {addr.country && !isIndiaCountry(addr.country) ? `, ${addr.country}` : ''}
                             </p>
                             <p className="text-xs font-semibold text-stone-800 mt-1.5">
                               Phone: {addr.phone}
@@ -1158,6 +1399,66 @@ export default function CheckoutPage() {
                   </fieldset>
                 ) : (
                   <div className="space-y-3.5">
+                    {/* Destination Country Selector */}
+                    <div className="checkout-field flex flex-col gap-1">
+                      <label
+                        htmlFor={`${formId}-country`}
+                        className="text-xs font-bold uppercase tracking-wider text-stone-800 flex items-center gap-1.5"
+                      >
+                        <Globe className="w-3.5 h-3.5 text-[#A8520F]" />
+                        <span>Country / Destination <span className="text-[#A8520F]" aria-hidden="true">*</span></span>
+                      </label>
+                      <select
+                        id={`${formId}-country`}
+                        name="country"
+                        autoComplete="country-name"
+                        value={newAddress.country}
+                        onChange={(e) => {
+                          const nextCountry = e.target.value
+                          setNewAddress((prev) => ({
+                            ...prev,
+                            country: nextCountry,
+                            pincode: '',
+                            state: '',
+                          }))
+                          setPhoneCountryCode(getDialCodeForCountry(nextCountry))
+                          setExportQuoteResult(null)
+                          setErrorMsg('')
+                          setFieldErrors((prev) => {
+                            const copy = { ...prev }
+                            delete copy.pincode
+                            delete copy.state
+                            delete copy.phone
+                            return copy
+                          })
+                        }}
+                        className={inputBaseClass}
+                      >
+                        {CHECKOUT_COUNTRIES.map((c) => (
+                          <option key={c.name} value={c.name}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                      {newAddress.country === 'Other International' && (
+                        <input
+                          type="text"
+                          aria-label="Enter destination country name"
+                          placeholder="Enter your country name (e.g. Spain, Thailand, Kenya)"
+                          value={customCountryName}
+                          onChange={(e) => {
+                            setCustomCountryName(e.target.value)
+                            setExportQuoteResult(null)
+                          }}
+                          className={`${inputBaseClass} mt-1.5`}
+                        />
+                      )}
+                      {!isIndiaActive && (
+                        <div className="mt-1.5 rounded-lg bg-amber-50/90 border border-amber-200 px-3 py-2 text-xs text-amber-950 leading-relaxed">
+                          <strong>International Shipping (₹{INTERNATIONAL_SHIPPING_RATE_PER_KG.toLocaleString('en-IN')}/kg):</strong> Estimated automatically from total order weight. Destination customs duties &amp; import taxes are payable by the customer.
+                        </div>
+                      )}
+                    </div>
                     {/* Recipient Full Name */}
                     <div className="checkout-field flex flex-col gap-1">
                       <label
@@ -1261,35 +1562,44 @@ export default function CheckoutPage() {
                       />
                     </div>
 
-                    {/* PIN Code, City, State in a clean 3-column grid */}
+                    {/* PIN / Postal Code, City, State in a clean 3-column grid */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                       <div className="checkout-field flex flex-col gap-1">
                         <label
                           htmlFor={`${formId}-pincode`}
                           className="text-xs font-bold uppercase tracking-wider text-stone-800"
                         >
-                          PIN Code <span className="text-[#A8520F]" aria-hidden="true">*</span>
+                          {isIndiaActive ? 'PIN Code' : 'Postal / ZIP Code'}{' '}
+                          <span className="text-[#A8520F]" aria-hidden="true">*</span>
                         </label>
                         <input
                           ref={pincodeInputRef}
                           id={`${formId}-pincode`}
                           name="postal-code"
                           type="text"
-                          inputMode="numeric"
+                          inputMode={isIndiaActive ? 'numeric' : 'text'}
                           autoComplete="postal-code"
                           enterKeyHint="next"
-                          pattern="\d{6}"
-                          maxLength={6}
+                          pattern={isIndiaActive ? '\\d{6}' : undefined}
+                          maxLength={isIndiaActive ? 6 : 12}
                           required
-                          placeholder="e.g. 110001"
+                          placeholder={isIndiaActive ? 'e.g. 110001' : 'e.g. 10001 or SW1A 1AA'}
                           value={newAddress.pincode}
                           aria-invalid={Boolean(touchedFields.pincode && fieldErrors.pincode)}
                           aria-describedby={
                             touchedFields.pincode && fieldErrors.pincode ? `${formId}-pincode-error` : undefined
                           }
-                          onBlur={(e) => handleFieldBlur('pincode', 'PIN Code', e.target.value)}
+                          onBlur={(e) =>
+                            handleFieldBlur(
+                              'pincode',
+                              isIndiaActive ? 'PIN Code' : 'Postal / ZIP Code',
+                              e.target.value
+                            )
+                          }
                           onChange={(e) => {
-                            const val = e.target.value.replace(/\D/g, '').slice(0, 6)
+                            const val = isIndiaActive
+                              ? e.target.value.replace(/\D/g, '').slice(0, 6)
+                              : e.target.value.slice(0, 12)
                             setNewAddress((prev) => ({ ...prev, pincode: val }))
                             clearFieldErrorOnInput('pincode', val)
                           }}
@@ -1323,7 +1633,7 @@ export default function CheckoutPage() {
                           autoComplete="address-level2"
                           enterKeyHint="next"
                           required
-                          placeholder="e.g. New Delhi"
+                          placeholder={isIndiaActive ? 'e.g. New Delhi' : 'e.g. London / Dubai / New York'}
                           value={newAddress.city}
                           aria-invalid={Boolean(touchedFields.city && fieldErrors.city)}
                           aria-describedby={touchedFields.city && fieldErrors.city ? `${formId}-city-error` : undefined}
@@ -1353,22 +1663,23 @@ export default function CheckoutPage() {
                           htmlFor={`${formId}-state`}
                           className="text-xs font-bold uppercase tracking-wider text-stone-800"
                         >
-                          State <span className="text-[#A8520F]" aria-hidden="true">*</span>
+                          {isIndiaActive ? 'State' : 'State / Province'}{' '}
+                          <span className="text-[#A8520F]" aria-hidden="true">*</span>
                         </label>
                         <input
                           ref={stateInputRef}
                           id={`${formId}-state`}
                           name="state"
                           type="text"
-                          list={`${formId}-indian-states`}
+                          list={isIndiaActive ? `${formId}-indian-states` : undefined}
                           autoComplete="address-level1"
                           enterKeyHint="done"
                           required
-                          placeholder="Select state"
+                          placeholder={isIndiaActive ? 'Select state' : 'e.g. California / Dubai'}
                           value={newAddress.state}
                           aria-invalid={Boolean(touchedFields.state && fieldErrors.state)}
                           aria-describedby={touchedFields.state && fieldErrors.state ? `${formId}-state-error` : undefined}
-                          onBlur={(e) => handleFieldBlur('state', 'State', e.target.value)}
+                          onBlur={(e) => handleFieldBlur('state', isIndiaActive ? 'State' : 'State / Province', e.target.value)}
                           onChange={(e) => {
                             const val = e.target.value
                             setNewAddress((prev) => ({ ...prev, state: val }))
@@ -1378,11 +1689,13 @@ export default function CheckoutPage() {
                             touchedFields.state && fieldErrors.state ? 'user-invalid-fallback' : ''
                           }`}
                         />
-                        <datalist id={`${formId}-indian-states`}>
-                          {INDIAN_STATES.map((st) => (
-                            <option key={st} value={st} />
-                          ))}
-                        </datalist>
+                        {isIndiaActive && (
+                          <datalist id={`${formId}-indian-states`}>
+                            {INDIAN_STATES.map((st) => (
+                              <option key={st} value={st} />
+                            ))}
+                          </datalist>
+                        )}
                         {touchedFields.state && fieldErrors.state && (
                           <div
                             id={`${formId}-state-error`}
@@ -1490,7 +1803,7 @@ export default function CheckoutPage() {
                           if (!gstFocusedRef.current) {
                             gstFocusedRef.current = true
                             trackEvent('gst_field_focus', {
-                              cart_total: total + TEMP_FLAT_SHIPPING_CHARGE,
+                              cart_total: payableAmount,
                               item_count: items.length,
                             })
                           }
@@ -1576,6 +1889,87 @@ export default function CheckoutPage() {
                 />
               </div>
 
+              {/* Shipping Method Selector (Domestic Standard ₹100/kg vs Express ₹200/kg, or International ₹2,000/kg) */}
+              <div className="pb-3.5 mb-3.5 border-b border-stone-100 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold uppercase tracking-wider text-stone-700">
+                    Shipping Speed
+                  </span>
+                  <span className="text-[11px] text-stone-500 tabular-nums">
+                    Order weight: {shippingBreakdown.totalWeightKg} kg ({shippingBreakdown.billableWeightKg} kg billable)
+                  </span>
+                </div>
+
+                {isIndiaActive ? (
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShippingMethod('STANDARD')
+                        try {
+                          sessionStorage.setItem('ekora_shipping_method', 'STANDARD')
+                        } catch {}
+                      }}
+                      className={`text-left p-2.5 rounded-xl border transition-all cursor-pointer ${
+                        shippingMethod === 'STANDARD'
+                          ? 'border-[#A8520F] bg-[#FAF8F5] ring-1 ring-[#A8520F]/30'
+                          : 'border-stone-200 hover:border-stone-300 bg-white'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-xs font-bold text-stone-900">Standard</span>
+                        <span className="text-xs font-bold text-[#A8520F] tabular-nums">
+                          ₹{(shippingBreakdown.billableWeightKg * STANDARD_SHIPPING_RATE_PER_KG).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-stone-500 mt-0.5">
+                        ₹{STANDARD_SHIPPING_RATE_PER_KG}/kg · 4–7 days
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShippingMethod('EXPRESS')
+                        try {
+                          sessionStorage.setItem('ekora_shipping_method', 'EXPRESS')
+                        } catch {}
+                      }}
+                      className={`text-left p-2.5 rounded-xl border transition-all cursor-pointer ${
+                        shippingMethod === 'EXPRESS'
+                          ? 'border-[#A8520F] bg-[#FAF8F5] ring-1 ring-[#A8520F]/30'
+                          : 'border-stone-200 hover:border-stone-300 bg-white'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-xs font-bold text-stone-900">Express</span>
+                        <span className="text-xs font-bold text-[#A8520F] tabular-nums">
+                          ₹{(shippingBreakdown.billableWeightKg * EXPRESS_SHIPPING_RATE_PER_KG).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-stone-500 mt-0.5">
+                        ₹{EXPRESS_SHIPPING_RATE_PER_KG}/kg · 2–3 days
+                      </p>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="rounded-xl border border-[#A8520F]/40 bg-[#FAF8F5] p-3 text-xs space-y-1">
+                    <div className="flex items-center justify-between font-bold text-stone-950">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Globe className="w-3.5 h-3.5 text-[#A8520F]" />
+                        International Air Express
+                      </span>
+                      <span className="text-[#A8520F] tabular-nums">
+                        ₹{shippingChargeINR.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-stone-600">
+                      ₹{INTERNATIONAL_SHIPPING_RATE_PER_KG.toLocaleString('en-IN')}/kg &times; {shippingBreakdown.billableWeightKg} kg billable · DHL / FedEx / Aramex
+                    </p>
+                  </div>
+                )}
+              </div>
+
               {/* Price Breakdown */}
               <div className="space-y-2 mb-4 text-sm">
                 <div className="flex justify-between">
@@ -1603,23 +1997,41 @@ export default function CheckoutPage() {
                 <div className="flex justify-between">
                   <span className="text-stone-600 inline-flex items-center gap-1.5">
                     <Truck className="w-3.5 h-3.5 text-stone-400" />
-                    Flat Courier Shipping
+                    {isInternationalOrder
+                      ? `International Shipping (${shippingBreakdown.billableWeightKg} kg @ ₹${INTERNATIONAL_SHIPPING_RATE_PER_KG.toLocaleString('en-IN')}/kg)`
+                      : `${shippingMethod === 'EXPRESS' ? 'Express' : 'Standard'} Shipping (${shippingBreakdown.billableWeightKg} kg @ ₹${shippingBreakdown.ratePerKg}/kg)`}
                   </span>
-                  <span className="font-semibold text-stone-900 tabular-nums">
-                    ₹{(quote?.shipping ?? TEMP_FLAT_SHIPPING_CHARGE).toLocaleString('en-IN')}
+                  <span className="font-semibold text-stone-900 tabular-nums text-right">
+                    ₹{shippingChargeINR.toLocaleString('en-IN')}
                   </span>
                 </div>
 
                 <div className="flex justify-between items-baseline pt-2.5 border-t border-stone-200">
                   <div>
                     <span className="text-base font-bold text-stone-950 block">Total Payable</span>
-                    <span className="text-[11px] text-stone-500">Inclusive of applicable taxes</span>
+                    <span className="text-[11px] text-stone-500">
+                      {isInternationalOrder
+                        ? 'Destination customs & import taxes payable by customer'
+                        : 'Inclusive of applicable taxes'}
+                    </span>
                   </div>
                   <span className="text-xl font-bold text-stone-950 tabular-nums">
                     ₹{payableAmount.toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
+
+              {isInternationalOrder && (
+                <div className="mb-3.5 rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-950 space-y-1">
+                  <p className="font-bold flex items-center gap-1.5">
+                    <Globe className="w-3.5 h-3.5 text-[#A8520F] shrink-0" />
+                    <span>International Customs &amp; Duties ({activeCountry})</span>
+                  </p>
+                  <p className="leading-relaxed">
+                    Shipping is calculated at <strong>₹{INTERNATIONAL_SHIPPING_RATE_PER_KG.toLocaleString('en-IN')}/kg</strong> ({shippingBreakdown.billableWeightKg} kg billable). <strong>All destination customs duties, import taxes, and local clearance charges are payable directly by the customer.</strong>
+                  </p>
+                </div>
+              )}
 
               {errorMsg && (
                 <div
@@ -1652,9 +2064,46 @@ export default function CheckoutPage() {
                 )}
               </button>
 
+              {isInternationalOrder && (
+                <div className="mt-2.5">
+                  {exportQuoteResult ? (
+                    <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 space-y-2 text-emerald-950">
+                      <div className="flex items-center gap-2 font-bold text-xs">
+                        <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <span>Proforma Request Logged ({exportQuoteResult.referenceId})</span>
+                      </div>
+                      <a
+                        href={exportQuoteResult.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white py-2 px-3 rounded-lg font-bold text-xs transition-colors"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        <span>Chat on WhatsApp Export Desk</span>
+                      </a>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={exportQuoteSubmitting}
+                      onClick={() => void handleRequestExportQuote()}
+                      className="w-full border border-stone-300 bg-white hover:border-stone-900 text-stone-800 py-2.5 px-4 rounded-xl text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      {exportQuoteSubmitting
+                        ? 'Logging Proforma Request…'
+                        : 'Prefer Bank Wire / Proforma Invoice? Request Export Quote'}
+                    </button>
+                  )}
+                </div>
+              )}
+
               <div className="mt-3 flex items-center justify-center gap-2 text-[11px] text-stone-500">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                <span>UPI, Cards, NetBanking &amp; Wallets via Razorpay</span>
+                <span>
+                  {isInternationalOrder
+                    ? 'International Cards via Razorpay • DHL / FedEx Air Export'
+                    : 'UPI, Cards, NetBanking & Wallets via Razorpay'}
+                </span>
               </div>
             </div>
 

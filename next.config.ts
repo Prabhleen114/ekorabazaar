@@ -130,6 +130,9 @@ const nextConfig: NextConfig = {
       { source: "/products/2401", destination: "/products/1262", permanent: true },
       { source: "/products/2399", destination: "/products/1283", permanent: true },
       { source: "/products/2403", destination: "/products/1285", permanent: true },
+      // Renamed / consolidated wholesale categories
+      { source: "/wholesale/diffuser-bottles-accessories", destination: "/wholesale/diffuser-bottles-reed-sticks", permanent: true },
+      { source: "/wholesale/lids-caps-closures", destination: "/wholesale/cosmetic-jars-bottles", permanent: true },
     ];
   }
 };

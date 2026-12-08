@@ -1,10 +1,17 @@
 "use client";
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Minus, Plus, ShoppingCart, Loader2, Check, Truck, ShieldCheck, Lock, CreditCard, ChevronDown, MessageCircle } from "lucide-react";
+import { Minus, Plus, ShoppingCart, Loader2, Check, Truck, ShieldCheck, Lock, CreditCard, ChevronDown, MessageCircle, Globe, Star, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { sendGAEvent } from "@next/third-parties/google";
 import { trackWhatsAppClick, trackEvent } from "@/lib/tracking";
 import { openMiniCart } from "@/components/MiniCartDrawer";
+import {
+  calculateWeightBasedShipping,
+  resolveItemUnitWeightKg,
+  STANDARD_SHIPPING_RATE_PER_KG,
+  EXPRESS_SHIPPING_RATE_PER_KG,
+  INTERNATIONAL_SHIPPING_RATE_PER_KG,
+} from "@/lib/shipping";
 
 type Tier = {
   minQty: number;
@@ -21,6 +28,7 @@ export type ProductVariant = {
   inStock?: boolean;
   color?: string;
   hex?: string;
+  weightKg?: number | null;
 };
 
 export type ProductColor = string | { name: string; hex?: string };
@@ -89,7 +97,9 @@ export default function PricingWidget({
   moq = 1,
   category,
   isQuoteOnly = false,
-  inStock = true
+  inStock = true,
+  weightKg = null,
+  reviewStats,
 }: {
   productId?: string;
   productName?: string;
@@ -104,6 +114,8 @@ export default function PricingWidget({
   category?: string;
   isQuoteOnly?: boolean;
   inStock?: boolean;
+  weightKg?: number | null;
+  reviewStats?: { totalReviews: number; averageRating: number };
 }) {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
     variants && variants.length > 0 ? variants[0] : null
@@ -121,6 +133,8 @@ export default function PricingWidget({
   const [showStickyBar, setShowStickyBar] = useState(false);
   const [pincode, setPincode] = useState("");
   const [pincodeChecked, setPincodeChecked] = useState(false);
+  const [showExportEstimator, setShowExportEstimator] = useState(false);
+  const [exportCountry, setExportCountry] = useState("United States");
   const [available, setAvailable] = useState<boolean>(Boolean(inStock && !isQuoteOnly));
 
   useEffect(() => {
@@ -336,6 +350,29 @@ export default function PricingWidget({
   const effectiveAvailable = available && !(selectedVariant && selectedVariant.inStock === false);
   const isQuoteOnlyEffective = isQuoteOnly || !displayPrice || displayPrice <= 0 || !activeBasePrice || activeBasePrice <= 0;
   const subtotal = displayPrice * quantity;
+  const activeUnitWeightKg = resolveItemUnitWeightKg({
+    product: {
+      title: productName,
+      weightKg: selectedVariant?.weightKg ?? weightKg,
+    },
+    variantLabel: selectedVariant?.size || null,
+    packagingUnit,
+  });
+  const domesticStandardEst = calculateWeightBasedShipping({
+    items: [{ weightKg: activeUnitWeightKg, quantity }],
+    shippingMethod: "STANDARD",
+    country: "India",
+  });
+  const domesticExpressEst = calculateWeightBasedShipping({
+    items: [{ weightKg: activeUnitWeightKg, quantity }],
+    shippingMethod: "EXPRESS",
+    country: "India",
+  });
+  const internationalEst = calculateWeightBasedShipping({
+    items: [{ weightKg: activeUnitWeightKg, quantity }],
+    shippingMethod: "INTERNATIONAL",
+    country: exportCountry,
+  });
 
   // Track sticky bar visibility when main CTAs leave viewport
   useEffect(() => {
@@ -824,6 +861,29 @@ export default function PricingWidget({
           </div>
         </div>
 
+        {/* BUY BOX SOCIAL PROOF & DISPATCH BAR */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-sans bg-[#FAF8F5] border border-stone-200/80 px-3 py-2 text-stone-700">
+          <div className="flex items-center gap-2 flex-wrap">
+            {reviewStats && reviewStats.totalReviews > 0 ? (
+              <a href="#reviews-section" className="inline-flex items-center gap-1 font-semibold text-stone-900 hover:underline">
+                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                <span>{reviewStats.averageRating.toFixed(1)}</span>
+                <span className="text-stone-500 font-normal">({reviewStats.totalReviews} verified)</span>
+              </a>
+            ) : (
+              <span className="inline-flex items-center gap-1 font-semibold text-emerald-800">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Batch-Tested Studio Grade</span>
+              </span>
+            )}
+            <span className="text-stone-300">&bull;</span>
+            <span className="font-medium text-stone-800">Dispatches within 48 hrs</span>
+          </div>
+          <span className="text-[10px] uppercase tracking-wider font-semibold text-[#8C734B]">
+            India &amp; Worldwide Export
+          </span>
+        </div>
+
         {/* 3. QUANTITY: 44PX STEPPER, QUICK-PICK BUTTONS & LIVE TIER LINE */}
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
@@ -910,60 +970,126 @@ export default function PricingWidget({
           </div>
         </div>
 
-        {/* 4. PINCODE DELIVERY ESTIMATOR (Numeric keyboard, 6 digits, 16px font, flat shipping ₹90, no free shipping) */}
+        {/* 4. PINCODE DELIVERY ESTIMATOR & INTERNATIONAL EXPORT DESK */}
         <div className="p-3.5 bg-stone-50 border border-stone-200/90 space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <label className="text-[10px] uppercase tracking-[0.18em] text-stone-600 font-sans font-semibold flex items-center gap-1.5">
               <Truck className="w-3.5 h-3.5 text-stone-600" />
               <span>Delivery &amp; Shipping Estimate</span>
             </label>
-            <span className="text-[10px] text-stone-400 font-sans">Pan-India</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              maxLength={6}
-              placeholder="Enter 6-digit Pincode"
-              value={pincode}
-              onChange={(e) => {
-                const val = e.target.value.replace(/[^0-9]/g, '').slice(0, 6);
-                setPincode(val);
-                if (typeof window !== 'undefined') {
-                  localStorage.setItem('ekora_delivery_pincode', val);
-                }
-              }}
-              className="flex-1 bg-white border border-stone-300 px-3 py-2 text-base font-sans text-stone-900 rounded-none focus:outline-none focus:border-stone-900 min-h-[44px]"
-            />
             <button
               type="button"
-              onClick={() => {
-                if (pincode.length === 6) {
-                  setPincodeChecked(true);
-                }
-              }}
-              className="min-h-[44px] px-4 bg-stone-900 text-white text-xs uppercase tracking-wider font-semibold hover:bg-black transition-colors"
+              onClick={() => setShowExportEstimator((prev) => !prev)}
+              className="text-[11px] font-sans font-semibold text-[#A8520F] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
-              Check
+              <Globe className="w-3 h-3" />
+              <span>{showExportEstimator ? "India Pincode Check" : "Shipping Outside India?"}</span>
             </button>
           </div>
 
-          {pincodeChecked && pincode.length === 6 ? (
-            <div className="text-xs font-sans text-stone-700 pt-1 space-y-0.5">
-              <p className="font-semibold text-emerald-800 flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5" />
-                <span>Estimated Delivery: {estimatedDeliveryDate}</span>
-              </p>
-              <p className="text-[11px] text-stone-600">
-                Standard Flat Shipping: <strong className="text-stone-900">₹90</strong> across India &bull; Dispatches in 24 Hours from Muzaffarpur, Bihar
-              </p>
-            </div>
+          {!showExportEstimator ? (
+            <>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={6}
+                  placeholder="Enter 6-digit Pincode"
+                  value={pincode}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/[^0-9]/g, '').slice(0, 6);
+                    setPincode(val);
+                    if (typeof window !== 'undefined') {
+                      localStorage.setItem('ekora_delivery_pincode', val);
+                    }
+                  }}
+                  className="flex-1 bg-white border border-stone-300 px-3 py-2 text-base font-sans text-stone-900 rounded-none focus:outline-none focus:border-stone-900 min-h-[44px]"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (pincode.length === 6) {
+                      setPincodeChecked(true);
+                    }
+                  }}
+                  className="min-h-[44px] px-4 bg-stone-900 text-white text-xs uppercase tracking-wider font-semibold hover:bg-black transition-colors"
+                >
+                  Check
+                </button>
+              </div>
+
+              {pincodeChecked && pincode.length === 6 ? (
+                <div className="text-xs font-sans text-stone-700 pt-1 space-y-0.5">
+                  <p className="font-semibold text-emerald-800 flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Estimated Delivery: {estimatedDeliveryDate}</span>
+                  </p>
+                  <p className="text-[11px] text-stone-600">
+                    Est. Shipping ({domesticStandardEst.totalWeightKg} kg &rarr; {domesticStandardEst.billableWeightKg} kg): <strong className="text-stone-900">₹{domesticStandardEst.shippingChargeINR.toLocaleString("en-IN")}</strong> Standard (₹{STANDARD_SHIPPING_RATE_PER_KG}/kg) &bull; <strong className="text-stone-900">₹{domesticExpressEst.shippingChargeINR.toLocaleString("en-IN")}</strong> Express (₹{EXPRESS_SHIPPING_RATE_PER_KG}/kg)
+                  </p>
+                </div>
+              ) : (
+                <p className="text-[11px] text-stone-500 font-sans">
+                  Weight-based shipping across India: Standard ₹{STANDARD_SHIPPING_RATE_PER_KG}/kg &bull; Express ₹{EXPRESS_SHIPPING_RATE_PER_KG}/kg &bull; Dispatches within 48 hrs
+                </p>
+              )}
+            </>
           ) : (
-            <p className="text-[11px] text-stone-500 font-sans">
-              Flat ₹90 express dispatch across all 19,000+ Indian pincodes &bull; 24h dispatch &bull; No COD
-            </p>
+            <div className="pt-1 space-y-2.5 text-xs font-sans">
+              <p className="text-[11px] text-stone-700 leading-relaxed">
+                International Air Express: <strong>₹{INTERNATIONAL_SHIPPING_RATE_PER_KG.toLocaleString("en-IN")}/kg</strong> (est. <strong>₹{internationalEst.shippingChargeINR.toLocaleString("en-IN")}</strong> for {internationalEst.billableWeightKg} kg billable) via DHL / FedEx / Aramex with <strong>COA, MSDS &amp; IFRA</strong> docs. Destination customs duties &amp; import taxes are payable by the customer.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <select
+                  aria-label="Destination country for export quote"
+                  value={exportCountry}
+                  onChange={(e) => setExportCountry(e.target.value)}
+                  className="flex-1 bg-white border border-stone-300 px-3 py-2 text-xs font-sans text-stone-900 min-h-[40px]"
+                >
+                  <option value="United States">United States</option>
+                  <option value="United Kingdom">United Kingdom</option>
+                  <option value="United Arab Emirates">United Arab Emirates</option>
+                  <option value="Singapore">Singapore</option>
+                  <option value="Australia">Australia</option>
+                  <option value="Canada">Canada</option>
+                  <option value="Germany">Germany</option>
+                  <option value="Saudi Arabia">Saudi Arabia</option>
+                  <option value="Other International">Other Country</option>
+                </select>
+                <a
+                  href={`https://wa.me/919041500605?text=${encodeURIComponent(
+                    `Hi Ekora Export Desk! Please share a landed air freight quote to ${exportCountry} for ${quantity} x ${productName || "Wholesale Item"} (ID: ${productId || ""}${selectedVariant ? `, Option: ${selectedVariant.size}` : ""}).`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackWhatsAppClick({
+                      location: "pdp_export_quote",
+                      productId: productId || "",
+                      productName: productName || "",
+                      category: category || "",
+                      customIntent: `export_quote_${exportCountry}`,
+                    })
+                  }
+                  className="inline-flex items-center justify-center gap-1.5 bg-[#25D366] hover:bg-[#20ba59] text-white px-3.5 py-2 text-[11px] uppercase tracking-wider font-semibold min-h-[40px] shrink-0"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>WhatsApp Freight Quote</span>
+                </a>
+                <a
+                  href={`mailto:ekorabazaar@gmail.com?subject=${encodeURIComponent(
+                    `Export Freight Quote Request: ${productName || "Product"} to ${exportCountry}`
+                  )}&body=${encodeURIComponent(
+                    `Destination Country: ${exportCountry}\nProduct: ${productName || ""} (ID: ${productId || ""})\nOption: ${selectedVariant?.size || "Standard"}\nQuantity: ${quantity}\n\nPlease share air freight cost and proforma invoice.`
+                  )}`}
+                  className="inline-flex items-center justify-center gap-1.5 bg-white border border-stone-300 hover:border-stone-900 text-stone-800 px-3 py-2 text-[11px] uppercase tracking-wider font-semibold min-h-[40px] shrink-0"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Email</span>
+                </a>
+              </div>
+            </div>
           )}
         </div>
 
@@ -1071,24 +1197,24 @@ export default function PricingWidget({
           )}
         </div>
 
-        {/* 6. TRUST & POLICY LINES DIRECTLY BENEATH CTAS */}
+        {/* 6. POSITIVE RISK-REVERSAL & TRUST LINES DIRECTLY BENEATH CTAS */}
         <div className="pt-3 border-t border-stone-200 space-y-2 text-[11px] font-sans text-stone-600">
+          <div className="flex items-start gap-2">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
+            <div>
+              <strong className="text-stone-900">Leak-Proof Packaging Guarantee:</strong> Free transit damage replacement within 48h (keep uncut unboxing video). <a href="#returns-policy" className="text-stone-900 underline font-medium">Policy &rarr;</a>
+            </div>
+          </div>
+          <div className="flex items-start gap-2">
+            <Lock className="w-3.5 h-3.5 text-amber-800 shrink-0 mt-0.5" />
+            <div>
+              <strong className="text-stone-900">Batch COA Included &bull; 18% GST Invoice:</strong> Verified purity dossiers &amp; Input Tax Credit (ITC) invoice on every domestic order.
+            </div>
+          </div>
           <div className="flex items-start gap-2">
             <CreditCard className="w-3.5 h-3.5 text-stone-800 shrink-0 mt-0.5" />
             <div>
-              <strong className="text-stone-900">UPI First:</strong> Google Pay, PhonePe, Paytm, Cards &amp; NetBanking. <span className="text-stone-700 font-medium">No COD offered.</span>
-            </div>
-          </div>
-          <div className="flex items-start gap-2">
-            <ShieldCheck className="w-3.5 h-3.5 text-amber-800 shrink-0 mt-0.5" />
-            <div>
-              <strong className="text-stone-900">Damage Replacement Only:</strong> Requires uncut unboxing video within 24h. <a href="#returns-policy" className="text-stone-900 underline font-medium">View Policy &rarr;</a>
-            </div>
-          </div>
-          <div className="flex items-start gap-2">
-            <Lock className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
-            <div>
-              <strong className="text-stone-900">GST Invoice:</strong> 18% Input Tax Credit (ITC) compliant invoice included on every order.
+              <strong className="text-stone-900">Secure Prepaid Dispatch:</strong> UPI, Cards, NetBanking &amp; International Cards (Export orders quoted prior to payment).
             </div>
           </div>
         </div>

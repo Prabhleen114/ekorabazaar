@@ -213,11 +213,13 @@ describe('Phase 1 SEO Safety & Metadata Integrity Tests', () => {
   });
 
   describe('Shipping Consistency', () => {
-    it('verifies PricingWidget uses the authoritative ₹90 flat shipping rate', async () => {
+    it('verifies PricingWidget uses weight-based shipping rates (₹100/kg Standard, ₹200/kg Express, ₹2,000/kg International)', async () => {
       const fs = await import('fs');
       const widgetContent = fs.readFileSync('src/components/PricingWidget.tsx', 'utf8');
-      expect(widgetContent).toContain('Standard Flat Shipping: <strong className="text-stone-900">₹90</strong> across India');
-      expect(widgetContent).not.toContain('₹80');
+      expect(widgetContent).toContain('STANDARD_SHIPPING_RATE_PER_KG');
+      expect(widgetContent).toContain('EXPRESS_SHIPPING_RATE_PER_KG');
+      expect(widgetContent).toContain('INTERNATIONAL_SHIPPING_RATE_PER_KG');
+      expect(widgetContent).not.toContain('₹90');
     });
   });
 });

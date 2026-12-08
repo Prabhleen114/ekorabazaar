@@ -627,7 +627,7 @@ export default function MiniCartDrawer() {
                       <div className="text-right">
                         {quote && quote.totalSavings > 0 && (
                           <span className="text-xs text-stone-400 line-through mr-1.5">
-                            ₹{((quote.eligibleSubtotal || 0) + (quote.shipping || 90)).toLocaleString("en-IN")}
+                            ₹{((quote.eligibleSubtotal || 0) + (quote.shipping || 0)).toLocaleString("en-IN")}
                           </span>
                         )}
                         <span className="text-base sm:text-lg font-black text-stone-950">
@@ -663,9 +663,14 @@ export default function MiniCartDrawer() {
                           </div>
                         )}
                         <div className="flex justify-between text-stone-500">
-                          <span>Delivery</span>
+                          <span>
+                            Delivery
+                            {quote?.shippingBreakdown
+                              ? ` (${quote.shippingBreakdown.billableWeightKg} kg @ ₹${quote.shippingBreakdown.ratePerKg}/kg)`
+                              : ""}
+                          </span>
                           <span className="font-semibold text-stone-900">
-                            ₹{(quote?.shipping ?? 90).toLocaleString("en-IN")}
+                            ₹{(quote?.shipping ?? 0).toLocaleString("en-IN")}
                           </span>
                         </div>
                       </div>

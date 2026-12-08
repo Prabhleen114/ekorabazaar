@@ -57,6 +57,7 @@ export interface ProductDetailView {
   isQuoteOnly?: boolean;
   fragranceNotes: any;
   usageLevels: any;
+  weightKg?: number | null;
 }
 
 type Props = {
@@ -69,7 +70,10 @@ const getProductData = cache(async (id: string): Promise<ProductDetailView | nul
   try {
     const product = await prisma.product.findUnique({
       where: { id },
-      include: { seller: { select: { id: true, brandName: true, accountStatus: true } } }
+      include: {
+        seller: { select: { id: true, brandName: true, accountStatus: true } },
+        categoryRef: { select: { name: true } },
+      }
     });
 
     if (product) {
@@ -97,7 +101,11 @@ const getProductData = cache(async (id: string): Promise<ProductDetailView | nul
                 ? catalogItem.image
                 : (product.imageUrl || "/og-image.jpg")));
 
-      const category = product.category || catalogItem?.category || "General Silicone Moulds";
+      const category =
+        (product as any).categoryRef?.name ||
+        normalizeCategoryName(product.category) ||
+        catalogItem?.category ||
+        "General Silicone Moulds";
       const department = getDepartmentForCategory(category) || catalogItem?.department || "Precision Studio Moulds";
 
       // Authoritative resolution across all 5 sources:
@@ -130,6 +138,7 @@ const getProductData = cache(async (id: string): Promise<ProductDetailView | nul
             source: true,
             stock: true,
             moq: true,
+            weightKg: true,
             status: true,
             isActive: true,
             wholesaleTiers: true,
@@ -199,7 +208,8 @@ const getProductData = cache(async (id: string): Promise<ProductDetailView | nul
         inStock: product.stock > 0 && !isQuoteOnly && effectivePrice > 0,
         isQuoteOnly,
         fragranceNotes: (!isAdminManaged && (catalogItem as any)?.fragranceNotes) || null,
-        usageLevels: (!isAdminManaged && (catalogItem as any)?.usageLevels) || null
+        usageLevels: (!isAdminManaged && (catalogItem as any)?.usageLevels) || null,
+        weightKg: typeof (product as any).weightKg === "number" ? (product as any).weightKg : null,
       };
     }
   } catch (err) {
@@ -280,7 +290,8 @@ const getProductData = cache(async (id: string): Promise<ProductDetailView | nul
       inStock: item.inStock !== false && !isQuoteOnly,
       isQuoteOnly,
       fragranceNotes: (item as any).fragranceNotes || null,
-      usageLevels: (item as any).usageLevels || null
+      usageLevels: (item as any).usageLevels || null,
+      weightKg: typeof (item as any).weightKg === "number" ? (item as any).weightKg : null,
     };
   }
 
@@ -340,7 +351,8 @@ export default async function ProductDetailsPage({ params }: Props) {
     fragranceNotes: productData.fragranceNotes,
     usageLevels: productData.usageLevels,
     isQuoteOnly: productData.isQuoteOnly,
-    inStock: productData.inStock
+    inStock: productData.inStock,
+    weightKg: productData.weightKg ?? null,
   };
 
   // Pre-populated JSON-LD Schema
@@ -547,6 +559,8 @@ export default async function ProductDetailsPage({ params }: Props) {
             category={displayProduct.category}
             isQuoteOnly={displayProduct.isQuoteOnly}
             inStock={displayProduct.inStock}
+            weightKg={displayProduct.weightKg}
+            reviewStats={reviewData.stats}
           />
 
           {/* 9. Key Specs Table (Replaces long poetic description; 5 structured rows) */}
@@ -577,7 +591,7 @@ export default async function ProductDetailsPage({ params }: Props) {
               </summary>
               <div className="pt-3 space-y-2">
                 <p className="text-xs text-stone-500 font-sans mb-3">
-                  Download certified manufacturer lab dossiers for batch verification and compliance:
+                  Download certified manufacturer lab dossiers for batch verification and <strong>export customs compliance</strong> (COA, TDS, MSDS, IFRA &amp; commercial invoice available on request):
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-sans">
                   <a
@@ -653,11 +667,11 @@ export default async function ProductDetailsPage({ params }: Props) {
                     If your shipment arrives damaged, broken, or leaking, a <strong>full continuous unboxing video with no cuts</strong> is strictly mandatory. The video must clearly show the unopened courier box, shipping label, and the condition of the inner seal upon opening.
                   </p>
                   <p className="text-[11px] text-amber-800 pt-0.5">
-                    Report damage within 24 hours of delivery via WhatsApp (+91 9041500605) or email (ekorabazaar@gmail.com) for prompt replacement dispatch.
+                    Report damage within 48 hours of delivery via WhatsApp (+91 9041500605) or email (ekorabazaar@gmail.com) for prompt replacement dispatch.
                   </p>
                 </div>
                 <p className="text-[11px] text-stone-500">
-                  Payment: 100% Pre-paid wholesale dispatch via Razorpay (UPI, NetBanking, Debit/Credit Cards). Cash on Delivery (COD) is not offered.
+                  Payment: 100% Pre-paid dispatch via Razorpay (UPI, NetBanking, Debit/Credit &amp; International Cards). Cash on Delivery (COD) is not offered. International air freight orders are quoted prior to payment; destination customs duties &amp; import taxes are payable by the buyer.
                 </p>
               </div>
             </details>

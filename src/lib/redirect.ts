@@ -25,21 +25,35 @@ export function sanitizeRedirectPath(raw: string | null | undefined, fallback = 
   }
 }
 
+function isLocalHost(host: string): boolean {
+  const lower = host.toLowerCase();
+  return (
+    lower.includes('localhost') ||
+    lower.startsWith('127.0.0.1') ||
+    lower.startsWith('0.0.0.0')
+  );
+}
+
 /**
  * Resolves the trusted public origin for callbacks, OAuth flows, and redirects.
  * Prioritizes:
- * 1. Explicitly configured APP_URL or NEXT_PUBLIC_APP_URL (ignoring 0.0.0.0 bind hosts)
- * 2. Reverse proxy headers (x-forwarded-host, x-forwarded-proto) set by Railway / Cloudflare
+ * 1. Explicitly configured non-local APP_URL or NEXT_PUBLIC_APP_URL
+ * 2. Reverse proxy headers (x-forwarded-host, x-forwarded-proto) or request URL host
  * 3. RAILWAY_PUBLIC_DOMAIN (Railway platform environment variable)
- * 4. Production canonical domain (https://ekorabazaar.in) or localhost in development
+ * 4. Production canonical domain (https://ekorabazaar.in) or configured/localhost in development
  */
 export function getPublicOrigin(req?: Request): string {
   const configuredUrl = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL;
+  let configuredLocalOrigin: string | null = null;
+
   if (configuredUrl) {
     try {
       const parsed = new URL(configuredUrl.trim());
       if (!parsed.hostname.startsWith('0.0.0.0')) {
-        return parsed.origin;
+        if (!isLocalHost(parsed.hostname)) {
+          return parsed.origin;
+        }
+        configuredLocalOrigin = parsed.origin;
       }
     } catch {
       // Ignore invalid configured URL and proceed to dynamic detection
@@ -47,35 +61,53 @@ export function getPublicOrigin(req?: Request): string {
   }
 
   if (req) {
+    let reqParsed: URL | null = null;
+    try {
+      reqParsed = new URL(req.url);
+    } catch {
+      reqParsed = null;
+    }
+
     const forwardedHost = req.headers.get('x-forwarded-host');
-    const rawHost = forwardedHost ? forwardedHost.split(',')[0].trim() : req.headers.get('host')?.trim();
+    const rawHost = forwardedHost
+      ? forwardedHost.split(',')[0].trim()
+      : req.headers.get('host')?.trim() || reqParsed?.host || '';
 
     const forwardedProto = req.headers.get('x-forwarded-proto');
-    let proto = forwardedProto ? forwardedProto.split(',')[0].trim() : '';
+    let proto = forwardedProto
+      ? forwardedProto.split(',')[0].trim()
+      : reqParsed?.protocol
+        ? reqParsed.protocol.replace(':', '')
+        : '';
 
     if (rawHost) {
-      const isLocal =
-        rawHost.includes('localhost') ||
-        rawHost.startsWith('127.0.0.1') ||
-        rawHost.startsWith('0.0.0.0');
+      const local = isLocalHost(rawHost);
 
       if (!proto) {
-        proto = isLocal ? 'http' : 'https';
+        proto = local ? 'http' : 'https';
       }
 
-      if (!isLocal && process.env.NODE_ENV === 'production') {
+      if (!local && process.env.NODE_ENV === 'production') {
         proto = 'https';
       }
 
-      if (isLocal && (process.env.NODE_ENV === 'production' || process.env.RAILWAY_ENVIRONMENT)) {
+      if (local && (process.env.NODE_ENV === 'production' || process.env.RAILWAY_ENVIRONMENT)) {
         if (process.env.RAILWAY_PUBLIC_DOMAIN) {
           return `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`;
         }
         return 'https://ekorabazaar.in';
       }
 
+      if (local && configuredLocalOrigin) {
+        return configuredLocalOrigin;
+      }
+
       return `${proto}://${rawHost}`;
     }
+  }
+
+  if (configuredLocalOrigin && process.env.NODE_ENV !== 'production' && !process.env.RAILWAY_ENVIRONMENT) {
+    return configuredLocalOrigin;
   }
 
   if (process.env.RAILWAY_PUBLIC_DOMAIN) {

@@ -15,6 +15,7 @@ import {
 } from '@/lib/cart-variants-cookie';
 import { ProductStatus, SellerAccountStatus } from '@prisma/client';
 import { findCatalogJsonProductById } from '@/lib/catalog-json';
+import { resolveItemUnitWeightKg } from '@/lib/shipping';
 import { RouteContext } from '../types';
 
 function findCatalogItem(productId: string): Record<string, unknown> | null {
@@ -59,6 +60,7 @@ async function loadCatalogVariantDbMap(
           mrp: true,
           stock: true,
           moq: true,
+          weightKg: true,
           status: true,
           isActive: true,
           source: true,
@@ -154,11 +156,19 @@ export async function handleGetCart(req: NextRequest) {
       const baseUnitINR = pricing.matchedVariant
         ? pricing.matchedVariant.price
         : normalizeProductBasePriceToINR(productRecord);
+      const unitWeightKg = resolveItemUnitWeightKg({
+        product: productRecord,
+        catalogItem,
+        variantLabel: pricing.matchedVariant?.size || selectedVariantLabel || null,
+        packagingUnit: pricing.packagingUnit,
+        variantDbMap,
+      });
 
       return {
         ...item,
         variantLabel: pricing.matchedVariant?.size || selectedVariantLabel || undefined,
         packagingUnit: pricing.packagingUnit || undefined,
+        unitWeightKg,
         effectivePrice,
         isAvailable,
         product: {
@@ -405,6 +415,7 @@ export async function handleGuestCart(req: NextRequest) {
           mrp: true,
           stock: true,
           moq: true,
+          weightKg: true,
           status: true,
           isActive: true,
           source: true,
@@ -502,12 +513,20 @@ export async function handleGuestCart(req: NextRequest) {
             };
 
         const resolvedVariantLabel = pricing.matchedVariant?.size || rawVariantLabel || undefined;
+        const unitWeightKg = resolveItemUnitWeightKg({
+          product: dbProduct as unknown as Record<string, unknown> | null,
+          catalogItem,
+          variantLabel: resolvedVariantLabel || null,
+          packagingUnit: pricing.packagingUnit,
+          variantDbMap,
+        });
 
         return {
           id: `guest-${normalizedProduct.id}${resolvedVariantLabel ? `-${resolvedVariantLabel}` : ''}`,
           productId: normalizedProduct.id,
           variantLabel: resolvedVariantLabel,
           packagingUnit: pricing.packagingUnit || undefined,
+          unitWeightKg,
           quantity,
           effectivePrice,
           isAvailable,

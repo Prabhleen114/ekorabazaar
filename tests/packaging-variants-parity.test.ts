@@ -68,26 +68,26 @@ function resetFixtures() {
     categoryRef: { name: 'Hydrosols & Floral Waters' },
   });
 
-  // 3. CATALOG Single-size product (153 — only 1 Kg variant in JSON)
-  mockStore.products.set('153', {
-    id: '153',
-    title: 'Moroccan Nila Powder Face Mask (Skin Brightening & Pore Refining)',
-    description: 'Authentic pure grade Moroccan Nila powder.',
+  // 3. CATALOG Single-size product (2384 — only 1 Kg variant in JSON)
+  mockStore.products.set('2384', {
+    id: '2384',
+    title: 'Transparent Gel Wax, Gel Wax for Candle Making Used As a Container Wax DIY Candle Making Gel Wax',
+    description: 'High-clarity transparent gel candle wax.',
     source: 'CATALOG',
-    price: 130000,
-    customerPrice: 130000,
+    price: 46000,
+    customerPrice: 46000,
     mrp: null,
     stock: 50,
     moq: 1,
     status: 'PUBLISHED',
     isActive: true,
     wholesaleTiers: null,
-    category: 'Botanical Powders & Clays',
+    category: 'Candle Waxes & Additives',
     imageUrl: '/og-image.jpg',
     images: [],
     sellerId: 'EKO-OFFICIAL-01',
     seller: { id: 'EKO-OFFICIAL-01', accountStatus: 'ACTIVE', brandName: 'Ekora Bazaar' },
-    categoryRef: { name: 'Botanical Powders & Clays' },
+    categoryRef: { name: 'Candle Waxes & Additives' },
   });
 
   // 4. EKORA_OFFICIAL DB object-shaped wholesaleTiers { tiers, variants } (Product 45)
@@ -278,6 +278,7 @@ interface WhereFilter {
   status?: string;
   isActive?: boolean;
   stock?: { gte?: number };
+  OR?: Array<{ status?: { not?: string }; isActive?: boolean }>;
 }
 
 vi.mock('@/lib/db', () => {
@@ -294,6 +295,15 @@ vi.mock('@/lib/db', () => {
         }
         if (where?.isActive === true) {
           all = all.filter((p) => p.isActive !== false);
+        }
+        if (Array.isArray(where?.OR)) {
+          all = all.filter((p) =>
+            where.OR!.some((cond) => {
+              if (cond?.status?.not !== undefined) return p.status !== cond.status.not;
+              if (cond?.isActive !== undefined) return p.isActive === cond.isActive;
+              return false;
+            })
+          );
         }
         return all;
       }),
@@ -470,7 +480,7 @@ import {
 import { CART_VARIANTS_COOKIE } from '@/lib/cart-variants-cookie';
 import { handleGetCart, handleGuestCart, handlePostCart } from '@/server/api/handlers/cart';
 import { handleCreateOrder, handleQuote } from '@/server/api/handlers/checkout';
-import { TEMP_FLAT_SHIPPING_CHARGE } from '@/lib/pricing';
+import { STANDARD_SHIPPING_RATE_PER_KG } from '@/lib/pricing';
 
 function findJsonProduct(id: string): Record<string, unknown> | null {
   return (catalogProducts as unknown as Array<Record<string, unknown>>).find(
@@ -570,15 +580,15 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
       expect(baseLine.unitPriceINR).toBe(139);
     });
 
-    it('handles single-unit products cleanly without inventing multi-variant selectors (153, 3104, ADMIN)', () => {
-      // 153: single JSON variant "1 Kg"
-      const res153 = resolveProductVariantsAndUnit({
-        product: getMockProduct('153'),
-        catalogItem: findJsonProduct('153'),
+    it('handles single-unit products cleanly without inventing multi-variant selectors (2384, 3104, ADMIN)', () => {
+      // 2384: single JSON variant "1 Kg"
+      const res2384 = resolveProductVariantsAndUnit({
+        product: getMockProduct('2384'),
+        catalogItem: findJsonProduct('2384'),
       });
-      expect(res153.variants).toHaveLength(1);
-      expect(res153.packagingUnit).toBe('1 Kg');
-      expect(isSingleVariantMeasurement(res153.packagingUnit)).toBe(true);
+      expect(res2384.variants).toHaveLength(1);
+      expect(res2384.packagingUnit).toBe('1 Kg');
+      expect(isSingleVariantMeasurement(res2384.packagingUnit)).toBe(true);
 
       // 3104: SCRAPER with "1KG" in title and no JSON variants
       const res3104 = resolveProductVariantsAndUnit({
@@ -656,10 +666,10 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
       // 1. Unified Catalog includes packagingUnit + variants and keeps 2877 at ₹2,378
       const { catalog } = await getUnifiedCatalog();
       const cat725 = catalog.find((c) => c.id === '725');
-      const cat153 = catalog.find((c) => c.id === '153');
+      const cat2384 = catalog.find((c) => c.id === '2384');
       const cat2877 = catalog.find((c) => c.id === '2877');
       expect(cat725?.variants?.length).toBe(5);
-      expect(cat153?.packagingUnit).toBe('1 Kg');
+      expect(cat2384?.packagingUnit).toBe('1 Kg');
       expect(cat2877?.price).toBe(2378);
       expect(cat2877?.packagingUnit).toBeNull();
 
@@ -794,7 +804,8 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
       expect(orderRes.status).toBe(200);
       expect(mockStore.createdOrders[0].items.create[0].priceSnapshot).toBe(225800);
       expect(mockStore.createdOrders[0].subtotal).toBe(451600);
-      expect(mockStore.createdOrders[0].total).toBe((4516 + TEMP_FLAT_SHIPPING_CHARGE) * 100);
+      // 2 x 500 ml = 1 kg billable -> 1 * ₹100/kg = ₹100
+      expect(mockStore.createdOrders[0].total).toBe((4516 + STANDARD_SHIPPING_RATE_PER_KG) * 100);
     });
 
     it('blocks out-of-stock linked child variant even when parent product has stock', async () => {

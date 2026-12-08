@@ -381,6 +381,13 @@ vi.mock('@/lib/db', () => {
         const target = where?.name?.equals?.toLowerCase();
         return mockState.categories.find((c) => c.name.toLowerCase() === target) || null;
       }),
+      upsert: vi.fn().mockImplementation(async ({ where, create }: any) => {
+        const existing = mockState.categories.find((c) => c.name.toLowerCase() === String(where?.name || '').toLowerCase());
+        if (existing) return existing;
+        const created = { id: `cat-${mockState.categories.length + 1}`, name: create.name, slug: create.slug };
+        mockState.categories.push(created);
+        return created;
+      }),
     },
     product: {
       findMany: vi.fn().mockImplementation(async ({ where }: any = {}) => {
@@ -393,7 +400,12 @@ vi.mock('@/lib/db', () => {
           return true;
         });
       }),
-      findUnique: vi.fn().mockImplementation(async ({ where }: any) => mockState.products.get(where.id) || null),
+      findUnique: vi.fn().mockImplementation(async ({ where }: any) => {
+        const p = mockState.products.get(where.id);
+        if (!p) return null;
+        const catObj = mockState.categories.find((c) => c.id === p.categoryId) || null;
+        return { ...p, categoryRef: catObj ? { id: catObj.id, name: catObj.name } : null };
+      }),
       findFirst: vi.fn().mockImplementation(async ({ where }: any = {}) => {
         const targetTitle = where?.title?.equals?.toLowerCase();
         if (targetTitle) {
@@ -408,9 +420,11 @@ vi.mock('@/lib/db', () => {
       }),
       create: vi.fn().mockImplementation(async ({ data }: any) => {
         const id = data.id || `prod-admin-${mockState.products.size + 1}`;
+        const catObj = mockState.categories.find((c) => c.id === data.categoryId) || null;
         const row = {
           id,
           ...data,
+          categoryRef: catObj ? { id: catObj.id, name: catObj.name } : null,
           seller: null,
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -424,9 +438,33 @@ vi.mock('@/lib/db', () => {
       ]),
       update: vi.fn().mockImplementation(async ({ where, data }: any) => {
         const p = mockState.products.get(where.id);
-        const updated = { ...p, ...data, updatedAt: new Date() };
+        const nextCatId = data.categoryId !== undefined ? data.categoryId : p.categoryId;
+        const catObj = mockState.categories.find((c) => c.id === nextCatId) || null;
+        const updated = {
+          ...p,
+          ...data,
+          categoryRef: catObj ? { id: catObj.id, name: catObj.name } : null,
+          updatedAt: new Date(),
+        };
         mockState.products.set(where.id, updated);
         return updated;
+      }),
+      updateMany: vi.fn().mockImplementation(async ({ where, data }: any) => {
+        let count = 0;
+        for (const [id, p] of mockState.products.entries()) {
+          if (where?.id?.not && id === where.id.not) continue;
+          if (where?.title?.equals && (p.title || '').toLowerCase() !== where.title.equals.toLowerCase()) continue;
+          if (where?.category?.not && p.category === where.category.not) continue;
+          const catObj = data.categoryId ? mockState.categories.find((c) => c.id === data.categoryId) || null : null;
+          mockState.products.set(id, {
+            ...p,
+            ...data,
+            ...(data.categoryId !== undefined ? { categoryRef: catObj ? { id: catObj.id, name: catObj.name } : null } : {}),
+            updatedAt: new Date(),
+          });
+          count++;
+        }
+        return { count };
       }),
     },
   };
@@ -1013,6 +1051,93 @@ describe('Ekora Admin Portal Enhancements — Full End-to-End Verification', () 
       const publishedDto = (await publishRes.json()).product;
       expect(publishedDto.status).toBe('PUBLISHED');
       expect(publishedDto.isLiveOnStorefront).toBe(true);
+    });
+
+    it('preserves canonical category changes (Lids, Caps & Closures / Packaging & Containers) without reverting and syncs legacy duplicates', async () => {
+      // Seed two legacy duplicate rows with identical title (SELLER UUID + SCRAPER numeric)
+      mockState.products.set('1076', {
+        id: '1076',
+        title: 'Comb Cap Bottle 100ml',
+        description: 'Bottle with comb cap',
+        price: 55,
+        customerPrice: 55,
+        mrp: 80,
+        stock: 50,
+        status: 'PUBLISHED',
+        isActive: true,
+        adminManaged: false,
+        source: 'SCRAPER',
+        category: 'Cosmetic Jars & Bottles',
+        categoryId: null,
+        imageUrl: '/images/comb-cap.jpg',
+        images: ['/images/comb-cap.jpg'],
+        lockedFields: [],
+        wholesaleTiers: [],
+        sellerId: null,
+        seller: null,
+        updatedAt: new Date(),
+      });
+      mockState.products.set('uuid-dup-1076', {
+        id: 'uuid-dup-1076',
+        title: 'Comb Cap Bottle 100ml',
+        description: 'Duplicate seller row',
+        price: 55,
+        customerPrice: 55,
+        mrp: 80,
+        stock: 0,
+        status: 'DRAFT',
+        isActive: true,
+        adminManaged: false,
+        source: 'SELLER',
+        category: 'Cosmetic Jars & Bottles',
+        categoryId: null,
+        imageUrl: '/images/comb-cap.jpg',
+        images: ['/images/comb-cap.jpg'],
+        lockedFields: [],
+        wholesaleTiers: [],
+        sellerId: null,
+        seller: null,
+        updatedAt: new Date(),
+      });
+
+      // Re-categorize to Lids, Caps & Closures -> must NOT alias back to Cosmetic Jars & Bottles or 409 on duplicate
+      const resLids = await handlePatchAdminManageProduct(
+        makeReq('/api/admin/product-management/products/1076', 'PATCH', {
+          title: 'Comb Cap Bottle 100ml',
+          category: 'Lids, Caps & Closures',
+          sellingPrice: 55,
+          mrp: 80,
+          stock: 50,
+          status: 'PUBLISHED',
+          isActive: true,
+        }),
+        ctx({ id: '1076' })
+      );
+      expect(resLids.status).toBe(200);
+      const jsonLids = await resLids.json();
+      expect(jsonLids.product.category).toBe('Lids, Caps & Closures');
+      expect(mockState.products.get('1076').category).toBe('Lids, Caps & Closures');
+      expect(mockState.products.get('1076').categoryId).toBeTruthy();
+      expect(mockState.products.get('uuid-dup-1076').category).toBe('Lids, Caps & Closures');
+
+      // Re-categorize to Packaging & Containers -> must NOT alias back to Candle Jars & Containers
+      const resPkg = await handlePatchAdminManageProduct(
+        makeReq('/api/admin/product-management/products/1076', 'PATCH', {
+          title: 'Comb Cap Bottle 100ml',
+          category: 'Packaging & Containers',
+          sellingPrice: 55,
+          mrp: 80,
+          stock: 50,
+          status: 'PUBLISHED',
+          isActive: true,
+        }),
+        ctx({ id: '1076' })
+      );
+      expect(resPkg.status).toBe(200);
+      const jsonPkg = await resPkg.json();
+      expect(jsonPkg.product.category).toBe('Packaging & Containers');
+      expect(mockState.products.get('1076').category).toBe('Packaging & Containers');
+      expect(mockState.products.get('1076').categoryId).not.toBe(jsonLids.product.categoryId);
     });
   });
 });

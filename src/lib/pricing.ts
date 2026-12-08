@@ -1,6 +1,12 @@
-// Temporary shipping fallback until Shiprocket KYC is approved.
-// Amount in Indian Rupees (INR).
-export const TEMP_FLAT_SHIPPING_CHARGE = 90;
+export {
+  STANDARD_SHIPPING_RATE_PER_KG,
+  EXPRESS_SHIPPING_RATE_PER_KG,
+  INTERNATIONAL_SHIPPING_RATE_PER_KG,
+  DEFAULT_ITEM_WEIGHT_KG,
+  type ShippingMethod,
+  type ShippingBreakdown,
+  calculateWeightBasedShipping,
+} from './shipping';
 
 /**
  * Normalizes any product representation (DB, catalog JSON, seller product)

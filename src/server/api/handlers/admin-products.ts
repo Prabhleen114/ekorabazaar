@@ -40,13 +40,48 @@ function pruneExpiredIdempotencyEntries(now: number) {
 }
 
 async function resolveAdminProductCategory(rawCategory: string) {
-  const normalizedCategory = normalizeCategoryName(rawCategory) || rawCategory.trim();
-  const matchedCat = await prisma.category.findFirst({
-    where: { name: { equals: normalizedCategory, mode: 'insensitive' } },
+  const trimmed = rawCategory.trim();
+  const normalizedCategory = normalizeCategoryName(trimmed) || trimmed;
+
+  // Prefer exact DB match on the submitted category before applying legacy aliases,
+  // and fall back to normalized category name (creating the Category row if missing).
+  let matchedCat = await prisma.category.findFirst({
+    where: { name: { equals: trimmed, mode: 'insensitive' } },
     select: { id: true, name: true },
   });
+
+  if (!matchedCat && normalizedCategory.toLowerCase() !== trimmed.toLowerCase()) {
+    matchedCat = await prisma.category.findFirst({
+      where: { name: { equals: normalizedCategory, mode: 'insensitive' } },
+      select: { id: true, name: true },
+    });
+  }
+
+  const resolvedName = matchedCat?.name || normalizedCategory;
+  if (!matchedCat && typeof prisma.category.upsert === 'function') {
+    const slug = slugifyCategory(resolvedName);
+    try {
+      matchedCat = await prisma.category.upsert({
+        where: { name: resolvedName },
+        update: {},
+        create: { name: resolvedName, slug },
+        select: { id: true, name: true },
+      });
+    } catch {
+      matchedCat = await prisma.category.findFirst({
+        where: {
+          OR: [
+            { name: { equals: resolvedName, mode: 'insensitive' } },
+            { slug },
+          ],
+        },
+        select: { id: true, name: true },
+      });
+    }
+  }
+
   return {
-    categoryName: matchedCat?.name || normalizedCategory,
+    categoryName: matchedCat?.name || resolvedName,
     categoryId: matchedCat?.id || null,
   };
 }
@@ -73,13 +108,25 @@ function resolveProductImageFields(
   return { nextImages, nextImageUrl };
 }
 
-function revalidateStorefrontForProduct(productId: string, categoryName?: string | null) {
+function revalidateStorefrontForProduct(
+  productId: string,
+  categoryName?: string | null,
+  previousCategoryName?: string | null
+) {
   invalidateCatalogCache();
   try {
+    revalidatePath('/');
     revalidatePath('/shop');
+    revalidatePath('/wholesale');
     revalidatePath(`/products/${productId}`);
     if (categoryName) {
       revalidatePath(`/wholesale/${slugifyCategory(categoryName)}`);
+    }
+    if (
+      previousCategoryName &&
+      previousCategoryName.toLowerCase() !== (categoryName || '').toLowerCase()
+    ) {
+      revalidatePath(`/wholesale/${slugifyCategory(previousCategoryName)}`);
     }
   } catch {}
 }
@@ -97,13 +144,19 @@ function buildAdminProductDto(p: Record<string, unknown>, inDb: boolean) {
     : [];
 
   const sellerObj = p.seller as { brandName?: string } | null | undefined;
+  const categoryRefObj = p.categoryRef as { name?: string } | null | undefined;
   const sourceStr = typeof p.source === 'string' ? p.source : (inDb ? ADMIN_PRODUCT_SOURCE : 'EKORA_OFFICIAL');
+  const resolvedCat =
+    categoryRefObj?.name ||
+    normalizeCategoryName(p.category as string) ||
+    (p.category as string) ||
+    'General Silicone Moulds';
 
   return {
     id: String(p.id),
     title: (p.title as string) || (p.name as string) || 'Untitled Product',
     description: (p.description as string) || '',
-    category: normalizeCategoryName(p.category as string) || (p.category as string) || 'General Silicone Moulds',
+    category: resolvedCat,
     source: sourceStr,
     status: inDb ? (p.status as string) : ProductStatus.PUBLISHED,
     isActive: inDb ? p.isActive !== false : true,
@@ -253,6 +306,7 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
           where,
           include: {
             seller: { select: { id: true, brandName: true } },
+            categoryRef: { select: { id: true, name: true } },
           },
           orderBy: [{ adminManaged: 'desc' }, { updatedAt: 'desc' }],
           skip: (page - 1) * limit,
@@ -316,6 +370,7 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
             where,
             include: {
               seller: { select: { id: true, brandName: true } },
+              categoryRef: { select: { id: true, name: true } },
             },
             orderBy: [{ adminManaged: 'desc' }, { updatedAt: 'desc' }],
             skip: offset,
@@ -615,22 +670,28 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
       });
     }
 
-    const duplicateTitle = await prisma.product.findFirst({
-      where: {
-        id: { not: product.id },
-        title: { equals: data.title, mode: 'insensitive' },
-      },
-      select: { id: true, title: true },
-    });
-    if (duplicateTitle) {
-      return NextResponse.json(
-        {
-          error: `Another product named "${duplicateTitle.title}" already exists (ID: ${duplicateTitle.id}). Please choose a distinct name.`,
-          duplicate: true,
-          existingProductId: duplicateTitle.id,
+    // Only block duplicate titles when explicitly renaming to a different title so legacy
+    // duplicate rows (SELLER UUID vs SCRAPER numeric) never block category/price/stock edits.
+    const isRenamingTitle =
+      data.title.trim().toLowerCase() !== (product.title || '').trim().toLowerCase();
+    if (isRenamingTitle) {
+      const duplicateTitle = await prisma.product.findFirst({
+        where: {
+          id: { not: product.id },
+          title: { equals: data.title, mode: 'insensitive' },
         },
-        { status: 409 }
-      );
+        select: { id: true, title: true },
+      });
+      if (duplicateTitle) {
+        return NextResponse.json(
+          {
+            error: `Another product named "${duplicateTitle.title}" already exists (ID: ${duplicateTitle.id}). Please choose a distinct name.`,
+            duplicate: true,
+            existingProductId: duplicateTitle.id,
+          },
+          { status: 409 }
+        );
+      }
     }
 
     const oldSellingPriceINR = normalizeProductBasePriceToINR(product);
@@ -671,13 +732,14 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
 
     const nextStock = data.stock !== undefined ? data.stock : product.stock;
 
+    const previousCategory = product.category;
     const updated = await prisma.product.update({
       where: { id: product.id },
       data: {
         title: data.title,
         description: data.description !== undefined ? (data.description?.trim() || null) : product.description,
         category: categoryName,
-        categoryId: categoryId || product.categoryId,
+        categoryId: categoryId ?? null,
         price: storedSellingPrice,
         customerPrice: storedSellingPrice,
         mrp: storedMrp,
@@ -698,8 +760,30 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
           new Set([...(product.lockedFields || []), 'title', 'price', 'customerPrice', 'mrp', 'category', 'imageUrl'])
         ),
       },
-      include: { seller: { select: { id: true, brandName: true } } },
+      include: {
+        seller: { select: { id: true, brandName: true } },
+        categoryRef: { select: { id: true, name: true } },
+      },
     });
+
+    // Keep any pre-existing exact-title duplicate siblings (e.g. SELLER UUID + SCRAPER numeric)
+    // synced on category when an admin explicitly re-categorizes a product.
+    if (
+      typeof prisma.product.updateMany === 'function' &&
+      (previousCategory || '').toLowerCase() !== categoryName.toLowerCase()
+    ) {
+      await prisma.product.updateMany({
+        where: {
+          id: { not: product.id },
+          title: { equals: updated.title, mode: 'insensitive' },
+          category: { not: categoryName },
+        },
+        data: {
+          category: categoryName,
+          categoryId: categoryId ?? null,
+        },
+      }).catch(() => {});
+    }
 
     await logAudit(admin.userId!, 'ADMIN_UPDATE_PRODUCT', product.id, {
       oldTitle: product.title,
@@ -707,12 +791,13 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
       oldSellingPriceINR,
       newSellingPriceINR: data.sellingPrice,
       newMrpINR: data.mrp ?? null,
+      oldCategory: previousCategory,
       category: updated.category,
       isActive: updated.isActive,
       status: updated.status,
     });
 
-    revalidateStorefrontForProduct(product.id, updated.category);
+    revalidateStorefrontForProduct(product.id, updated.category, previousCategory);
 
     return NextResponse.json({
       success: true,

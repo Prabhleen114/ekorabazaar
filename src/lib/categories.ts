@@ -30,11 +30,11 @@ export const CATEGORIES = {
   VESSELS_AND_PACKAGING: [
     { label: "Candle Jars & Containers", id: "Candle Jars & Containers" },
     { label: "Attar & Perfume Bottles", id: "Attar & Perfume Bottles" },
-    { label: "Diffuser Bottles & Accessories", id: "Diffuser Bottles & Accessories" },
+    { label: "Diffuser Bottles & Reed Sticks", id: "Diffuser Bottles & Reed Sticks" },
+    { label: "Car Hanging Diffusers", id: "Car Hanging Diffusers" },
     { label: "Cosmetic Jars & Bottles", id: "Cosmetic Jars & Bottles" },
     { label: "Metal Containers & Tins", id: "Metal Containers & Tins" },
     { label: "Packaging Boxes & Mailers", id: "Packaging Boxes & Mailers" },
-    { label: "Lids, Caps & Closures", id: "Lids, Caps & Closures" },
     { label: "Gift Bags & Pouches", id: "Gift Bags & Pouches" },
     { label: "Stickers & Labels", id: "Stickers & Labels" },
   ],
@@ -60,6 +60,14 @@ export const ALL_CATEGORIES = [
   ...CATEGORIES.SILICONE_MOULDS,
   ...CATEGORIES.VESSELS_AND_PACKAGING,
   ...CATEGORIES.TOOLS_AND_EQUIPMENT,
+  { label: "Festive & Holiday Molds", id: "Festive & Holiday Molds" },
+  { label: "Storage & Trays", id: "Storage & Trays" },
+  { label: "Cake & Chocolate Decorating", id: "Cake & Chocolate Decorating" },
+  { label: "Silicone & Baking Molds", id: "Silicone & Baking Molds" },
+  { label: "Lids, Caps & Closures", id: "Lids, Caps & Closures" },
+  { label: "Packaging & Containers", id: "Packaging & Containers" },
+  { label: "Candle & Soap Making", id: "Candle & Soap Making" },
+  { label: "Resin & Concrete Craft", id: "Resin & Concrete Craft" },
 ];
 
 const CATEGORY_ALIASES: Record<string, string> = {
@@ -80,7 +88,6 @@ const CATEGORY_ALIASES: Record<string, string> = {
   "mica powder": "Micas & Pigments",
   "candle making accessories": "Wick Systems & Hardware",
   "containers & packaging": "Candle Jars & Containers",
-  "packaging & containers": "Candle Jars & Containers",
   "containers & jars": "Candle Jars & Containers",
   "premium bases & waxes": "Candle Waxes & Additives",
   "bases & waxes": "Candle Waxes & Additives",
@@ -107,20 +114,32 @@ const CATEGORY_ALIASES: Record<string, string> = {
   "body scrubs": "Body & Facial Scrubs",
   "scrubs & exfoliators": "Body & Facial Scrubs",
   "liquid & cream base": "Body & Facial Scrubs",
+  "diffuser bottles & accessories": "Diffuser Bottles & Reed Sticks",
+  "diffuser bottles & reed sticks": "Diffuser Bottles & Reed Sticks",
+  "diffuser bottles and reed sticks": "Diffuser Bottles & Reed Sticks",
+  "car hanging diffusers": "Car Hanging Diffusers",
+  "lids caps & closures": "Lids, Caps & Closures",
 };
 
 export function normalizeCategoryName(raw: string | null | undefined): string {
   if (!raw) return "";
   const cleaned = raw.trim().toLowerCase();
-  if (CATEGORY_ALIASES[cleaned]) return CATEGORY_ALIASES[cleaned];
-  
-  // Exact match search in ALL_CATEGORIES
-  const match = ALL_CATEGORIES.find(c => 
-    c.id.toLowerCase() === cleaned || 
+
+  // Check canonical categories (ALL_CATEGORIES & DEPARTMENTS) BEFORE legacy aliases
+  // so distinct canonical categories like "Packaging & Containers" or "Lids, Caps & Closures" are never overwritten.
+  const match = ALL_CATEGORIES.find(c =>
+    c.id.toLowerCase() === cleaned ||
     c.label.toLowerCase() === cleaned ||
     c.id.toLowerCase().replace(/[^a-z0-9]+/g, '-') === cleaned
   );
   if (match) return match.id;
+
+  for (const dept of DEPARTMENTS) {
+    const subMatch = dept.subcategories.find(s => s.toLowerCase() === cleaned);
+    if (subMatch) return subMatch;
+  }
+
+  if (CATEGORY_ALIASES[cleaned]) return CATEGORY_ALIASES[cleaned];
 
   return raw.trim();
 }

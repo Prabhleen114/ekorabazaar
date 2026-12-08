@@ -1,4 +1,5 @@
-import { getAllPosts, getPostBySlug, markdownToHtml, extractToc } from "@/lib/blog";
+import { extractBlogFaqs, getAllPosts, getPostBySlug, markdownToHtml, extractToc } from "@/lib/blog";
+import { generateFaqSchema } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import BuyerNavbar from "@/components/BuyerNavbar";
 import BuyerFooter from "@/components/BuyerFooter";
@@ -114,6 +115,7 @@ export default async function BlogArticlePage({ params }: Props) {
   const { frontmatter, content } = post;
   const htmlContent = markdownToHtml(content);
   const toc = extractToc(content);
+  const faqs = extractBlogFaqs(content);
   const relatedProducts = await getRelatedProducts(frontmatter.tags);
 
   // Related guides: same category slug
@@ -163,13 +165,18 @@ export default async function BlogArticlePage({ params }: Props) {
     ],
   };
 
+  const schemas: any[] = [articleSchema, breadcrumbSchema];
+  if (faqs.length > 0) {
+    schemas.push(generateFaqSchema(faqs));
+  }
+
   return (
     <main className="min-h-screen bg-brand-bg flex flex-col">
       <BuyerNavbar />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: serialize([articleSchema, breadcrumbSchema], { isJSON: true }),
+          __html: serialize(schemas, { isJSON: true }),
         }}
       />
 
@@ -190,17 +197,26 @@ export default async function BlogArticlePage({ params }: Props) {
           <div>
             {/* Header */}
             <div className="mb-8">
-              {frontmatter.tags[0] && (
-                <span className="text-xs font-mono uppercase tracking-wider text-brand-orange mb-3 block">
-                  {frontmatter.tags[0]}
-                </span>
-              )}
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                {frontmatter.tags[0] && (
+                  <span className="text-xs font-mono uppercase tracking-wider text-brand-orange">
+                    {frontmatter.tags[0]}
+                  </span>
+                )}
+                {frontmatter.level && (
+                  <span className="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md bg-stone-100 text-brand-charcoal/80">
+                    {frontmatter.level}
+                  </span>
+                )}
+              </div>
               <h1 className="text-3xl md:text-4xl font-bold font-serif text-brand-charcoal mb-4 leading-tight">
                 {frontmatter.title}
               </h1>
               <p className="text-lg text-brand-charcoal/70 mb-4">{frontmatter.description}</p>
-              <div className="flex items-center gap-4 text-sm text-brand-charcoal/50 border-t border-brand-linen pt-4">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-brand-charcoal/60 border-t border-brand-linen pt-4">
                 <span>By {frontmatter.author}</span>
+                <span>·</span>
+                <span>Reviewed by {frontmatter.reviewedBy || "Ekora Formulation Review Desk"}</span>
                 <span>·</span>
                 <span>{frontmatter.readingTimeMinutes} min read</span>
                 <span>·</span>
@@ -229,7 +245,7 @@ export default async function BlogArticlePage({ params }: Props) {
 
             {/* Article body */}
             <article
-              className="prose prose-stone max-w-none prose-headings:font-serif prose-headings:text-brand-charcoal prose-a:text-brand-orange prose-a:no-underline hover:prose-a:underline"
+              className="prose prose-stone max-w-none prose-headings:font-serif prose-headings:text-brand-charcoal prose-a:text-brand-orange prose-a:no-underline hover:prose-a:underline prose-table:text-sm prose-th:bg-stone-100 prose-th:px-3 prose-th:py-2 prose-th:text-left prose-td:px-3 prose-td:py-2 prose-td:border-b prose-td:border-brand-linen"
               dangerouslySetInnerHTML={{ __html: sanitizeHtml(htmlContent) }}
             />
 

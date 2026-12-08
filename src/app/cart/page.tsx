@@ -7,7 +7,8 @@ import Image from 'next/image'
 import ProductImageClient from "@/components/ProductImageClient"
 import { Minus, Plus, Trash2, ShoppingBag, Truck, ShieldCheck, Gift, ArrowRight } from "lucide-react"
 import { TrackViewCart } from "@/components/GA4Tracker"
-import { TEMP_FLAT_SHIPPING_CHARGE, calculateItemPrice } from "@/lib/pricing"
+import { calculateItemPrice } from "@/lib/pricing"
+import { calculateWeightBasedShipping, STANDARD_SHIPPING_RATE_PER_KG, EXPRESS_SHIPPING_RATE_PER_KG } from "@/lib/shipping"
 import { trackEvent } from '@/lib/tracking'
 import StockReservationTimer from "@/components/StockReservationTimer"
 import WhatsAppCheckoutAssistant from "@/components/WhatsAppCheckoutAssistant"
@@ -23,15 +24,18 @@ export default function CartPage() {
   const [total, setTotal] = useState(0)
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null)
   const [quote, setQuote] = useState<PricingQuote | null>(null)
+  const [shippingMethod, setShippingMethod] = useState<'STANDARD' | 'EXPRESS'>('STANDARD')
   const [loading, setLoading] = useState(true)
   const [isGuest, setIsGuest] = useState(false)
   const router = useRouter()
 
-  const syncQuote = useCallback(async (currentItems: any[], couponCode?: string) => {
+  const syncQuote = useCallback(async (currentItems: any[], couponCode?: string, methodOverride?: 'STANDARD' | 'EXPRESS') => {
     if (currentItems.length === 0) {
       setQuote(null)
       return
     }
+
+    const activeMethod = methodOverride || shippingMethod
 
     try {
       const res = await fetch('/api/checkout/quote', {
@@ -46,6 +50,8 @@ export default function CartPage() {
             quantity: item.quantity,
           })),
           couponCode,
+          shippingMethod: activeMethod,
+          country: 'India',
         }),
       })
 
@@ -58,15 +64,19 @@ export default function CartPage() {
     } catch (err) {
       console.error('Failed to sync pricing quote:', err)
     }
-  }, [])
+  }, [shippingMethod])
 
-  // Load saved coupon on mount
+  // Load saved coupon and shipping method on mount
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
         const saved = sessionStorage.getItem('ekora_applied_coupon')
         if (saved) {
           setAppliedCoupon(JSON.parse(saved))
+        }
+        const savedShipping = sessionStorage.getItem('ekora_shipping_method')
+        if (savedShipping === 'EXPRESS' || savedShipping === 'STANDARD') {
+          setShippingMethod(savedShipping)
         }
       } catch (e) {}
     }
@@ -378,7 +388,7 @@ export default function CartPage() {
         </div>
       </div>
 
-      <TrackViewCart items={items} value={total + TEMP_FLAT_SHIPPING_CHARGE} />
+      <TrackViewCart items={items} value={quote?.grandTotal || total} />
 
       {/* Mandatory Milestone Progress Bar */}
       <TierProgressBar progress={quote?.progress} className="mb-4" />
@@ -588,12 +598,74 @@ export default function CartPage() {
                   </div>
                 )}
 
-                <div className="flex justify-between text-stone-600">
-                  <span>Standard Flat Shipping</span>
-                  <span className="font-semibold text-stone-900">
-                    ₹{formatRupees(quote?.shipping || TEMP_FLAT_SHIPPING_CHARGE)}
-                  </span>
+                <div className="pt-1 space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] text-stone-500">
+                    <span>Domestic Shipping Speed</span>
+                    <span className="tabular-nums">
+                      Est. {quote?.shippingBreakdown?.totalWeightKg ?? calculateWeightBasedShipping({
+                        items: items.map((i) => ({ weightKg: i.unitWeightKg ?? i.product?.weightKg, quantity: i.quantity || 1 })),
+                        shippingMethod,
+                        country: 'India',
+                      }).totalWeightKg} kg
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShippingMethod('STANDARD')
+                        try { sessionStorage.setItem('ekora_shipping_method', 'STANDARD') } catch {}
+                        void syncQuote(items, appliedCoupon?.code, 'STANDARD')
+                      }}
+                      className={`text-left px-2.5 py-1.5 rounded-lg border text-[11px] transition-colors cursor-pointer ${
+                        shippingMethod === 'STANDARD'
+                          ? 'border-red-900 bg-red-50/60 text-stone-900 font-semibold'
+                          : 'border-stone-200 text-stone-600 hover:border-stone-300'
+                      }`}
+                    >
+                      Standard (₹{STANDARD_SHIPPING_RATE_PER_KG}/kg)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShippingMethod('EXPRESS')
+                        try { sessionStorage.setItem('ekora_shipping_method', 'EXPRESS') } catch {}
+                        void syncQuote(items, appliedCoupon?.code, 'EXPRESS')
+                      }}
+                      className={`text-left px-2.5 py-1.5 rounded-lg border text-[11px] transition-colors cursor-pointer ${
+                        shippingMethod === 'EXPRESS'
+                          ? 'border-red-900 bg-red-50/60 text-stone-900 font-semibold'
+                          : 'border-stone-200 text-stone-600 hover:border-stone-300'
+                      }`}
+                    >
+                      Express (₹{EXPRESS_SHIPPING_RATE_PER_KG}/kg)
+                    </button>
+                  </div>
                 </div>
+
+                {(() => {
+                  const fallbackShip = calculateWeightBasedShipping({
+                    items: items.map((i) => ({ weightKg: i.unitWeightKg ?? i.product?.weightKg, quantity: i.quantity || 1 })),
+                    shippingMethod,
+                    country: 'India',
+                  });
+                  const shipCost = quote?.shipping ?? fallbackShip.shippingChargeINR;
+                  const shipBillable = quote?.shippingBreakdown?.billableWeightKg ?? fallbackShip.billableWeightKg;
+                  const shipRate = quote?.shippingBreakdown?.ratePerKg ?? fallbackShip.ratePerKg;
+                  const grandTotalDisplay = quote?.grandTotal ?? (total + shipCost);
+                  return (
+                    <>
+                      <div className="flex justify-between text-stone-600 pt-1">
+                        <span>
+                          {shippingMethod === 'EXPRESS' ? 'Express' : 'Standard'} Shipping ({shipBillable} kg &times; ₹{shipRate}/kg)
+                        </span>
+                        <span className="font-semibold text-stone-900">
+                          ₹{formatRupees(shipCost)}
+                        </span>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
 
               {/* Total & Savings */}
@@ -606,8 +678,21 @@ export default function CartPage() {
                 )}
                 <div className="flex justify-between items-baseline text-base sm:text-lg font-bold text-stone-950">
                   <span>Grand Total</span>
-                  <span>₹{formatRupees(quote?.grandTotal || (total + TEMP_FLAT_SHIPPING_CHARGE))}</span>
+                  <span>
+                    ₹{formatRupees(
+                      quote?.grandTotal ??
+                        (total +
+                          calculateWeightBasedShipping({
+                            items: items.map((i) => ({ weightKg: i.unitWeightKg ?? i.product?.weightKg, quantity: i.quantity || 1 })),
+                            shippingMethod,
+                            country: 'India',
+                          }).shippingChargeINR)
+                    )}
+                  </span>
                 </div>
+                <p className="text-[11px] text-stone-500 mt-1">
+                  International orders: ₹2,000/kg at checkout (customs payable by customer).
+                </p>
               </div>
 
               {/* Primary Checkout Button (Matching Reference Shopflo Image) */}
@@ -632,14 +717,22 @@ export default function CartPage() {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Truck className="w-3.5 h-3.5 text-red-800 shrink-0" />
-                  <span>Doorstep Factory Dispatch</span>
+                  <span>Dispatches within 48 hrs &bull; Worldwide export quotes at checkout</span>
                 </div>
               </div>
 
               <div className="pt-1">
                 <WhatsAppCheckoutAssistant
                   itemCount={itemCount}
-                  totalAmount={quote?.grandTotal || (total + TEMP_FLAT_SHIPPING_CHARGE)}
+                  totalAmount={
+                    quote?.grandTotal ??
+                    (total +
+                      calculateWeightBasedShipping({
+                        items: items.map((i) => ({ weightKg: i.unitWeightKg ?? i.product?.weightKg, quantity: i.quantity || 1 })),
+                        shippingMethod,
+                        country: 'India',
+                      }).shippingChargeINR)
+                  }
                   location="cart_page"
                   variant="card"
                 />

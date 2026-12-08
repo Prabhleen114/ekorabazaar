@@ -114,8 +114,14 @@ describe('Stage B & C: Search Synonyms and Entity Accuracy', () => {
 });
 
 describe('Stage C & D: AEO, Content and Checkout Telemetry Safety', () => {
-  it('authoritative flat shipping charge is preserved as ₹90', async () => {
-    const { TEMP_FLAT_SHIPPING_CHARGE } = await import('@/lib/pricing');
-    expect(TEMP_FLAT_SHIPPING_CHARGE).toBe(90);
+  it('authoritative weight-based shipping rates are configured cleanly', async () => {
+    const {
+      STANDARD_SHIPPING_RATE_PER_KG,
+      EXPRESS_SHIPPING_RATE_PER_KG,
+      INTERNATIONAL_SHIPPING_RATE_PER_KG,
+    } = await import('@/lib/pricing');
+    expect(STANDARD_SHIPPING_RATE_PER_KG).toBe(100);
+    expect(EXPRESS_SHIPPING_RATE_PER_KG).toBe(200);
+    expect(INTERNATIONAL_SHIPPING_RATE_PER_KG).toBe(2000);
   });
 });

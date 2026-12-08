@@ -33,6 +33,8 @@ const globalForCatalogCache = globalThis as unknown as {
     mergedCatalog: NormalizedProduct[] | null;
     mergedFacets: CatalogFacets | null;
     at: number;
+    dbStamp: string | null;
+    lastStampCheckAt: number;
     epoch: number;
     inflight: Promise<{ rows: any[]; unpublishedIds: Set<string> }> | null;
     swrPromise: Promise<void> | null;
@@ -47,6 +49,8 @@ function getDbCacheState() {
       mergedCatalog: null,
       mergedFacets: null,
       at: 0,
+      dbStamp: null,
+      lastStampCheckAt: 0,
       epoch: 0,
       inflight: null,
       swrPromise: null,
@@ -62,9 +66,54 @@ export function invalidateCatalogCache() {
   state.mergedCatalog = null;
   state.mergedFacets = null;
   state.at = 0;
+  state.dbStamp = null;
+  state.lastStampCheckAt = 0;
   state.epoch += 1;
   state.inflight = null;
   state.swrPromise = null;
+}
+
+const DB_STAMP_CHECK_INTERVAL_MS = 2000;
+
+async function fetchCatalogDbStamp(): Promise<string | null> {
+  if (typeof prisma.product?.aggregate !== "function") return null;
+  try {
+    const agg = await Promise.race([
+      prisma.product.aggregate({
+        _max: { updatedAt: true },
+        _count: { _all: true },
+      }),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error("stamp timeout")), 1500)),
+    ]);
+    const maxTs = agg?._max?.updatedAt ? new Date(agg._max.updatedAt).getTime() : 0;
+    const count = agg?._count?._all ?? 0;
+    return `${maxTs}:${count}`;
+  } catch {
+    return null;
+  }
+}
+
+async function isCatalogCacheStaleAcrossWorkers(): Promise<boolean> {
+  const state = getDbCacheState();
+  const now = Date.now();
+  if (now - state.lastStampCheckAt < DB_STAMP_CHECK_INTERVAL_MS) {
+    return false;
+  }
+  state.lastStampCheckAt = now;
+  const liveStamp = await fetchCatalogDbStamp();
+  if (!liveStamp) return false;
+  if (!state.dbStamp) {
+    state.dbStamp = liveStamp;
+    return false;
+  }
+  if (liveStamp !== state.dbStamp) {
+    invalidateCatalogCache();
+    const refreshed = getDbCacheState();
+    refreshed.dbStamp = liveStamp;
+    refreshed.lastStampCheckAt = now;
+    return true;
+  }
+  return false;
 }
 
 export function normalizeProductCore(text: string): string {
@@ -192,14 +241,17 @@ export async function getCatalogProductsByIds(ids: string[]): Promise<Normalized
 
   const dbCache = getDbCacheState();
   const now = Date.now();
-  if (dbCache.mergedCatalog && (now - dbCache.at <= CATALOG_CACHE_TTL_MS || dbCache.inflight)) {
-    const byId = new Map(dbCache.mergedCatalog.map((p) => [String(p.id), p]));
-    return targetIds.map((id) => byId.get(id)).filter((p): p is NormalizedProduct => Boolean(p));
-  }
   if (dbCache.mergedCatalog) {
-    void getUnifiedCatalog().catch(() => {});
-    const byId = new Map(dbCache.mergedCatalog.map((p) => [String(p.id), p]));
-    return targetIds.map((id) => byId.get(id)).filter((p): p is NormalizedProduct => Boolean(p));
+    const stale = await isCatalogCacheStaleAcrossWorkers();
+    if (!stale && (now - dbCache.at <= CATALOG_CACHE_TTL_MS || dbCache.inflight)) {
+      const byId = new Map(dbCache.mergedCatalog.map((p) => [String(p.id), p]));
+      return targetIds.map((id) => byId.get(id)).filter((p): p is NormalizedProduct => Boolean(p));
+    }
+    if (!stale) {
+      void getUnifiedCatalog().catch(() => {});
+      const byId = new Map(dbCache.mergedCatalog.map((p) => [String(p.id), p]));
+      return targetIds.map((id) => byId.get(id)).filter((p): p is NormalizedProduct => Boolean(p));
+    }
   }
 
   const jsonItemsById = new Map<string, Record<string, unknown>>();
@@ -384,6 +436,7 @@ function buildMergedCatalogSnapshot(
   }
 
   const baseIds = new Set<string>();
+  const seenCores = new Set<string>();
   const mergedBaseCatalog: NormalizedProduct[] = [];
 
   for (const baseProd of baseCatalog) {
@@ -395,6 +448,8 @@ function buildMergedCatalogSnapshot(
     const dbRow = dbMap.get(idStr);
 
     if (!dbRow) {
+      const core = normalizeProductCore(baseProd.name);
+      if (core.length >= 8) seenCores.add(core);
       mergedBaseCatalog.push(baseProd);
       continue;
     }
@@ -431,6 +486,9 @@ function buildMergedCatalogSnapshot(
     const tagsArr = Array.isArray(baseProd.tags) ? baseProd.tags : [];
     const searchText = `${title} ${cat} ${dept} ${tagsArr.join(" ")} ${desc} ${idStr}`.toLowerCase();
 
+    const core = normalizeProductCore(title);
+    if (core.length >= 8) seenCores.add(core);
+
     mergedBaseCatalog.push({
       ...baseProd,
       name: title,
@@ -451,8 +509,15 @@ function buildMergedCatalogSnapshot(
     } as any);
   }
 
+  // Sort extra DB products so adminManaged, numeric canonical IDs, and in-stock rows win deduplication
+  const sortedExtraCandidates = [...dbRows].sort((a, b) => {
+    const scoreA = (a.adminManaged ? 4 : 0) + (Number(a.stock) > 0 ? 2 : 0) + (/^\d+$/.test(String(a.id)) ? 1 : 0);
+    const scoreB = (b.adminManaged ? 4 : 0) + (Number(b.stock) > 0 ? 2 : 0) + (/^\d+$/.test(String(b.id)) ? 1 : 0);
+    return scoreB - scoreA;
+  });
+
   const extraDbProducts: NormalizedProduct[] = [];
-  for (const p of dbRows) {
+  for (const p of sortedExtraCandidates) {
     const idStr = String(p.id);
     if (baseIds.has(idStr)) continue;
     const isPublishedAndActive =
@@ -473,13 +538,18 @@ function buildMergedCatalogSnapshot(
       continue;
     }
 
+    const normalizedTitle = normalizeProductTitle(p.title);
+    const core = normalizeProductCore(normalizedTitle);
+    if (core.length >= 8) {
+      if (seenCores.has(core)) continue;
+      seenCores.add(core);
+    }
     const effectivePriceINR = normalizeProductBasePriceToINR(p);
     const mrpINR = normalizeProductMrpToINR(p);
     const cat = p.categoryRef?.name || normalizeCategoryName(p.category) || "General Silicone Moulds";
     const dept = getDepartmentForCategory(cat) || "Precision Studio Moulds";
     const isQuoteOnly = p.stock <= 0 || effectivePriceINR <= 0;
     const desc = "";
-    const normalizedTitle = normalizeProductTitle(p.title);
     const searchText = `${normalizedTitle} ${cat} ${dept} ${idStr}`.toLowerCase();
     const image = p.imageUrl || "/og-image.jpg";
     const {
@@ -545,9 +615,12 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
   const { catalog: baseCatalog, facets: baseFacets } = getSingletonCatalog();
   const baseCatalogIds = baseCatalog.map((p) => String(p.id));
 
-  // Fast path: return cached merged catalog & facets within TTL (0 DB queries, 0 merge loops)
-  if (dbCache.mergedCatalog && dbCache.mergedFacets && now - dbCache.at <= CATALOG_CACHE_TTL_MS) {
-    return { catalog: dbCache.mergedCatalog, facets: dbCache.mergedFacets };
+  // Cross-worker freshness guard: invalidate in-memory catalog immediately if Product updatedAt/count changed
+  if (dbCache.mergedCatalog && dbCache.mergedFacets) {
+    const stale = await isCatalogCacheStaleAcrossWorkers();
+    if (!stale && now - dbCache.at <= CATALOG_CACHE_TTL_MS) {
+      return { catalog: dbCache.mergedCatalog, facets: dbCache.mergedFacets };
+    }
   }
 
   // Warm stale-while-revalidate path: deduplicate background refresh and commit atomically
@@ -633,6 +706,10 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
   if (dbCache.epoch === coldEpoch) {
     dbCache.mergedCatalog = built.catalog;
     dbCache.mergedFacets = built.facets;
+    dbCache.lastStampCheckAt = Date.now();
+    if (!dbCache.dbStamp) {
+      dbCache.dbStamp = await fetchCatalogDbStamp();
+    }
   }
 
   return built;

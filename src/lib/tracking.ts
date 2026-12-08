@@ -82,26 +82,13 @@ export function trackEvent(
     },
   };
 
-  // 1. Dispatch to GA4
+  // 1. Dispatch to GA4 (sendGAEvent pushes onto window.dataLayer, which gtag consumes)
   try {
     sendGAEvent("event", eventName, {
       session_id: sessionId,
       product_id: productId,
       ...params,
     });
-  } catch (err) {
-    // ignore
-  }
-
-  // 2. Dispatch to fallback window.gtag if present
-  try {
-    if ((window as any).gtag) {
-      (window as any).gtag("event", eventName, {
-        session_id: sessionId,
-        product_id: productId,
-        ...params,
-      });
-    }
   } catch (err) {
     // ignore
   }
@@ -280,20 +267,11 @@ export function trackWhatsAppClick(params: WhatsAppClickPayload) {
     ...(params.extra || {}),
   };
 
-  // 1. Dispatch to GA4 via next/third-parties
+  // 1. Dispatch to GA4 via next/third-parties (pushes onto window.dataLayer once)
   try {
     sendGAEvent("event", "whatsapp_click", eventPayload);
   } catch (err) {
     console.warn("GA4 event dispatch error:", err);
-  }
-
-  // 2. Dispatch to fallback window.gtag if present
-  try {
-    if ((window as any).gtag) {
-      (window as any).gtag("event", "whatsapp_click", eventPayload);
-    }
-  } catch (err) {
-    // ignore
   }
 
   // 3. Prepare for internal database events ingestion

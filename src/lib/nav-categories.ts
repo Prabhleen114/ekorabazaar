@@ -63,11 +63,11 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
         links: [
           { label: "Candle Jars & Containers", href: "/shop?category=Candle%20Jars%20%26%20Containers" },
           { label: "Attar & Perfume Bottles", href: "/shop?category=Attar%20%26%20Perfume%20Bottles" },
-          { label: "Diffuser Bottles & Accessories", href: "/shop?category=Diffuser%20Bottles%20%26%20Accessories" },
+          { label: "Diffuser Bottles & Reed Sticks", href: "/shop?category=Diffuser%20Bottles%20%26%20Reed%20Sticks" },
+          { label: "Car Hanging Diffusers", href: "/shop?category=Car%20Hanging%20Diffusers" },
           { label: "Cosmetic Jars & Bottles", href: "/shop?category=Cosmetic%20Jars%20%26%20Bottles" },
           { label: "Metal Containers & Tins", href: "/shop?category=Metal%20Containers%20%26%20Tins" },
           { label: "Packaging Boxes & Mailers", href: "/shop?category=Packaging%20Boxes%20%26%20Mailers" },
-          { label: "Lids, Caps & Closures", href: "/shop?category=Lids%2C%20Caps%20%26%20Closures" },
         ],
       },
     ],
@@ -103,7 +103,6 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
           { label: "Wick Systems & Hardware", href: "/shop?category=Wick%20Systems%20%26%20Hardware", badge: "Cotton & Wood" },
           { label: "Candle Jars & Containers", href: "/shop?category=Candle%20Jars%20%26%20Containers" },
           { label: "Metal Containers & Tins", href: "/shop?category=Metal%20Containers%20%26%20Tins" },
-          { label: "Lids, Caps & Closures", href: "/shop?category=Lids%2C%20Caps%20%26%20Closures" },
         ],
       },
       {
@@ -181,8 +180,8 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
         heading: "Bottles, Reeds & Lab Tools",
         links: [
           { label: "Attar & Perfume Bottles", href: "/shop?category=Attar%20%26%20Perfume%20Bottles" },
-          { label: "Diffuser Bottles & Accessories", href: "/shop?category=Diffuser%20Bottles%20%26%20Accessories" },
-          { label: "Lids, Caps & Closures", href: "/shop?category=Lids%2C%20Caps%20%26%20Closures" },
+          { label: "Diffuser Bottles & Reed Sticks", href: "/shop?category=Diffuser%20Bottles%20%26%20Reed%20Sticks" },
+          { label: "Car Hanging Diffusers", href: "/shop?category=Car%20Hanging%20Diffusers" },
           { label: "Fragrance Load Calculator", href: "/tools/fragrance-load-calculator", badge: "Free Tool" },
           { label: "Fragrance Oils Guide", href: "/guides/fragrance-oils" },
         ],
@@ -234,7 +233,8 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
         links: [
           { label: "Candle Jars & Containers", href: "/shop?category=Candle%20Jars%20%26%20Containers" },
           { label: "Attar & Perfume Bottles", href: "/shop?category=Attar%20%26%20Perfume%20Bottles" },
-          { label: "Diffuser Bottles & Accessories", href: "/shop?category=Diffuser%20Bottles%20%26%20Accessories" },
+          { label: "Diffuser Bottles & Reed Sticks", href: "/shop?category=Diffuser%20Bottles%20%26%20Reed%20Sticks" },
+          { label: "Car Hanging Diffusers", href: "/shop?category=Car%20Hanging%20Diffusers" },
           { label: "Cosmetic Jars & Bottles", href: "/shop?category=Cosmetic%20Jars%20%26%20Bottles" },
           { label: "Metal Containers & Tins", href: "/shop?category=Metal%20Containers%20%26%20Tins" },
         ],
@@ -243,7 +243,6 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
         heading: "Boxes, Closures & Labels",
         links: [
           { label: "Packaging Boxes & Mailers", href: "/shop?category=Packaging%20Boxes%20%26%20Mailers" },
-          { label: "Lids, Caps & Closures", href: "/shop?category=Lids%2C%20Caps%20%26%20Closures" },
           { label: "Gift Bags & Pouches", href: "/shop?category=Gift%20Bags%20%26%20Pouches" },
           { label: "Stickers & Labels", href: "/shop?category=Stickers%20%26%20Labels" },
         ],

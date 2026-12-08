@@ -14,6 +14,7 @@ export interface ProductVariantNormalized {
   image?: string;
   color?: string;
   hex?: string;
+  weightKg?: number;
 }
 
 export interface VariantResolutionResult {
@@ -302,7 +303,7 @@ export function resolveProductVariantsAndUnit(params: {
     const productIdStr = product?.id ? String(product.id) : null;
 
     resolvedVariants = rawVariants
-      .map((v, idx) => {
+      .map((v, idx): ProductVariantNormalized | null => {
         const size = normalizePackagingUnitLabel(String(v?.size || '')) || String(v?.size || '');
         const vid = v?.id ? String(v.id) : undefined;
         const dbVariantRow =
@@ -327,6 +328,9 @@ export function resolveProductVariantsAndUnit(params: {
             price: vDbInr,
             tiers: vDbTiers,
             inStock: vInStock,
+            ...(typeof dbVariantRow.weightKg === 'number' && dbVariantRow.weightKg > 0
+              ? { weightKg: dbVariantRow.weightKg }
+              : {}),
             ...(typeof v?.image === 'string' ? { image: v.image } : {}),
             ...(typeof v?.color === 'string' ? { color: v.color } : {}),
             ...(typeof v?.hex === 'string' ? { hex: v.hex } : {}),

@@ -71,10 +71,7 @@ export async function handlePostAddress(req: NextRequest) {
     if (!validation.success) {
       return NextResponse.json({ error: validation.error }, { status: 400 });
     }
-    const { name, phone, line1, line2, city, state, pincode } = validation.data;
-    const country = typeof rawBody?.country === 'string' && rawBody.country.trim()
-      ? rawBody.country.trim().slice(0, 80)
-      : 'India';
+    const { name, phone, line1, line2, city, state, pincode, country } = validation.data;
     const setDefault = rawBody?.setDefault === true || rawBody?.isDefault === true;
 
     if (!name.trim() || !line1.trim()) {
@@ -98,13 +95,13 @@ export async function handlePostAddress(req: NextRequest) {
       data: {
         userId: session.userId,
         name: name.trim().slice(0, 120),
-        phone: phone.trim().slice(0, 15),
+        phone: phone.trim().slice(0, 20),
         line1: line1.trim().slice(0, 250),
         line2: line2 ? line2.trim().slice(0, 250) : null,
         city: city.trim().slice(0, 100),
         state: state.trim().slice(0, 100),
         pincode: pincode.trim(),
-        country,
+        country: country.trim().slice(0, 80) || 'India',
         isDefault,
       },
     });
@@ -141,6 +138,7 @@ export async function handlePatchAddress(req: NextRequest, { params }: RouteCont
       city: rawBody.city ?? existing.city,
       state: rawBody.state ?? existing.state,
       pincode: rawBody.pincode ?? existing.pincode,
+      country: rawBody.country ?? existing.country,
     };
     const validation = validateBody(AddressSchema, merged);
     if (!validation.success) {
@@ -158,7 +156,7 @@ export async function handlePatchAddress(req: NextRequest, { params }: RouteCont
       where: { id },
       data: {
         ...(rawBody.name !== undefined && { name: validation.data.name.trim().slice(0, 120) }),
-        ...(rawBody.phone !== undefined && { phone: validation.data.phone.trim().slice(0, 15) }),
+        ...(rawBody.phone !== undefined && { phone: validation.data.phone.trim().slice(0, 20) }),
         ...(rawBody.line1 !== undefined && { line1: validation.data.line1.trim().slice(0, 250) }),
         ...(rawBody.line2 !== undefined && {
           line2: validation.data.line2 ? validation.data.line2.trim().slice(0, 250) : null,
