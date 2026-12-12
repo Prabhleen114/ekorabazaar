@@ -1,7 +1,7 @@
 import prisma from '@/lib/db'
 import { OrderStatus, PaymentStatus } from '@prisma/client'
 import { upsertOrderLead } from '@/lib/leads-server'
-import { invalidateCatalogCache } from '@/lib/catalog'
+import { invalidateCatalogCache, revalidateCatalogProductPaths } from '@/lib/catalog'
 import { reconcileRazorpayOrderById } from '@/lib/razorpay-reconcile'
 
 const globalForRestore = globalThis as unknown as {
@@ -32,6 +32,7 @@ export async function restoreExpiredOrders(minutesThreshold = 30): Promise<numbe
     })
 
     let restoredCount = 0
+    const restoredProductIds: string[] = []
     for (const order of expiredOrders) {
       try {
         // Never expire/cancel an order if DB or Razorpay shows payment was already captured/refunded
@@ -98,6 +99,9 @@ export async function restoreExpiredOrders(minutesThreshold = 30): Promise<numbe
 
         if (didRestore) {
           restoredCount++
+          for (const item of order.items) {
+            if (item.productId) restoredProductIds.push(String(item.productId))
+          }
           await upsertOrderLead(order.id).catch(() => {})
         }
       } catch (err) {
@@ -107,6 +111,7 @@ export async function restoreExpiredOrders(minutesThreshold = 30): Promise<numbe
 
     if (restoredCount > 0) {
       invalidateCatalogCache()
+      void revalidateCatalogProductPaths(restoredProductIds)
     }
 
     return restoredCount

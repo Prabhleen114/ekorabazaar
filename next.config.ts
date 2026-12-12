@@ -3,6 +3,15 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   htmlLimitedBots: /.*/,
+  cacheMaxMemorySize: 10 * 1024 * 1024, // 10 MB cap for in-memory ISR/fetch cache (default 50 MB)
+  experimental: {
+    // Limit Sharp/libvips threads & disable its internal C++ operation cache to keep native RSS flat
+    imgOptConcurrency: 1,
+    imgOptOperationCache: false,
+    imgOptSequentialRead: true,
+    imgOptMaxInputPixels: 25_000_000,
+    imgOptTimeoutInSeconds: 7,
+  },
   outputFileTracingIncludes: {
     '*': ['./src/lib/data/products.json'],
   },
@@ -17,7 +26,11 @@ const nextConfig: NextConfig = {
     ],
   },
   images: {
-    formats: ['image/avif', 'image/webp'],
+    formats: ['image/webp'],
+    qualities: [75, 80, 85, 90, 95],
+    minimumCacheTTL: 2592000, // 30 days (default 4h causes repeated Sharp re-encodes)
+    deviceSizes: [640, 828, 1200],
+    imageSizes: [64, 128, 256, 384],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "jindeal.com" },

@@ -486,6 +486,7 @@ vi.mock('@/lib/email', () => ({
 
 vi.mock('@/lib/catalog', () => ({
   invalidateCatalogCache: vi.fn(),
+  revalidateCatalogProductPaths: vi.fn(),
 }));
 
 vi.mock('@/lib/catalog-json', () => ({

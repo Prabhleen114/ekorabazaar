@@ -113,17 +113,21 @@ for (const group of SYNONYM_GROUPS) {
  * Lazily-computed catalog vocabulary and trigram index for fuzzy matching & spell correction.
  * Deferred until first search use so API routes that do not search avoid loading products.json.
  */
-let _catalogVocab: Set<string> | null = null;
-let _vocabTrigrams: Map<string, Set<string>> | null = null;
-let _invertedTrigramIndex: Map<string, Set<string>> | null = null;
+const globalForSearchVocab = globalThis as unknown as {
+  __ekoraSearchVocabCache?: {
+    vocab: Set<string>;
+    trigrams: Map<string, Set<string>>;
+    inverted: Map<string, Set<string>>;
+  };
+};
 
 function ensureSearchVocabulary(): {
   vocab: Set<string>;
   trigrams: Map<string, Set<string>>;
   inverted: Map<string, Set<string>>;
 } {
-  if (_catalogVocab && _vocabTrigrams && _invertedTrigramIndex) {
-    return { vocab: _catalogVocab, trigrams: _vocabTrigrams, inverted: _invertedTrigramIndex };
+  if (globalForSearchVocab.__ekoraSearchVocabCache) {
+    return globalForSearchVocab.__ekoraSearchVocabCache;
   }
 
   const vocab = new Set<string>();
@@ -149,10 +153,8 @@ function ensureSearchVocabulary(): {
     }
   }
 
-  _catalogVocab = vocab;
-  _vocabTrigrams = trigrams;
-  _invertedTrigramIndex = inverted;
-  return { vocab, trigrams, inverted };
+  globalForSearchVocab.__ekoraSearchVocabCache = { vocab, trigrams, inverted };
+  return globalForSearchVocab.__ekoraSearchVocabCache;
 }
 
 /**

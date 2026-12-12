@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { getClientAuthUser } from "@/lib/client-auth";
+import { normalizeImageSrc, shouldBypassImageOptimizer } from "@/lib/image-optimization";
 import {
   X,
   ShoppingBag,
@@ -390,9 +391,10 @@ export default function MiniCartDrawer() {
                         <div key={item.id} className="py-2.5 flex gap-3 items-center border-b border-stone-100 last:border-b-0">
                           <div className="w-16 h-16 bg-stone-50 rounded-lg overflow-hidden shrink-0 border border-stone-200 relative">
                             <Image
-                              src={item.image || "/placeholder-product.svg"}
+                              src={normalizeImageSrc(item.image || "/placeholder-product.svg", "/placeholder-product.svg")}
                               alt={normalizeProductTitle(item.title)}
                               fill
+                              unoptimized={shouldBypassImageOptimizer(item.image)}
                               sizes="64px"
                               className="object-contain p-0.5"
                             />

@@ -6,6 +6,7 @@ import { isDeprecatedProductId, getCanonicalProductId } from "@/lib/product-redi
 import { normalizeProductBasePriceToINR } from "@/lib/pricing";
 import { normalizeProductTitle } from "@/lib/product-title";
 import { resolveCleanProductDescription } from "@/lib/product-description";
+import { normalizeImageSrc } from "@/lib/image-optimization";
 import fs from "fs";
 import path from "path";
 
@@ -34,14 +35,14 @@ function resolveFeedImageUrl(rawImg: string | null | undefined): string {
   if (img.startsWith("/")) {
     const clean = decodeURIComponent(img.split("?")[0]).replace(/^\/+/, "");
     if (!clean.startsWith("images/")) {
-      return `${BASE_URL}${img}`;
+      return `${BASE_URL}${normalizeImageSrc(img)}`;
     }
     const relImg = clean.slice("images/".length);
     const imagesRoot = path.join(/*turbopackIgnore: true*/ process.cwd(), "public", "images");
     const dp = path.join(/*turbopackIgnore: true*/ imagesRoot, relImg);
     const webp = dp.replace(/\.png$/i, ".webp");
     if (fs.existsSync(dp) || fs.existsSync(webp)) {
-      return `${BASE_URL}${img}`;
+      return `${BASE_URL}${normalizeImageSrc(img)}`;
     }
     return fallback;
   }

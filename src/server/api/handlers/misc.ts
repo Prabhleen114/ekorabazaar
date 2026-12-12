@@ -219,10 +219,14 @@ const TRENDING_B2B_SEARCHES: SuggestionItem[] = [
   { type: 'trending', label: 'Cosmetic Mica Powder Pigments', href: '/shop?category=Micas+%26+Pigments', badge: 'Bulk Supplier' },
 ];
 
-let suggestionIndex: SuggestionItem[] | null = null;
+const globalForSuggestions = globalThis as unknown as {
+  __ekoraSearchSuggestionIndex?: SuggestionItem[];
+};
 
 function buildSuggestionIndex(): SuggestionItem[] {
-  if (suggestionIndex) return suggestionIndex;
+  if (globalForSuggestions.__ekoraSearchSuggestionIndex) {
+    return globalForSuggestions.__ekoraSearchSuggestionIndex;
+  }
 
   const entries: SuggestionItem[] = [];
 
@@ -257,12 +261,21 @@ function buildSuggestionIndex(): SuggestionItem[] {
     });
   }
 
-  suggestionIndex = entries;
-  return suggestionIndex;
+  globalForSuggestions.__ekoraSearchSuggestionIndex = entries;
+  return entries;
 }
 
 export async function handleSearchSuggestions(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const limitResult = rateLimit(`suggest:${ip}`, { limit: 90, windowMs: 60000 });
+    if (!limitResult.success) {
+      return NextResponse.json(
+        { suggestions: [], trending: TRENDING_B2B_SEARCHES, error: 'Rate limit exceeded' },
+        { status: 429, headers: { 'Retry-After': String(limitResult.reset) } }
+      );
+    }
+
     const { searchParams } = new URL(req.url);
     const rawQ = searchParams.get('q');
 
@@ -576,6 +589,15 @@ function buildHtmlResponse(
 }
 
 export async function handleDocs(req: NextRequest, { params }: RouteContext) {
+  const ip = getClientIp(req);
+  const limitResult = rateLimit(`docs:${ip}`, { limit: 60, windowMs: 60000 });
+  if (!limitResult.success) {
+    return NextResponse.json(
+      { error: 'Too many document requests' },
+      { status: 429, headers: { 'Retry-After': String(limitResult.reset) } }
+    );
+  }
+
   const { slug, type } = await params;
 
   const rawType = (type || '').toLowerCase().trim();
@@ -777,6 +799,15 @@ Timestamp: ${leadData.timestamp}
 // 7. PRODUCTS CATALOG HANDLER
 // ==========================================
 export async function handleProducts(req: NextRequest) {
+  const ip = getClientIp(req);
+  const limitResult = rateLimit(`products:${ip}`, { limit: 120, windowMs: 60000 });
+  if (!limitResult.success) {
+    return NextResponse.json(
+      { error: 'Too many catalog requests' },
+      { status: 429, headers: { 'Retry-After': String(limitResult.reset) } }
+    );
+  }
+
   const { searchParams } = new URL(req.url);
 
   const filterParams: ProductFilterParams = {
@@ -803,25 +834,32 @@ export async function handleProducts(req: NextRequest) {
   const hasSearch = Boolean(normalizedQ);
   const hasMore = result.page * result.limit < result.total;
 
-  return NextResponse.json({
-    items: cardItems,
-    products: cardItems,
-    total: result.total,
-    pagination: {
-      page: result.page,
-      limit: result.limit,
+  return NextResponse.json(
+    {
+      items: cardItems,
+      products: cardItems,
       total: result.total,
-      totalPages: result.totalPages,
-      hasMore,
+      pagination: {
+        page: result.page,
+        limit: result.limit,
+        total: result.total,
+        totalPages: result.totalPages,
+        hasMore,
+      },
+      facets,
+      activeFilters: filterParams,
+      meta: {
+        query: normalizedQ,
+        tokens: searchTokens,
+        hasSearch,
+      },
     },
-    facets,
-    activeFilters: filterParams,
-    meta: {
-      query: normalizedQ,
-      tokens: searchTokens,
-      hasSearch,
-    },
-  });
+    {
+      headers: {
+        'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600',
+      },
+    }
+  );
 }
 
 // ==========================================

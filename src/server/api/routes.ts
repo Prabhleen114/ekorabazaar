@@ -70,6 +70,7 @@ import {
   handlePostAdminSellerSuspend,
   handlePostAdminSellerGst,
   handleGetAdminOverview,
+  handleGetAdminMemoryMetrics,
 } from './handlers/admin';
 import {
   handleGetAdminProductCategories,
@@ -161,6 +162,7 @@ export const allRoutes: RouteDefinition[] = [
 
   // Admin
   { method: 'GET', pattern: '/admin/overview', handler: handleGetAdminOverview },
+  { method: 'GET', pattern: '/admin/system/memory', handler: handleGetAdminMemoryMetrics },
   { method: 'GET', pattern: '/admin/coupons', handler: handleGetAdminCoupons },
   { method: 'POST', pattern: '/admin/coupons', handler: handlePostAdminCoupons },
   { method: 'GET', pattern: '/admin/coupons/:id', handler: handleGetAdminCouponById },

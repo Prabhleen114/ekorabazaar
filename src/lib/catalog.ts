@@ -20,9 +20,14 @@ export interface CatalogFacets {
   disciplines: Record<string, number>;
 }
 
-// Module-Level In-Memory Singleton: parsed once across warm serverless invocations
-let cachedCatalog: NormalizedProduct[] | null = null;
-let cachedFacets: CatalogFacets | null = null;
+// Process-wide base catalog singleton on globalThis so separate Next.js route chunks
+// share one normalized array and facet map instead of duplicating 7,400+ items.
+const globalForBaseCatalog = globalThis as unknown as {
+  __ekoraCatalogBaseCache?: {
+    catalog: NormalizedProduct[];
+    facets: CatalogFacets;
+  };
+};
 
 // DB overlay cache stored on globalThis so /api/* route handlers and /shop Server Components
 // share the same cache & invalidation state across Next.js route chunks.
@@ -31,6 +36,7 @@ const globalForCatalogCache = globalThis as unknown as {
     rows: any[] | null;
     unpublishedIds: Set<string> | null;
     mergedCatalog: NormalizedProduct[] | null;
+    mergedById: Map<string, NormalizedProduct> | null;
     mergedFacets: CatalogFacets | null;
     at: number;
     dbStamp: string | null;
@@ -47,6 +53,7 @@ function getDbCacheState() {
       rows: null,
       unpublishedIds: null,
       mergedCatalog: null,
+      mergedById: null,
       mergedFacets: null,
       at: 0,
       dbStamp: null,
@@ -64,6 +71,7 @@ export function invalidateCatalogCache() {
   state.rows = null;
   state.unpublishedIds = null;
   state.mergedCatalog = null;
+  state.mergedById = null;
   state.mergedFacets = null;
   state.at = 0;
   state.dbStamp = null;
@@ -71,6 +79,24 @@ export function invalidateCatalogCache() {
   state.epoch += 1;
   state.inflight = null;
   state.swrPromise = null;
+}
+
+/**
+ * Safely triggers on-demand ISR revalidation for product pages and /shop after
+ * inventory changes (checkout, restoration, reconciliation) without breaking non-Next test runners.
+ */
+export async function revalidateCatalogProductPaths(productIds: string[]) {
+  if (!Array.isArray(productIds) || productIds.length === 0) return;
+  try {
+    const { revalidatePath } = await import("next/cache");
+    revalidatePath("/shop");
+    const uniqueIds = Array.from(new Set(productIds.map((id) => String(id)).filter(Boolean))).slice(0, 25);
+    for (const id of uniqueIds) {
+      revalidatePath(`/products/${id}`);
+    }
+  } catch {
+    // No-op outside Next.js request/server runtime (e.g. Vitest)
+  }
 }
 
 const DB_STAMP_CHECK_INTERVAL_MS = 2000;
@@ -126,8 +152,8 @@ export function normalizeProductCore(text: string): string {
 }
 
 export function getSingletonCatalog(): { catalog: NormalizedProduct[]; facets: CatalogFacets } {
-  if (cachedCatalog && cachedFacets) {
-    return { catalog: cachedCatalog, facets: cachedFacets };
+  if (globalForBaseCatalog.__ekoraCatalogBaseCache) {
+    return globalForBaseCatalog.__ekoraCatalogBaseCache;
   }
 
   const deptCounts: Record<string, number> = {};
@@ -188,10 +214,12 @@ export function getSingletonCatalog(): { catalog: NormalizedProduct[]; facets: C
     } as any);
   }
 
-  cachedCatalog = catalog;
-  cachedFacets = { departments: deptCounts, categories: catCounts, disciplines: discCounts };
+  globalForBaseCatalog.__ekoraCatalogBaseCache = {
+    catalog,
+    facets: { departments: deptCounts, categories: catCounts, disciplines: discCounts },
+  };
 
-  return { catalog: cachedCatalog, facets: cachedFacets };
+  return globalForBaseCatalog.__ekoraCatalogBaseCache;
 }
 
 function normalizeJsonProductFast(p: Record<string, unknown>): NormalizedProduct {
@@ -244,13 +272,17 @@ export async function getCatalogProductsByIds(ids: string[]): Promise<Normalized
   if (dbCache.mergedCatalog) {
     const stale = await isCatalogCacheStaleAcrossWorkers();
     if (!stale && (now - dbCache.at <= CATALOG_CACHE_TTL_MS || dbCache.inflight)) {
-      const byId = new Map(dbCache.mergedCatalog.map((p) => [String(p.id), p]));
-      return targetIds.map((id) => byId.get(id)).filter((p): p is NormalizedProduct => Boolean(p));
+      if (!dbCache.mergedById) {
+        dbCache.mergedById = new Map(dbCache.mergedCatalog.map((p) => [String(p.id), p]));
+      }
+      return targetIds.map((id) => dbCache.mergedById!.get(id)).filter((p): p is NormalizedProduct => Boolean(p));
     }
     if (!stale) {
       void getUnifiedCatalog().catch(() => {});
-      const byId = new Map(dbCache.mergedCatalog.map((p) => [String(p.id), p]));
-      return targetIds.map((id) => byId.get(id)).filter((p): p is NormalizedProduct => Boolean(p));
+      if (!dbCache.mergedById) {
+        dbCache.mergedById = new Map(dbCache.mergedCatalog.map((p) => [String(p.id), p]));
+      }
+      return targetIds.map((id) => dbCache.mergedById!.get(id)).filter((p): p is NormalizedProduct => Boolean(p));
     }
   }
 
@@ -634,10 +666,12 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
           if (fetched && Array.isArray(fetched.rows) && dbCache.epoch === startEpoch) {
             const next = buildMergedCatalogSnapshot(baseCatalog, fetched.rows, fetched.unpublishedIds);
             if (dbCache.epoch === startEpoch) {
-              dbCache.rows = fetched.rows;
-              dbCache.unpublishedIds = fetched.unpublishedIds;
               dbCache.mergedCatalog = next.catalog;
+              dbCache.mergedById = new Map(next.catalog.map((p) => [String(p.id), p]));
               dbCache.mergedFacets = next.facets;
+              // Free raw DB snapshot rows once mergedCatalog is committed
+              dbCache.rows = null;
+              dbCache.unpublishedIds = null;
               dbCache.at = Date.now();
             }
           }
@@ -696,7 +730,10 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
     const fallbackCatalog = [...baseCatalog];
     if (dbCache.epoch === coldEpoch && (fetchFailed || dbCache.at === 0)) {
       dbCache.mergedCatalog = fallbackCatalog;
+      dbCache.mergedById = new Map(fallbackCatalog.map((p) => [String(p.id), p]));
       dbCache.mergedFacets = baseFacets;
+      dbCache.rows = null;
+      dbCache.unpublishedIds = null;
       dbCache.at = Date.now() - CATALOG_CACHE_TTL_MS + CATALOG_FALLBACK_COOLDOWN_MS;
     }
     return { catalog: fallbackCatalog, facets: baseFacets };
@@ -705,7 +742,11 @@ export async function getUnifiedCatalog(): Promise<{ catalog: NormalizedProduct[
   const built = buildMergedCatalogSnapshot(baseCatalog, dbRows, unpublishedIds);
   if (dbCache.epoch === coldEpoch) {
     dbCache.mergedCatalog = built.catalog;
+    dbCache.mergedById = new Map(built.catalog.map((p) => [String(p.id), p]));
     dbCache.mergedFacets = built.facets;
+    // Free raw DB snapshot rows once mergedCatalog is built
+    dbCache.rows = null;
+    dbCache.unpublishedIds = null;
     dbCache.lastStampCheckAt = Date.now();
     if (!dbCache.dbStamp) {
       dbCache.dbStamp = await fetchCatalogDbStamp();

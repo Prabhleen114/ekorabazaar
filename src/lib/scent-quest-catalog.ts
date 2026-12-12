@@ -234,13 +234,17 @@ function conciseNotes(p: any): string {
     .join(" · ");
 }
 
-let cachedQuestCatalog: ScentQuestCatalog | null = null;
+const globalForQuestCatalog = globalThis as unknown as {
+  __ekoraScentQuestCatalog?: ScentQuestCatalog;
+};
 
 /**
  * Extracts and calibrates all in-stock Scent Quest options from the Ekora catalog.
  */
 export function getScentQuestCatalog(): ScentQuestCatalog {
-  if (cachedQuestCatalog) return cachedQuestCatalog;
+  if (globalForQuestCatalog.__ekoraScentQuestCatalog) {
+    return globalForQuestCatalog.__ekoraScentQuestCatalog;
+  }
 
   const products = getCatalogJsonProducts() as any[];
   const bases: QuestBaseItem[] = [];
@@ -473,6 +477,6 @@ export function getScentQuestCatalog(): ScentQuestCatalog {
     });
   }
 
-  cachedQuestCatalog = { bases, oils, colours, vessels };
-  return cachedQuestCatalog;
+  globalForQuestCatalog.__ekoraScentQuestCatalog = { bases, oils, colours, vessels };
+  return globalForQuestCatalog.__ekoraScentQuestCatalog;
 }

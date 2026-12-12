@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState, useEffect } from "react";
-import { shouldBypassImageOptimizer } from "@/lib/image-optimization";
+import { normalizeImageSrc, shouldBypassImageOptimizer } from "@/lib/image-optimization";
 
 export interface ProductImageClientProps {
   src?: string | null;
@@ -27,13 +27,13 @@ export default function ProductImageClient({
   unoptimized,
   ambientFrame = false,
 }: ProductImageClientProps) {
-  const defaultFallback = fallbackSrc || "/og-image.jpg";
-  const initialSrc = src || defaultFallback;
+  const defaultFallback = normalizeImageSrc(fallbackSrc || "/og-image.jpg");
+  const initialSrc = normalizeImageSrc(src, defaultFallback);
   const [imgSrc, setImgSrc] = useState(initialSrc);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    const nextSrc = src || defaultFallback;
+    const nextSrc = normalizeImageSrc(src, defaultFallback);
     setImgSrc(nextSrc);
     setIsLoaded(false);
   }, [src, defaultFallback]);

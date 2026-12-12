@@ -30,7 +30,7 @@ import { getActiveCheckoutTiers, getCheckoutConfig } from '@/lib/checkout-config
 import { logCheckoutEvent } from '@/lib/checkout-events';
 import { logPaymentAttempt, logApiError, logPaymentFail } from '@/lib/server-ci';
 import { upsertOrderLead, captureAbandonedCheckoutLead } from '@/lib/leads-server';
-import { invalidateCatalogCache } from '@/lib/catalog';
+import { invalidateCatalogCache, revalidateCatalogProductPaths } from '@/lib/catalog';
 import { getPublicOrigin } from '@/lib/redirect';
 import {
   finalizeRazorpayPaymentTx,
@@ -916,6 +916,7 @@ export async function handleCreateOrder(req: Request) {
 
     if (sortedProductIds.length > 0) {
       invalidateCatalogCache();
+      void revalidateCatalogProductPaths(sortedProductIds);
     }
 
     const orderAccessToken = await signOrderAccessToken(createdOrder.id);

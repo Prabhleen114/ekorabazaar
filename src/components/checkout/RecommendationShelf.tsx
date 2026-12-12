@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { Plus, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { normalizeProductTitle } from "@/lib/product-title";
+import { normalizeImageSrc, shouldBypassImageOptimizer } from "@/lib/image-optimization";
 
 interface RecommendationItem {
   id: string;
@@ -151,9 +152,10 @@ export default function RecommendationShelf({
                   ) : null}
 
                   <Image
-                    src={item.image}
+                    src={normalizeImageSrc(item.image)}
                     alt={normalizeProductTitle(item.title)}
                     fill
+                    unoptimized={shouldBypassImageOptimizer(item.image)}
                     sizes="176px"
                     className="object-contain p-1 group-hover:scale-105 transition-transform"
                   />

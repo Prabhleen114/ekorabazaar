@@ -45,6 +45,7 @@ import { logAudit } from '@/lib/audit';
 import { roundPrice } from '@/lib/pricing-rounding';
 import { normalizeProductBasePriceToINR, syncWholesaleTiersWithSellingPrice } from '@/lib/pricing';
 import { invalidateCatalogCache } from '@/lib/catalog';
+import { getMemorySnapshot } from '@/lib/memory-monitor';
 import { RouteContext, handleAuthError } from '../types';
 
 export async function handleGetAdminCoupons(req: NextRequest) {
@@ -2314,4 +2315,19 @@ export async function handleDeleteAdminOrderNote(_req: NextRequest, { params }: 
     return NextResponse.json({ error: 'Failed to delete admin note' }, { status: 500 });
   }
 }
+
+export async function handleGetAdminMemoryMetrics(_req: NextRequest) {
+  try {
+    await requireAdmin();
+    const snapshot = await getMemorySnapshot();
+    return NextResponse.json(snapshot, {
+      headers: { 'Cache-Control': 'private, no-store' },
+    });
+  } catch (error: any) {
+    const authRes = handleAuthError(error);
+    if (authRes) return authRes;
+    return NextResponse.json({ error: 'Failed to inspect memory metrics' }, { status: 500 });
+  }
+}
+
 

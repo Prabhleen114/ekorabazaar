@@ -73,9 +73,9 @@ describe('Stage A & B: Product Identity, Redirects and Catalog Integrity', () =>
     expect(schema.description).not.toContain('Lab-tested');
   });
 
-  it('configures next.config.ts images formats without global unoptimized override', () => {
+  it('configures next.config.ts images formats as WebP-only without global unoptimized override', () => {
     const imageConfig = (nextConfig as any).images;
-    expect(imageConfig.formats).toEqual(['image/avif', 'image/webp']);
+    expect(imageConfig.formats).toEqual(['image/webp']);
     expect(imageConfig.unoptimized).toBeUndefined();
   });
 });

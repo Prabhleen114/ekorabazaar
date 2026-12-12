@@ -210,7 +210,7 @@ export default function ClassesPage() {
         <div className="absolute inset-0 z-0">
           <div className="absolute inset-0 bg-gradient-to-r from-brand-bg via-brand-bg/95 to-brand-bg/50 z-10" />
           <Image 
-            src="https://images.unsplash.com/photo-1602874801007-bd458cb6c4f0?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" 
+            src="/images/candle_making_process.jpg" 
             alt="Candle Making Background" 
             fill 
             className="object-cover object-center opacity-30"

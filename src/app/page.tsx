@@ -6,7 +6,7 @@ import { generateFaqSchema } from "@/lib/seo";
 import { normalizeProductTitle } from "@/lib/product-title";
 import serialize from "serialize-javascript";
 
-export const revalidate = 300;
+export const revalidate = 1800;
 
 export const metadata: Metadata = {
   title: {

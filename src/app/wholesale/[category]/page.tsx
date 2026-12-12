@@ -26,7 +26,7 @@ import { Metadata } from "next";
 import { getPostsByCategory } from "@/lib/blog";
 
 export const dynamicParams = false;
-export const revalidate = 300;
+export const revalidate = 1800;
 
 type Props = {
   params: Promise<{ category: string }>;

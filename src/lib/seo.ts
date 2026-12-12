@@ -50,6 +50,7 @@ import { getCatalogJsonProducts } from '@/lib/catalog-json';
 import { getCanonicalProductId } from '@/lib/product-redirects';
 import { normalizeProductTitle } from '@/lib/product-title';
 import { resolveCleanProductDescription, isWrongMoldBoilerplate } from '@/lib/product-description';
+import { normalizeImageSrc } from '@/lib/image-optimization';
 
 let _duplicateProductTitleKeys: Set<string> | null = null;
 function getDuplicateProductTitleKeys(): Set<string> {
@@ -108,7 +109,7 @@ export function generateProductMetadata(product: any): Metadata {
     description = `${catSnippet}Buy ${rawTitle} (${refSnippet ? `#${shortRef}, ` : ''}India wholesale). ${priceSnippet}Trial packs & bulk GST supply on Ekora Bazaar.`;
   }
 
-  const rawImg = product.imageUrl || product.image || DEFAULT_OG_IMAGE;
+  const rawImg = normalizeImageSrc(product.imageUrl || product.image || DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE);
   const imageUrl = rawImg.startsWith('http') ? rawImg : `${BASE_URL}${rawImg.startsWith('/') ? rawImg : `/${rawImg}`}`;
   const path = `/products/${canonicalId}`;
 
@@ -249,9 +250,12 @@ export function generateProductSchema(
         .filter(Boolean)
     )
   );
-  const schemaImages = (rawGallery.length > 0 ? rawGallery : ["/og-image.jpg"]).map((u) =>
-    u.startsWith("http") ? u : `${BASE_URL}${u.startsWith("/") ? u : `/${u}`}`
-  );
+  const schemaImages = (rawGallery.length > 0 ? rawGallery : ["/og-image.jpg"]).map((u) => {
+    const normalized = normalizeImageSrc(u, "/og-image.jpg");
+    return normalized.startsWith("http")
+      ? normalized
+      : `${BASE_URL}${normalized.startsWith("/") ? normalized : `/${normalized}`}`;
+  });
 
   const schema: any = {
     "@context": "https://schema.org",
