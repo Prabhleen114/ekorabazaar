@@ -260849,7 +260849,7 @@
     "price": 169,
     "bulkDiscountAvailable": true,
     "maxDiscount": 10,
-    "image": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/Gemini_Generated_Image_zhj6t8zhj6t8zhj6.png?v=1757569882",
+    "image": "/images/products/carrier-oils/apricot-kernel-oil-30ml.jpg",
     "tiers": [
       {
         "price": 169,
@@ -284232,7 +284232,7 @@
     "price": 188,
     "bulkDiscountAvailable": true,
     "maxDiscount": 10,
-    "image": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/Gemini_Generated_Image_p3ztxbp3ztxbp3zt.png?v=1757571659",
+    "image": "/images/products/carrier-oils/hemp-seed-oil-30ml.jpg",
     "tiers": [
       {
         "price": 188,
@@ -559031,7 +559031,7 @@
     "price": 69,
     "bulkDiscountAvailable": false,
     "maxDiscount": 0,
-    "image": "https://jindeal.com/wp-content/uploads/2024/04/Capture-1-247x296.jpg",
+    "image": "/images/products/diffuser-base-liquid-only.jpg",
     "tiers": [
       {
         "minQty": 1,
