@@ -24,6 +24,12 @@ import {
 } from '@/lib/pricing';
 import { resolveProductVariantsAndUnit } from '@/lib/variants';
 import { invalidateCatalogCache } from '@/lib/catalog';
+import {
+  ADMIN_DELETE_PRODUCT_ACTION,
+  getDeletedProductIds,
+  isProductDeleted,
+  clearDeletedProductTombstone,
+} from '@/lib/deleted-products';
 import { logAudit } from '@/lib/audit';
 import { supabaseServer, isSupabaseConfigured } from '@/lib/supabase';
 import { ProductStatus, Prisma } from '@prisma/client';
@@ -125,6 +131,7 @@ function revalidateStorefrontForProduct(
     revalidatePath('/');
     revalidatePath('/shop');
     revalidatePath('/wholesale');
+    revalidatePath('/wholesale', 'layout');
     revalidatePath(`/products/${productId}`);
     if (categoryName) {
       revalidatePath(`/wholesale/${slugifyCategory(categoryName)}`);
@@ -341,13 +348,14 @@ export async function handleGetAdminProductCategories() {
     await requireAdmin();
 
     const hiddenChildIds = getLinkedVariantChildIds();
-    const hiddenChildIdList = Array.from(hiddenChildIds);
+    const deletedIds = await getDeletedProductIds();
+    const excludedIds = Array.from(new Set([...hiddenChildIds, ...deletedIds]));
 
     const [dbCategories, dbProductGroups, dbIdsRows] = await Promise.all([
       prisma.category.findMany({ orderBy: { name: 'asc' } }),
       prisma.product.groupBy({
         by: ['category'],
-        ...(hiddenChildIdList.length > 0 ? { where: { id: { notIn: hiddenChildIdList } } } : {}),
+        ...(excludedIds.length > 0 ? { where: { id: { notIn: excludedIds } } } : {}),
         _count: { _all: true },
       }),
       prisma.product.findMany({
@@ -364,7 +372,10 @@ export async function handleGetAdminProductCategories() {
     }
 
     for (const item of getCatalogJsonProducts()) {
-      if (dbIdSet.has(String(item.id))) continue;
+      const itemIdStr = String(item.id);
+      if (dbIdSet.has(itemIdStr) || hiddenChildIds.has(itemIdStr) || deletedIds.has(itemIdStr)) {
+        continue;
+      }
       const itemCat = typeof item.category === 'string' ? item.category : '';
       const catName = normalizeCategoryName(itemCat) || itemCat || 'General Silicone Moulds';
       countsByName.set(catName, (countsByName.get(catName) || 0) + 1);
@@ -411,21 +422,27 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
 
     const hiddenChildIds = getLinkedVariantChildIds();
     const hiddenChildIdList = Array.from(hiddenChildIds);
+    const deletedIds = await getDeletedProductIds();
+    const excludedIdList = Array.from(new Set([...hiddenChildIdList, ...deletedIds]));
     const matchedParentIdsFromChildQuery = new Set<string>();
     if (q) {
       const exactParent = getLinkedVariantParentId(q);
-      if (exactParent) matchedParentIdsFromChildQuery.add(exactParent);
+      if (exactParent && !deletedIds.has(exactParent)) {
+        matchedParentIdsFromChildQuery.add(exactParent);
+      }
       for (const cid of hiddenChildIdList) {
         if (cid.toLowerCase().includes(q)) {
           const parentId = getLinkedVariantParentId(cid);
-          if (parentId) matchedParentIdsFromChildQuery.add(parentId);
+          if (parentId && !deletedIds.has(parentId)) {
+            matchedParentIdsFromChildQuery.add(parentId);
+          }
         }
       }
     }
 
     const where: Prisma.ProductWhereInput = {};
-    if (hiddenChildIdList.length > 0) {
-      where.id = { notIn: hiddenChildIdList };
+    if (excludedIdList.length > 0) {
+      where.id = { notIn: excludedIdList };
     }
     if (category && category !== 'ALL') {
       where.category = { equals: category, mode: 'insensitive' };
@@ -502,7 +519,7 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
 
     for (const item of getCatalogJsonProducts()) {
       const idStr = String(item.id);
-      if (existingDbIds.has(idStr) || hiddenChildIds.has(idStr)) continue;
+      if (existingDbIds.has(idStr) || hiddenChildIds.has(idStr) || deletedIds.has(idStr)) continue;
 
       const rawCat = typeof item.category === 'string' ? item.category : '';
       const normCat = normalizeCategoryName(rawCat) || rawCat || 'General Silicone Moulds';
@@ -600,6 +617,10 @@ export async function handleGetAdminManageProductById(_req: NextRequest, { param
       return NextResponse.json({
         product: buildAdminProductDto(dbProduct as unknown as Record<string, unknown>, true, variantDbMap),
       });
+    }
+
+    if (await isProductDeleted(id)) {
+      return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
     const jsonItem = findCatalogJsonProductById(id);
@@ -1112,6 +1133,7 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
       status: updated.status,
     });
 
+    await clearDeletedProductTombstone(product.id);
     const updatedVariantDbMap = await fetchVariantDbMapForProducts([product.id]);
     revalidateStorefrontForProduct(product.id, updated.category, previousCategory);
 
@@ -1143,134 +1165,159 @@ export async function handleDeleteAdminManageProduct(
     const { id } = await params;
 
     const catalogItem = findCatalogJsonProductById(id);
-    if (catalogItem) {
-      // Static products.json items would reappear if hard-deleted from DB,
-      // so deactivate them in DB to hide them from the storefront.
-      const existing = await prisma.product.findUnique({
-        where: { id },
-        select: { id: true, title: true, category: true },
-      });
-
-      if (existing) {
-        await prisma.product.update({
-          where: { id },
-          data: {
-            isActive: false,
-            status: ProductStatus.REJECTED,
-            supplierAvailable: false,
-            adminManaged: true,
-          },
-        });
-      } else {
-        const officialUser = await prisma.user.upsert({
-          where: { email: 'official@ekorabazaar.in' },
-          update: {},
-          create: { email: 'official@ekorabazaar.in', role: 'SELLER' },
-        });
-        const officialSeller = await prisma.seller.upsert({
-          where: { id: 'EKO-OFFICIAL-01' },
-          update: {},
-          create: {
-            id: 'EKO-OFFICIAL-01',
-            userId: officialUser.id,
-            brandName: 'Ekora Official Supplier',
-            accountStatus: 'ACTIVE',
-            applicationStatus: 'APPROVED',
-          },
-        });
-        const rawPricePaise = Math.round(
-          (typeof catalogItem.price === 'number'
-            ? catalogItem.price
-            : parseFloat(String(catalogItem.price || '0'))) * 100
-        );
-        const itemCat = typeof catalogItem.category === 'string' ? catalogItem.category : '';
-
-        await prisma.product.create({
-          data: {
-            id: String(catalogItem.id),
-            title: (catalogItem.name as string) || 'Untitled Product',
-            description: (catalogItem.description as string) || null,
-            price: rawPricePaise,
-            customerPrice: rawPricePaise,
-            stock: 0,
-            status: ProductStatus.REJECTED,
-            isActive: false,
-            supplierAvailable: false,
-            adminManaged: true,
-            sellerId: officialSeller.id,
-            source: 'EKORA_OFFICIAL',
-            category: normalizeCategoryName(itemCat) || itemCat || 'General Silicone Moulds',
-            imageUrl: (catalogItem.image as string) || '/og-image.jpg',
-          },
-        });
-      }
-
-      const categoryName =
-        existing?.category ||
-        (typeof catalogItem.category === 'string' ? normalizeCategoryName(catalogItem.category) || catalogItem.category : null);
-
-      await logAudit(admin.userId!, 'ADMIN_DELETE_PRODUCT', id, {
-        mode: 'deactivate_static_catalog',
-        title: existing?.title || (catalogItem.name as string) || 'Untitled Product',
-        category: categoryName,
-      });
-
-      const linkedChildIds = getLinkedVariantChildIdsForParent(id);
-      if (linkedChildIds.length > 0 && typeof prisma.product.updateMany === 'function') {
-        await prisma.product.updateMany({
-          where: { id: { in: linkedChildIds } },
-          data: {
-            isActive: false,
-            status: ProductStatus.REJECTED,
-            supplierAvailable: false,
-            adminManaged: true,
-          },
-        }).catch(() => {});
-        for (const cid of linkedChildIds) {
-          revalidateStorefrontForProduct(cid, categoryName);
-        }
-      }
-
-      revalidateStorefrontForProduct(id, categoryName);
-
-      return NextResponse.json({
-        success: true,
-        deleted: false,
-        deactivated: true,
-        id,
-        message: 'Static catalog product deactivated and hidden from storefront.',
-      });
-    }
+    const linkedChildIds = catalogItem ? getLinkedVariantChildIdsForParent(id) : [];
+    const targetIds = Array.from(new Set([id, ...linkedChildIds]));
 
     const product = await prisma.product.findUnique({
       where: { id },
       select: { id: true, title: true, category: true, source: true, sellerId: true },
     });
 
-    if (!product) {
+    if (!product && !catalogItem) {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
-    await prisma.$transaction(async (tx) => {
-      await tx.priceChangeRequest.deleteMany({ where: { productId: id } });
-      await tx.product.delete({ where: { id } });
-    });
+    const displayTitle =
+      product?.title || (catalogItem?.name as string) || (catalogItem?.title as string) || id;
+    const categoryName =
+      product?.category ||
+      (typeof catalogItem?.category === 'string'
+        ? normalizeCategoryName(catalogItem.category) || catalogItem.category
+        : null);
 
-    await logAudit(admin.userId!, 'ADMIN_DELETE_PRODUCT', id, {
-      mode: 'hard_delete',
-      title: product.title,
-      category: product.category,
-      source: product.source,
-      sellerId: product.sellerId,
-    });
+    let persistedTombstoneInTx = false;
+    let deletedCount = 0;
 
-    revalidateStorefrontForProduct(id, product.category);
+    if (catalogItem) {
+      // Hard-delete Product row(s) from PostgreSQL and atomically record AuditLog tombstone(s)
+      // so static products.json fallback entries never reappear on storefront or admin pages.
+      try {
+        await prisma.$transaction(async (tx) => {
+          const txAudit = (
+            tx as unknown as {
+              auditLog?: { create?: (args: { data: Record<string, unknown> }) => Promise<unknown> };
+            }
+          ).auditLog;
+          if (!txAudit || typeof txAudit.create !== 'function') {
+            throw new Error('AUDIT_LOG_UNAVAILABLE');
+          }
+          await tx.priceChangeRequest.deleteMany({ where: { productId: { in: targetIds } } });
+          if (typeof tx.product.deleteMany === 'function') {
+            const res = await tx.product.deleteMany({ where: { id: { in: targetIds } } });
+            deletedCount = res?.count ?? 0;
+          } else if (product) {
+            await tx.product.delete({ where: { id } });
+            deletedCount = 1;
+          }
+          for (const targetId of targetIds) {
+            await txAudit.create({
+              data: {
+                adminId: admin.userId!,
+                action: ADMIN_DELETE_PRODUCT_ACTION,
+                targetId,
+                details: {
+                  mode: 'hard_delete_with_tombstone',
+                  parentId: id,
+                  title: displayTitle,
+                  category: categoryName,
+                  source: product?.source || 'EKORA_OFFICIAL',
+                  sellerId: product?.sellerId || null,
+                },
+              },
+            });
+          }
+        });
+        persistedTombstoneInTx = true;
+      } catch (txErr) {
+        // Fallback if AuditLog table is unavailable: hide in DB so products.json cannot re-expose it.
+        if (product) {
+          await prisma.product.updateMany({
+            where: { id: { in: targetIds } },
+            data: {
+              isActive: false,
+              status: ProductStatus.REJECTED,
+              supplierAvailable: false,
+              adminManaged: true,
+            },
+          });
+        } else {
+          const officialUser = await prisma.user.upsert({
+            where: { email: 'official@ekorabazaar.in' },
+            update: {},
+            create: { email: 'official@ekorabazaar.in', role: 'SELLER' },
+          });
+          const officialSeller = await prisma.seller.upsert({
+            where: { id: 'EKO-OFFICIAL-01' },
+            update: {},
+            create: {
+              id: 'EKO-OFFICIAL-01',
+              userId: officialUser.id,
+              brandName: 'Ekora Official Supplier',
+              accountStatus: 'ACTIVE',
+              applicationStatus: 'APPROVED',
+            },
+          });
+          const rawPricePaise = Math.round(
+            (typeof catalogItem.price === 'number'
+              ? catalogItem.price
+              : parseFloat(String(catalogItem.price || '0'))) * 100
+          );
+          await prisma.product.create({
+            data: {
+              id: String(catalogItem.id),
+              title: displayTitle,
+              description: (catalogItem.description as string) || null,
+              price: rawPricePaise,
+              customerPrice: rawPricePaise,
+              stock: 0,
+              status: ProductStatus.REJECTED,
+              isActive: false,
+              supplierAvailable: false,
+              adminManaged: true,
+              sellerId: officialSeller.id,
+              source: 'EKORA_OFFICIAL',
+              category: categoryName || 'General Silicone Moulds',
+              imageUrl: (catalogItem.image as string) || '/og-image.jpg',
+            },
+          });
+        }
+        console.warn(
+          'Admin delete static product fell back to deactivation (AuditLog unavailable):',
+          (txErr as Error)?.message || txErr
+        );
+      }
+    } else {
+      await prisma.$transaction(async (tx) => {
+        await tx.priceChangeRequest.deleteMany({ where: { productId: id } });
+        await tx.product.delete({ where: { id } });
+      });
+      deletedCount = 1;
+    }
 
+    if (!persistedTombstoneInTx) {
+      await logAudit(admin.userId!, ADMIN_DELETE_PRODUCT_ACTION, id, {
+        mode: catalogItem ? 'deactivate_static_catalog_fallback' : 'hard_delete',
+        title: displayTitle,
+        category: categoryName,
+        source: product?.source || 'EKORA_OFFICIAL',
+        sellerId: product?.sellerId || null,
+      });
+    }
+
+    for (const tid of targetIds) {
+      revalidateStorefrontForProduct(tid, categoryName);
+    }
+
+    const fullyDeleted = !catalogItem || persistedTombstoneInTx;
     return NextResponse.json({
       success: true,
-      deleted: true,
+      deleted: fullyDeleted,
+      deactivated: !fullyDeleted,
+      deletedFromDbCount: deletedCount,
       id,
-      message: `Deleted "${product.title}".`,
+      message: fullyDeleted
+        ? `Deleted "${displayTitle}" from database and storefront.`
+        : `Hidden "${displayTitle}" from storefront.`,
     });
   } catch (error: unknown) {
     console.error('Admin delete product error:', error);

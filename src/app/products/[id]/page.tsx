@@ -23,6 +23,7 @@ import ProductReviewsSection from "@/components/ProductReviewsSection";
 import ProductCard, { type ProductCardItem } from "@/components/ProductCard";
 import { getPublicProductReviews } from "@/lib/reviews-server";
 import { findCatalogJsonProductById, getCatalogJsonProducts } from "@/lib/catalog-json";
+import { isProductDeleted } from "@/lib/deleted-products";
 import { normalizeCategoryName } from "@/lib/categories";
 import { getPostsByCategory } from "@/lib/blog";
 import { isDeprecatedProductId, getCanonicalProductId } from "@/lib/product-redirects";
@@ -219,6 +220,10 @@ const getProductData = cache(async (id: string): Promise<ProductDetailView | nul
   }
 
   if (dbProductFound) {
+    return null;
+  }
+
+  if (await isProductDeleted(id)) {
     return null;
   }
 

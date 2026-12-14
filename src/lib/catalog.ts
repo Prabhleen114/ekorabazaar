@@ -3,6 +3,7 @@ import { ProductStatus } from "@prisma/client";
 import { getDepartmentForCategory } from "@/lib/taxonomy";
 import { normalizeCategoryName } from "@/lib/categories";
 import { findCatalogJsonProductById, getCatalogJsonProducts } from "@/lib/catalog-json";
+import { getDeletedProductIds, getDeletedProductCount } from "@/lib/deleted-products";
 import { isDeprecatedProductId } from "@/lib/product-redirects";
 import { NormalizedProduct } from "@/lib/product-filters";
 import { normalizeProductTitle } from "@/lib/product-title";
@@ -105,16 +106,19 @@ const DB_STAMP_CHECK_INTERVAL_MS = 2000;
 async function fetchCatalogDbStamp(): Promise<string | null> {
   if (typeof prisma.product?.aggregate !== "function") return null;
   try {
-    const agg = await Promise.race([
-      prisma.product.aggregate({
-        _max: { updatedAt: true },
-        _count: { _all: true },
-      }),
+    const [agg, deletedCount] = await Promise.race([
+      Promise.all([
+        prisma.product.aggregate({
+          _max: { updatedAt: true },
+          _count: { _all: true },
+        }),
+        getDeletedProductCount(),
+      ]),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error("stamp timeout")), 1500)),
     ]);
     const maxTs = agg?._max?.updatedAt ? new Date(agg._max.updatedAt).getTime() : 0;
     const count = agg?._count?._all ?? 0;
-    return `${maxTs}:${count}`;
+    return `${maxTs}:${count}:${deletedCount}`;
   } catch {
     return null;
   }
@@ -342,8 +346,10 @@ export async function getCatalogProductsByIds(ids: string[]): Promise<Normalized
     // Graceful fallback to JSON catalog items
   }
 
+  const deletedIds = await getDeletedProductIds();
   const results: NormalizedProduct[] = [];
   for (const id of targetIds) {
+    if (deletedIds.has(id)) continue;
     const dbRow = dbMap.get(id);
     const jsonItem = jsonItemsById.get(id) || null;
 
@@ -401,13 +407,13 @@ export async function getCatalogProductsByIds(ids: string[]): Promise<Normalized
   return results;
 }
 
-async function fetchCatalogSnapshotFromDb(baseCatalogIds: string[]): Promise<{ rows: any[]; unpublishedIds: Set<string> }> {
+async function fetchCatalogSnapshotFromDb(_baseCatalogIds: string[]): Promise<{ rows: any[]; unpublishedIds: Set<string> }> {
   const dbCache = getDbCacheState();
   if (!dbCache.inflight) {
     const timeoutMs = process.env.NEXT_PHASE === "phase-production-build" ? 2000 : 10000;
     dbCache.inflight = Promise.race([
       (async () => {
-        const [pubRows, nonPubRows] = await Promise.all([
+        const [pubRows, nonPubRows, deletedIds] = await Promise.all([
           prisma.product.findMany({
             where: {
               status: ProductStatus.PUBLISHED,
@@ -435,13 +441,13 @@ async function fetchCatalogSnapshotFromDb(baseCatalogIds: string[]): Promise<{ r
           }),
           prisma.product.findMany({
             where: {
-              id: { in: baseCatalogIds },
               OR: [{ status: { not: ProductStatus.PUBLISHED } }, { isActive: false }],
             },
             select: { id: true },
           }),
+          getDeletedProductIds(),
         ]);
-        const unpubSet = new Set<string>();
+        const unpubSet = new Set<string>(deletedIds);
         for (const row of nonPubRows || []) {
           if (row?.id) {
             unpubSet.add(String(row.id));

@@ -654,12 +654,8 @@ export default function AdminProductManagementPage() {
               {deleteTarget && (
                 <p className="mt-1.5 text-sm text-gray-600">
                   Are you sure you want to delete{' '}
-                  <span className="font-semibold text-gray-900">&ldquo;{deleteTarget.title}&rdquo;</span>?
-                  {deleteTarget.inDb ? (
-                    <span> This will permanently remove it from the catalog.</span>
-                  ) : (
-                    <span> This will deactivate it and hide it from the storefront.</span>
-                  )}
+                  <span className="font-semibold text-gray-900">&ldquo;{deleteTarget.title}&rdquo;</span>?{' '}
+                  <span>This will permanently remove it from the database and storefront.</span>
                 </p>
               )}
               {deleteTarget && (

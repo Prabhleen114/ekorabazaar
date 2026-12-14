@@ -4,6 +4,7 @@ import { ProductStatus } from '@prisma/client';
 
 const state = vi.hoisted(() => ({
   products: new Map<string, Record<string, unknown>>(),
+  auditLogs: [] as Array<{ action: string; targetId: string; details?: unknown }>,
   categories: [
     { id: 'cat-soap', name: 'Artisan Soap Bases', slug: 'artisan-soap-bases' },
   ],
@@ -129,7 +130,72 @@ vi.mock('@/lib/db', () => ({
         return { count };
       }),
       delete: vi.fn(),
+      deleteMany: vi.fn().mockImplementation(async ({ where }: { where?: { id?: { in?: string[] } } }) => {
+        let count = 0;
+        const allowed = where?.id?.in ? new Set(where.id.in) : null;
+        for (const id of Array.from(state.products.keys())) {
+          if (allowed && !allowed.has(id)) continue;
+          state.products.delete(id);
+          count++;
+        }
+        return { count };
+      }),
     },
+    priceChangeRequest: {
+      deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
+    },
+    auditLog: {
+      create: vi.fn().mockImplementation(async ({ data }: { data: { action: string; targetId: string; details?: unknown } }) => {
+        state.auditLogs.push(data);
+        return { id: `audit-${state.auditLogs.length}`, ...data };
+      }),
+      findMany: vi.fn().mockImplementation(async ({ where }: { where?: { action?: string } }) =>
+        state.auditLogs.filter((l) => !where?.action || l.action === where.action)
+      ),
+      findFirst: vi.fn().mockImplementation(async ({ where }: { where?: { action?: string; targetId?: string } }) =>
+        state.auditLogs.find(
+          (l) =>
+            (!where?.action || l.action === where.action) &&
+            (!where?.targetId || l.targetId === where.targetId)
+        ) || null
+      ),
+      count: vi.fn().mockImplementation(async ({ where }: { where?: { action?: string } }) =>
+        state.auditLogs.filter((l) => !where?.action || l.action === where.action).length
+      ),
+      deleteMany: vi.fn().mockImplementation(async ({ where }: { where?: { action?: string; targetId?: string } }) => {
+        state.auditLogs = state.auditLogs.filter(
+          (l) =>
+            !(
+              (!where?.action || l.action === where.action) &&
+              (!where?.targetId || l.targetId === where.targetId)
+            )
+        );
+        return { count: 1 };
+      }),
+    },
+    $transaction: vi.fn().mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        priceChangeRequest: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+        product: {
+          deleteMany: async ({ where }: { where?: { id?: { in?: string[] } } }) => {
+            let count = 0;
+            const allowed = where?.id?.in ? new Set(where.id.in) : null;
+            for (const id of Array.from(state.products.keys())) {
+              if (allowed && !allowed.has(id)) continue;
+              state.products.delete(id);
+              count++;
+            }
+            return { count };
+          },
+        },
+        auditLog: {
+          create: async ({ data }: { data: { action: string; targetId: string; details?: unknown } }) => {
+            state.auditLogs.push(data);
+            return { id: `audit-${state.auditLogs.length}`, ...data };
+          },
+        },
+      })
+    ),
     user: { upsert: vi.fn().mockResolvedValue({ id: 'official-user' }) },
     seller: { upsert: vi.fn().mockResolvedValue({ id: 'EKO-OFFICIAL-01' }) },
   },
@@ -153,6 +219,7 @@ describe('Admin Product Management — Variants & Published/Rejected Status', ()
   beforeEach(() => {
     vi.clearAllMocks();
     state.products.clear();
+    state.auditLogs = [];
   });
 
   it('indexes linked child variant IDs from products.json', () => {
@@ -322,7 +389,7 @@ describe('Admin Product Management — Variants & Published/Rejected Status', ()
     expect(childRow.isActive).toBe(false);
   });
 
-  it('deactivates linked child rows when deactivating a static catalog parent product', async () => {
+  it('hard-deletes static catalog parent and linked child rows from DB and hides tombstones from listing', async () => {
     state.products.set(TURMERIC_PARENT_ID, {
       id: TURMERIC_PARENT_ID,
       title: 'Turmeric Solid Premium Soap Base - 1kg',
@@ -349,8 +416,14 @@ describe('Admin Product Management — Variants & Published/Rejected Status', ()
       { params: Promise.resolve({ id: TURMERIC_PARENT_ID }) }
     );
     expect(delRes.status).toBe(200);
-    expect(state.products.get(TURMERIC_PARENT_ID)?.status).toBe('REJECTED');
-    expect(state.products.get(TURMERIC_CHILD_25KG_ID)?.status).toBe('REJECTED');
-    expect(state.products.get(TURMERIC_CHILD_25KG_ID)?.isActive).toBe(false);
+    expect(state.products.has(TURMERIC_PARENT_ID)).toBe(false);
+    expect(state.products.has(TURMERIC_CHILD_25KG_ID)).toBe(false);
+
+    // Must not reappear from products.json fallback in product management search
+    const listRes = await handleGetAdminManageProducts(
+      new NextRequest(`http://localhost/api/admin/product-management/products?q=${TURMERIC_PARENT_ID}`)
+    );
+    const listJson = await listRes.json();
+    expect(listJson.products).toHaveLength(0);
   });
 });
