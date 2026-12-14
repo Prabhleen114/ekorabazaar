@@ -218,7 +218,7 @@ export async function handlePostSellerProduct(req: NextRequest) {
         wholesaleTiers: finalTiers,
         sellerId: session.sellerId!,
         source: 'SELLER',
-        status: ProductStatus.DRAFT,
+        status: ProductStatus.PUBLISHED,
       },
     });
 
@@ -303,7 +303,7 @@ export async function handlePatchSellerProductById(req: NextRequest, { params }:
     };
 
     if (product.status === ProductStatus.REJECTED) {
-      updateData.status = ProductStatus.DRAFT;
+      updateData.status = ProductStatus.PUBLISHED;
       updateData.rejectionReason = null;
     }
 

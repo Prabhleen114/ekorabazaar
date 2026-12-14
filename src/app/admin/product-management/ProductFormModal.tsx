@@ -19,6 +19,25 @@ export interface CategoryOption {
   count: number
 }
 
+export interface AdminProductVariant {
+  id?: string
+  size: string
+  priceINR: number
+  inStock: boolean
+  stock?: number
+  weightKg?: number | null
+}
+
+interface VariantDraftRow {
+  key: string
+  id?: string
+  size: string
+  price: string
+  stock: string
+  inStock: boolean
+  weightKg: string
+}
+
 export interface AdminProductItem {
   id: string
   title: string
@@ -38,6 +57,7 @@ export interface AdminProductItem {
   mrpINR: number | null
   imageUrl: string
   images: string[]
+  variants?: AdminProductVariant[]
   sellerId: string | null
   sellerName: string
   inDb: boolean
@@ -105,8 +125,25 @@ export default function ProductFormModal({
   const [moq, setMoq] = useState(isEdit && product ? String(product.moq ?? 1) : '1')
   const [description, setDescription] = useState(isEdit && product ? product.description || '' : '')
   const [featureInput, setFeatureInput] = useState('')
-  const [isActive, setIsActive] = useState(isEdit && product ? product.isActive : false)
-  const [status, setStatus] = useState(isEdit && product ? product.status : 'DRAFT')
+  const [isActive, setIsActive] = useState(
+    isEdit && product ? product.status !== 'REJECTED' : true
+  )
+  const [status, setStatus] = useState(
+    isEdit && product && product.status === 'REJECTED' ? 'REJECTED' : 'PUBLISHED'
+  )
+  const hadInitialVariants = Boolean(isEdit && product?.variants && product.variants.length > 0)
+  const [variants, setVariants] = useState<VariantDraftRow[]>(() => {
+    if (!isEdit || !product?.variants || product.variants.length === 0) return []
+    return product.variants.map((v, idx) => ({
+      key: v.id ? `var-${v.id}` : `var-init-${idx}`,
+      ...(v.id ? { id: v.id } : {}),
+      size: v.size,
+      price: v.priceINR > 0 ? String(v.priceINR) : '',
+      stock: v.stock !== undefined && v.stock !== null ? String(v.stock) : '',
+      inStock: v.inStock !== false,
+      weightKg: v.weightKg && v.weightKg > 0 ? String(v.weightKg) : '',
+    }))
+  })
   const [images, setImages] = useState<string[]>(() => {
     if (!isEdit || !product) return []
     if (product.images && product.images.length > 0) return [...product.images]
@@ -294,6 +331,41 @@ export default function ProductFormModal({
     setFeatureInput('')
   }
 
+  const handleAddVariantRow = () => {
+    setVariants((prev) => [
+      ...prev,
+      {
+        key: `var-new-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        size: '',
+        price: prev.length === 0 && sellingPrice ? sellingPrice : '',
+        stock: '',
+        inStock: true,
+        weightKg: '',
+      },
+    ])
+  }
+
+  const handleUpdateVariantRow = (
+    idx: number,
+    patch: Partial<Omit<VariantDraftRow, 'key'>>
+  ) => {
+    setVariants((prev) => {
+      const next = prev.map((row, i) => (i === idx ? { ...row, ...patch } : row))
+      const updated = next[idx]
+      const matchesParent =
+        (isEdit && product && updated?.id === product.id) ||
+        (idx === 0 && !prev.some((r) => isEdit && product && r.id === product.id))
+      if (patch.price !== undefined && matchesParent) {
+        setSellingPrice(patch.price)
+      }
+      return next
+    })
+  }
+
+  const handleRemoveVariantRow = (idx: number) => {
+    setVariants((prev) => prev.filter((_, i) => i !== idx))
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (submitLockRef.current || savingProduct) return
@@ -356,6 +428,51 @@ export default function ProductFormModal({
       }
     }
 
+    const parsedVariants: Array<{
+      id?: string
+      size: string
+      price: number
+      stock?: number
+      inStock: boolean
+      weightKg?: number | null
+    }> = []
+
+    for (let i = 0; i < variants.length; i++) {
+      const row = variants[i]
+      const cleanSize = row.size.trim()
+      if (!cleanSize) {
+        setError(`Variant #${i + 1}: size/label is required (e.g. 1 Kg, 5 Kg, 25 Kg).`)
+        return
+      }
+      const parsedVarPrice = parseFloat(row.price)
+      if (isNaN(parsedVarPrice) || parsedVarPrice <= 0) {
+        setError(`Variant "${cleanSize}": price must be greater than ₹0.`)
+        return
+      }
+      let parsedVarStock: number | undefined
+      if (row.stock.trim() !== '') {
+        const s = parseInt(row.stock, 10)
+        if (isNaN(s) || s < 0) {
+          setError(`Variant "${cleanSize}": stock must be 0 or greater.`)
+          return
+        }
+        parsedVarStock = s
+      }
+      const parsedVarWeight = parseOptionalPositiveFloat(row.weightKg)
+      if (parsedVarWeight !== null && (isNaN(parsedVarWeight) || parsedVarWeight <= 0)) {
+        setError(`Variant "${cleanSize}": weight must be greater than 0.`)
+        return
+      }
+      parsedVariants.push({
+        ...(row.id ? { id: row.id } : {}),
+        size: cleanSize,
+        price: parsedVarPrice,
+        ...(parsedVarStock !== undefined ? { stock: parsedVarStock } : {}),
+        inStock: row.inStock,
+        ...(parsedVarWeight !== null ? { weightKg: parsedVarWeight } : {}),
+      })
+    }
+
     submitLockRef.current = true
     setSavingProduct(true)
     try {
@@ -379,6 +496,10 @@ export default function ProductFormModal({
         status,
         images,
         imageUrl: images[0] || null,
+      }
+
+      if (parsedVariants.length > 0 || hadInitialVariants) {
+        payload.variants = parsedVariants
       }
 
       if (!isEdit) {
@@ -618,7 +739,19 @@ export default function ProductFormModal({
                   min="1"
                   step="1"
                   value={sellingPrice}
-                  onChange={(e) => setSellingPrice(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value
+                    setSellingPrice(val)
+                    if (variants.length > 0) {
+                      const parentIdx = variants.findIndex(
+                        (r) => isEdit && product && r.id === product.id
+                      )
+                      const syncIdx = parentIdx >= 0 ? parentIdx : 0
+                      setVariants((prev) =>
+                        prev.map((r, i) => (i === syncIdx ? { ...r, price: val } : r))
+                      )
+                    }
+                  }}
                   placeholder="e.g. 550"
                   required
                   className="w-full px-3 py-2 text-sm font-semibold border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -628,6 +761,111 @@ export default function ProductFormModal({
             <p className="text-[11px] text-gray-500">
               Prices are entered directly in Indian Rupees (₹). Historical orders keep their original price snapshots.
             </p>
+          </div>
+
+          {/* Variants & Per-Variant Pricing */}
+          <div className="p-4 rounded-xl bg-orange-50/40 border border-orange-100 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-800">
+                  Variants &amp; Pricing (Single Product ID)
+                </h3>
+                <p className="text-[11px] text-gray-500 mt-0.5">
+                  All variants (e.g. 1 Kg, 5 Kg, 25 Kg) share this product&apos;s image and ID with separate prices.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleAddVariantRow}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-orange-200 text-orange-700 text-xs font-semibold hover:bg-orange-50 transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add Variant
+              </button>
+            </div>
+
+            {variants.length > 0 && (
+              <div className="space-y-2">
+                {variants.map((row, idx) => {
+                  const isPrimaryLinked = Boolean(isEdit && product && row.id === product.id)
+                  return (
+                    <div
+                      key={row.key}
+                      className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 rounded-lg bg-white border border-gray-200"
+                    >
+                      <div className="sm:col-span-4">
+                        <label className="block text-[10px] font-medium uppercase tracking-wider text-gray-500 mb-0.5">
+                          Size / Label *
+                        </label>
+                        <input
+                          type="text"
+                          value={row.size}
+                          onChange={(e) => handleUpdateVariantRow(idx, { size: e.target.value })}
+                          placeholder="e.g. 1 Kg, 5 Kg, 25 Kg"
+                          className="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                        />
+                        {row.id && !isPrimaryLinked && (
+                          <p className="text-[10px] font-mono text-gray-400 truncate mt-0.5" title={`Linked ID: ${row.id}`}>
+                            Linked: {row.id}
+                          </p>
+                        )}
+                      </div>
+                      <div className="sm:col-span-3">
+                        <label className="block text-[10px] font-medium uppercase tracking-wider text-gray-500 mb-0.5">
+                          Price (₹) *
+                        </label>
+                        <input
+                          type="number"
+                          min="1"
+                          step="1"
+                          value={row.price}
+                          onChange={(e) => handleUpdateVariantRow(idx, { price: e.target.value })}
+                          placeholder="e.g. 266"
+                          className="w-full px-2.5 py-1.5 text-xs font-semibold border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block text-[10px] font-medium uppercase tracking-wider text-gray-500 mb-0.5">
+                          Stock
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          value={row.stock}
+                          onChange={(e) => handleUpdateVariantRow(idx, { stock: e.target.value })}
+                          placeholder="Auto"
+                          className="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                        />
+                      </div>
+                      <div className="sm:col-span-2 flex items-center gap-1.5 pt-3">
+                        <input
+                          id={`var-instock-${row.key}`}
+                          type="checkbox"
+                          checked={row.inStock}
+                          onChange={(e) => handleUpdateVariantRow(idx, { inStock: e.target.checked })}
+                          className="w-3.5 h-3.5 rounded border-gray-300 text-orange-600 focus:ring-orange-500"
+                        />
+                        <label htmlFor={`var-instock-${row.key}`} className="text-[11px] text-gray-700 cursor-pointer">
+                          In Stock
+                        </label>
+                      </div>
+                      <div className="sm:col-span-1 flex justify-end pt-3">
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveVariantRow(idx)}
+                          aria-label={`Remove variant ${row.size || idx + 1}`}
+                          title="Remove variant"
+                          className="p-1.5 rounded-md text-red-600 hover:bg-red-50 transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
           </div>
 
           {/* Availability & Status */}
@@ -640,11 +878,11 @@ export default function ProductFormModal({
                   onChange={(e) => {
                     const checked = e.target.checked
                     setIsActive(checked)
-                    setStatus(checked ? 'PUBLISHED' : 'DRAFT')
+                    setStatus(checked ? 'PUBLISHED' : 'REJECTED')
                   }}
                   className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500"
                 />
-                <span>Active / Available on Storefront</span>
+                <span>Published / Available on Storefront</span>
               </label>
             </div>
 
@@ -665,10 +903,8 @@ export default function ProductFormModal({
                 }}
                 className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg bg-white"
               >
-                <option value="DRAFT">DRAFT (Hidden from Storefront)</option>
-                <option value="PUBLISHED">PUBLISHED (Live)</option>
-                {isEdit && <option value="PENDING_APPROVAL">PENDING APPROVAL</option>}
-                {isEdit && <option value="REJECTED">REJECTED</option>}
+                <option value="PUBLISHED">Published (Live)</option>
+                <option value="REJECTED">Rejected (Hidden)</option>
               </select>
             </div>
           </div>

@@ -260,6 +260,15 @@ const optionalDimensionField = z
   .optional()
   .nullable()
 
+export const AdminProductVariantSchema = z.object({
+  id: z.string().trim().min(1).max(128).optional(),
+  size: z.string().trim().min(1, 'Variant size/label is required').max(120),
+  price: z.number().finite().positive('Variant price must be greater than ₹0'),
+  stock: z.number().int().min(0, 'Variant stock cannot be negative').optional(),
+  inStock: z.boolean().optional(),
+  weightKg: optionalDimensionField,
+})
+
 const AdminProductBaseSchema = z.object({
   title: z.string().trim().min(1, 'Product name is required').max(300),
   description: z.string().max(10000).optional().nullable(),
@@ -273,7 +282,8 @@ const AdminProductBaseSchema = z.object({
   heightCm: optionalDimensionField,
   weightKg: optionalDimensionField,
   isActive: z.boolean().optional(),
-  status: z.enum(['DRAFT', 'PENDING_APPROVAL', 'PUBLISHED', 'REJECTED']).optional(),
+  status: z.enum(['PUBLISHED', 'REJECTED']).optional(),
+  variants: z.array(AdminProductVariantSchema).max(50).optional(),
   imageUrl: z
     .string()
     .trim()
@@ -305,7 +315,7 @@ export const AdminProductUpdateSchema = AdminProductBaseSchema.refine(
 export const AdminProductCreateSchema = AdminProductBaseSchema.extend({
   stock: z.number().int().min(0, 'Stock cannot be negative').default(0),
   moq: z.number().int().min(1, 'MOQ must be at least 1').max(10000).default(1),
-  status: z.enum(['DRAFT', 'PUBLISHED']).optional(),
+  status: z.enum(['PUBLISHED', 'REJECTED']).optional(),
   idempotencyKey: z.string().trim().max(128).optional(),
 }).refine(mrpNotBelowSellingPrice, mrpRefinementOptions)
 

@@ -294,6 +294,7 @@ export function resolveProductVariantsAndUnit(params: {
           ...(typeof v?.image === 'string' ? { image: v.image } : {}),
           ...(typeof v?.color === 'string' ? { color: v.color } : {}),
           ...(typeof v?.hex === 'string' ? { hex: v.hex } : {}),
+          ...(typeof v?.weightKg === 'number' && v.weightKg > 0 ? { weightKg: v.weightKg } : {}),
         };
       })
       .filter((v) => v.size && v.price > 0);
@@ -366,6 +367,7 @@ export function resolveProductVariantsAndUnit(params: {
           ...(typeof v?.image === 'string' ? { image: v.image } : {}),
           ...(typeof v?.color === 'string' ? { color: v.color } : {}),
           ...(typeof v?.hex === 'string' ? { hex: v.hex } : {}),
+          ...(typeof v?.weightKg === 'number' && v.weightKg > 0 ? { weightKg: v.weightKg } : {}),
         };
       })
       .filter((v): v is ProductVariantNormalized => v !== null && v.price > 0);

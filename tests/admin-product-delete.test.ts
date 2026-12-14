@@ -24,6 +24,9 @@ vi.mock('@/lib/auth', () => ({
 vi.mock('@/lib/catalog-json', () => ({
   findCatalogJsonProductById: mocks.findCatalogJsonProductById,
   getCatalogJsonProducts: vi.fn(() => []),
+  getLinkedVariantChildIds: vi.fn(() => new Set<string>()),
+  getLinkedVariantParentId: vi.fn(() => null),
+  getLinkedVariantChildIdsForParent: vi.fn(() => []),
 }));
 
 vi.mock('@/lib/catalog', () => ({

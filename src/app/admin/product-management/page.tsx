@@ -400,9 +400,7 @@ export default function AdminProductManagementPage() {
                 className="px-3 py-2 text-xs font-medium border border-gray-200 rounded-lg bg-white text-gray-700"
               >
                 <option value="ALL">All Statuses</option>
-                <option value="ACTIVE">Active / Published</option>
-                <option value="INACTIVE">Inactive / Draft</option>
-                <option value="PENDING_APPROVAL">Pending Approval</option>
+                <option value="PUBLISHED">Published</option>
                 <option value="REJECTED">Rejected</option>
                 <option value="OUT_OF_STOCK">Out of Stock</option>
               </select>
@@ -480,6 +478,19 @@ export default function AdminProductManagementPage() {
                               <div className="text-[11px] font-mono text-gray-400 mt-0.5">
                                 ID: {product.id} &bull; {product.source}
                               </div>
+                              {product.variants && product.variants.length > 1 && (
+                                <div className="flex flex-wrap items-center gap-1 mt-1">
+                                  {product.variants.map((v, vIdx) => (
+                                    <span
+                                      key={v.id || `${product.id}-v-${vIdx}`}
+                                      className="inline-flex items-center px-1.5 py-0.5 rounded bg-orange-50 border border-orange-200/80 text-[10px] font-semibold text-orange-800"
+                                      title={`${v.size}: ${formatINR(v.priceINR)}`}
+                                    >
+                                      {v.size}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           </div>
                         </td>
@@ -492,26 +503,52 @@ export default function AdminProductManagementPage() {
                           )}
                         </td>
                         <td className="p-4 text-sm font-bold text-gray-900 whitespace-nowrap">
-                          {product.sellingPriceINR > 0 ? formatINR(product.sellingPriceINR) : 'Quote / ₹0'}
+                          {(() => {
+                            const varPrices = (product.variants || [])
+                              .map((v) => v.priceINR)
+                              .filter((n) => n > 0)
+                            if (varPrices.length > 1) {
+                              const minP = Math.min(...varPrices)
+                              const maxP = Math.max(...varPrices)
+                              if (minP !== maxP) {
+                                return (
+                                  <div className="flex flex-col">
+                                    <span>
+                                      {formatINR(minP)} – {formatINR(maxP)}
+                                    </span>
+                                    <span className="text-[10px] font-medium text-gray-400">
+                                      {varPrices.length} variants
+                                    </span>
+                                  </div>
+                                )
+                              }
+                            }
+                            return product.sellingPriceINR > 0
+                              ? formatINR(product.sellingPriceINR)
+                              : 'Quote / ₹0'
+                          })()}
                         </td>
                         <td className="p-4 whitespace-nowrap">
                           <div className="flex flex-col gap-1">
                             <span
+                              title={
+                                product.status !== 'PUBLISHED' && product.status !== 'REJECTED'
+                                  ? 'Legacy status — click Edit & Save to publish'
+                                  : undefined
+                              }
                               className={`inline-flex w-fit items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${
                                 product.status === 'PUBLISHED' && product.isActive
                                   ? 'bg-emerald-100 text-emerald-800'
-                                  : product.status === 'PENDING_APPROVAL'
-                                  ? 'bg-yellow-100 text-yellow-800'
                                   : product.status === 'REJECTED'
                                   ? 'bg-red-100 text-red-800'
-                                  : 'bg-gray-100 text-gray-700'
+                                  : 'bg-amber-100 text-amber-800'
                               }`}
                             >
                               {product.status === 'PUBLISHED' && product.isActive
-                                ? 'Active'
-                                : !product.isActive
-                                ? 'Inactive'
-                                : product.status}
+                                ? 'Published'
+                                : product.status === 'REJECTED'
+                                ? 'Rejected'
+                                : 'Unpublished'}
                             </span>
                             <span className="text-[11px] text-gray-500">
                               Stock: <strong className={product.stock <= 0 ? 'text-red-600' : 'text-gray-800'}>{product.stock}</strong>

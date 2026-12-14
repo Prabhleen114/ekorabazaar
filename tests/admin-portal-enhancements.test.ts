@@ -962,7 +962,19 @@ describe('Ekora Admin Portal Enhancements — Full End-to-End Verification', () 
       );
       expect(negStockRes.status).toBe(400);
 
-      // Admin creates a DRAFT product -> stored in integer Rupees (550), linked to categoryId
+      // Admin creates a product without explicit status -> defaults to PUBLISHED (DRAFT rejected)
+      const draftRes = await handlePostAdminManageProduct(
+        makeReq('/api/admin/product-management/products', 'POST', {
+          title: 'Rejected Draft Status',
+          category: 'Candle Waxes & Additives',
+          sellingPrice: 550,
+          stock: 10,
+          status: 'DRAFT',
+        })
+      );
+      expect(draftRes.status).toBe(400);
+
+      // Stored in integer Rupees (550), linked to categoryId, defaults to PUBLISHED & active
       const createRes = await handlePostAdminManageProduct(
         makeReq('/api/admin/product-management/products', 'POST', {
           title: 'Admin Test Soy Blend',
@@ -976,8 +988,6 @@ describe('Ekora Admin Portal Enhancements — Full End-to-End Verification', () 
           heightCm: 5,
           weightKg: 0.5,
           description: 'Clean test wax\n\nFeatures:\n- Eco friendly',
-          status: 'DRAFT',
-          isActive: false,
           images: ['https://test.supabase.co/storage/v1/object/public/product-images/admin/test.png'],
           idempotencyKey: 'idem-create-1',
         })
@@ -988,8 +998,9 @@ describe('Ekora Admin Portal Enhancements — Full End-to-End Verification', () 
       expect(createJson.product.title).toBe('Admin Test Soy Blend');
       expect(createJson.product.sellingPriceINR).toBe(550);
       expect(createJson.product.mrpINR).toBe(650);
-      expect(createJson.product.status).toBe('DRAFT');
-      expect(createJson.product.isLiveOnStorefront).toBe(false);
+      expect(createJson.product.status).toBe('PUBLISHED');
+      expect(createJson.product.isActive).toBe(true);
+      expect(createJson.product.isLiveOnStorefront).toBe(true);
       expect(createJson.product.moq).toBe(2);
       expect(createJson.product.lengthCm).toBe(10);
 

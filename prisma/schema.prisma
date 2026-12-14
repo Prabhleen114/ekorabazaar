@@ -80,7 +80,7 @@ model Product {
   description              String?
   price                    Int
   stock                    Int                      @default(0)
-  status                   ProductStatus            @default(DRAFT)
+  status                   ProductStatus            @default(PUBLISHED)
   rejectionReason          String?
   imageUrl                 String?
   images                   String[]                 @default([])

@@ -9,13 +9,20 @@ import {
   AdminProductUpdateSchema,
 } from '@/lib/validation';
 import { ALL_CATEGORIES, normalizeCategoryName } from '@/lib/categories';
-import { findCatalogJsonProductById, getCatalogJsonProducts } from '@/lib/catalog-json';
+import {
+  findCatalogJsonProductById,
+  getCatalogJsonProducts,
+  getLinkedVariantChildIds,
+  getLinkedVariantParentId,
+  getLinkedVariantChildIdsForParent,
+} from '@/lib/catalog-json';
 import {
   normalizeProductBasePriceToINR,
   normalizeProductMrpToINR,
   convertINRToProductStorageUnit,
   syncWholesaleTiersWithSellingPrice,
 } from '@/lib/pricing';
+import { resolveProductVariantsAndUnit } from '@/lib/variants';
 import { invalidateCatalogCache } from '@/lib/catalog';
 import { logAudit } from '@/lib/audit';
 import { supabaseServer, isSupabaseConfigured } from '@/lib/supabase';
@@ -131,7 +138,119 @@ function revalidateStorefrontForProduct(
   } catch {}
 }
 
-function buildAdminProductDto(p: Record<string, unknown>, inDb: boolean) {
+interface AdminVariantInput {
+  id?: string;
+  size: string;
+  price: number;
+  stock?: number;
+  inStock?: boolean;
+  weightKg?: number | null;
+}
+
+async function fetchVariantDbMapForProducts(
+  productIds: string[]
+): Promise<Map<string, Record<string, unknown>>> {
+  const childIds = new Set<string>();
+  for (const id of productIds) {
+    for (const cid of getLinkedVariantChildIdsForParent(id)) {
+      childIds.add(cid);
+    }
+  }
+  if (childIds.size === 0 || typeof prisma.product.findMany !== 'function') {
+    return new Map();
+  }
+  const rows = await prisma.product.findMany({
+    where: { id: { in: Array.from(childIds) } },
+  });
+  return new Map(rows.map((r) => [String(r.id), r as unknown as Record<string, unknown>]));
+}
+
+function extractBaseTiersArray(rawWholesale: unknown): unknown[] {
+  if (Array.isArray(rawWholesale)) return rawWholesale;
+  if (
+    rawWholesale &&
+    typeof rawWholesale === 'object' &&
+    Array.isArray((rawWholesale as Record<string, unknown>).tiers)
+  ) {
+    return (rawWholesale as Record<string, unknown>).tiers as unknown[];
+  }
+  return [];
+}
+
+function buildStoredWholesaleTiersWithVariants(params: {
+  existingRaw: unknown;
+  variantsInput: AdminVariantInput[];
+  oldSellingPriceINR: number;
+  newSellingPriceINR: number;
+  source?: string | null;
+  productId?: string;
+}): Prisma.InputJsonValue {
+  const { existingRaw, variantsInput, oldSellingPriceINR, newSellingPriceINR, source, productId } =
+    params;
+
+  const baseTiers = extractBaseTiersArray(existingRaw);
+  const syncedBaseTiers =
+    baseTiers.length > 0
+      ? syncWholesaleTiersWithSellingPrice(baseTiers, oldSellingPriceINR, newSellingPriceINR, source)
+      : [];
+
+  const existingVariantsMap = new Map<string, Record<string, unknown>>();
+  if (
+    existingRaw &&
+    typeof existingRaw === 'object' &&
+    !Array.isArray(existingRaw) &&
+    Array.isArray((existingRaw as Record<string, unknown>).variants)
+  ) {
+    for (const ev of (existingRaw as Record<string, unknown>).variants as Array<Record<string, unknown>>) {
+      if (ev?.id) existingVariantsMap.set(`id:${String(ev.id)}`, ev);
+      if (ev?.size) existingVariantsMap.set(`size:${String(ev.size).trim().toLowerCase()}`, ev);
+    }
+  }
+
+  const storedVariants = variantsInput.map((v) => {
+    const cleanSize = v.size.trim();
+    const matchedExisting =
+      (v.id && existingVariantsMap.get(`id:${v.id}`)) ||
+      existingVariantsMap.get(`size:${cleanSize.toLowerCase()}`) ||
+      null;
+    const storedPrice = convertINRToProductStorageUnit(v.price, source);
+    const prevTiers =
+      matchedExisting && Array.isArray(matchedExisting.tiers) ? matchedExisting.tiers : [];
+    const oldVarINR =
+      matchedExisting && Number(matchedExisting.price) > 0
+        ? normalizeProductBasePriceToINR({
+            price: matchedExisting.price,
+            source,
+            wholesaleTiers: prevTiers,
+          })
+        : v.price;
+    const nextVarTiers =
+      prevTiers.length > 0
+        ? syncWholesaleTiersWithSellingPrice(prevTiers, oldVarINR, v.price, source)
+        : [];
+    const isParentVariant = Boolean(productId && v.id === productId);
+    return {
+      ...(v.id ? { id: v.id } : {}),
+      size: cleanSize,
+      price: storedPrice,
+      inStock: v.inStock !== false,
+      ...(v.stock !== undefined ? { stock: v.stock } : {}),
+      ...(v.weightKg !== undefined && v.weightKg !== null ? { weightKg: v.weightKg } : {}),
+      ...(nextVarTiers.length > 0 ? { tiers: nextVarTiers } : isParentVariant && Array.isArray(syncedBaseTiers) && syncedBaseTiers.length > 0 ? { tiers: syncedBaseTiers } : {}),
+    };
+  });
+
+  return {
+    tiers: Array.isArray(syncedBaseTiers) ? syncedBaseTiers : [],
+    variants: storedVariants,
+  } as unknown as Prisma.InputJsonValue;
+}
+
+function buildAdminProductDto(
+  p: Record<string, unknown>,
+  inDb: boolean,
+  variantDbMap?: Map<string, Record<string, unknown>>
+) {
   const sellingPriceINR = normalizeProductBasePriceToINR(p);
   const mrpINR = normalizeProductMrpToINR(p);
   const rawImages = Array.isArray(p.images) ? (p.images as unknown[]).filter((x): x is string => typeof x === 'string' && Boolean(x)) : [];
@@ -152,8 +271,34 @@ function buildAdminProductDto(p: Record<string, unknown>, inDb: boolean) {
     (p.category as string) ||
     'General Silicone Moulds';
 
+  const productIdStr = String(p.id);
+  const catalogItem = findCatalogJsonProductById(productIdStr);
+  const { variants: resolvedVariants } = resolveProductVariantsAndUnit({
+    product: inDb ? p : null,
+    catalogItem,
+    variantDbMap,
+  });
+
+  const adminVariants = resolvedVariants.map((v) => {
+    const childDbRow = v.id && variantDbMap?.has(v.id) ? variantDbMap.get(v.id) : null;
+    const rawStock =
+      childDbRow && typeof childDbRow.stock === 'number'
+        ? childDbRow.stock
+        : v.id === productIdStr && typeof p.stock === 'number'
+        ? p.stock
+        : undefined;
+    return {
+      ...(v.id ? { id: v.id } : {}),
+      size: v.size,
+      priceINR: v.price,
+      inStock: v.inStock,
+      ...(rawStock !== undefined ? { stock: rawStock } : {}),
+      ...(typeof v.weightKg === 'number' && v.weightKg > 0 ? { weightKg: v.weightKg } : {}),
+    };
+  });
+
   return {
-    id: String(p.id),
+    id: productIdStr,
     title: (p.title as string) || (p.name as string) || 'Untitled Product',
     description: (p.description as string) || '',
     category: resolvedCat,
@@ -173,6 +318,7 @@ function buildAdminProductDto(p: Record<string, unknown>, inDb: boolean) {
     mrpINR,
     imageUrl: primaryImg,
     images: galleryImages,
+    variants: adminVariants,
     sellerId: (p.sellerId as string) || null,
     sellerName:
       sellerObj?.brandName ||
@@ -194,10 +340,14 @@ export async function handleGetAdminProductCategories() {
   try {
     await requireAdmin();
 
+    const hiddenChildIds = getLinkedVariantChildIds();
+    const hiddenChildIdList = Array.from(hiddenChildIds);
+
     const [dbCategories, dbProductGroups, dbIdsRows] = await Promise.all([
       prisma.category.findMany({ orderBy: { name: 'asc' } }),
       prisma.product.groupBy({
         by: ['category'],
+        ...(hiddenChildIdList.length > 0 ? { where: { id: { notIn: hiddenChildIdList } } } : {}),
         _count: { _all: true },
       }),
       prisma.product.findMany({
@@ -259,7 +409,24 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
     const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
     const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '24', 10)));
 
+    const hiddenChildIds = getLinkedVariantChildIds();
+    const hiddenChildIdList = Array.from(hiddenChildIds);
+    const matchedParentIdsFromChildQuery = new Set<string>();
+    if (q) {
+      const exactParent = getLinkedVariantParentId(q);
+      if (exactParent) matchedParentIdsFromChildQuery.add(exactParent);
+      for (const cid of hiddenChildIdList) {
+        if (cid.toLowerCase().includes(q)) {
+          const parentId = getLinkedVariantParentId(cid);
+          if (parentId) matchedParentIdsFromChildQuery.add(parentId);
+        }
+      }
+    }
+
     const where: Prisma.ProductWhereInput = {};
+    if (hiddenChildIdList.length > 0) {
+      where.id = { notIn: hiddenChildIdList };
+    }
     if (category && category !== 'ALL') {
       where.category = { equals: category, mode: 'insensitive' };
     }
@@ -267,24 +434,20 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
       where.source = sourceFilter;
     }
     if (q) {
-      where.OR = [
+      const orClauses: Prisma.ProductWhereInput[] = [
         { title: { contains: q, mode: 'insensitive' } },
         { id: { contains: q, mode: 'insensitive' } },
         { description: { contains: q, mode: 'insensitive' } },
       ];
+      if (matchedParentIdsFromChildQuery.size > 0) {
+        orClauses.push({ id: { in: Array.from(matchedParentIdsFromChildQuery) } });
+      }
+      where.OR = orClauses;
     }
 
-    if (statusFilter === 'ACTIVE') {
+    if (statusFilter === 'PUBLISHED' || statusFilter === 'ACTIVE') {
       where.status = ProductStatus.PUBLISHED;
       where.isActive = true;
-    } else if (statusFilter === 'INACTIVE') {
-      where.AND = [
-        {
-          OR: [{ isActive: false }, { status: ProductStatus.DRAFT }],
-        },
-      ];
-    } else if (statusFilter === 'PENDING_APPROVAL') {
-      where.status = ProductStatus.PENDING_APPROVAL;
     } else if (statusFilter === 'REJECTED') {
       where.status = ProductStatus.REJECTED;
     } else if (statusFilter === 'OUT_OF_STOCK') {
@@ -292,7 +455,7 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
     }
 
     const shouldIncludeJson =
-      (statusFilter === 'ALL' || statusFilter === 'ACTIVE') &&
+      (statusFilter === 'ALL' || statusFilter === 'PUBLISHED' || statusFilter === 'ACTIVE') &&
       (sourceFilter === 'ALL' || sourceFilter === 'EKORA_OFFICIAL');
 
     const countProducts = (whereInput: Prisma.ProductWhereInput) =>
@@ -314,8 +477,9 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
         }),
         countProducts(where),
       ]);
+      const variantDbMap = await fetchVariantDbMapForProducts(dbRows.map((r) => String(r.id)));
       const products = dbRows.map((p) =>
-        buildAdminProductDto(p as unknown as Record<string, unknown>, true)
+        buildAdminProductDto(p as unknown as Record<string, unknown>, true, variantDbMap)
       );
       return NextResponse.json({
         products,
@@ -338,7 +502,7 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
 
     for (const item of getCatalogJsonProducts()) {
       const idStr = String(item.id);
-      if (existingDbIds.has(idStr)) continue;
+      if (existingDbIds.has(idStr) || hiddenChildIds.has(idStr)) continue;
 
       const rawCat = typeof item.category === 'string' ? item.category : '';
       const normCat = normalizeCategoryName(rawCat) || rawCat || 'General Silicone Moulds';
@@ -354,7 +518,7 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
       const title = (item.name as string) || (item.title as string) || '';
       if (q) {
         const hay = `${idStr} ${title} ${(item.description as string) || ''}`.toLowerCase();
-        if (!hay.includes(q)) continue;
+        if (!hay.includes(q) && !matchedParentIdsFromChildQuery.has(idStr)) continue;
       }
 
       matchingJsonItems.push(item);
@@ -378,15 +542,22 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
           })
         : [];
 
-    const dbDtos = dbRows.map((p) => buildAdminProductDto(p as unknown as Record<string, unknown>, true));
-    const remainingSlots = Math.max(0, limit - dbDtos.length);
+    const remainingSlots = Math.max(0, limit - dbRows.length);
     const jsonOffset = Math.max(0, offset - dbTotal);
-    const jsonDtos =
+    const jsonSlice =
       remainingSlots > 0
-        ? matchingJsonItems
-            .slice(jsonOffset, jsonOffset + remainingSlots)
-            .map((item) => buildAdminProductDto(item, false))
+        ? matchingJsonItems.slice(jsonOffset, jsonOffset + remainingSlots)
         : [];
+    const pageIds = [
+      ...dbRows.map((p) => String(p.id)),
+      ...jsonSlice.map((item) => String(item.id)),
+    ];
+    const variantDbMap = await fetchVariantDbMapForProducts(pageIds);
+
+    const dbDtos = dbRows.map((p) =>
+      buildAdminProductDto(p as unknown as Record<string, unknown>, true, variantDbMap)
+    );
+    const jsonDtos = jsonSlice.map((item) => buildAdminProductDto(item, false, variantDbMap));
 
     const products = [...dbDtos, ...jsonDtos];
 
@@ -423,13 +594,19 @@ export async function handleGetAdminManageProductById(_req: NextRequest, { param
       },
     });
 
+    const variantDbMap = await fetchVariantDbMapForProducts([id]);
+
     if (dbProduct) {
-      return NextResponse.json({ product: buildAdminProductDto(dbProduct as unknown as Record<string, unknown>, true) });
+      return NextResponse.json({
+        product: buildAdminProductDto(dbProduct as unknown as Record<string, unknown>, true, variantDbMap),
+      });
     }
 
     const jsonItem = findCatalogJsonProductById(id);
     if (jsonItem) {
-      return NextResponse.json({ product: buildAdminProductDto(jsonItem, false) });
+      return NextResponse.json({
+        product: buildAdminProductDto(jsonItem, false, variantDbMap),
+      });
     }
 
     return NextResponse.json({ error: 'Product not found' }, { status: 404 });
@@ -523,10 +700,21 @@ export async function handlePostAdminManageProduct(req: NextRequest) {
 
     const nextStatus =
       (data.status as ProductStatus | undefined) ??
-      (data.isActive === false ? ProductStatus.DRAFT : ProductStatus.PUBLISHED);
+      (data.isActive === false ? ProductStatus.REJECTED : ProductStatus.PUBLISHED);
     const nextIsActive =
       data.isActive !== undefined ? data.isActive : nextStatus === ProductStatus.PUBLISHED;
     const nextStock = data.stock ?? 0;
+
+    const storedWholesaleTiers =
+      data.variants && data.variants.length > 0
+        ? buildStoredWholesaleTiersWithVariants({
+            existingRaw: null,
+            variantsInput: data.variants,
+            oldSellingPriceINR: data.sellingPrice,
+            newSellingPriceINR: data.sellingPrice,
+            source: ADMIN_PRODUCT_SOURCE,
+          })
+        : undefined;
 
     const created = await prisma.product.create({
       data: {
@@ -537,6 +725,7 @@ export async function handlePostAdminManageProduct(req: NextRequest) {
         price: storedSellingPrice,
         customerPrice: storedSellingPrice,
         mrp: storedMrp,
+        ...(storedWholesaleTiers !== undefined ? { wholesaleTiers: storedWholesaleTiers } : {}),
         stock: nextStock,
         moq: data.moq ?? 1,
         lengthCm: data.lengthCm ?? null,
@@ -554,7 +743,7 @@ export async function handlePostAdminManageProduct(req: NextRequest) {
         adminManaged: true,
         classificationConfidence: categoryId ? 'HIGH' : 'LOW',
         classificationStatus: categoryId ? 'CLASSIFIED' : 'NEEDS_REVIEW',
-        lockedFields: ['title', 'price', 'customerPrice', 'mrp', 'category', 'imageUrl'],
+        lockedFields: ['title', 'price', 'customerPrice', 'mrp', 'category', 'imageUrl', ...(storedWholesaleTiers !== undefined ? ['wholesaleTiers'] : [])],
       },
       include: { seller: { select: { id: true, brandName: true } } },
     });
@@ -701,12 +890,61 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
         ? convertINRToProductStorageUnit(data.mrp, product.source)
         : null;
 
-    const updatedTiers = syncWholesaleTiersWithSellingPrice(
-      product.wholesaleTiers,
-      oldSellingPriceINR,
-      data.sellingPrice,
-      product.source
-    );
+    const existingRawWholesale = product.wholesaleTiers;
+    const existingObjVariants =
+      existingRawWholesale &&
+      typeof existingRawWholesale === 'object' &&
+      !Array.isArray(existingRawWholesale) &&
+      Array.isArray((existingRawWholesale as Record<string, unknown>).variants)
+        ? ((existingRawWholesale as Record<string, unknown>).variants as Array<Record<string, unknown>>)
+        : null;
+
+    let updatedTiers: Prisma.InputJsonValue | Prisma.NullableJsonNullValueInput | undefined;
+    if (data.variants !== undefined) {
+      if (data.variants.length > 0) {
+        updatedTiers = buildStoredWholesaleTiersWithVariants({
+          existingRaw: existingRawWholesale,
+          variantsInput: data.variants,
+          oldSellingPriceINR,
+          newSellingPriceINR: data.sellingPrice,
+          source: product.source,
+          productId: product.id,
+        });
+      } else {
+        const baseArr = extractBaseTiersArray(existingRawWholesale);
+        updatedTiers =
+          baseArr.length > 0
+            ? (syncWholesaleTiersWithSellingPrice(
+                baseArr,
+                oldSellingPriceINR,
+                data.sellingPrice,
+                product.source
+              ) as Prisma.InputJsonValue)
+            : Prisma.JsonNull;
+      }
+    } else if (existingObjVariants) {
+      const baseArr = extractBaseTiersArray(existingRawWholesale);
+      const syncedBase =
+        baseArr.length > 0
+          ? syncWholesaleTiersWithSellingPrice(
+              baseArr,
+              oldSellingPriceINR,
+              data.sellingPrice,
+              product.source
+            )
+          : [];
+      updatedTiers = {
+        tiers: Array.isArray(syncedBase) ? syncedBase : [],
+        variants: existingObjVariants,
+      } as unknown as Prisma.InputJsonValue;
+    } else {
+      updatedTiers = syncWholesaleTiersWithSellingPrice(
+        existingRawWholesale,
+        oldSellingPriceINR,
+        data.sellingPrice,
+        product.source
+      );
+    }
 
     const { categoryName, categoryId } = await resolveAdminProductCategory(data.category);
     const { nextImages, nextImageUrl } = resolveProductImageFields(
@@ -728,7 +966,7 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
         ? (data.status as ProductStatus)
         : nextIsActive
         ? ProductStatus.PUBLISHED
-        : ProductStatus.DRAFT;
+        : ProductStatus.REJECTED;
 
     const nextStock = data.stock !== undefined ? data.stock : product.stock;
 
@@ -743,7 +981,7 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
         price: storedSellingPrice,
         customerPrice: storedSellingPrice,
         mrp: storedMrp,
-        wholesaleTiers: updatedTiers,
+        ...(updatedTiers !== undefined ? { wholesaleTiers: updatedTiers } : {}),
         stock: nextStock,
         ...(data.moq !== undefined ? { moq: data.moq } : {}),
         ...(data.lengthCm !== undefined ? { lengthCm: data.lengthCm } : {}),
@@ -757,7 +995,16 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
         images: nextImages,
         adminManaged: true,
         lockedFields: Array.from(
-          new Set([...(product.lockedFields || []), 'title', 'price', 'customerPrice', 'mrp', 'category', 'imageUrl'])
+          new Set([
+            ...(product.lockedFields || []),
+            'title',
+            'price',
+            'customerPrice',
+            'mrp',
+            'category',
+            'imageUrl',
+            ...(data.variants !== undefined ? ['wholesaleTiers'] : []),
+          ])
         ),
       },
       include: {
@@ -765,6 +1012,74 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
         categoryRef: { select: { id: true, name: true } },
       },
     });
+
+    // Sync any linked child DB variant rows edited through this single parent product ID.
+    if (data.variants && data.variants.length > 0) {
+      const linkedVariantUpdates = data.variants.filter(
+        (v) => v.id && v.id !== product.id
+      );
+      for (const v of linkedVariantUpdates) {
+        const childRow = await prisma.product.findUnique({
+          where: { id: v.id! },
+          select: {
+            id: true,
+            source: true,
+            price: true,
+            customerPrice: true,
+            stock: true,
+            wholesaleTiers: true,
+            lockedFields: true,
+          },
+        });
+        if (!childRow) continue;
+        const oldChildINR = normalizeProductBasePriceToINR(childRow);
+        const storedChildPrice = convertINRToProductStorageUnit(v.price, childRow.source);
+        const childNextStock =
+          v.stock !== undefined
+            ? v.stock
+            : v.inStock === false
+            ? 0
+            : childRow.stock > 0
+            ? childRow.stock
+            : nextStock;
+        const childNextTiers = Array.isArray(childRow.wholesaleTiers)
+          ? syncWholesaleTiersWithSellingPrice(
+              childRow.wholesaleTiers,
+              oldChildINR,
+              v.price,
+              childRow.source
+            )
+          : undefined;
+        await prisma.product.update({
+          where: { id: childRow.id },
+          data: {
+            price: storedChildPrice,
+            customerPrice: storedChildPrice,
+            ...(childNextTiers !== undefined ? { wholesaleTiers: childNextTiers } : {}),
+            stock: childNextStock,
+            ...(v.weightKg !== undefined ? { weightKg: v.weightKg } : {}),
+            category: categoryName,
+            categoryId: categoryId ?? null,
+            imageUrl: nextImageUrl,
+            images: nextImages,
+            isActive: nextIsActive,
+            status: nextStatus,
+            supplierAvailable: nextIsActive && childNextStock > 0,
+            adminManaged: true,
+            lockedFields: Array.from(
+              new Set([
+                ...(childRow.lockedFields || []),
+                'price',
+                'customerPrice',
+                'category',
+                'imageUrl',
+              ])
+            ),
+          },
+        });
+        revalidateStorefrontForProduct(childRow.id, categoryName, previousCategory);
+      }
+    }
 
     // Keep any pre-existing exact-title duplicate siblings (e.g. SELLER UUID + SCRAPER numeric)
     // synced on category when an admin explicitly re-categorizes a product.
@@ -797,11 +1112,16 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
       status: updated.status,
     });
 
+    const updatedVariantDbMap = await fetchVariantDbMapForProducts([product.id]);
     revalidateStorefrontForProduct(product.id, updated.category, previousCategory);
 
     return NextResponse.json({
       success: true,
-      product: buildAdminProductDto(updated as unknown as Record<string, unknown>, true),
+      product: buildAdminProductDto(
+        updated as unknown as Record<string, unknown>,
+        true,
+        updatedVariantDbMap
+      ),
     });
   } catch (error: unknown) {
     console.error('Admin update product error:', error);
@@ -828,7 +1148,7 @@ export async function handleDeleteAdminManageProduct(
       // so deactivate them in DB to hide them from the storefront.
       const existing = await prisma.product.findUnique({
         where: { id },
-        select: { id: true, title: true, category: true, source: true },
+        select: { id: true, title: true, category: true },
       });
 
       if (existing) {
@@ -894,6 +1214,22 @@ export async function handleDeleteAdminManageProduct(
         title: existing?.title || (catalogItem.name as string) || 'Untitled Product',
         category: categoryName,
       });
+
+      const linkedChildIds = getLinkedVariantChildIdsForParent(id);
+      if (linkedChildIds.length > 0 && typeof prisma.product.updateMany === 'function') {
+        await prisma.product.updateMany({
+          where: { id: { in: linkedChildIds } },
+          data: {
+            isActive: false,
+            status: ProductStatus.REJECTED,
+            supplierAvailable: false,
+            adminManaged: true,
+          },
+        }).catch(() => {});
+        for (const cid of linkedChildIds) {
+          revalidateStorefrontForProduct(cid, categoryName);
+        }
+      }
 
       revalidateStorefrontForProduct(id, categoryName);
 
