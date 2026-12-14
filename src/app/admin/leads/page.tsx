@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
-import { Search, Users, RefreshCw } from 'lucide-react'
+import { Search, Users, RefreshCw, FileDown } from 'lucide-react'
+import { fetchAndExportLeadPdf, exportAllLeadsPdf, type ExportableLeadDetail } from '@/lib/admin-lead-export'
 
 type SourceTab = 'ALL' | 'CANCELLED_ORDER' | 'INCOMPLETE_CHECKOUT' | 'ABANDONED_CHECKOUT'
 type StatusFilter = 'ALL' | 'NEW' | 'CONTACTED' | 'CONVERTED' | 'LOST'
@@ -77,6 +78,8 @@ export default function AdminLeadsPage() {
   })
   const [loading, setLoading] = useState(true)
   const [syncing, setSyncing] = useState(false)
+  const [exportingAll, setExportingAll] = useState(false)
+  const [exportingLeadId, setExportingLeadId] = useState<string | null>(null)
   const [errorMsg, setErrorMsg] = useState('')
   const [sourceTab, setSourceTab] = useState<SourceTab>('ALL')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL')
@@ -156,6 +159,40 @@ export default function AdminLeadsPage() {
     }
   }
 
+  async function handleExportUserPdf(leadId: string) {
+    setExportingLeadId(leadId)
+    setErrorMsg('')
+    try {
+      await fetchAndExportLeadPdf(leadId)
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to export client PDF.')
+    } finally {
+      setExportingLeadId(null)
+    }
+  }
+
+  async function handleExportAllPdf() {
+    setExportingAll(true)
+    setErrorMsg('')
+    try {
+      const params = new URLSearchParams({ page: '1', limit: '1000' })
+      if (sourceTab !== 'ALL') params.set('source', sourceTab)
+      if (statusFilter !== 'ALL') params.set('status', statusFilter)
+      if (searchQuery.trim()) params.set('q', searchQuery.trim())
+      const res = await fetch('/api/admin/leads?' + params.toString(), { cache: 'no-store' })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || 'Failed to export leads.')
+      exportAllLeadsPdf(
+        (data.leads || []) as ExportableLeadDetail[],
+        `Source: ${sourceTab} | Status: ${statusFilter}${searchQuery.trim() ? ` | Search: ${searchQuery.trim()}` : ''}`
+      )
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to export leads PDF.')
+    } finally {
+      setExportingAll(false)
+    }
+  }
+
   return (
     <div className="p-4 sm:p-8">
       {/* Header */}
@@ -172,7 +209,16 @@ export default function AdminLeadsPage() {
             {totalCount} Matching
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleExportAllPdf()}
+            disabled={exportingAll || loading}
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-orange-600 text-white text-sm font-semibold rounded-lg hover:bg-orange-700 transition-colors disabled:opacity-50"
+          >
+            <FileDown className="w-4 h-4" />
+            {exportingAll ? 'Exporting PDF...' : 'Export All PDF'}
+          </button>
           <button
             onClick={handleSyncLeads}
             disabled={syncing}
@@ -389,12 +435,24 @@ export default function AdminLeadsPage() {
                         )}
                       </td>
                       <td className="p-4">
-                        <Link
-                          href={'/admin/leads/' + lead.id}
-                          className="text-sm text-orange-600 hover:text-orange-800 font-medium whitespace-nowrap"
-                        >
-                          View Details
-                        </Link>
+                        <div className="flex items-center gap-2 whitespace-nowrap">
+                          <Link
+                            href={'/admin/leads/' + lead.id}
+                            className="text-sm text-orange-600 hover:text-orange-800 font-medium"
+                          >
+                            View Details
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => void handleExportUserPdf(lead.id)}
+                            disabled={exportingLeadId === lead.id}
+                            title="Export full client data and cart items as PDF"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:bg-gray-50 hover:border-gray-300 disabled:opacity-50"
+                          >
+                            <FileDown className="w-3.5 h-3.5 text-orange-600" />
+                            {exportingLeadId === lead.id ? 'Exporting...' : 'PDF'}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   )

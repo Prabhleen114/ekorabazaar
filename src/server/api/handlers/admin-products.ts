@@ -253,6 +253,159 @@ function buildStoredWholesaleTiersWithVariants(params: {
   } as unknown as Prisma.InputJsonValue;
 }
 
+const TRAILING_PACK_SIZE_RE =
+  /^(.*?)(?:\s*[-–—|,]\s*|\s*\(\s*|\s+)(\d+(?:\.\d+)?)\s*(kg|kgs|g|gm|gms|gram|grams|ml|l|ltr|litre|litres|liter|liters)(?:\s*(?:slab|box|carton|batch|master\s*pack|pack|bag|bottle|jar|pouch))?\s*\)?\s*$/i;
+
+function parseSizeRank(label: string): number {
+  const m = (label || '').trim().match(/^(\d+(?:\.\d+)?)\s*(kg|kgs|g|gm|gms|gram|grams|ml|l|ltr|litre|litres|liter|liters)/i);
+  if (!m) return Number.MAX_SAFE_INTEGER;
+  const num = parseFloat(m[1]);
+  if (!Number.isFinite(num)) return Number.MAX_SAFE_INTEGER;
+  const u = m[2].toLowerCase();
+  return u.startsWith('k') || u.startsWith('l') ? num * 1000 : num;
+}
+
+function extractTitleVariantFamily(title: string): {
+  baseKey: string;
+  sizeLabel: string;
+  weightRank: number;
+} | null {
+  const trimmed = (title || '').trim();
+  const match = trimmed.match(TRAILING_PACK_SIZE_RE);
+  if (!match) return null;
+  const rawBase = match[1].replace(/[-–—|,(\s]+$/, '').trim();
+  const baseKey = rawBase.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  if (baseKey.length < 6) return null;
+  const num = parseFloat(match[2]);
+  if (!Number.isFinite(num) || num <= 0) return null;
+  const unit = match[3].toLowerCase();
+  let unitLabel = unit;
+  let multiplier = 1;
+  if (unit === 'kg' || unit === 'kgs') {
+    unitLabel = 'Kg';
+    multiplier = 1000;
+  } else if (unit === 'g' || unit === 'gm' || unit === 'gms' || unit === 'gram' || unit === 'grams') {
+    unitLabel = 'g';
+    multiplier = 1;
+  } else if (unit === 'ml') {
+    unitLabel = 'ml';
+    multiplier = 1;
+  } else {
+    unitLabel = num === 1 ? 'Litre' : 'Litres';
+    multiplier = 1000;
+  }
+  return {
+    baseKey,
+    sizeLabel: `${match[2]} ${unitLabel}`,
+    weightRank: num * multiplier,
+  };
+}
+
+function consolidateTitleVariantFamilies<
+  T extends {
+    id: string;
+    title: string;
+    category: string;
+    sellingPriceINR: number;
+    stock: number;
+    isActive: boolean;
+    weightKg: number | null;
+    variants: Array<{
+      id?: string;
+      size: string;
+      priceINR: number;
+      inStock: boolean;
+      stock?: number;
+      weightKg?: number;
+    }>;
+  },
+>(dtos: T[]): T[] {
+  const groups = new Map<string, Array<{ dto: T; family: NonNullable<ReturnType<typeof extractTitleVariantFamily>>; index: number }>>();
+  dtos.forEach((dto, index) => {
+    const family = extractTitleVariantFamily(dto.title);
+    if (!family) return;
+    const key = `${(dto.category || '').trim().toLowerCase()}::${family.baseKey}`;
+    const arr = groups.get(key) || [];
+    arr.push({ dto, family, index });
+    groups.set(key, arr);
+  });
+
+  const hiddenIndices = new Set<number>();
+  const replacedByIndex = new Map<number, T>();
+
+  for (const members of groups.values()) {
+    if (members.length < 2) continue;
+    const distinctSizes = new Set(members.map((m) => m.family.sizeLabel.toLowerCase()));
+    if (distinctSizes.size < 2) continue;
+
+    // Prefer an entry that already has variants, otherwise smallest pack (e.g. 1 Kg)
+    const sorted = [...members].sort((a, b) => {
+      const aHasVars = a.dto.variants.length > 1 ? 1 : 0;
+      const bHasVars = b.dto.variants.length > 1 ? 1 : 0;
+      if (aHasVars !== bHasVars) return bHasVars - aHasVars;
+      return a.family.weightRank - b.family.weightRank;
+    });
+
+    const parent = sorted[0];
+    const mergedVariants: T['variants'] = [];
+    const seenIds = new Set<string>();
+    const seenSizes = new Set<string>();
+
+    const pushVariant = (v: T['variants'][number]) => {
+      const idKey = v.id ? String(v.id) : '';
+      const sizeKey = (v.size || '').trim().toLowerCase();
+      if (idKey && seenIds.has(idKey)) return;
+      if (sizeKey && seenSizes.has(sizeKey)) return;
+      if (idKey) seenIds.add(idKey);
+      if (sizeKey) seenSizes.add(sizeKey);
+      mergedVariants.push(v);
+    };
+
+    if (parent.dto.variants.length > 0) {
+      for (const v of parent.dto.variants) pushVariant(v);
+    } else {
+      pushVariant({
+        id: parent.dto.id,
+        size: parent.family.sizeLabel,
+        priceINR: parent.dto.sellingPriceINR,
+        inStock: parent.dto.isActive && parent.dto.stock > 0,
+        stock: parent.dto.stock,
+        ...(parent.dto.weightKg && parent.dto.weightKg > 0 ? { weightKg: parent.dto.weightKg } : {}),
+      });
+    }
+
+    for (let i = 1; i < sorted.length; i++) {
+      const sib = sorted[i];
+      hiddenIndices.add(sib.index);
+      if (sib.dto.variants.length > 0) {
+        for (const v of sib.dto.variants) pushVariant(v);
+      } else {
+        pushVariant({
+          id: sib.dto.id,
+          size: sib.family.sizeLabel,
+          priceINR: sib.dto.sellingPriceINR,
+          inStock: sib.dto.isActive && sib.dto.stock > 0,
+          stock: sib.dto.stock,
+          ...(sib.dto.weightKg && sib.dto.weightKg > 0 ? { weightKg: sib.dto.weightKg } : {}),
+        });
+      }
+    }
+
+    mergedVariants.sort((a, b) => parseSizeRank(a.size) - parseSizeRank(b.size));
+    replacedByIndex.set(parent.index, {
+      ...parent.dto,
+      variants: mergedVariants,
+    });
+  }
+
+  const out: T[] = [];
+  dtos.forEach((dto, idx) => {
+    if (hiddenIndices.has(idx)) return;
+    out.push(replacedByIndex.get(idx) || dto);
+  });
+  return out;
+}
+
 function buildAdminProductDto(
   p: Record<string, unknown>,
   inDb: boolean,
@@ -480,7 +633,35 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
         ? prisma.product.count({ where: whereInput })
         : prisma.product.findMany({ where: whereInput, select: { id: true } }).then((rows) => rows.length);
 
+    const shouldGroupCategoryFull = Boolean(category && category !== 'ALL');
+
     if (!shouldIncludeJson) {
+      if (shouldGroupCategoryFull) {
+        const dbRows = await prisma.product.findMany({
+          where,
+          include: {
+            seller: { select: { id: true, brandName: true } },
+            categoryRef: { select: { id: true, name: true } },
+          },
+          orderBy: [{ adminManaged: 'desc' }, { updatedAt: 'desc' }],
+        });
+        const variantDbMap = await fetchVariantDbMapForProducts(dbRows.map((r) => String(r.id)));
+        const grouped = consolidateTitleVariantFamilies(
+          dbRows.map((p) => buildAdminProductDto(p as unknown as Record<string, unknown>, true, variantDbMap))
+        );
+        const total = grouped.length;
+        const offset = (page - 1) * limit;
+        return NextResponse.json({
+          products: grouped.slice(offset, offset + limit),
+          pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.max(1, Math.ceil(total / limit)),
+          },
+        });
+      }
+
       const [dbRows, total] = await Promise.all([
         prisma.product.findMany({
           where,
@@ -495,8 +676,10 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
         countProducts(where),
       ]);
       const variantDbMap = await fetchVariantDbMapForProducts(dbRows.map((r) => String(r.id)));
-      const products = dbRows.map((p) =>
-        buildAdminProductDto(p as unknown as Record<string, unknown>, true, variantDbMap)
+      const products = consolidateTitleVariantFamilies(
+        dbRows.map((p) =>
+          buildAdminProductDto(p as unknown as Record<string, unknown>, true, variantDbMap)
+        )
       );
       return NextResponse.json({
         products,
@@ -541,6 +724,41 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
       matchingJsonItems.push(item);
     }
 
+    if (shouldGroupCategoryFull) {
+      const allDbRows = await prisma.product.findMany({
+        where,
+        include: {
+          seller: { select: { id: true, brandName: true } },
+          categoryRef: { select: { id: true, name: true } },
+        },
+        orderBy: [{ adminManaged: 'desc' }, { updatedAt: 'desc' }],
+      });
+      const allIds = [
+        ...allDbRows.map((p) => String(p.id)),
+        ...matchingJsonItems.map((item) => String(item.id)),
+      ];
+      const variantDbMap = await fetchVariantDbMapForProducts(allIds);
+      const dbDtos = allDbRows.map((p) =>
+        buildAdminProductDto(p as unknown as Record<string, unknown>, true, variantDbMap)
+      );
+      const jsonDtos = matchingJsonItems.map((item) =>
+        buildAdminProductDto(item, false, variantDbMap)
+      );
+      const grouped = consolidateTitleVariantFamilies([...dbDtos, ...jsonDtos]);
+      const total = grouped.length;
+      const totalPages = Math.max(1, Math.ceil(total / limit));
+      const offset = (page - 1) * limit;
+      return NextResponse.json({
+        products: grouped.slice(offset, offset + limit),
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages,
+        },
+      });
+    }
+
     const total = dbTotal + matchingJsonItems.length;
     const totalPages = Math.max(1, Math.ceil(total / limit));
     const offset = (page - 1) * limit;
@@ -576,7 +794,7 @@ export async function handleGetAdminManageProducts(req: NextRequest) {
     );
     const jsonDtos = jsonSlice.map((item) => buildAdminProductDto(item, false, variantDbMap));
 
-    const products = [...dbDtos, ...jsonDtos];
+    const products = consolidateTitleVariantFamilies([...dbDtos, ...jsonDtos]);
 
     return NextResponse.json({
       products,

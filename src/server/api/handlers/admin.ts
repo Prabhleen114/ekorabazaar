@@ -1870,26 +1870,59 @@ export async function handleGetAdminLeadById(_req: NextRequest, { params }: Rout
     await requireAdmin();
     const { id } = await params;
 
+    const leadDetailInclude = {
+      customer: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          businessName: true,
+          addresses: {
+            orderBy: [{ isDefault: 'desc' as const }, { updatedAt: 'desc' as const }],
+            take: 5,
+          },
+          cart: {
+            include: {
+              items: {
+                include: {
+                  product: {
+                    select: {
+                      id: true,
+                      title: true,
+                      price: true,
+                      customerPrice: true,
+                      source: true,
+                      wholesaleTiers: true,
+                      imageUrl: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      order: {
+        include: {
+          items: true,
+          payments: { orderBy: { createdAt: 'desc' as const } },
+          adminNotes: {
+            orderBy: { createdAt: 'desc' as const },
+            include: { author: { select: { id: true, name: true, email: true } } },
+          },
+        },
+      },
+      convertedOrder: {
+        select: { id: true, status: true, total: true, createdAt: true },
+      },
+    };
+
     let lead = await prisma.lead.findFirst({
       where: {
         OR: [{ id }, { orderId: id }, { dedupeKey: `order:${id}` }],
       },
-      include: {
-        customer: { select: { id: true, name: true, email: true, phone: true } },
-        order: {
-          include: {
-            items: true,
-            payments: { orderBy: { createdAt: 'desc' } },
-            adminNotes: {
-              orderBy: { createdAt: 'desc' },
-              include: { author: { select: { id: true, name: true, email: true } } },
-            },
-          },
-        },
-        convertedOrder: {
-          select: { id: true, status: true, total: true, createdAt: true },
-        },
-      },
+      include: leadDetailInclude,
     });
 
     if (!lead) {
@@ -1899,22 +1932,7 @@ export async function handleGetAdminLeadById(_req: NextRequest, { params }: Rout
         await upsertOrderLead(order.id);
         lead = await prisma.lead.findFirst({
           where: { OR: [{ id }, { orderId: id }] },
-          include: {
-            customer: { select: { id: true, name: true, email: true, phone: true } },
-            order: {
-              include: {
-                items: true,
-                payments: { orderBy: { createdAt: 'desc' } },
-                adminNotes: {
-                  orderBy: { createdAt: 'desc' },
-                  include: { author: { select: { id: true, name: true, email: true } } },
-                },
-              },
-            },
-            convertedOrder: {
-              select: { id: true, status: true, total: true, createdAt: true },
-            },
-          },
+          include: leadDetailInclude,
         });
       }
     }
@@ -1923,7 +1941,38 @@ export async function handleGetAdminLeadById(_req: NextRequest, { params }: Rout
       return NextResponse.json({ error: 'Lead not found' }, { status: 404 });
     }
 
-    return NextResponse.json({ lead });
+    const relatedOr: Array<Record<string, unknown>> = [];
+    if (lead.customerId) relatedOr.push({ customerId: lead.customerId });
+    if (lead.customerEmail) {
+      relatedOr.push({ customerEmail: { equals: lead.customerEmail, mode: 'insensitive' } });
+    }
+    if (lead.customerPhone) relatedOr.push({ customerPhone: lead.customerPhone });
+
+    const relatedLeads =
+      relatedOr.length > 0 && typeof prisma.lead.findMany === 'function'
+        ? await prisma.lead
+            .findMany({
+              where: {
+                id: { not: lead.id },
+                OR: relatedOr,
+              },
+              orderBy: { lastActivityAt: 'desc' },
+              take: 20,
+              select: {
+                id: true,
+                source: true,
+                status: true,
+                orderValue: true,
+                currency: true,
+                itemsSnapshot: true,
+                lastActivityAt: true,
+                createdAt: true,
+              },
+            })
+            .catch(() => [])
+        : [];
+
+    return NextResponse.json({ lead: { ...lead, relatedLeads } });
   } catch (error: any) {
     console.error('Admin Lead Detail Error:', error);
     const authRes = handleAuthError(error);

@@ -3,6 +3,13 @@ import { NextRequest } from 'next/server';
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Keep legacy SCRAPER fixture ID 2877 visible in this unit test even though it is
+// deprecated in production as a duplicate of Ekora original 442.
+vi.mock('@/lib/product-redirects', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/lib/product-redirects')>();
+  return { ...mod, isDeprecatedProductId: () => false };
+});
+
 // Mock stateful fixtures covering all 5 ProductSource values
 const mockStore = vi.hoisted(() => ({
   products: new Map<string, any>(),

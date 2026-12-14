@@ -4,7 +4,8 @@ import { Suspense, useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import OrderAdminNotes, { AdminOrderNoteItem } from '@/app/admin/orders/detail/OrderAdminNotes'
-import { ArrowLeft, CheckCircle2 } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, FileDown } from 'lucide-react'
+import { exportSingleLeadPdf, type ExportableLeadDetail } from '@/lib/admin-lead-export'
 
 interface LeadItemSnapshot {
   productId?: string
@@ -169,7 +170,15 @@ function AdminLeadDetailContent() {
             <p className="text-xs text-gray-500 font-mono mt-1">{lead.id}</p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => exportSingleLeadPdf(lead as unknown as ExportableLeadDetail)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 transition-colors"
+            >
+              <FileDown className="w-4 h-4" />
+              Export Client PDF
+            </button>
             <label className="text-xs font-semibold uppercase text-gray-500">Lead Status</label>
             <select
               value={lead.status}

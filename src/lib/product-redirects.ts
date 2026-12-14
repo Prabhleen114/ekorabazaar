@@ -519,9 +519,739 @@ export const MOULD_DUPLICATE_MAPPINGS: ProductRedirect[] = [
   }
 ];
 
+export const OIL_DUPLICATE_MAPPINGS: ProductRedirect[] = [
+  {
+    "deprecatedId": "8e11e58c-68ee-47eb-8399-fe90af1f5445",
+    "canonicalId": "443",
+    "productName": "Helichrysum Essential Oil 100% Pure Distilled Essential Oils Pure and Natural",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "10b925ef-0ed8-4fea-a51c-c8701203a4d4",
+    "canonicalId": "434",
+    "productName": "Rose (Edible Grade) Essential Oil Pure and Natural Therapeutic Grade for Skin Care, Hair Care",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "bcebe86a-e50a-4e94-a993-2be1e9623138",
+    "canonicalId": "435",
+    "productName": "Cinnamon Bark Essential Oil 100% Pure, Natural & Undiluted Oil for Skin Care & Hair Care",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "df1ea26d-bcf7-4e47-8c56-bb1e72719a90",
+    "canonicalId": "439",
+    "productName": "Chamomile Blue Essential Oil Pure, Natural & Undiluted Oil for Skin Care & Hair Care (Cosmatic Grade)",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "0700067b-97bb-4c7c-98a1-1a2c8e92fd80",
+    "canonicalId": "417",
+    "productName": "Rose Geranium Essential Oil for Natural Rose Geranium Oil for Skin Care",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "4b3a52aa-d1ed-4ce0-8371-6c4637af07ad",
+    "canonicalId": "430",
+    "productName": "Myrrh Essential Oil – 100% Pure Natural & Undiluted for Skin Care & Hair",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "8918e1ca-3e0e-4580-ad1b-64f1aa7bf00a",
+    "canonicalId": "405",
+    "productName": "Chamomile Roman Essential Oil 100% Pure",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "bae17db7-abb0-433c-8af0-09f3da79d571",
+    "canonicalId": "427",
+    "productName": "Sandalwood Cosmetic Grade Essential Oil",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "c39fbbf7-731f-454a-a7b3-9c607d4e1f42",
+    "canonicalId": "490",
+    "productName": "Peppermint Essential Oil",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "7f574112-0aea-48c4-a4b8-591b7cf8bd28",
+    "canonicalId": "487",
+    "productName": "Lavender Essential Oil",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "3c9a869d-4486-4c84-ae94-107969212b8a",
+    "canonicalId": "486",
+    "productName": "Lemongrass Essential Oil",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "eecee175-ca06-4538-91f8-9ae2469ac6fc",
+    "canonicalId": "481",
+    "productName": "Clove Bud Essential Oil",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "733e8ecd-1152-4b7c-989a-f2d53630bb9c",
+    "canonicalId": "475",
+    "productName": "Bergamot Essential Oil Origin: Italy Certified Organic Essential Oils",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "b59b3de9-a8c4-481b-9f9c-18bff80c98a5",
+    "canonicalId": "474",
+    "productName": "Ylang Ylang Essential Oil Origin: Madagascar Certified Organic Essential Oils",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "8d48817c-d86b-401f-bc6f-29e678f3240c",
+    "canonicalId": "426",
+    "productName": "Pure Labdanum Essential Oil",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "64c3eb57-c42f-4a2e-8298-f619328c0368",
+    "canonicalId": "472",
+    "productName": "Frankincense (Carterii) Essential Oil 100% Pure Distilled Essential Oils Pure and Natural",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "cb723c2e-5222-40f0-87a3-b1acc79b53c5",
+    "canonicalId": "421",
+    "productName": "Thyme Essential Oil – 100% Pure Natural & Undiluted for Skin Care & Hair",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "b4b5a94a-352e-4381-9e8c-e569af6d9b28",
+    "canonicalId": "422",
+    "productName": "Sage Oil (Indian) – 100% Pure Essential Oil for Hair Growth, Skin Care",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "fae40515-4a6e-4c46-bb28-72eb08fa9afe",
+    "canonicalId": "416",
+    "productName": "Pine Essential Oil – 100% Pure, Natural & Undiluted Oil for Skin Care & Hair Care",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "eb6d915e-6e6b-44ae-ad88-4e41e88ca383",
+    "canonicalId": "414",
+    "productName": "Oregano Essential Oil 100% Pure and Natural Therapeutic Grade for Skin Care",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "637ad46a-77d1-4807-8240-2934604a9867",
+    "canonicalId": "406",
+    "productName": "Cinnamon Leaf Essential Oil 100% Pure, Natural & Undiluted Oil for Skin Care & Hair Care",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "1e2b2469-1b9d-4759-acf0-67d7f2de5034",
+    "canonicalId": "419",
+    "productName": "Rosewood Essential Oil – 100% Pure Natural & Undiluted for Skin Care & Hair",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "c9cc6382-9571-4790-bcf8-2a2c8b0373df",
+    "canonicalId": "473",
+    "productName": "Cedarwood Essential Oil (Natural Oil) Certified Organic Essential Oils",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "abc76fdc-0959-4440-b784-7a9e0ad6b6c2",
+    "canonicalId": "472",
+    "productName": "Frankincense Essential Oil (Natural Oil)",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "6448bf97-7cd8-42c9-92ad-700940df95d2",
+    "canonicalId": "471",
+    "productName": "Vanilla Essential Oil (Natural Oil) 100% Pure , Distilled Essential Oils",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "3ac07c17-9fa5-44d2-91b8-30061bd2811c",
+    "canonicalId": "467",
+    "productName": "Pure Anise Essential Oil Steam Distilled, 100% Pure and Natural",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "797ba325-7996-4d35-acf0-26f3128014e2",
+    "canonicalId": "466",
+    "productName": "Wintergreen Essential Oil – 100% Pure Natural & Therapeutic Grade Oil for Skin Care & Hair",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "fe0b6ce8-dbae-46b0-9ef2-4284e928d053",
+    "canonicalId": "464",
+    "productName": "Pure Basil Sweet Essential Oil Steam Distilled, 100% Pure and Natural",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "0bc6da84-6974-46e5-9090-f65f068ce4d1",
+    "canonicalId": "463",
+    "productName": "Pure Bay Leaf Essential Oil Steam Distilled, 100% Pure and Natural",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "e8b18180-d651-4ce6-91dc-0a727af17c86",
+    "canonicalId": "462",
+    "productName": "Black Pepper Essential Oil Steam Distilled, 100% Pure and Natural",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "afec0f1d-ba32-4efd-b02b-8957228bd1e2",
+    "canonicalId": "461",
+    "productName": "Blue Tansy Essential Oil Steam Distilled, 100% Pure and Natural 10ml",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2773e27d-c9d3-4108-a95b-641424460651",
+    "canonicalId": "459",
+    "productName": "Camphor Essential Oil Steam Distilled, 100% Pure and Natural",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "dcc8be4a-dade-47be-a8f7-10fad88a033f",
+    "canonicalId": "458",
+    "productName": "Calendula Essential Oil (Infused) Cosmetic Grade Essential Oils",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "7aaa565c-1e58-4a36-ac2e-b9d4a911c446",
+    "canonicalId": "457",
+    "productName": "Cardamom Essential Oil Steam Distilled, 100% Pure and Natural",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "e083d347-0272-4f46-8ee8-7d51afa7e716",
+    "canonicalId": "456",
+    "productName": "Carrot Seed Essential Oil Steam Distilled, 100% Pure and Natural",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "a185cde1-cd42-4446-aa65-f506f3cf81b6",
+    "canonicalId": "455",
+    "productName": "Citronella Essential Oil 100% Pure , Distilled Essential Oils",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "9312918c-09d1-429e-b17b-ca4a59804d35",
+    "canonicalId": "454",
+    "productName": "Clary Sage Essential Oil 100% Pure, Distilled Essential Oils",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "b7fcafe0-36ce-4160-9fa3-81e65c456547",
+    "canonicalId": "453",
+    "productName": "Coffee Essential Oil 100% Pure, Distilled Essential Oils",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "89c7e5b5-f0e7-4f64-9e9d-a2ec3760a0f5",
+    "canonicalId": "452",
+    "productName": "Coriander Essential Oil 100% Pure , Distilled Essential Oils",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "4651145b-8a08-4410-a658-a3c7bfe124ce",
+    "canonicalId": "451",
+    "productName": "Curry Leaf Essential Oil 100% Pure , Distilled Essential Oils",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "7cea7f18-95ca-46ba-98af-de86dee3a70b",
+    "canonicalId": "449",
+    "productName": "Dill Essential Oil Origin India 100% Pure Distilled Essential Oils Pure and Natural",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "13f5bab1-70fc-409f-85f0-e8cf8e575c4c",
+    "canonicalId": "448",
+    "productName": "Pure Fennel Essential Oil Origin India 100% Pure Distilled Essential Oils Pure and Natural",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "7793cdc0-9234-4121-8b79-72b6e18b2198",
+    "canonicalId": "447",
+    "productName": "Fir Needle Essential Oil 100% Pure Natural",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "dfc29a69-c7c2-4712-8757-fbfaf3c60713",
+    "canonicalId": "444",
+    "productName": "Ginger Essential Oil 100% Pure, Natural & Grade for Hair & Skin Care",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "f556d451-c511-44fc-9ae5-bcddc7cf9da4",
+    "canonicalId": "441",
+    "productName": "Spearmint Essential Oil – 100% Pure, Natural & Undiluted Oil for Skin Care & Hair Care",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "bcb685aa-8710-4acb-96bf-4dd80c1ba8a7",
+    "canonicalId": "440",
+    "productName": "Star Anise Essential Oil – 100% Pure Natural & Undiluted for Skin Care & Hair Care",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "270caa9c-f850-437d-ba2b-15a562a969ad",
+    "canonicalId": "406",
+    "productName": "Cinnamon Leaf Cosmetic Grade Essential Oil",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "ef3ca43c-38f9-4335-83e5-766a7ba6e26d",
+    "canonicalId": "437",
+    "productName": "Saffron Essential Oil 100% Pure & Natural Therapeutic Grade for Hair & Skin Care",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "f2b71e5d-4758-457d-a69f-8d63a873538a",
+    "canonicalId": "433",
+    "productName": "Nagarmotha Essential Oil – 100% Pure Natural & Undiluted Essential Oil for Skin & Hair",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "96141d32-52c7-4ef0-b24e-b2f8a0d898c6",
+    "canonicalId": "432",
+    "productName": "Jasmine Grandiflorum Essential Oil 100% Pure, Natural & Undiluted Oil for Skin Care & Hair Care",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "15d2d8fd-ec91-4d4a-8cf6-218e41762884",
+    "canonicalId": "431",
+    "productName": "May Chang Essential Oil 100% Pure, Natural & Undiluted Oil for Skin Care & Hair Care",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "a8fe11e7-5afe-4bef-8ac7-519bc8d1027a",
+    "canonicalId": "430",
+    "productName": "Myrrh Essential Oil 100% Pure, Natural & Undiluted Oil for Skin Care & Hair Care",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "8eb3fc5f-bf34-4520-8535-df465ae639f7",
+    "canonicalId": "476",
+    "productName": "Mandarin Essential Oil 100% Pure, Natural & Undiluted Oil for Skin Care & Hair Care",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "a1be3e5d-3de3-4d95-9a38-83835a3fa229",
+    "canonicalId": "427",
+    "productName": "Sandalwood Essential Oil , Natural & Undiluted Oil for Skin Care & Hair Care Cosmetic Grade",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "3081",
+    "canonicalId": "489",
+    "productName": "Rosemary Essential Oil for Hair Growth, Hair Fall Control and Nourishment, Skin Care",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "3080",
+    "canonicalId": "488",
+    "productName": "Tea Tree Essential Oil Natural (Australian)",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "3078",
+    "canonicalId": "576",
+    "productName": "Golden Women Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "3077",
+    "canonicalId": "780",
+    "productName": "Honey and Milk Fragrance Oil for Soap, Lotion, Shampoo, Bases and Other Cosmetic",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "3076",
+    "canonicalId": "573",
+    "productName": "Rose Bulgarian Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "3075",
+    "canonicalId": "570",
+    "productName": "Fasli Gulaab Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "3074",
+    "canonicalId": "772",
+    "productName": "Papaya Sk Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "3073",
+    "canonicalId": "565",
+    "productName": "Red Wine Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "3072",
+    "canonicalId": "562",
+    "productName": "Kesar Inc Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "3071",
+    "canonicalId": "561",
+    "productName": "Sandalwood & Saffron Fragrance Oil (CP Stable)",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "3070",
+    "canonicalId": "560",
+    "productName": "Lavender Yardle Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "3069",
+    "canonicalId": "559",
+    "productName": "Milk Soap Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "3046",
+    "canonicalId": "485",
+    "productName": "Natural Lemon Essential Oils",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "3045",
+    "canonicalId": "484",
+    "productName": "Lime Essential Oil (Huge Price Hike Due to War)",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "3038",
+    "canonicalId": "482",
+    "productName": "Natural Orange Essential Oil",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "3028",
+    "canonicalId": "556",
+    "productName": "White Lily Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "3022",
+    "canonicalId": "553",
+    "productName": "Real Lemon Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "3020",
+    "canonicalId": "551",
+    "productName": "Coffee Bean Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "3002",
+    "canonicalId": "549",
+    "productName": "Sea Breeze Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2993",
+    "canonicalId": "480",
+    "productName": "Grapefruit (White) Essential Oil Origin USA",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2992",
+    "canonicalId": "479",
+    "productName": "Juniper Berry Essential Oil Origin Bulgaria",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2991",
+    "canonicalId": "478",
+    "productName": "Patchouli Dark Essential Oil Origin India",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2989",
+    "canonicalId": "476",
+    "productName": "Mandarin Essential Oil Origin: Italy",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2959",
+    "canonicalId": "749",
+    "productName": "Dewberry Hr Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2958",
+    "canonicalId": "545",
+    "productName": "Pink Sand Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2957",
+    "canonicalId": "543",
+    "productName": "Nargis Flower Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2926",
+    "canonicalId": "540",
+    "productName": "Cucumber Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2925",
+    "canonicalId": "539",
+    "productName": "Ginger & Lime Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2924",
+    "canonicalId": "538",
+    "productName": "Green Apple Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2923",
+    "canonicalId": "537",
+    "productName": "Romantic Mogra Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2922",
+    "canonicalId": "536",
+    "productName": "Lotus Floral Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2921",
+    "canonicalId": "535",
+    "productName": "Aloe Vera Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2920",
+    "canonicalId": "534",
+    "productName": "Silky Musk Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2908",
+    "canonicalId": "533",
+    "productName": "French Oak Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2900",
+    "canonicalId": "726",
+    "productName": "Fun Loving Cosmetic Fragrance Oils",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2899",
+    "canonicalId": "724",
+    "productName": "Cactus Blossom Candle Fragrance Oils",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2894",
+    "canonicalId": "470",
+    "productName": "Vetiver Essential Oil (Natural Oil)",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2893",
+    "canonicalId": "468",
+    "productName": "Turmeric Leaf Essential Oil Original Haldi Oil Helps Hair Growth /Acne Care/ Anti-Ageing",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2892",
+    "canonicalId": "465",
+    "productName": "Pure Basil Essential Oil (Holy) 100% Pure , Natural Essential Oils Certified Organic Essential Oils",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2891",
+    "canonicalId": "460",
+    "productName": "Cajeput Essential Oil Steam Distilled, 100% Pure and Natural Origin Indonesia",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2890",
+    "canonicalId": "450",
+    "productName": "Cypress Essential Oil Certified Organic Essential Oils",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2883",
+    "canonicalId": "446",
+    "productName": "Frangipani Essential Oil | Essential Oil for Skin, Hair, and Face 100% Pure , Distilled Essential Oils",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2882",
+    "canonicalId": "445",
+    "productName": "Garlic Essential Oil Pure & Organic for All Hair, Skin",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2877",
+    "canonicalId": "442",
+    "productName": "Pure Jasminum Grandiflorum Essential Oil (Jasmine) 100% Pure , Distilled Essential Oils Origin India",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2874",
+    "canonicalId": "439",
+    "productName": "Chamomile Blue Essential Oil Pure, Natural & Undiluted Oil for Skin Care & Hair Care (Cosmatic Grade)",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2873",
+    "canonicalId": "436",
+    "productName": "Neroli Essential Oil 100% Pure for Clear Face, Glowing Skin Certified Organic Essential Oils",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2872",
+    "canonicalId": "429",
+    "productName": "Pure Marjoram Essential Oil (Origanum Majorana) 100% Natural Therapeutic Grade Steam Distilled Origin Spain",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2859",
+    "canonicalId": "424",
+    "productName": "Pure Manuka Essential Oil",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2858",
+    "canonicalId": "423",
+    "productName": "Nutmeg Essential Oil Pure and Natural Therapeutic Grade",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2857",
+    "canonicalId": "422",
+    "productName": "Sage (Spanish) Essential Oil Use for Hair Growth and Dandruff Control – 100% Pure Therapeutic Grade",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2856",
+    "canonicalId": "419",
+    "productName": "Rosewood (Bois De Rose) Essential Oil",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2855",
+    "canonicalId": "412",
+    "productName": "Pure Melissa Essential Oil (Melissa Officinalis)",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2854",
+    "canonicalId": "431",
+    "productName": "May Chang (Litsea Cubeba) Essential Oil",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2853",
+    "canonicalId": "410",
+    "productName": "Jatamansi (Spikenard) Essential Oil",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2852",
+    "canonicalId": "409",
+    "productName": "Grapefruit Pink Essential Oil",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2851",
+    "canonicalId": "408",
+    "productName": "Clove Leaf Essential Oil",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2850",
+    "canonicalId": "435",
+    "productName": "Cinnamon Bark Essential Oil",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2840",
+    "canonicalId": "723",
+    "productName": "Frangipani Fragrance Oils for Cosmetic and Soap",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2827",
+    "canonicalId": "475",
+    "productName": "Bergamot Essential Oil",
+    "category": "Essential Oils"
+  },
+  {
+    "deprecatedId": "2757",
+    "canonicalId": "493",
+    "productName": "Lavender Vanilla Fragrance Oil for Candles & Cosmetics, Soap, Lotion",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2751",
+    "canonicalId": "497",
+    "productName": "Apple Cinnamon Fragrance Oil for Candles & Cosmetics, Soap, Lotion (Cold Process Stable)",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2748",
+    "canonicalId": "629",
+    "productName": "Tuberose Candle & Cosmetic Fragrance Oil (Cold Process Stable)",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2731",
+    "canonicalId": "492",
+    "productName": "Pure Desire Fragrance Oil",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2719",
+    "canonicalId": "611",
+    "productName": "Neroli Fragrance Oil for Candle and Cosmetic | Cold Process Stable | Floral Citrus Bliss Bulk",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2709",
+    "canonicalId": "608",
+    "productName": "Ladoo Sweet Mithaee Fragrance Oil (Premium Fine Indian Sweet Fragrance Oil – For Candles, Soaps & Lotions)",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2704",
+    "canonicalId": "605",
+    "productName": "Cherry Silk Fragrance Oil for Candle & Cosmetic | Cold Process Stable | Long-Lasting Scent",
+    "category": "Fragrance Oils"
+  },
+  {
+    "deprecatedId": "2703",
+    "canonicalId": "604",
+    "productName": "Tickless Berry Fragrance Oil for Candle & Cosmetic Use | Cold Process Stable | Juicy Berry Scent | Bulk Packaging",
+    "category": "Fragrance Oils"
+  }
+];
+
 export const ALL_DUPLICATE_MAPPINGS: ProductRedirect[] = [
   ...CONFIRMED_DUPLICATE_MAPPINGS,
   ...MOULD_DUPLICATE_MAPPINGS,
+  ...OIL_DUPLICATE_MAPPINGS,
 ];
 
 export const DEPRECATED_TO_CANONICAL_ID_MAP: Record<string, string> = Object.fromEntries(
