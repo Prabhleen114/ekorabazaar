@@ -190,7 +190,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
       price: "Bases from ₹60 · Jars from ₹10",
       bg: "#DDEBD3",
       cta: "See care supplies",
-      href: "/shop?department=Personal%20Care%20%26%20Cosmetic%20Studio",
+      href: "/shop?department=Casting%20Mediums%20%26%20Raw%20Bases",
       chips: [
         { label: "Hair & skin bases", href: "/shop?category=Skincare%20%26%20Body%20Bases" },
         { label: "Butters & oils", href: "/shop?category=Raw%20Butters%20%26%20Carrier%20Oils" },

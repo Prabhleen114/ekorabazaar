@@ -97,7 +97,7 @@ export default function ExportPage() {
               Transparent ₹2,000/kg Air Freight
             </h2>
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Dispatched within 48 hours via DHL, FedEx, or Aramex Air Express. International shipping is calculated directly from total order weight at <strong>₹2,000 per kg</strong> (1 kg minimum slab).
+              Dispatched within 48 hours via DHL, FedEx, or Aramex Air Express. International shipping is calculated directly from total order weight at <strong>₹2,000 per kg</strong> (0.5 kg / 500g minimum slab).
             </p>
           </div>
 

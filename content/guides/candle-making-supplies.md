@@ -14,7 +14,7 @@ readingTimeMinutes: 9
 
 ## Quick Answer
 
-Skip ₹499 novelty "DIY kits" with unlabelled wax and random wicks. For **6 to 8 scented 120 ml jar candles**, buy six core supplies separately: **1 kg [464 Soy Wax Granules](/products/854)** (₹320), **two 50 ml candle fragrance oils** (₹150–₹234 each), **20 [40-Strand Braided Wicks (80 mm)](/products/6555)** (₹140) with **[Wick Stickers](/products/1261)** (₹100), **6 × [120 ml Frosted Glass Jars](/products/12)** (₹55 each = ₹330), a **[Digital Thermometer](/products/36)** (₹310), and a **[Digital Weighing Scale](/products/2946)** (₹320). Starter budget: **₹1,750–₹2,100** (or ~₹1,150 if you own a scale and pouring jug). Never buy 10 different oils before burn-testing one wax-and-wick pairing.
+Skip ₹499 novelty "DIY kits" with unlabelled wax and random wicks. For **6 to 8 scented 120 ml jar candles**, buy six core supplies separately: **1 kg [464 Soy Wax Granules](/products/854)** (₹320), **two 50 ml candle fragrance oils** (₹150–₹234 each), **20 [40-Strand Braided Wicks (80 mm)](/products/6555)** (₹140) with **[Wick Stickers](/products/4278)** (₹139), **6 × [120 ml Frosted Glass Jars](/products/12)** (₹55 each = ₹330), a **[Digital Thermometer](/products/36)** (₹310), and a **[Digital Weighing Scale](/products/2946)** (₹320). Starter budget: **₹1,750–₹2,150** (or ~₹1,150 if you own a scale and pouring jug). Never buy 10 different oils before burn-testing one wax-and-wick pairing.
 
 ## What Are Candle Making Supplies?
 
@@ -38,7 +38,7 @@ Beginners in India generally start with one of two setups:
 ## How to Choose Step by Step
 
 1. **Choose jar vs. mould first:**
-   - **If you want jar candles for gifts or online orders:** Pick a straight-sided 55–65 mm internal diameter vessel such as the [120 ml Frosted Glass Jar](/products/12) (₹55) or [100 ml Amber Jar](/products/990) (₹50). Straight walls keep burn tests consistent.
+   - **If you want jar candles for gifts or online orders:** Pick a straight-sided 55–65 mm internal diameter vessel such as the [120 ml Frosted Glass Jar](/products/12) (₹55) or [155 ml Amber Glass Jar](/products/2589) (₹41). Straight walls keep burn tests consistent.
    - **If you want sculptural pillars or bubble cubes:** Pick one mould from [Candle & Pillar Moulds](/wholesale/candle-pillar-moulds).
 2. **Match your wax:**
    - **For jars:** Buy 1 kg [464 Soy Wax Granules](/products/854) (₹320). Blend 10%–15% paraffin or 5% beeswax if shipping during 45°C summers.
@@ -46,9 +46,9 @@ Beginners in India generally start with one of two setups:
 3. **Pick 2–3 contrasting 50 ml fragrance oils:**
    - Choose oils marked **Candle & Wax Melt Grade**, e.g., [Clean Ocean](/products/596) (₹220/50 ml) and [Vanilla Straight](/products/624) (₹234/50 ml). A single 150 g jar at 8% uses ~12 g (~13 ml), so 50 ml gives 3–4 test pours—whereas 15 ml covers only one jar.
 4. **Match wicks & hardware to jar width:**
-   - For 55–65 mm jars, pick 20 × [80 mm 40-Strand Braided Wicks](/products/6555) (₹140), [Wick Stickers](/products/1261) (₹100), and [10 cm Wick Holders](/products/f0277bdc-a870-4d7e-8587-1f46a5f919a5) (₹105).
+   - For 55–65 mm jars, pick 20 × [80 mm 40-Strand Braided Wicks](/products/6555) (₹140), [Wick Stickers](/products/4278) (₹139), and [10 cm Wick Holders](/products/f0277bdc-a870-4d7e-8587-1f46a5f919a5) (₹105).
 5. **When cheaper tools work vs. fail:**
-   - *Cheaper is fine:* A ₹210 [1000 ml Pouring Jug](/products/2695) inside a kitchen steel pot works safely as a double boiler—skip the ₹8,600 [10 L Electric Melter](/products/1260) until making 30+ jars weekly.
+   - *Cheaper is fine:* A ₹210 [1000 ml Pouring Jug](/products/2695) inside a kitchen steel pot works safely as a double boiler—skip the ₹8,259 [10 L Electric Melter](/products/2876) until making 30+ jars weekly.
    - *Cheaper fails:* Never skip a ₹310 probe thermometer or ₹320 digital scale, and never use office glue dots—they soften at 55°C and let wicks drift.
 
 ## Key Specs Explained
@@ -76,7 +76,7 @@ Beginners in India generally start with one of two setups:
 **Day-1 shopping list (~₹1,849 with tools; ~₹1,219 consumables only):**
 - 1 kg [464 Soy Wax Granules](/products/854): ₹320
 - 50 ml [Clean Ocean](/products/596) (₹220) + 50 ml [Vanilla Straight](/products/624) (₹234)
-- 20 × [80 mm Braided Wicks](/products/6555) (₹140) + [Wick Stickers](/products/1261) (₹100) + [Wick Holders](/products/f0277bdc-a870-4d7e-8587-1f46a5f919a5) (₹105)
+- 20 × [80 mm Braided Wicks](/products/6555) (₹140) + [Wick Stickers](/products/4278) (₹139) + [Wick Holders](/products/f0277bdc-a870-4d7e-8587-1f46a5f919a5) (₹105)
 - 4 × [120 ml Frosted Glass Jars](/products/12): ₹220
 - [Digital Thermometer](/products/36) (₹310) + [Digital Scale](/products/2946) (₹320)
 
@@ -112,7 +112,7 @@ Beginners in India generally start with one of two setups:
 
 - [464 Soy Wax Granules](/products/854): **370 g** (`0.37 × ₹320 = ₹118`)
 - [Clean Ocean Fragrance Oil](/products/596): `370 × 0.08 = 29.6 g` (**~32 ml** out of ₹220/50 ml = **₹141**)
-- 4 × [120 ml Jars](/products/12) (**₹220**) + 4 × [Wicks](/products/6555) & [Stickers](/products/1261) (**₹33**)
+- 4 × [120 ml Jars](/products/12) (**₹220**) + 4 × [Wicks](/products/6555) & [Stickers](/products/4278) (**₹33**)
 - **Total consumable cost:** **₹512** (**₹128 per finished candle**), leaving 630 g wax, 18 ml oil, and 16 wicks for round two.
 
 ## Frequently Asked Questions
@@ -124,7 +124,7 @@ Expect **₹1,750 to ₹2,100** for 1 kg soy wax (₹320), two 50 ml oils (₹30
 Standard attars and many diluted essential oils contain DPG or alcohol carriers that separate in wax or drown wicks. Pure steam-distilled essential oils work at 4%–6% but cost ₹1,500–₹4,000/kg and throw much lighter scent than oil-soluble candle fragrance oils.
 
 ### 3. Do I need an electric wax melter to start?
-No. A **₹210 pouring pitcher** inside a kitchen saucepan of simmering water works reliably for 1–3 kg batches; consider an ₹8,600 [10 L Electric Melter](/products/1260) only once you pour 30+ jars daily.
+No. A **₹210 pouring pitcher** inside a kitchen saucepan of simmering water works reliably for 1–3 kg batches; consider an ₹8,259 [10 L Electric Melter](/products/2876) only once you pour 30+ jars daily.
 
 ### 4. Why did my candle tunnel down the middle?
 Tunnelling occurs when the wick is too narrow for the jar's internal width, high-melt pillar wax was poured into a jar, or you extinguished the first burn before 2 hours. Burn at least 1 hour per 25 mm of jar width per session.

@@ -14,7 +14,7 @@ readingTimeMinutes: 9
 
 ## Quick Answer
 
-Start with **pre-tabbed braided cotton wicks**—such as a 20-piece pack of **[40-Strand Soy Paper Coated Wicks](/products/6555)** (₹140 for 80 mm length)—matched to one straight-sided jar around **55–65 mm internal diameter**, plus **[Candle Wick Stickers](/products/1261)** (₹100 for 80 drops) and a **[10 cm Wick Holder](/products/f0277bdc-a870-4d7e-8587-1f46a5f919a5)** (₹105 for 5 pcs). Starter hardware budget: **₹345–₹480** (add ₹127 for a [Wick Cutter](/products/b463a4b5-cc9a-44cb-85c2-900339690d1e)). Never buy an un-tabbed 200-foot spool first—guessing unknown thickness wastes wax and oil.
+Start with **pre-tabbed braided cotton wicks**—such as a 20-piece pack of **[40-Strand Soy Paper Coated Wicks](/products/6555)** (₹140 for 80 mm length)—matched to one straight-sided jar around **55–65 mm internal diameter**, plus **[Candle Wick Stickers](/products/4278)** (₹139) and a **[10 cm Wick Holder](/products/f0277bdc-a870-4d7e-8587-1f46a5f919a5)** (₹105 for 5 pcs). Starter hardware budget: **₹384–₹519** (add ₹127 for a [Wick Cutter](/products/b463a4b5-cc9a-44cb-85c2-900339690d1e)). Never buy an un-tabbed 200-foot spool first—guessing unknown thickness wastes wax and oil.
 
 ## What Are Wick Systems and Hardware?
 
@@ -29,10 +29,10 @@ Beginners work with two main setups:
 | Type | Best for | Key spec | Beginner-friendly? | Watch out for |
 | :--- | :--- | :--- | :--- | :--- |
 | **Pre-Tabbed Braided Cotton / Paper-Core** | Soy, parasoy & coconut jars (50–75 mm ID) | 24–40+ strands, 60–160 mm lengths; ₹130–₹186/20 pcs ([SKU 6555](/products/6555)) | Yes — stiff upright pour & steady flame | High fragrance (>8%) may need one size up; test 4 hours |
-| **Beeswax-Coated Cotton Wicks** | Small jars, votives, pure beeswax candles | 15 cm pre-waxed cotton; ₹90 ([SKU 127](/products/127)) | Yes — lights easily, rigid in hot wax | Too narrow for 85 mm+ bowls; trim strictly to 5 mm |
+| **Beeswax-Coated Cotton Wicks** | Small jars, votives, pure beeswax candles | 15 cm pre-waxed cotton; ₹69 ([SKU 2822](/products/2822)) | Yes — lights easily, rigid in hot wax | Too narrow for 85 mm+ bowls; trim strictly to 5 mm |
 | **Spooled Bare Braided Wicks** | Moulded pillars, tapers, custom tall moulds | 135–200 ft rolls; ₹279–₹672 ([200 ft + Sustainers](/products/3995)) | Intermediate — manual priming & tabbing | Unprimed cotton bends sideways in jar pours |
 | **Thin Wooden Wicks (0.5 mm)** | Soft coco-soy blends in 55–70 mm jars | 0.5 mm × 60×6 mm or 130×13 mm; ₹354–₹504/20 pcs ([SKU fb9e71a0](/products/fb9e71a0-d8cd-4d45-a786-dfe8abc9627f)) | Moderate — sensitive to humidity & hard wax | Drowns easily in 100% hard soy or damp monsoons |
-| **Thick Wooden Wicks (1.0 mm)** | Crackling 70–90 mm jars & dense soy | 1.0 mm × 13×130 mm; ₹490/20 pcs ([SKU 1455a70c](/products/1455a70c-38f3-46eb-b2ec-24edf595d8f4)); iron stand ₹30 ([SKU 154](/products/154)) | Moderate — strong crackle and wide heat | Oversized wood overheats glass (>65°C); trim to 3–4 mm |
+| **Thick Wooden Wicks (1.0 mm)** | Crackling 70–90 mm jars & dense soy | 1.0 mm × 13×130 mm; ₹490/20 pcs ([SKU 1455a70c](/products/1455a70c-38f3-46eb-b2ec-24edf595d8f4)); iron stand ₹20 ([SKU 2933](/products/2933)) | Moderate — strong crackle and wide heat | Oversized wood overheats glass (>65°C); trim to 3–4 mm |
 | **Hardware (Stickers, Holders, Cutters)** | Anchoring & centring wicks at 75°C pours | 15 mm heat-resistant glue drops (₹100/80); 10 cm clips (₹105/5) | Mandatory — prevents drifting tabs | Regular stationery glue melts at 55°C |
 
 ## How to Choose Step by Step
@@ -69,7 +69,7 @@ Beginners work with two main setups:
 
 **Hardware trial purchase (~₹345–₹472):**
 - 20 × [40-Strand Soy Coated Wicks 80 mm](/products/6555): **₹140** *(add [0.5 mm Wood Wicks](/products/fb9e71a0-d8cd-4d45-a786-dfe8abc9627f) ₹354 if testing wood)*
-- 1 sheet (80 drops) [Candle Wick Stickers](/products/1261): **₹100**
+- 1 pack [Candle Wick Stickers](/products/4278): **₹139**
 - 5 × [10 cm Wick Holders](/products/f0277bdc-a870-4d7e-8587-1f46a5f919a5): **₹105**
 - Optional: [Wick Cutter](/products/b463a4b5-cc9a-44cb-85c2-900339690d1e): **₹127**
 
@@ -88,7 +88,7 @@ Beginners work with two main setups:
 
 1. **Forgetting to trim wicks between burns:** *Cause:* Leaving long charred tips. *Result:* Tall smoky flames and 30% faster wax burn. *Fix:* Trim to **5 mm** (3–4 mm wood) before every light.
 2. **Blowing out test jars after 45 minutes:** *Cause:* Quick sniff-checking. *Result:* Permanent narrow tunnel ring around the centre. *Fix:* Burn **1 hour per 25 mm jar width** on session one.
-3. **Using stationery tape or hot-melt craft glue:** *Cause:* Saving ₹100 on wick stickers. *Result:* Glue melts at 60°C and lets the lit tab drift into glass walls. *Fix:* Clean glass with rubbing alcohol and use genuine [Wick Stickers](/products/1261).
+3. **Using stationery tape or hot-melt craft glue:** *Cause:* Saving on wick stickers. *Result:* Glue melts at 60°C and lets the lit tab drift into glass walls. *Fix:* Clean glass with rubbing alcohol and use genuine [Wick Stickers](/products/4278).
 4. **Testing unscented candles, then scaling up with 8% vanilla:** *Cause:* Ignoring fragrance viscosity. *Result:* Heavy vanilla/oudh clogs an unscented-passing wick. *Fix:* Finalise wick sizes only on **fully scented and dyed** candles.
 5. **Putting 0.5 mm wood wicks in hard 100% soy/beeswax:** *Cause:* Treating wood wicks as universal. *Result:* Flame drowns every 10 minutes. *Fix:* Pair 0.5 mm wood wicks with softer coco-soy, or test 1.0 mm / double-ply wicks for harder soy.
 6. **Testing under a ceiling fan:** *Cause:* Ignoring indoor airflow. *Result:* Lopsided melt pools and heavy jar soot. *Fix:* Burn-test inside a draft-free corner.
@@ -104,7 +104,7 @@ Beginners work with two main setups:
 **Goal:** Hardware for **10 × 120 ml frosted glass jars** (~60 mm ID, ~65 mm height `[VERIFY: confirm exact internal diameter and height of SKU 12]`).
 
 - 10 × [80 mm 40-Strand Cotton Wicks](/products/6555) (from ₹140/20-pc pack = ₹7/wick): **₹70**
-- 10 × [Wick Stickers](/products/1261) (from ₹100/80 drops = ₹1.25 each): **₹12.50**
+- 10 × [Wick Stickers](/products/4278) (from ₹139 pack): **~₹17**
 - 5 × reusable [10 cm Wick Holders](/products/f0277bdc-a870-4d7e-8587-1f46a5f919a5): **₹105** (~₹1/jar amortised)
 - **Consumable hardware cost:** **₹8.25 per jar** (drops to ~₹5/jar at 100-pc pack pricing of ₹490), with **₹345 upfront spend** leaving 10 wicks and 70 stickers for round two.
 

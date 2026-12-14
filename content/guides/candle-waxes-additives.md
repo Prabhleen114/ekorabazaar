@@ -69,7 +69,7 @@ Makers use two core wax formats:
 **Starter shopping list (approx. ₹1,034–₹1,250 consumables):**
 - 1 kg wax: [464 Soy Wax Granules](/products/854) (₹320) *or* [Paraffin Slab](/products/21) (₹200)
 - 2 × 15 ml oils: [Clean Ocean](/products/596) (₹109) + [Vanilla Straight](/products/624) (₹109)
-- 20 × [40-Strand Braided Wicks 80 mm](/products/6555) (₹140) + [Wick Stickers](/products/1261) (₹100)
+- 20 × [40-Strand Braided Wicks 80 mm](/products/6555) (₹140) + [Wick Stickers](/products/4278) (₹139)
 - 3 × [120 ml Frosted Glass Jars](/products/12) (₹55 × 3 = ₹165)
 - Tools if needed: [Digital Thermometer](/products/36) (₹310) + [Electronic Scale](/products/2946) (₹320)
 
@@ -95,7 +95,7 @@ Makers use two core wax formats:
 
 ## Safety and Compliance Basics
 
-- **Fire Safety:** Never melt wax unattended on direct gas flame; use a double boiler or electric melter ([10 L Melter](/products/1260)) and keep a dry-chemical extinguisher or metal lid handy—**never pour water** onto burning wax.
+- **Fire Safety:** Never melt wax unattended on direct gas flame; use a double boiler or electric melter ([10 L Melter](/products/2876)) and keep a dry-chemical extinguisher or metal lid handy—**never pour water** onto burning wax.
 - **Packaged Labeling (India):** Retail candles generally require net weight, MRP, manufacturer/packer address, and manufacturing date under **Legal Metrology (Packaged Commodities) Rules** `[VERIFY: confirm exact current Legal Metrology requirements and exemptions for cottage/D2C candle makers]`.
 - **Standards & Claims:** Include burn-safety labels (5 mm trim, heat-safe surface, never leave unattended) and check applicable **BIS** candle/wax standards for retail chains `[VERIFY: confirm current BIS IS standards if applicable]`. Do not market standard candles as skin "massage candles" unless all ingredients meet **Cosmetics Rules, 2020 (CDSCO)** `[VERIFY: confirm CDSCO cosmetic rules before making skin claims]`.
 
@@ -105,7 +105,7 @@ Makers use two core wax formats:
 
 - **Wax:** 278 g [464 Soy Wax Granules](/products/854) (`0.278 × ₹320 = ₹89`)
 - **Fragrance (8%):** `278 × 0.08 = 22.2 g` (~24 ml) [Rose Candle Fragrance Oil](/products/591) (at ₹234/50 ml = **₹112**)
-- **Jars & Wicks:** 3 × [120 ml Jars](/products/12) (₹55 × 3 = **₹165**) + 3 × [Wicks](/products/6555) & [Stickers](/products/1261) (**~₹25**)
+- **Jars & Wicks:** 3 × [120 ml Jars](/products/12) (₹55 × 3 = **₹165**) + 3 × [Wicks](/products/6555) & [Stickers](/products/4278) (**~₹25**)
 - **Total batch cost:** **₹391** (**~₹130 per 120 ml jar**), leaving 722 g wax and 17 wicks for future tests.
 
 ## Frequently Asked Questions

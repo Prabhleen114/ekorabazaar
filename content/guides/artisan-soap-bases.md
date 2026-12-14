@@ -14,7 +14,7 @@ readingTimeMinutes: 9
 
 ## Quick Answer
 
-Buy **1 kg of [Transparent Soap Base](/products/2405)** (₹225/kg) and **1 kg of [Goat Milk Soap Base](/products/2406)** (₹225/kg)—enough for **18 to 20 standard 100 g bars**. Pair them with one [4-Cavity Rectangle Silicone Mould](/products/1147) (₹215), one 50 ml skin-safe fragrance ([Lavender Vanilla](/products/493), ₹254), a [Digital Scale](/products/2946) (₹320), and a local spray bottle of 99% isopropyl alcohol (~₹100). Starter budget: **₹1,150–₹1,350**. Avoid leaving unwrapped glycerin bars in humid Indian rooms—they attract air moisture and form sticky beads ("sweating") within hours.
+Buy **1 kg of [Transparent Soap Base](/products/2405)** (₹225/kg) and **1 kg of [Goat Milk Soap Base](/products/2406)** (₹225/kg)—enough for **18 to 20 standard 100 g bars**. Pair them with one [Rectangle 75g Soap Mould](/products/6656) (₹339), one 50 ml skin-safe fragrance ([Lavender Vanilla](/products/493), ₹254), a [Digital Scale](/products/2946) (₹320), and a local spray bottle of 99% isopropyl alcohol (~₹100). Starter budget: **₹1,270–₹1,470**. Avoid leaving unwrapped glycerin bars in humid Indian rooms—they attract air moisture and form sticky beads ("sweating") within hours.
 
 ## What Are Artisan Melt-and-Pour Soap Bases?
 
@@ -69,7 +69,7 @@ Indian makers primarily craft two formats:
 **Starter shopping list (~₹1,239–₹1,439):**
 - 1 kg [Transparent Soap Base](/products/2405): **₹225** + 1 kg [Goat Milk Soap Base](/products/2406): **₹225**
 - 50 ml [Lavender Vanilla Skin-Safe Fragrance](/products/493): **₹254**
-- [4-Cavity Rectangle Silicone Mould](/products/1147): **₹215**
+- [Rectangle 75g Soap Mould](/products/6656): **₹339**
 - Optional shimmer: [Golden Gold Mica](/products/2966) (**₹110**)
 - [Digital Scale](/products/2946) (**₹320**) + local 99% isopropyl alcohol spray (~₹100)
 

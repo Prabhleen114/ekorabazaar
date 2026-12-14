@@ -31,7 +31,10 @@ import { TrackBeginCheckout } from '@/components/GA4Tracker'
 import { sendGAEvent } from '@next/third-parties/google'
 import {
   calculateWeightBasedShipping,
-  STANDARD_SHIPPING_RATE_PER_KG,
+  getStandardShippingChargeINR,
+  resolveItemUnitWeightKg,
+  STANDARD_SHIPPING_BASE_INR,
+  STANDARD_SHIPPING_ADDITIONAL_RATE_PER_500G,
   EXPRESS_SHIPPING_RATE_PER_KG,
   INTERNATIONAL_SHIPPING_RATE_PER_KG,
   type ShippingMethod,
@@ -506,7 +509,13 @@ export default function CheckoutPage() {
 
   const localShippingEstimate = calculateWeightBasedShipping({
     items: items.map((i) => ({
-      weightKg: i.unitWeightKg ?? i.product?.weightKg,
+      weightKg:
+        i.unitWeightKg ??
+        resolveItemUnitWeightKg({
+          product: i.product,
+          variantLabel: i.variantLabel,
+          packagingUnit: i.packagingUnit,
+        }),
       quantity: i.quantity || 1,
     })),
     shippingMethod: effectiveShippingMethod,
@@ -939,7 +948,7 @@ export default function CheckoutPage() {
             }`
         )
         .join(', ')
-      const waMsg = `Hi Ekora Export Desk! Reference: ${refId}\nDestination: ${destinationCountry} (${activeAddr?.city || ''}, ${activeAddr?.pincode || ''})\nContact: ${cleanEmail} | ${cleanPhone}\nItems: ${itemsText}\nEst. Parcel Weight: ${shippingBreakdown.totalWeightKg} kg (${shippingBreakdown.billableWeightKg} kg billable @ ₹${INTERNATIONAL_SHIPPING_RATE_PER_KG}/kg)\nTotal with Export Shipping: ₹${payableAmount.toLocaleString('en-IN')}\n\nPlease share proforma invoice. Understood that destination customs duties are payable by the customer.`
+      const waMsg = `Hi Ekora Export Desk! Reference: ${refId}\nDestination: ${destinationCountry} (${activeAddr?.city || ''}, ${activeAddr?.pincode || ''})\nContact: ${cleanEmail} | ${cleanPhone}\nItems: ${itemsText}\nEst. Parcel Weight: ${shippingBreakdown.totalWeightKg} kg (${shippingBreakdown.billableWeightKg} kg slab @ ₹${INTERNATIONAL_SHIPPING_RATE_PER_KG}/kg)\nTotal with Export Shipping: ₹${payableAmount.toLocaleString('en-IN')}\n\nPlease share proforma invoice. Understood that destination customs duties are payable by the customer.`
       setExportQuoteResult({
         referenceId: refId,
         country: destinationCountry,
@@ -1889,14 +1898,14 @@ export default function CheckoutPage() {
                 />
               </div>
 
-              {/* Shipping Method Selector (Domestic Standard ₹100/kg vs Express ₹200/kg, or International ₹2,000/kg) */}
+              {/* Shipping Method Selector (Domestic Standard ₹90 up to 1kg + ₹25/500g vs Express ₹200/kg, or International ₹2,000/kg) */}
               <div className="pb-3.5 mb-3.5 border-b border-stone-100 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold uppercase tracking-wider text-stone-700">
                     Shipping Speed
                   </span>
                   <span className="text-[11px] text-stone-500 tabular-nums">
-                    Order weight: {shippingBreakdown.totalWeightKg} kg ({shippingBreakdown.billableWeightKg} kg billable)
+                    Order weight: {shippingBreakdown.totalWeightKg} kg ({shippingBreakdown.billableWeightKg} kg slab)
                   </span>
                 </div>
 
@@ -1919,11 +1928,11 @@ export default function CheckoutPage() {
                       <div className="flex items-center justify-between gap-1">
                         <span className="text-xs font-bold text-stone-900">Standard</span>
                         <span className="text-xs font-bold text-[#A8520F] tabular-nums">
-                          ₹{(shippingBreakdown.billableWeightKg * STANDARD_SHIPPING_RATE_PER_KG).toLocaleString('en-IN')}
+                          ₹{getStandardShippingChargeINR(shippingBreakdown.billableWeightKg).toLocaleString('en-IN')}
                         </span>
                       </div>
                       <p className="text-[11px] text-stone-500 mt-0.5">
-                        ₹{STANDARD_SHIPPING_RATE_PER_KG}/kg · 4–7 days
+                        ₹{STANDARD_SHIPPING_BASE_INR} up to 1kg, +₹{STANDARD_SHIPPING_ADDITIONAL_RATE_PER_500G}/500g · 4–7 days
                       </p>
                     </button>
 
@@ -1944,11 +1953,11 @@ export default function CheckoutPage() {
                       <div className="flex items-center justify-between gap-1">
                         <span className="text-xs font-bold text-stone-900">Express</span>
                         <span className="text-xs font-bold text-[#A8520F] tabular-nums">
-                          ₹{(shippingBreakdown.billableWeightKg * EXPRESS_SHIPPING_RATE_PER_KG).toLocaleString('en-IN')}
+                          ₹{Math.round(shippingBreakdown.billableWeightKg * EXPRESS_SHIPPING_RATE_PER_KG).toLocaleString('en-IN')}
                         </span>
                       </div>
                       <p className="text-[11px] text-stone-500 mt-0.5">
-                        ₹{EXPRESS_SHIPPING_RATE_PER_KG}/kg · 2–3 days
+                        ₹{EXPRESS_SHIPPING_RATE_PER_KG}/kg (500g slab) · 2–3 days
                       </p>
                     </button>
                   </div>
@@ -1964,7 +1973,7 @@ export default function CheckoutPage() {
                       </span>
                     </div>
                     <p className="text-[11px] text-stone-600">
-                      ₹{INTERNATIONAL_SHIPPING_RATE_PER_KG.toLocaleString('en-IN')}/kg &times; {shippingBreakdown.billableWeightKg} kg billable · DHL / FedEx / Aramex
+                      ₹{INTERNATIONAL_SHIPPING_RATE_PER_KG.toLocaleString('en-IN')}/kg &times; {shippingBreakdown.billableWeightKg} kg slab · DHL / FedEx / Aramex
                     </p>
                   </div>
                 )}
@@ -1998,8 +2007,10 @@ export default function CheckoutPage() {
                   <span className="text-stone-600 inline-flex items-center gap-1.5">
                     <Truck className="w-3.5 h-3.5 text-stone-400" />
                     {isInternationalOrder
-                      ? `International Shipping (${shippingBreakdown.billableWeightKg} kg @ ₹${INTERNATIONAL_SHIPPING_RATE_PER_KG.toLocaleString('en-IN')}/kg)`
-                      : `${shippingMethod === 'EXPRESS' ? 'Express' : 'Standard'} Shipping (${shippingBreakdown.billableWeightKg} kg @ ₹${shippingBreakdown.ratePerKg}/kg)`}
+                      ? `International Shipping (${shippingBreakdown.billableWeightKg} kg slab @ ₹${INTERNATIONAL_SHIPPING_RATE_PER_KG.toLocaleString('en-IN')}/kg)`
+                      : shippingMethod === 'EXPRESS'
+                      ? `Express Shipping (${shippingBreakdown.billableWeightKg} kg slab @ ₹${shippingBreakdown.ratePerKg}/kg)`
+                      : `Standard Shipping (${shippingBreakdown.billableWeightKg <= 1 ? 'Up to 1 kg' : `${shippingBreakdown.billableWeightKg} kg slab`})`}
                   </span>
                   <span className="font-semibold text-stone-900 tabular-nums text-right">
                     ₹{shippingChargeINR.toLocaleString('en-IN')}
@@ -2028,7 +2039,7 @@ export default function CheckoutPage() {
                     <span>International Customs &amp; Duties ({activeCountry})</span>
                   </p>
                   <p className="leading-relaxed">
-                    Shipping is calculated at <strong>₹{INTERNATIONAL_SHIPPING_RATE_PER_KG.toLocaleString('en-IN')}/kg</strong> ({shippingBreakdown.billableWeightKg} kg billable). <strong>All destination customs duties, import taxes, and local clearance charges are payable directly by the customer.</strong>
+                    Shipping is calculated at <strong>₹{INTERNATIONAL_SHIPPING_RATE_PER_KG.toLocaleString('en-IN')}/kg</strong> ({shippingBreakdown.billableWeightKg} kg slab). <strong>All destination customs duties, import taxes, and local clearance charges are payable directly by the customer.</strong>
                   </p>
                 </div>
               )}

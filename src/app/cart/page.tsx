@@ -8,7 +8,13 @@ import ProductImageClient from "@/components/ProductImageClient"
 import { Minus, Plus, Trash2, ShoppingBag, Truck, ShieldCheck, Gift, ArrowRight } from "lucide-react"
 import { TrackViewCart } from "@/components/GA4Tracker"
 import { calculateItemPrice } from "@/lib/pricing"
-import { calculateWeightBasedShipping, STANDARD_SHIPPING_RATE_PER_KG, EXPRESS_SHIPPING_RATE_PER_KG } from "@/lib/shipping"
+import {
+  calculateWeightBasedShipping,
+  resolveItemUnitWeightKg,
+  STANDARD_SHIPPING_BASE_INR,
+  STANDARD_SHIPPING_ADDITIONAL_RATE_PER_500G,
+  EXPRESS_SHIPPING_RATE_PER_KG,
+} from "@/lib/shipping"
 import { trackEvent } from '@/lib/tracking'
 import StockReservationTimer from "@/components/StockReservationTimer"
 import WhatsAppCheckoutAssistant from "@/components/WhatsAppCheckoutAssistant"
@@ -342,6 +348,26 @@ export default function CartPage() {
   const gapToNext = quote?.progress?.next?.gap || 0
   const itemCount = items.reduce((s, i) => s + (i.quantity || 1), 0)
 
+  const fallbackShip = calculateWeightBasedShipping({
+    items: items.map((i) => ({
+      weightKg:
+        i.unitWeightKg ??
+        resolveItemUnitWeightKg({
+          product: i.product,
+          variantLabel: i.variantLabel,
+          packagingUnit: i.packagingUnit,
+        }),
+      quantity: i.quantity || 1,
+    })),
+    shippingMethod,
+    country: 'India',
+  });
+  const totalWeightDisplay = quote?.shippingBreakdown?.totalWeightKg ?? fallbackShip.totalWeightKg;
+  const shipCost = quote?.shipping ?? fallbackShip.shippingChargeINR;
+  const shipBillable = quote?.shippingBreakdown?.billableWeightKg ?? fallbackShip.billableWeightKg;
+  const shipRate = quote?.shippingBreakdown?.ratePerKg ?? fallbackShip.ratePerKg;
+  const grandTotalDisplay = quote?.grandTotal ?? (total + shipCost);
+
   const formatRupees = (amt: number) => {
     return amt % 1 === 0
       ? amt.toLocaleString('en-IN')
@@ -602,11 +628,7 @@ export default function CartPage() {
                   <div className="flex items-center justify-between text-[11px] text-stone-500">
                     <span>Domestic Shipping Speed</span>
                     <span className="tabular-nums">
-                      Est. {quote?.shippingBreakdown?.totalWeightKg ?? calculateWeightBasedShipping({
-                        items: items.map((i) => ({ weightKg: i.unitWeightKg ?? i.product?.weightKg, quantity: i.quantity || 1 })),
-                        shippingMethod,
-                        country: 'India',
-                      }).totalWeightKg} kg
+                      Est. {totalWeightDisplay} kg ({shipBillable} kg slab)
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -623,7 +645,7 @@ export default function CartPage() {
                           : 'border-stone-200 text-stone-600 hover:border-stone-300'
                       }`}
                     >
-                      Standard (₹{STANDARD_SHIPPING_RATE_PER_KG}/kg)
+                      Standard (₹{STANDARD_SHIPPING_BASE_INR} up to 1kg, +₹{STANDARD_SHIPPING_ADDITIONAL_RATE_PER_500G}/500g)
                     </button>
                     <button
                       type="button"
@@ -643,29 +665,16 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                {(() => {
-                  const fallbackShip = calculateWeightBasedShipping({
-                    items: items.map((i) => ({ weightKg: i.unitWeightKg ?? i.product?.weightKg, quantity: i.quantity || 1 })),
-                    shippingMethod,
-                    country: 'India',
-                  });
-                  const shipCost = quote?.shipping ?? fallbackShip.shippingChargeINR;
-                  const shipBillable = quote?.shippingBreakdown?.billableWeightKg ?? fallbackShip.billableWeightKg;
-                  const shipRate = quote?.shippingBreakdown?.ratePerKg ?? fallbackShip.ratePerKg;
-                  const grandTotalDisplay = quote?.grandTotal ?? (total + shipCost);
-                  return (
-                    <>
-                      <div className="flex justify-between text-stone-600 pt-1">
-                        <span>
-                          {shippingMethod === 'EXPRESS' ? 'Express' : 'Standard'} Shipping ({shipBillable} kg &times; ₹{shipRate}/kg)
-                        </span>
-                        <span className="font-semibold text-stone-900">
-                          ₹{formatRupees(shipCost)}
-                        </span>
-                      </div>
-                    </>
-                  );
-                })()}
+                <div className="flex justify-between text-stone-600 pt-1">
+                  <span>
+                    {shippingMethod === 'EXPRESS'
+                      ? `Express Shipping (${shipBillable} kg slab × ₹${shipRate}/kg)`
+                      : `Standard Shipping (${shipBillable <= 1 ? 'Up to 1 kg' : `${shipBillable} kg slab`})`}
+                  </span>
+                  <span className="font-semibold text-stone-900">
+                    ₹{formatRupees(shipCost)}
+                  </span>
+                </div>
               </div>
 
               {/* Total & Savings */}
@@ -679,19 +688,11 @@ export default function CartPage() {
                 <div className="flex justify-between items-baseline text-base sm:text-lg font-bold text-stone-950">
                   <span>Grand Total</span>
                   <span>
-                    ₹{formatRupees(
-                      quote?.grandTotal ??
-                        (total +
-                          calculateWeightBasedShipping({
-                            items: items.map((i) => ({ weightKg: i.unitWeightKg ?? i.product?.weightKg, quantity: i.quantity || 1 })),
-                            shippingMethod,
-                            country: 'India',
-                          }).shippingChargeINR)
-                    )}
+                    ₹{formatRupees(grandTotalDisplay)}
                   </span>
                 </div>
                 <p className="text-[11px] text-stone-500 mt-1">
-                  International orders: ₹2,000/kg at checkout (customs payable by customer).
+                  500g weight-matrix slabs &bull; International orders: ₹2,000/kg at checkout (customs payable by customer).
                 </p>
               </div>
 
@@ -724,15 +725,7 @@ export default function CartPage() {
               <div className="pt-1">
                 <WhatsAppCheckoutAssistant
                   itemCount={itemCount}
-                  totalAmount={
-                    quote?.grandTotal ??
-                    (total +
-                      calculateWeightBasedShipping({
-                        items: items.map((i) => ({ weightKg: i.unitWeightKg ?? i.product?.weightKg, quantity: i.quantity || 1 })),
-                        shippingMethod,
-                        country: 'India',
-                      }).shippingChargeINR)
-                  }
+                  totalAmount={grandTotalDisplay}
                   location="cart_page"
                   variant="card"
                 />

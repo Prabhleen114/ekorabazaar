@@ -116,11 +116,15 @@ describe('Stage B & C: Search Synonyms and Entity Accuracy', () => {
 describe('Stage C & D: AEO, Content and Checkout Telemetry Safety', () => {
   it('authoritative weight-based shipping rates are configured cleanly', async () => {
     const {
-      STANDARD_SHIPPING_RATE_PER_KG,
+      STANDARD_SHIPPING_BASE_INR,
+      STANDARD_SHIPPING_ADDITIONAL_RATE_PER_500G,
+      STANDARD_SHIPPING_ADDITIONAL_RATE_PER_KG,
       EXPRESS_SHIPPING_RATE_PER_KG,
       INTERNATIONAL_SHIPPING_RATE_PER_KG,
     } = await import('@/lib/pricing');
-    expect(STANDARD_SHIPPING_RATE_PER_KG).toBe(100);
+    expect(STANDARD_SHIPPING_BASE_INR).toBe(90);
+    expect(STANDARD_SHIPPING_ADDITIONAL_RATE_PER_500G).toBe(25);
+    expect(STANDARD_SHIPPING_ADDITIONAL_RATE_PER_KG).toBe(50);
     expect(EXPRESS_SHIPPING_RATE_PER_KG).toBe(200);
     expect(INTERNATIONAL_SHIPPING_RATE_PER_KG).toBe(2000);
   });

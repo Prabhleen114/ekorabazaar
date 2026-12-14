@@ -7,7 +7,7 @@ import {
   normalizeTierPriceToPaise,
   normalizeTierPriceToRupees,
   normalizeTierPriceToINR,
-  STANDARD_SHIPPING_RATE_PER_KG,
+  STANDARD_SHIPPING_BASE_INR,
 } from '@/lib/pricing';
 
 describe('Zero-Price Product Detection & Safeguard Regression Suite', () => {
@@ -172,16 +172,16 @@ describe('Zero-Price Product Detection & Safeguard Regression Suite', () => {
         totalAmountINR += effectivePrice * item.quantity;
       }
 
-      const shippingINR = STANDARD_SHIPPING_RATE_PER_KG;
+      const shippingINR = STANDARD_SHIPPING_BASE_INR;
       const finalPayableINR = totalAmountINR + shippingINR;
 
       expect(totalAmountINR).toBe(480); // ₹480
-      expect(shippingINR).toBe(100); // ₹100 (1 kg slab)
-      expect(finalPayableINR).toBe(580); // ₹580
+      expect(shippingINR).toBe(90); // ₹90 (up to 1 kg)
+      expect(finalPayableINR).toBe(570); // ₹570
 
       // Razorpay boundary conversion exactly once
       const finalPayablePaise = inrToPaise(finalPayableINR);
-      expect(finalPayablePaise).toBe(58000); // 58000 paise
+      expect(finalPayablePaise).toBe(57000); // 57000 paise
     });
 
     it('rejects order processing if any product evaluates to zero or negative price', () => {

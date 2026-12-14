@@ -668,7 +668,9 @@ export default function MiniCartDrawer() {
                           <span>
                             Delivery
                             {quote?.shippingBreakdown
-                              ? ` (${quote.shippingBreakdown.billableWeightKg} kg @ ₹${quote.shippingBreakdown.ratePerKg}/kg)`
+                              ? quote.shippingBreakdown.method === "STANDARD"
+                                ? ` (${quote.shippingBreakdown.billableWeightKg <= 1 ? "Up to 1 kg" : `${quote.shippingBreakdown.billableWeightKg} kg slab`})`
+                                : ` (${quote.shippingBreakdown.billableWeightKg} kg @ ₹${quote.shippingBreakdown.ratePerKg}/kg)`
                               : ""}
                           </span>
                           <span className="font-semibold text-stone-900">

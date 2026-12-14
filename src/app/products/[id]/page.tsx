@@ -58,6 +58,7 @@ export interface ProductDetailView {
   fragranceNotes: any;
   usageLevels: any;
   weightKg?: number | null;
+  isGlass?: boolean;
 }
 
 type Props = {
@@ -210,6 +211,7 @@ const getProductData = cache(async (id: string): Promise<ProductDetailView | nul
         fragranceNotes: (!isAdminManaged && (catalogItem as any)?.fragranceNotes) || null,
         usageLevels: (!isAdminManaged && (catalogItem as any)?.usageLevels) || null,
         weightKg: typeof (product as any).weightKg === "number" ? (product as any).weightKg : null,
+        isGlass: (catalogItem as any)?.isGlass === true,
       };
     }
   } catch (err) {
@@ -292,6 +294,7 @@ const getProductData = cache(async (id: string): Promise<ProductDetailView | nul
       fragranceNotes: (item as any).fragranceNotes || null,
       usageLevels: (item as any).usageLevels || null,
       weightKg: typeof (item as any).weightKg === "number" ? (item as any).weightKg : null,
+      isGlass: (item as any).isGlass === true,
     };
   }
 
@@ -353,6 +356,7 @@ export default async function ProductDetailsPage({ params }: Props) {
     isQuoteOnly: productData.isQuoteOnly,
     inStock: productData.inStock,
     weightKg: productData.weightKg ?? null,
+    isGlass: productData.isGlass === true,
   };
 
   // Pre-populated JSON-LD Schema
@@ -382,12 +386,34 @@ export default async function ProductDetailsPage({ params }: Props) {
   const relatedGuides = getPostsByCategory(displayProduct.category).slice(0, 3);
 
   const normalizedCat = normalizeCategoryName(displayProduct.category).toLowerCase();
+  let unpublishedDbIds = new Set<string>();
+  try {
+    const unpubRows = await prisma.product.findMany({
+      where: {
+        OR: [
+          { status: { not: ProductStatus.PUBLISHED } },
+          { isActive: false },
+          { seller: { accountStatus: { not: "ACTIVE" } } },
+        ],
+      },
+      select: { id: true },
+    });
+    unpublishedDbIds = new Set(unpubRows.map((r) => String(r.id)));
+  } catch {
+    // Fallback to static catalog if DB unavailable
+  }
+
+  const seenRelatedTitles = new Set<string>([displayProduct.name.toLowerCase()]);
   const categoryPool = (getCatalogJsonProducts() as any[]).filter((item) => {
     const pid = String(item?.id || "");
-    if (!pid || pid === displayProduct.id || isDeprecatedProductId(pid)) return false;
+    if (!pid || pid === displayProduct.id || isDeprecatedProductId(pid) || unpublishedDbIds.has(pid)) return false;
     const rawPrice = typeof item.price === "number" ? item.price : parseFloat(item.price || "0");
     if (item.isQuoteOnly === true || item.inStock === false || isNaN(rawPrice) || rawPrice <= 0) return false;
-    return normalizeCategoryName(item.category).toLowerCase() === normalizedCat;
+    if (normalizeCategoryName(item.category).toLowerCase() !== normalizedCat) return false;
+    const titleKey = normalizeProductTitle(item.name || item.title).toLowerCase();
+    if (seenRelatedTitles.has(titleKey)) return false;
+    seenRelatedTitles.add(titleKey);
+    return true;
   });
 
   const relatedProducts: ProductCardItem[] = [];
@@ -560,6 +586,7 @@ export default async function ProductDetailsPage({ params }: Props) {
             isQuoteOnly={displayProduct.isQuoteOnly}
             inStock={displayProduct.inStock}
             weightKg={displayProduct.weightKg}
+            isGlass={displayProduct.isGlass}
             reviewStats={reviewData.stats}
           />
 

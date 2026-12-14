@@ -282,7 +282,7 @@ export default async function GuidePage({ params }: Props) {
                   </div>
                   <div className="space-y-1">
                     <strong className="block text-brand-charcoal font-semibold">4. Weight-Based Delivery &amp; Invoicing:</strong>
-                    <p>Ekora Bazaar estimates shipping by total order weight (₹100/kg Standard, ₹200/kg Express across India; ₹2,000/kg International) with automatic B2B GST tax invoices for full Input Tax Credit (ITC) eligibility.</p>
+                    <p>Ekora Bazaar estimates shipping by total order weight (Standard ₹90 up to 1 kg + ₹25/500g, ₹200/kg Express across India; ₹2,000/kg International) with automatic B2B GST tax invoices for full Input Tax Credit (ITC) eligibility.</p>
                   </div>
                 </div>
               </div>

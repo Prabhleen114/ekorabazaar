@@ -17,7 +17,7 @@ Ekora Bazaar connects Indian artisans, perfumery blenders, candle makers, soap a
 
 ## Core Sourcing & Business Facts
 - Currency & Pricing: Listed in Indian Rupees (INR), from 15ml–100ml trial packs to 500ml, 1 Litre, and bulk craft quantities with tiered pricing shown on product pages.
-- Weight-Based Shipping: Calculated from total order weight (1 kg minimum slab): ₹100/kg for Domestic Standard across India, ₹200/kg for Domestic Express, and ₹2,000/kg for International shipping (customs duties payable by the customer).
+- Weight-Based Shipping: Calculated from total order weight in 500g slabs: ₹90 up to 1 kg (+₹25 per additional 500g) for Domestic Standard across India, ₹200/kg for Domestic Express, and ₹2,000/kg for International shipping (customs duties payable by the customer).
 - Return Policy: Standard wholesale and chemical/raw-material orders do not support returns or exchanges once dispatched to protect batch purity. Transit damage claims must be reported with continuous unboxing video within 48 hours of delivery.
 - Invoicing: GST tax invoice with Input Tax Credit (ITC) support generated with GSTIN at checkout.
 
@@ -58,7 +58,7 @@ Ekora Bazaar connects Indian artisans, perfumery blenders, candle makers, soap a
 - [About Us](https://ekorabazaar.in/about): Company profile and mission.
 - [Contact Support](https://ekorabazaar.in/contact): Customer support channels.
 - [Frequently Asked Questions (FAQ)](https://ekorabazaar.in/faq): Order, shipping, and GST FAQ.
-- [Shipping Policy](https://ekorabazaar.in/shipping-policy): Weight-based shipping (₹100/kg Standard, ₹200/kg Express India; ₹2,000/kg International).
+- [Shipping Policy](https://ekorabazaar.in/shipping-policy): Weight-based shipping (₹90 up to 1 kg + ₹25/500g Standard, ₹200/kg Express India; ₹2,000/kg International).
 - [Global Export](https://ekorabazaar.in/export): International wholesale & export shipping desk.
 - [XML Sitemap Index](https://ekorabazaar.in/sitemap_index.xml): Machine-readable sitemap index.
 - [Robots Policy](https://ekorabazaar.in/robots.txt): Search and AI crawler policy.

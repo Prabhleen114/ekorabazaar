@@ -316,6 +316,7 @@ export default function BestSellersSection() {
                     basePrice={item.price}
                     category={item.category}
                     inStock={item.inStock}
+                    variantLabel={item.type === "fragrance" ? "15 ml" : undefined}
                   />
                 </div>
               </div>

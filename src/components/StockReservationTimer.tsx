@@ -211,7 +211,7 @@ export default function StockReservationTimer({
             ⚡ 48h Dispatch
           </span>
           <span className="inline-flex items-center gap-1 bg-white/90 border border-stone-200/80 px-2 py-0.5 rounded-md">
-            🚚 Weight-Based Shipping (₹100/kg)
+            🚚 Weight-Matrix Shipping (From ₹90)
           </span>
         </div>
       </div>

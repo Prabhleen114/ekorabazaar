@@ -54,6 +54,8 @@ async function loadCatalogVariantDbMap(
           id: true,
           title: true,
           description: true,
+          category: true,
+          tags: true,
           imageUrl: true,
           price: true,
           customerPrice: true,
@@ -103,12 +105,15 @@ export async function handleGetCart(req: NextRequest) {
                 id: true,
                 title: true,
                 description: true,
+                category: true,
+                tags: true,
                 imageUrl: true,
                 price: true,
                 customerPrice: true,
                 mrp: true,
                 stock: true,
                 moq: true,
+                weightKg: true,
                 status: true,
                 isActive: true,
                 source: true,
@@ -179,6 +184,7 @@ export async function handleGetCart(req: NextRequest) {
           _isINR: baseUnitINR > 0 ? true : undefined,
           currency: baseUnitINR > 0 ? 'INR' : undefined,
           wholesaleTiers: pricing.tiers,
+          ...(catalogItem?.isGlass === true ? { isGlass: true } : {}),
         },
       };
     });
@@ -409,6 +415,8 @@ export async function handleGuestCart(req: NextRequest) {
           id: true,
           title: true,
           description: true,
+          category: true,
+          tags: true,
           imageUrl: true,
           price: true,
           customerPrice: true,
@@ -496,10 +504,12 @@ export async function handleGuestCart(req: NextRequest) {
               _isINR: baseUnitINR > 0 ? true : undefined,
               currency: baseUnitINR > 0 ? 'INR' : undefined,
               wholesaleTiers: pricing.tiers,
+              ...(catalogItem?.isGlass === true ? { isGlass: true } : {}),
             }
           : {
               id: String(catalogItem!.id),
               title: pricing.displayTitle,
+              category: String(catalogItem!.category || ''),
               price: baseUnitINR,
               customerPrice: baseUnitINR,
               _isINR: true,
@@ -509,6 +519,7 @@ export async function handleGuestCart(req: NextRequest) {
               source: 'EKORA_OFFICIAL',
               imageUrl: String(catalogItem!.image || '/placeholder-product.svg'),
               wholesaleTiers: pricing.tiers,
+              ...(catalogItem?.isGlass === true ? { isGlass: true } : {}),
               seller: { accountStatus: SellerAccountStatus.ACTIVE },
             };
 

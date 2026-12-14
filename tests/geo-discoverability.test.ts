@@ -58,24 +58,23 @@ describe('GEO Discoverability & Structured Data Verification', () => {
     expect(schema.offers.price).toBe(245);
     expect(schema.offers.priceCurrency).toBe('INR');
     expect(schema.offers.priceValidUntil).toBe('2027-12-31');
-    expect(schema.offers.shippingDetails.shippingRate.value).toBe(100);
+    expect(schema.offers.shippingDetails.shippingRate.value).toBe(90);
   });
 
   it('guarantees shipping rate consistency across Homepage FAQ and Shipping Policy', () => {
     const shippingFaq = HOMEPAGE_FAQS.find(f => f.question.toLowerCase().includes('delivery'));
     expect(shippingFaq).toBeDefined();
-    expect(shippingFaq!.answer).toContain('₹100/kg');
-    expect(shippingFaq!.answer).not.toContain('₹90');
+    expect(shippingFaq!.answer).toContain('₹90 up to 1 kg');
+    expect(shippingFaq!.answer).toContain('₹25 per additional 500g');
 
     const faqSchema: any = generateFaqSchema(HOMEPAGE_FAQS);
     expect(faqSchema['@type']).toBe('FAQPage');
     expect(faqSchema.mainEntity).toHaveLength(HOMEPAGE_FAQS.length);
 
     const shippingPolicyContent = fs.readFileSync('src/app/shipping-policy/page.tsx', 'utf8');
-    expect(shippingPolicyContent).toContain('₹100 per kg');
+    expect(shippingPolicyContent).toContain('₹90 up to 1 kg, +₹25 per additional 500g');
     expect(shippingPolicyContent).toContain('₹200 per kg');
     expect(shippingPolicyContent).toContain('₹2,000 per kg');
-    expect(shippingPolicyContent).not.toContain('₹90');
   });
 
   it('provides crawlable internal links to key hubs in BuyerFooter', () => {
@@ -118,9 +117,8 @@ describe('GEO Discoverability & Structured Data Verification', () => {
     expect(text).toContain('Kumar Aryan');
     expect(text).toContain('Prabhleen Kaur');
     expect(text).toContain('Muzaffarpur, Bihar - 842001, India');
-    expect(text).toContain('₹100/kg');
+    expect(text).toContain('₹90 up to 1 kg');
     expect(text).toContain('₹2,000/kg');
-    expect(text).not.toContain('₹90');
     expect(text).toContain('https://ekorabazaar.in/wholesale/candle-waxes-additives');
     expect(text).toContain('https://ekorabazaar.in/guides');
     expect(text).toContain('https://ekorabazaar.in/formulations');

@@ -168,15 +168,31 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
 
   if (id === 'products') {
     const routes: MetadataRoute.Sitemap = [];
-    const inactiveDbIds = new Set<string>();
+    const seenDbIds = new Set<string>();
     const seenStrictSignatures = new Set<string>();
-    
+    const buildProductSignature = (
+      title: string,
+      rawImage: string | null | undefined,
+      price: number,
+      sellerId: string | null | undefined
+    ): string => {
+      const titleKey = normalizeProductTitle(title, '').trim().toLowerCase();
+      if (!titleKey) return '';
+      const sellerKey = sellerId || 'official';
+      const imgKey = String(rawImage || '').trim().toLowerCase();
+      if (imgKey && !imgKey.endsWith('/og-image.jpg')) {
+        return `${titleKey}||${imgKey}||${sellerKey}`;
+      }
+      return `${titleKey}||${price}||${sellerKey}`;
+    };
+
     try {
       const allDbProducts = await prisma.product.findMany({
         select: {
           id: true,
           title: true,
-          category: true,
+          imageUrl: true,
+          stock: true,
           price: true,
           customerPrice: true,
           source: true,
@@ -187,10 +203,11 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
           seller: { select: { accountStatus: true } },
           updatedAt: true,
         },
-        orderBy: { createdAt: 'asc' },
+        orderBy: [{ stock: 'desc' }, { createdAt: 'asc' }],
       });
 
       for (const product of allDbProducts) {
+        seenDbIds.add(product.id);
         const effectiveInrPrice = normalizeProductBasePriceToINR(product);
         const isPublic =
           product.status === ProductStatus.PUBLISHED &&
@@ -198,16 +215,16 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
           effectiveInrPrice > 0 &&
           (product.sellerId === null || product.seller?.accountStatus === 'ACTIVE');
 
-        if (!isPublic) {
-          inactiveDbIds.add(product.id);
+        if (!isPublic || isDeprecatedProductId(product.id)) {
           continue;
         }
-        if (isDeprecatedProductId(product.id)) continue;
-        const dbTitleKey = normalizeProductTitle(String(product.title || ''), '').trim().toLowerCase();
-        const dbCatKey = String(product.category || '').trim().toLowerCase();
-        const sellerKey = product.sellerId || 'official';
-        const sig = `${dbTitleKey}||${dbCatKey}||${effectiveInrPrice}||${sellerKey}`;
-        if (dbTitleKey) {
+        const sig = buildProductSignature(
+          String(product.title || ''),
+          product.imageUrl,
+          effectiveInrPrice,
+          product.sellerId
+        );
+        if (sig) {
           if (seenStrictSignatures.has(sig)) continue;
           seenStrictSignatures.add(sig);
         }
@@ -221,27 +238,24 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
     } catch (err) {
       console.warn("Could not load dynamic products for sitemap:", err);
     }
-    
+
     // Fallback: append valid, buyable, non-duplicate products from products.json
-    const existingIds = new Set(routes.map(r => {
-      const parts = r.url.split('/');
-      return parts[parts.length - 1];
-    }));
-    
     for (const p of getCatalogJsonProducts() as any[]) {
       const pid = String(p.id);
-      if (existingIds.has(pid) || inactiveDbIds.has(pid) || isDeprecatedProductId(pid)) continue;
+      if (seenDbIds.has(pid) || isDeprecatedProductId(pid)) continue;
       const rawPrice = typeof p.price === 'number' ? p.price : parseFloat(p.price || '0');
       if (p.isQuoteOnly === true || isNaN(rawPrice) || rawPrice <= 0) continue;
 
-      const sig = [
-        normalizeProductTitle(String(p.name || p.title || ''), '').trim().toLowerCase(),
-        String(p.category || '').trim().toLowerCase(),
-        String(rawPrice),
-        'official',
-      ].join('||');
-      if (seenStrictSignatures.has(sig)) continue;
-      seenStrictSignatures.add(sig);
+      const sig = buildProductSignature(
+        String(p.name || p.title || ''),
+        p.image || p.imageUrl,
+        rawPrice,
+        null
+      );
+      if (sig) {
+        if (seenStrictSignatures.has(sig)) continue;
+        seenStrictSignatures.add(sig);
+      }
 
       routes.push({
         url: `${BASE_URL}/products/${pid}`,
@@ -272,7 +286,7 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
         include: {
           user: { select: { businessName: true } },
           products: {
-            where: { status: ProductStatus.PUBLISHED },
+            where: { status: ProductStatus.PUBLISHED, isActive: true },
             select: { id: true }
           }
         }

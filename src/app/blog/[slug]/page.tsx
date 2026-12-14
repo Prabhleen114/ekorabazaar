@@ -1,5 +1,7 @@
 import { extractBlogFaqs, getAllPosts, getPostBySlug, markdownToHtml, extractToc } from "@/lib/blog";
 import { generateFaqSchema } from "@/lib/seo";
+import { getGuideContentBySlug } from "@/lib/guides";
+import { isDeprecatedProductId } from "@/lib/product-redirects";
 import { notFound } from "next/navigation";
 import BuyerNavbar from "@/components/BuyerNavbar";
 import BuyerFooter from "@/components/BuyerFooter";
@@ -90,10 +92,12 @@ async function getRelatedProducts(tags: string[]): Promise<ProductCardItem[]> {
         imageUrl: true,
         wholesaleTiers: true,
       },
-      take: 4,
+      take: 12,
       orderBy: { createdAt: "desc" },
     });
-    return products;
+    return products
+      .filter((p) => !isDeprecatedProductId(String(p.id)))
+      .slice(0, 4);
   } catch {
     return [];
   }
@@ -118,15 +122,16 @@ export default async function BlogArticlePage({ params }: Props) {
   const faqs = extractBlogFaqs(content);
   const relatedProducts = await getRelatedProducts(frontmatter.tags);
 
-  // Related guides: same category slug
+  // Related guides: same category slug (only link guides with authored content)
   const relatedGuides = frontmatter.tags
     .map((tag) => ALL_CATEGORIES.find((c) => c.label === tag || c.id === tag))
     .filter(Boolean)
-    .slice(0, 3)
     .map((cat) => ({
       label: cat!.label,
       slug: cat!.label.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-    }));
+    }))
+    .filter((g) => Boolean(getGuideContentBySlug(g.slug)))
+    .slice(0, 3);
 
   const articleSchema = {
     "@context": "https://schema.org",

@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { normalizeProductBasePriceToINR } from '@/lib/pricing';
+import { calculateWeightBasedShipping, resolveItemUnitWeightKg } from '@/lib/shipping';
 import type { PublicProductReview, ReviewStatsSummary } from '@/lib/reviews';
 
 export const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://ekorabazaar.in';
@@ -186,11 +187,17 @@ export function generateProductSchema(
     "description": "Returns/exchanges are not available for standard wholesale and raw-material orders once dispatched to maintain batch purity. Transit damage claims must be reported within 48 hours with continuous unboxing video."
   };
 
+  const estimatedShippingINR = calculateWeightBasedShipping({
+    items: [{ weightKg: resolveItemUnitWeightKg({ product }), quantity: 1 }],
+    shippingMethod: 'STANDARD',
+    country: 'India',
+  }).shippingChargeINR;
+
   const shippingDetails = {
     "@type": "OfferShippingDetails",
     "shippingRate": {
       "@type": "MonetaryAmount",
-      "value": Math.max(1, Math.ceil(Number(product.weightKg) || 0.25)) * 100,
+      "value": estimatedShippingINR,
       "currency": "INR"
     },
     "shippingDestination": {

@@ -3,6 +3,7 @@ import { ProductStatus } from "@prisma/client";
 import { getDepartmentForCategory } from "@/lib/taxonomy";
 import { normalizeCategoryName } from "@/lib/categories";
 import { findCatalogJsonProductById, getCatalogJsonProducts } from "@/lib/catalog-json";
+import { isDeprecatedProductId } from "@/lib/product-redirects";
 import { NormalizedProduct } from "@/lib/product-filters";
 import { normalizeProductTitle } from "@/lib/product-title";
 import {
@@ -164,6 +165,7 @@ export function getSingletonCatalog(): { catalog: NormalizedProduct[]; facets: C
   const catalog: NormalizedProduct[] = [];
 
   for (const p of (getCatalogJsonProducts() as any[])) {
+    if (isDeprecatedProductId(String(p.id))) continue;
     const rawName = normalizeProductTitle(p.name || p.title || "Untitled Product");
     const core = normalizeProductCore(rawName);
     if (core.length >= 8) {
@@ -474,7 +476,7 @@ function buildMergedCatalogSnapshot(
   for (const baseProd of baseCatalog) {
     const idStr = String(baseProd.id);
     baseIds.add(idStr);
-    if (unpublishedIds.has(idStr)) {
+    if (unpublishedIds.has(idStr) || isDeprecatedProductId(idStr)) {
       continue;
     }
     const dbRow = dbMap.get(idStr);
@@ -551,7 +553,7 @@ function buildMergedCatalogSnapshot(
   const extraDbProducts: NormalizedProduct[] = [];
   for (const p of sortedExtraCandidates) {
     const idStr = String(p.id);
-    if (baseIds.has(idStr)) continue;
+    if (baseIds.has(idStr) || isDeprecatedProductId(idStr)) continue;
     const isPublishedAndActive =
       p.status === ProductStatus.PUBLISHED &&
       p.isActive !== false &&

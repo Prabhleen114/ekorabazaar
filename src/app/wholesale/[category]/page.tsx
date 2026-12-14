@@ -21,6 +21,7 @@ import CategoryIntro from "@/components/CategoryIntro";
 import NoResults from "@/components/NoResults";
 import { findCatalogJsonProductById, getCatalogJsonProducts } from "@/lib/catalog-json";
 import { isDeprecatedProductId } from "@/lib/product-redirects";
+import { getGuideContentBySlug } from "@/lib/guides";
 import Link from "next/link";
 import { Metadata } from "next";
 import { getPostsByCategory } from "@/lib/blog";
@@ -105,6 +106,8 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
   } catch (err) {
     console.warn(`Could not load products for wholesale category ${categoryObj.label} at build time:`, err);
   }
+
+  products = products.filter((p) => !isDeprecatedProductId(String(p.id)));
 
   if (patterns.length > 0 && products.length > 0) {
     const scored = products
@@ -375,7 +378,7 @@ export default async function WholesaleCategoryPage({ params }: Props) {
           </div>
           <div className="p-3 bg-stone-50/70 rounded-xl border border-stone-200/50">
             <span className="text-[10px] font-mono uppercase text-brand-charcoal/50 block mb-0.5">Shipping Rates</span>
-            <strong className="text-xs sm:text-sm text-brand-charcoal font-semibold">₹100/kg Standard &bull; ₹200/kg Express</strong>
+            <strong className="text-xs sm:text-sm text-brand-charcoal font-semibold">₹90 Base Standard &bull; ₹200/kg Express</strong>
           </div>
           <div className="p-3 bg-stone-50/70 rounded-xl border border-stone-200/50">
             <span className="text-[10px] font-mono uppercase text-brand-charcoal/50 block mb-0.5">Tax Compliance</span>
@@ -443,12 +446,21 @@ export default async function WholesaleCategoryPage({ params }: Props) {
             </div>
             <div className="mt-6 pt-6 border-t border-brand-linen flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
               <span className="text-brand-charcoal/70">Need detailed specification guidelines?</span>
-              <Link
-                href={`/guides/${slug}`}
-                className="text-brand-orange font-semibold hover:underline"
-              >
-                Read B2B Sourcing Guide for {categoryObj.label} →
-              </Link>
+              {getGuideContentBySlug(slug) ? (
+                <Link
+                  href={`/guides/${slug}`}
+                  className="text-brand-orange font-semibold hover:underline"
+                >
+                  Read B2B Sourcing Guide for {categoryObj.label} →
+                </Link>
+              ) : (
+                <Link
+                  href="/guides"
+                  className="text-brand-orange font-semibold hover:underline"
+                >
+                  Explore B2B Sourcing Guides →
+                </Link>
+              )}
             </div>
           </div>
         )}

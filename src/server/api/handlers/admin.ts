@@ -41,6 +41,8 @@ import {
 } from '@prisma/client';
 import { restoreExpiredOrders } from '@/lib/orders-server';
 import { createShiprocketOrder, generateAWB, requestPickup, generateLabel } from '@/lib/shiprocket';
+import { resolveItemUnitWeightKg } from '@/lib/shipping';
+import { findCatalogJsonProductById } from '@/lib/catalog-json';
 import { logAudit } from '@/lib/audit';
 import { roundPrice } from '@/lib/pricing-rounding';
 import { normalizeProductBasePriceToINR, syncWholesaleTiersWithSellingPrice } from '@/lib/pricing';
@@ -1007,7 +1009,15 @@ export async function handlePostAdminOrderShip(req: NextRequest, { params }: Rou
 
       for (const item of order.items) {
         const prod = productMap.get(item.productId);
-        const itemWeightKg = prod?.weightKg != null && prod.weightKg > 0 ? prod.weightKg : 0.25;
+        const catalogItem = findCatalogJsonProductById(item.productId);
+        const snapName = typeof item.productNameSnapshot === 'string' ? item.productNameSnapshot : '';
+        const snapDashIdx = snapName.lastIndexOf(' — ');
+        const inferredVariant = snapDashIdx >= 0 ? snapName.slice(snapDashIdx + 3).trim() : null;
+        const itemWeightKg = resolveItemUnitWeightKg({
+          product: prod as unknown as Record<string, unknown> | null,
+          catalogItem,
+          variantLabel: inferredVariant,
+        });
         const itemLengthCm = prod?.lengthCm != null && prod.lengthCm > 0 ? prod.lengthCm : 15;
         const itemBreadthCm = prod?.breadthCm != null && prod.breadthCm > 0 ? prod.breadthCm : 10;
         const itemHeightCm = prod?.heightCm != null && prod.heightCm > 0 ? prod.heightCm : 5;

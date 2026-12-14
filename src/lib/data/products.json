@@ -17393,7 +17393,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "0355357d-b869-42fe-9feb-a651fe50fca4",
@@ -44128,7 +44129,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "d12e7e85-7f90-4901-ab08-f03fcaa8e34b",
@@ -61065,7 +61067,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "edaa98d8-6076-40a5-86e7-cb3b7346b0ff",
@@ -61139,7 +61142,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "b98d6cbf-308b-46b8-b8e4-30d20a2be93f",
@@ -77165,7 +77169,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "f09705e5-e603-49a0-b3a5-fa0a95ca2c89",
@@ -77620,7 +77625,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5c985916-a2ab-434a-a43b-71c5eb67c5e7",
@@ -77927,7 +77933,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "00bdcfaf-be62-4119-bb47-a68971ce3ff9",
@@ -85400,7 +85407,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "4003f33d-f552-4df4-9aeb-7b03535e1ea2",
@@ -94646,7 +94654,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "1fa53241-8eba-496f-beaa-2ff1fcde5adf",
@@ -98389,7 +98398,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "5c07aaec-e0e4-463d-8243-4a20cd2faf06",
@@ -100894,7 +100904,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "c72dc055-61ce-46e8-a77b-415c000bab4f",
@@ -106225,7 +106236,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "e1ae99d2-013b-4e0f-9dc8-fcb7bbcd01e4",
@@ -136763,7 +136775,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "83e8e6d7-d660-4be7-852e-0e9710fa2d6d",
@@ -149607,7 +149620,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "4956b9eb-5f2e-4f10-b581-14a63b65849a",
@@ -154658,7 +154672,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "781c6c23-aae6-4d75-8c8d-382c053aee7f",
@@ -170358,7 +170373,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "488da516-1bbc-4726-aa3a-d7a979fee591",
@@ -179077,7 +179093,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "aa1c94f1-3c03-475e-9287-35ef7753545f",
@@ -179350,7 +179367,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "64a83674-831b-44b0-b30f-5b0aa2a7d7f3",
@@ -179407,7 +179425,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "671d8d9d-ec7c-4554-a7ec-64c7357efb92",
@@ -186673,7 +186692,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "491ce9c3-1f00-4c7b-b11c-4950e48200f8",
@@ -186730,7 +186750,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "397e2976-2b29-428f-840b-38ffce8596ed",
@@ -217524,7 +217545,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5da07fc5-0c0e-4009-ba8b-3f496a8bec79",
@@ -218406,7 +218428,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "c1c58c9d-4dfd-4d1e-9fdc-dc71ea2b01da",
@@ -219995,7 +220018,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "489d1fcc-3df9-409b-ab77-5a9206b45324",
@@ -224986,7 +225010,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "1f57a9e8-af2f-42a1-9bdd-3580871de63a",
@@ -225043,7 +225068,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2211342a-6948-41aa-a085-88911972c734",
@@ -225099,7 +225125,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "bb667627-0b7a-4e4a-9d1b-f3e0b04666ed",
@@ -225157,7 +225184,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "6429cbbc-4987-4ddd-b524-560afdf049be",
@@ -229514,7 +229542,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "ef7b45a6-1cf8-40da-9e88-5e49031f0220",
@@ -241583,7 +241612,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "1448381c-3fd9-4e23-b0cd-a987a3acb99a",
@@ -245506,7 +245536,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "afb1091a-6670-4e10-9f0e-4cb2defcdaf8",
@@ -245561,7 +245592,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "8067734d-53ac-48ea-8d7b-79d0a4154322",
@@ -246746,7 +246778,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "8a74f966-c0b1-41f3-b33b-77489f4c43b3",
@@ -247528,7 +247561,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "493b7548-7c78-4296-87cb-bb069b115068",
@@ -248519,7 +248553,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "935c4cfd-a0fb-482d-8fcb-e32908462d89",
@@ -254286,7 +254321,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "b4b074e1-389f-4193-bc83-2a6300facabe",
@@ -257320,7 +257356,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "d39acf1b-71d1-49e6-837e-af1a442c4659",
@@ -261411,7 +261448,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "cad50cbf-89e3-41b1-8940-62d74c639bbc",
@@ -265184,7 +265222,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "af4a0d23-998d-473c-9d4a-e42af6cc173d",
@@ -300771,7 +300810,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "1ff9fb9e-7660-4586-9b7e-bca9ed7554ae",
@@ -300815,7 +300855,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "53955bf8-a2d2-46e8-a32b-202b09c1b2da",
@@ -302507,7 +302548,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "47755ccf-c1f7-42ab-b8d6-8951bc7b386d",
@@ -303480,7 +303522,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "d1817342-5582-4133-a936-31f558cf00f7",
@@ -305191,7 +305234,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "ab0292a7-cc42-4e33-950d-0f92aa6a7b26",
@@ -307134,7 +307178,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "8a1c4f5f-c6ba-4711-8614-393b9546fd84",
@@ -307669,7 +307714,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "84a31649-2979-4e57-bbf5-5b33bcb47ce7",
@@ -308202,7 +308248,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "3260459d-431f-4140-a454-08465d77485c",
@@ -308794,7 +308841,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "b8de69fd-88f1-4eea-91df-c4d575c07fe1",
@@ -309624,7 +309672,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "58fc7d03-b07b-4779-914d-b04a564f6077",
@@ -311485,7 +311534,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "3af6f971-47cf-4fea-b1a0-326cdfa8fc02",
@@ -311831,7 +311881,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "f8195c68-2ec0-4bb1-9361-8948a245567c",
@@ -313919,7 +313970,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "4de6cb8c-65bb-461e-9f2c-95c595635e86",
@@ -315143,7 +315195,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "d910daf3-9eae-42cb-afda-b663f0200da2",
@@ -319569,7 +319622,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "8c316fe7-3985-44d3-a4cb-67db1d3d98fc",
@@ -321203,7 +321257,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "73d2c79d-2434-4e5b-ac49-f197970f358f",
@@ -322398,7 +322453,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "1f4a27e7-0e36-47bb-b3dc-0721bbfba263",
@@ -323029,7 +323085,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2dd2e95d-0e79-4ecd-8629-727579c045ed",
@@ -323179,7 +323236,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "96ee1037-13be-46e9-bc4b-99aab881d6a7",
@@ -324014,7 +324072,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "6ff31dfb-57ea-437a-b682-4eecd18eb533",
@@ -324744,7 +324803,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "59d9d1a3-a0c2-4bd9-9787-41a0c6ed2f07",
@@ -329177,7 +329237,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "ac6be742-c8a4-44e5-b054-f8952846927f",
@@ -332329,7 +332390,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "be84ee77-e3fd-4fb3-be6f-842c50626640",
@@ -334028,7 +334090,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "1fb8479b-0b91-4bab-8056-f3b6eda2ef09",
@@ -336953,7 +337016,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "48529482-84ff-4812-9938-71135f649cd1",
@@ -337326,7 +337390,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "280b7d16-02a2-4d14-b297-481b390517a0",
@@ -341152,7 +341217,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "f19264c5-884a-47ec-900a-989b254cf043",
@@ -344277,7 +344343,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "c2161f8b-f563-4c41-bd53-58d33f90117e",
@@ -345330,7 +345397,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "7e25cd34-31a3-4304-b955-2cb7e102f13f",
@@ -347823,7 +347891,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "74cb911d-e90f-4888-a5b2-23730ddee3d9",
@@ -351230,7 +351299,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "49bb753f-e260-47eb-bb2f-70610b177f09",
@@ -352943,7 +353013,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5cf2c9e5-a947-421c-845c-cefccd021443",
@@ -353658,7 +353729,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "06c1aa38-13db-4259-90e2-70f696ddecf9",
@@ -353819,7 +353891,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2822b526-be48-4d11-a471-009bef83220d",
@@ -354971,7 +355044,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "d5b5d471-1c2e-434c-9bb6-6fa985d76d5a",
@@ -359643,7 +359717,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "3ff3634c-1cbb-40ed-8d6a-09814f64264e",
@@ -360142,7 +360217,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "6c5d7610-c71d-4eae-b9fe-4025f32db865",
@@ -360424,7 +360500,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "a159f15c-8cd2-4444-936b-9905ef7fbace",
@@ -360889,7 +360966,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "993e001e-cb01-4458-b59a-3c16550bcf67",
@@ -361093,7 +361171,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "372cd23f-4674-43b8-995b-543994d97994",
@@ -363964,7 +364043,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "4648c45e-8c72-4319-b06d-0583b931ba92",
@@ -365913,7 +365993,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "7543",
@@ -367729,7 +367810,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "7439",
@@ -371775,7 +371857,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "7212",
@@ -371919,7 +372002,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "7208",
@@ -372063,7 +372147,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "7207",
@@ -375674,7 +375759,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "7034",
@@ -375706,7 +375792,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "7033",
@@ -375735,7 +375822,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "7032",
@@ -375767,7 +375855,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "7030",
@@ -377138,7 +377227,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "6996",
@@ -404981,7 +405071,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5835",
@@ -405010,7 +405101,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5832",
@@ -405575,7 +405667,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "5809",
@@ -405604,7 +405697,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5808",
@@ -405694,7 +405788,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5803",
@@ -414244,7 +414339,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5432",
@@ -415715,7 +415811,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "5350",
@@ -415832,7 +415929,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5344",
@@ -415976,7 +416074,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5340",
@@ -416120,7 +416219,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5337",
@@ -416237,7 +416337,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5334",
@@ -416354,7 +416455,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5331",
@@ -416471,7 +416573,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5328",
@@ -416588,7 +416691,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5327",
@@ -417797,7 +417901,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5236",
@@ -417826,7 +417931,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "5235",
@@ -417855,7 +417961,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5231",
@@ -420524,7 +420631,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5174",
@@ -420553,7 +420661,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5173",
@@ -420582,7 +420691,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5172",
@@ -420611,7 +420721,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5171",
@@ -420640,7 +420751,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5170",
@@ -420669,7 +420781,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5169",
@@ -420698,7 +420811,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5168",
@@ -420727,7 +420841,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5167",
@@ -420756,7 +420871,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5166",
@@ -420785,7 +420901,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5165",
@@ -420817,7 +420934,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5164",
@@ -420846,7 +420964,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5163",
@@ -420875,7 +420994,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5162",
@@ -420904,7 +421024,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "5161",
@@ -421052,7 +421173,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "5157",
@@ -421084,7 +421206,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5156",
@@ -421113,7 +421236,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5155",
@@ -421944,7 +422068,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5112",
@@ -422088,7 +422213,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5104",
@@ -422232,7 +422358,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "5103",
@@ -424318,7 +424445,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "4996",
@@ -427730,7 +427858,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "4864",
@@ -430555,7 +430684,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "4763",
@@ -431072,7 +431202,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "4748",
@@ -433631,7 +433762,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "4636",
@@ -433718,7 +433850,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "4633",
@@ -433747,7 +433880,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "4632",
@@ -436938,7 +437072,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "4481",
@@ -436967,7 +437102,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "4480",
@@ -436996,7 +437132,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "4475",
@@ -437176,7 +437313,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "4471",
@@ -437205,7 +437343,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "4470",
@@ -454777,7 +454916,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "3675",
@@ -457250,7 +457390,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "3552",
@@ -457684,7 +457825,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "3530",
@@ -458417,7 +458559,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "3490",
@@ -458800,7 +458943,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "3477",
@@ -464150,7 +464294,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "3183",
@@ -464678,7 +464823,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "3154",
@@ -464765,7 +464911,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "3146",
@@ -464919,7 +465066,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "3142",
@@ -465505,7 +465653,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "3116",
@@ -465627,7 +465776,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "3113",
@@ -541289,7 +541439,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "196",
@@ -541377,7 +541528,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "160",
@@ -541473,7 +541625,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "159",
@@ -541569,7 +541722,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "157",
@@ -541660,7 +541814,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "150",
@@ -542579,7 +542734,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "70",
@@ -543892,7 +544048,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "144",
@@ -543972,7 +544129,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "979",
@@ -544047,7 +544205,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "518",
@@ -553530,7 +553689,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "2916",
@@ -554443,7 +554603,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2894",
@@ -556891,7 +557052,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2835",
@@ -557809,7 +557971,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2815",
@@ -560839,7 +561002,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "2749",
@@ -561299,7 +561463,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2739",
@@ -562129,7 +562294,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2722",
@@ -566210,7 +566376,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2660",
@@ -566251,7 +566418,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "2659",
@@ -566484,7 +566652,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "2655",
@@ -566629,7 +566798,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "2652",
@@ -566692,7 +566862,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2651",
@@ -566796,7 +566967,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2649",
@@ -566878,7 +567050,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2645",
@@ -566919,7 +567092,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2644",
@@ -567033,7 +567207,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "2642",
@@ -567641,7 +567816,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2630",
@@ -567708,7 +567884,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2629",
@@ -567775,7 +567952,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2628",
@@ -569564,7 +569742,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "2589",
@@ -569605,7 +569784,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2588",
@@ -569646,7 +569826,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2587",
@@ -569687,7 +569868,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2586",
@@ -569728,7 +569910,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2585",
@@ -569769,7 +569952,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2584",
@@ -569832,7 +570016,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2583",
@@ -569873,7 +570058,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2582",
@@ -569914,7 +570100,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "isGlass": true
   },
   {
     "id": "2581",
@@ -585389,7 +585576,8 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "isGlass": true
   },
   {
     "id": "15",

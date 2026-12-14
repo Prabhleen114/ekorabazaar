@@ -480,7 +480,7 @@ import {
 import { CART_VARIANTS_COOKIE } from '@/lib/cart-variants-cookie';
 import { handleGetCart, handleGuestCart, handlePostCart } from '@/server/api/handlers/cart';
 import { handleCreateOrder, handleQuote } from '@/server/api/handlers/checkout';
-import { STANDARD_SHIPPING_RATE_PER_KG } from '@/lib/pricing';
+import { STANDARD_SHIPPING_BASE_INR } from '@/lib/pricing';
 
 function findJsonProduct(id: string): Record<string, unknown> | null {
   return (catalogProducts as unknown as Array<Record<string, unknown>>).find(
@@ -804,8 +804,8 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
       expect(orderRes.status).toBe(200);
       expect(mockStore.createdOrders[0].items.create[0].priceSnapshot).toBe(225800);
       expect(mockStore.createdOrders[0].subtotal).toBe(451600);
-      // 2 x 500 ml = 1 kg billable -> 1 * ₹100/kg = ₹100
-      expect(mockStore.createdOrders[0].total).toBe((4516 + STANDARD_SHIPPING_RATE_PER_KG) * 100);
+      // 2 x 500 ml = 1 kg -> ₹90 base Standard shipping
+      expect(mockStore.createdOrders[0].total).toBe((4516 + STANDARD_SHIPPING_BASE_INR) * 100);
     });
 
     it('blocks out-of-stock linked child variant even when parent product has stock', async () => {

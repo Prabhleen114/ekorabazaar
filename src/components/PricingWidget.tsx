@@ -8,7 +8,8 @@ import { openMiniCart } from "@/components/MiniCartDrawer";
 import {
   calculateWeightBasedShipping,
   resolveItemUnitWeightKg,
-  STANDARD_SHIPPING_RATE_PER_KG,
+  STANDARD_SHIPPING_BASE_INR,
+  STANDARD_SHIPPING_ADDITIONAL_RATE_PER_500G,
   EXPRESS_SHIPPING_RATE_PER_KG,
   INTERNATIONAL_SHIPPING_RATE_PER_KG,
 } from "@/lib/shipping";
@@ -99,6 +100,7 @@ export default function PricingWidget({
   isQuoteOnly = false,
   inStock = true,
   weightKg = null,
+  isGlass = undefined,
   reviewStats,
 }: {
   productId?: string;
@@ -115,6 +117,7 @@ export default function PricingWidget({
   isQuoteOnly?: boolean;
   inStock?: boolean;
   weightKg?: number | null;
+  isGlass?: boolean;
   reviewStats?: { totalReviews: number; averageRating: number };
 }) {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
@@ -353,8 +356,11 @@ export default function PricingWidget({
   const activeUnitWeightKg = resolveItemUnitWeightKg({
     product: {
       title: productName,
+      category,
       weightKg: selectedVariant?.weightKg ?? weightKg,
+      ...(typeof isGlass === "boolean" ? { isGlass } : {}),
     },
+    catalogItem: variants.length > 0 ? { variants } : null,
     variantLabel: selectedVariant?.size || null,
     packagingUnit,
   });
@@ -1026,19 +1032,19 @@ export default function PricingWidget({
                     <span>Estimated Delivery: {estimatedDeliveryDate}</span>
                   </p>
                   <p className="text-[11px] text-stone-600">
-                    Est. Shipping ({domesticStandardEst.totalWeightKg} kg &rarr; {domesticStandardEst.billableWeightKg} kg): <strong className="text-stone-900">₹{domesticStandardEst.shippingChargeINR.toLocaleString("en-IN")}</strong> Standard (₹{STANDARD_SHIPPING_RATE_PER_KG}/kg) &bull; <strong className="text-stone-900">₹{domesticExpressEst.shippingChargeINR.toLocaleString("en-IN")}</strong> Express (₹{EXPRESS_SHIPPING_RATE_PER_KG}/kg)
+                    Est. Shipping ({domesticStandardEst.totalWeightKg} kg &rarr; {domesticStandardEst.billableWeightKg} kg slab): <strong className="text-stone-900">₹{domesticStandardEst.shippingChargeINR.toLocaleString("en-IN")}</strong> Standard &bull; <strong className="text-stone-900">₹{domesticExpressEst.shippingChargeINR.toLocaleString("en-IN")}</strong> Express (₹{EXPRESS_SHIPPING_RATE_PER_KG}/kg)
                   </p>
                 </div>
               ) : (
                 <p className="text-[11px] text-stone-500 font-sans">
-                  Weight-based shipping across India: Standard ₹{STANDARD_SHIPPING_RATE_PER_KG}/kg &bull; Express ₹{EXPRESS_SHIPPING_RATE_PER_KG}/kg &bull; Dispatches within 48 hrs
+                  Weight-matrix shipping across India: Standard ₹{STANDARD_SHIPPING_BASE_INR} up to 1 kg (+₹{STANDARD_SHIPPING_ADDITIONAL_RATE_PER_500G}/500g) &bull; Express ₹{EXPRESS_SHIPPING_RATE_PER_KG}/kg &bull; Dispatches within 48 hrs
                 </p>
               )}
             </>
           ) : (
             <div className="pt-1 space-y-2.5 text-xs font-sans">
               <p className="text-[11px] text-stone-700 leading-relaxed">
-                International Air Express: <strong>₹{INTERNATIONAL_SHIPPING_RATE_PER_KG.toLocaleString("en-IN")}/kg</strong> (est. <strong>₹{internationalEst.shippingChargeINR.toLocaleString("en-IN")}</strong> for {internationalEst.billableWeightKg} kg billable) via DHL / FedEx / Aramex with <strong>COA, MSDS &amp; IFRA</strong> docs. Destination customs duties &amp; import taxes are payable by the customer.
+                International Air Express: <strong>₹{INTERNATIONAL_SHIPPING_RATE_PER_KG.toLocaleString("en-IN")}/kg</strong> (est. <strong>₹{internationalEst.shippingChargeINR.toLocaleString("en-IN")}</strong> for {internationalEst.billableWeightKg} kg slab) via DHL / FedEx / Aramex with <strong>COA, MSDS &amp; IFRA</strong> docs. Destination customs duties &amp; import taxes are payable by the customer.
               </p>
               <div className="flex flex-col sm:flex-row gap-2">
                 <select

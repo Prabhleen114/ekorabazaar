@@ -345,7 +345,7 @@ import {
   normalizeProductBasePriceToINR,
   normalizeTierPriceToINR,
   resolveDbProductTiersToINR,
-  STANDARD_SHIPPING_RATE_PER_KG,
+  STANDARD_SHIPPING_BASE_INR,
 } from '@/lib/pricing';
 import { getUnifiedCatalog, invalidateCatalogCache } from '@/lib/catalog';
 import { handleGetCart, handleGuestCart } from '@/server/api/handlers/cart';
@@ -373,7 +373,7 @@ describe('Storewide Product Price Parity Suite (All 5 Sources + Product 2877)', 
       expect(calculateItemPrice(p2877, 50)).toBe(2378);
     });
 
-    it('matches Shop (getUnifiedCatalog), Guest Cart, Logged-in Cart, Quote, Checkout Order, and Razorpay at ₹2,378 (+ ₹100/kg shipping) for qty 1', async () => {
+    it('matches Shop (getUnifiedCatalog), Guest Cart, Logged-in Cart, Quote, Checkout Order, and Razorpay at ₹2,378 (+ ₹90 base Standard shipping) for qty 1', async () => {
       // 1. Shop catalog
       const { catalog } = await getUnifiedCatalog();
       const shop2877 = catalog.find((item) => item.id === '2877');
@@ -406,9 +406,9 @@ describe('Storewide Product Price Parity Suite (All 5 Sources + Product 2877)', 
       const quoteJson = await (await handleQuote(quoteReq)).json();
       expect(quoteJson.quote.items[0].price).toBe(2378);
       expect(quoteJson.quote.eligibleSubtotal).toBe(2378);
-      expect(quoteJson.quote.shipping).toBe(STANDARD_SHIPPING_RATE_PER_KG);
-      expect(quoteJson.quote.grandTotal).toBe(2478);
-      // Inclusive 18% GST inside ₹2,378 (not added on top of ₹2,478)
+      expect(quoteJson.quote.shipping).toBe(STANDARD_SHIPPING_BASE_INR);
+      expect(quoteJson.quote.grandTotal).toBe(2468);
+      // Inclusive 18% GST inside ₹2,378 (not added on top of ₹2,468)
       expect(quoteJson.quote.tax).toBe(362.75);
 
       // 5. Checkout Create Order & Razorpay gateway amount
@@ -422,12 +422,12 @@ describe('Storewide Product Price Parity Suite (All 5 Sources + Product 2877)', 
       });
       const createJson = await (await handleCreateOrder(createReq)).json();
       expect(createJson.success).toBe(true);
-      expect(createJson.amount).toBe(247800);
+      expect(createJson.amount).toBe(246800);
       expect(mockStore.createdOrders[0].items.create[0].priceSnapshot).toBe(237800);
       expect(mockStore.createdOrders[0].subtotal).toBe(237800);
-      expect(mockStore.createdOrders[0].shipping).toBe(10000);
-      expect(mockStore.createdOrders[0].total).toBe(247800);
-      expect(mockStore.razorpayOrders[0].amount).toBe(247800);
+      expect(mockStore.createdOrders[0].shipping).toBe(9000);
+      expect(mockStore.createdOrders[0].total).toBe(246800);
+      expect(mockStore.razorpayOrders[0].amount).toBe(246800);
     });
   });
 

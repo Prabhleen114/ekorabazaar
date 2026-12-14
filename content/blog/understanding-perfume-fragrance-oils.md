@@ -20,7 +20,7 @@ Fine spray fragrances require clean, low-odor ethanol capable of dissolving arom
 
 ### Dipropylene Glycol (DPG) & Oil Carriers (For Roll-On Perfumes & Attars)
 Alcohol-free roll-on fragrances remain deeply popular across India because carrier mediums evaporate slowly and hold warmth close to pulse points:
-- Clear cosmetic solvent [Dipropylene Glycol (DPG)](/products/617) ([bulk studio option](/products/2721)) or odorless fractionated coconut oil dilutes heavy fragrance oils to smoother viscosity for rollerballs.
+- Clear cosmetic solvent [Dipropylene Glycol (DPG)](/products/617) or odorless fractionated coconut oil dilutes heavy fragrance oils to smoother viscosity for rollerballs.
 - Avoid kitchen cooking oils that turn rancid or overpower top notes.
 
 ## 2. Building Scent Longevity With Pyramid Balance

@@ -1,7 +1,7 @@
 import * as cheerio from "cheerio";
 
 const COLLECTION_ROUTE_MAP: Record<string, string | null> = {
-  "personal-care": "/shop?department=Personal%20Care%20%26%20Cosmetic%20Studio",
+  "personal-care": "/shop?department=Casting%20Mediums%20%26%20Raw%20Bases",
   "personal-care/body-butters": "/wholesale/raw-butters-carrier-oils",
   "emollients": "/wholesale/raw-butters-carrier-oils",
   "colour-cosmetics": "/wholesale/micas-pigments",
