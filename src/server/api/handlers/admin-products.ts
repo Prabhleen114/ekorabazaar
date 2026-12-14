@@ -812,6 +812,139 @@ export async function handlePatchAdminManageProduct(req: NextRequest, { params }
 }
 
 // ---------------------------------------------------------------------------
+// DELETE /api/admin/product-management/products/:id
+// ---------------------------------------------------------------------------
+export async function handleDeleteAdminManageProduct(
+  _req: NextRequest,
+  { params }: RouteContext
+) {
+  try {
+    const admin = await requireAdmin();
+    const { id } = await params;
+
+    const catalogItem = findCatalogJsonProductById(id);
+    if (catalogItem) {
+      // Static products.json items would reappear if hard-deleted from DB,
+      // so deactivate them in DB to hide them from the storefront.
+      const existing = await prisma.product.findUnique({
+        where: { id },
+        select: { id: true, title: true, category: true, source: true },
+      });
+
+      if (existing) {
+        await prisma.product.update({
+          where: { id },
+          data: {
+            isActive: false,
+            status: ProductStatus.REJECTED,
+            supplierAvailable: false,
+            adminManaged: true,
+          },
+        });
+      } else {
+        const officialUser = await prisma.user.upsert({
+          where: { email: 'official@ekorabazaar.in' },
+          update: {},
+          create: { email: 'official@ekorabazaar.in', role: 'SELLER' },
+        });
+        const officialSeller = await prisma.seller.upsert({
+          where: { id: 'EKO-OFFICIAL-01' },
+          update: {},
+          create: {
+            id: 'EKO-OFFICIAL-01',
+            userId: officialUser.id,
+            brandName: 'Ekora Official Supplier',
+            accountStatus: 'ACTIVE',
+            applicationStatus: 'APPROVED',
+          },
+        });
+        const rawPricePaise = Math.round(
+          (typeof catalogItem.price === 'number'
+            ? catalogItem.price
+            : parseFloat(String(catalogItem.price || '0'))) * 100
+        );
+        const itemCat = typeof catalogItem.category === 'string' ? catalogItem.category : '';
+
+        await prisma.product.create({
+          data: {
+            id: String(catalogItem.id),
+            title: (catalogItem.name as string) || 'Untitled Product',
+            description: (catalogItem.description as string) || null,
+            price: rawPricePaise,
+            customerPrice: rawPricePaise,
+            stock: 0,
+            status: ProductStatus.REJECTED,
+            isActive: false,
+            supplierAvailable: false,
+            adminManaged: true,
+            sellerId: officialSeller.id,
+            source: 'EKORA_OFFICIAL',
+            category: normalizeCategoryName(itemCat) || itemCat || 'General Silicone Moulds',
+            imageUrl: (catalogItem.image as string) || '/og-image.jpg',
+          },
+        });
+      }
+
+      const categoryName =
+        existing?.category ||
+        (typeof catalogItem.category === 'string' ? normalizeCategoryName(catalogItem.category) || catalogItem.category : null);
+
+      await logAudit(admin.userId!, 'ADMIN_DELETE_PRODUCT', id, {
+        mode: 'deactivate_static_catalog',
+        title: existing?.title || (catalogItem.name as string) || 'Untitled Product',
+        category: categoryName,
+      });
+
+      revalidateStorefrontForProduct(id, categoryName);
+
+      return NextResponse.json({
+        success: true,
+        deleted: false,
+        deactivated: true,
+        id,
+        message: 'Static catalog product deactivated and hidden from storefront.',
+      });
+    }
+
+    const product = await prisma.product.findUnique({
+      where: { id },
+      select: { id: true, title: true, category: true, source: true, sellerId: true },
+    });
+
+    if (!product) {
+      return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.priceChangeRequest.deleteMany({ where: { productId: id } });
+      await tx.product.delete({ where: { id } });
+    });
+
+    await logAudit(admin.userId!, 'ADMIN_DELETE_PRODUCT', id, {
+      mode: 'hard_delete',
+      title: product.title,
+      category: product.category,
+      source: product.source,
+      sellerId: product.sellerId,
+    });
+
+    revalidateStorefrontForProduct(id, product.category);
+
+    return NextResponse.json({
+      success: true,
+      deleted: true,
+      id,
+      message: `Deleted "${product.title}".`,
+    });
+  } catch (error: unknown) {
+    console.error('Admin delete product error:', error);
+    const authRes = handleAuthError(error);
+    if (authRes) return authRes;
+    return NextResponse.json({ error: 'Failed to delete product' }, { status: 500 });
+  }
+}
+
+// ---------------------------------------------------------------------------
 // POST /api/admin/upload-image
 // ---------------------------------------------------------------------------
 export async function handlePostAdminUploadImage(req: NextRequest) {

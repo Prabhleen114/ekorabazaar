@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import {
   Package,
   Search,
   Edit2,
+  Trash2,
   X,
   CheckCircle2,
   AlertCircle,
@@ -53,6 +54,11 @@ export default function AdminProductManagementPage() {
     | { open: true; mode: 'create'; product: null }
     | { open: true; mode: 'edit'; product: AdminProductItem }
   >({ open: false })
+
+  const [deleteTarget, setDeleteTarget] = useState<AdminProductItem | null>(null)
+  const [deletingProduct, setDeletingProduct] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+  const deleteDialogRef = useRef<HTMLDialogElement | null>(null)
 
   const fetchCategories = useCallback(async () => {
     setLoadingCategories(true)
@@ -122,6 +128,47 @@ export default function AdminProductManagementPage() {
 
   const openEditModal = (product: AdminProductItem) => {
     setModalState({ open: true, mode: 'edit', product })
+  }
+
+  const openDeleteDialog = (product: AdminProductItem) => {
+    setDeleteError('')
+    setDeleteTarget(product)
+    deleteDialogRef.current?.showModal()
+  }
+
+  const closeDeleteDialog = () => {
+    if (deletingProduct) return
+    deleteDialogRef.current?.close()
+    setDeleteTarget(null)
+    setDeleteError('')
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget || deletingProduct) return
+    setDeletingProduct(true)
+    setDeleteError('')
+    try {
+      const res = await fetch(
+        `/api/admin/product-management/products/${encodeURIComponent(deleteTarget.id)}`,
+        { method: 'DELETE' }
+      )
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to delete product')
+      }
+
+      const deletedTitle = deleteTarget.title
+      deleteDialogRef.current?.close()
+      setDeleteTarget(null)
+      setLastSavedProduct(null)
+      setSuccessMsg(data.message || `Deleted "${deletedTitle}".`)
+      void fetchProducts()
+      void fetchCategories()
+    } catch (err: unknown) {
+      setDeleteError(err instanceof Error ? err.message : 'Failed to delete product')
+    } finally {
+      setDeletingProduct(false)
+    }
   }
 
   const handleProductSaved = (saved: AdminProductItem, savedMode: 'create' | 'edit') => {
@@ -466,14 +513,25 @@ export default function AdminProductManagementPage() {
                           </div>
                         </td>
                         <td className="p-4 text-right whitespace-nowrap">
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(product)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 transition-colors"
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                            Edit
-                          </button>
+                          <div className="inline-flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(product)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 transition-colors"
+                            >
+                              <Edit2 className="w-3.5 h-3.5" />
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openDeleteDialog(product)}
+                              aria-label={`Delete ${product.title}`}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 hover:border-red-300 transition-colors"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              Delete
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -522,6 +580,81 @@ export default function AdminProductManagementPage() {
           onSaved={handleProductSaved}
         />
       )}
+
+      {/* Delete Product Confirmation Dialog */}
+      <dialog
+        ref={deleteDialogRef}
+        aria-labelledby="delete-product-dialog-title"
+        onCancel={(e) => {
+          if (deletingProduct) {
+            e.preventDefault()
+            return
+          }
+          setDeleteTarget(null)
+          setDeleteError('')
+        }}
+        className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl bg-white p-0 shadow-2xl border border-gray-100 backdrop:bg-black/60 backdrop:backdrop-blur-xs"
+      >
+        <div className="p-6">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+              <Trash2 className="w-5 h-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h1
+                id="delete-product-dialog-title"
+                className="text-base font-bold text-gray-900"
+              >
+                Delete product?
+              </h1>
+              {deleteTarget && (
+                <p className="mt-1.5 text-sm text-gray-600">
+                  Are you sure you want to delete{' '}
+                  <span className="font-semibold text-gray-900">&ldquo;{deleteTarget.title}&rdquo;</span>?
+                  {deleteTarget.inDb ? (
+                    <span> This will permanently remove it from the catalog.</span>
+                  ) : (
+                    <span> This will deactivate it and hide it from the storefront.</span>
+                  )}
+                </p>
+              )}
+              {deleteTarget && (
+                <p className="mt-1 text-[11px] font-mono text-gray-400 truncate">
+                  ID: {deleteTarget.id} &bull; {deleteTarget.source}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {deleteError && (
+            <div className="mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{deleteError}</span>
+            </div>
+          )}
+
+          <div className="mt-6 flex items-center justify-end gap-2.5">
+            <button
+              type="button"
+              autoFocus
+              disabled={deletingProduct}
+              onClick={closeDeleteDialog}
+              className="px-4 py-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={deletingProduct}
+              onClick={() => void handleConfirmDelete()}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-50 transition-colors"
+            >
+              <Trash2 className="w-4 h-4" />
+              {deletingProduct ? 'Deleting...' : 'Delete Product'}
+            </button>
+          </div>
+        </div>
+      </dialog>
     </div>
   )
 }
