@@ -15,15 +15,6 @@ const sellerApplicantPaymentRoutes = [
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
-  const forwardedHost = request.headers.get('x-forwarded-host')
-  const host = (forwardedHost ? forwardedHost.split(',')[0] : request.headers.get('host') || '')
-    .trim()
-    .toLowerCase()
-
-  // 0. Subdomain rewrite: quest.ekorabazaar.in -> /scent-quest
-  if (host.startsWith('quest.') && pathname === '/') {
-    return NextResponse.rewrite(new URL('/scent-quest', request.url))
-  }
 
   // 1. Protect sensitive API routes at the network boundary
   if (pathname.startsWith('/api/admin') || pathname.startsWith('/api/seller')) {
@@ -88,7 +79,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/',
     '/admin/:path*',
     '/seller/dashboard/:path*',
     '/api/admin/:path*',
