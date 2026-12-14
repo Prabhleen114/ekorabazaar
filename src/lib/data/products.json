@@ -1265,28 +1265,16 @@
     "name": "Green Tea Moringa Scrub Gel Base (Anti-Ageing)",
     "category": "Body & Facial Scrubs",
     "description": "Premium quality Green Tea Moringa Scrub Gel Base (Anti-Ageing) sourced directly for makers and studios.",
-    "price": 157,
-    "bulkDiscountAvailable": true,
-    "maxDiscount": 10,
+    "price": 150,
+    "bulkDiscountAvailable": false,
+    "maxDiscount": 0,
     "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-39.jpg",
     "tiers": [
       {
-        "price": 157,
-        "maxQty": 9,
         "minQty": 1,
-        "discountPct": 0
-      },
-      {
-        "price": 149,
-        "maxQty": 49,
-        "minQty": 10,
-        "discountPct": 5
-      },
-      {
-        "price": 141,
         "maxQty": null,
-        "minQty": 50,
-        "discountPct": 10
+        "price": 150,
+        "discountPct": 0
       }
     ],
     "tags": [
@@ -1328,7 +1316,51 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "variants": [
+      {
+        "size": "100 g",
+        "price": 150,
+        "inStock": true,
+        "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-39.jpg",
+        "tiers": [
+          {
+            "minQty": 1,
+            "maxQty": null,
+            "price": 150,
+            "discountPct": 0
+          }
+        ]
+      },
+      {
+        "size": "500 g",
+        "price": 600,
+        "inStock": true,
+        "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-39.jpg",
+        "tiers": [
+          {
+            "minQty": 1,
+            "maxQty": null,
+            "price": 600,
+            "discountPct": 0
+          }
+        ]
+      },
+      {
+        "size": "1 Kg",
+        "price": 1100,
+        "inStock": true,
+        "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-39.jpg",
+        "tiers": [
+          {
+            "minQty": 1,
+            "maxQty": null,
+            "price": 1100,
+            "discountPct": 0
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "d9248af9-81da-4b2f-a418-57222d74d279",
@@ -43250,28 +43282,16 @@
     "name": "Cucumber Ashwagandha Witch Hazel Scrub Gel Base (Spot Correction, Anti Acne)",
     "category": "Body & Facial Scrubs",
     "description": "Premium quality Cucumber Ashwagandha Witch Hazel Scrub Gel Base (Spot Correction, Anti Acne) sourced directly for makers and studios.",
-    "price": 157,
-    "bulkDiscountAvailable": true,
-    "maxDiscount": 10,
+    "price": 150,
+    "bulkDiscountAvailable": false,
+    "maxDiscount": 0,
     "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-37.jpg",
     "tiers": [
       {
-        "price": 157,
-        "maxQty": 9,
         "minQty": 1,
-        "discountPct": 0
-      },
-      {
-        "price": 149,
-        "maxQty": 49,
-        "minQty": 10,
-        "discountPct": 5
-      },
-      {
-        "price": 141,
         "maxQty": null,
-        "minQty": 50,
-        "discountPct": 10
+        "price": 150,
+        "discountPct": 0
       }
     ],
     "tags": [
@@ -43313,7 +43333,51 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "variants": [
+      {
+        "size": "100 g",
+        "price": 150,
+        "inStock": true,
+        "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-37.jpg",
+        "tiers": [
+          {
+            "minQty": 1,
+            "maxQty": null,
+            "price": 150,
+            "discountPct": 0
+          }
+        ]
+      },
+      {
+        "size": "500 g",
+        "price": 600,
+        "inStock": true,
+        "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-37.jpg",
+        "tiers": [
+          {
+            "minQty": 1,
+            "maxQty": null,
+            "price": 600,
+            "discountPct": 0
+          }
+        ]
+      },
+      {
+        "size": "1 Kg",
+        "price": 1100,
+        "inStock": true,
+        "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-37.jpg",
+        "tiers": [
+          {
+            "minQty": 1,
+            "maxQty": null,
+            "price": 1100,
+            "discountPct": 0
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "aa17592d-aba2-4ad7-bef7-f23dec84e40e",
@@ -84073,28 +84137,16 @@
     "name": "Foaming Gel Scrub Base (Cleansing)",
     "category": "Body & Facial Scrubs",
     "description": "Premium quality Foaming Gel Scrub Base (Cleansing) sourced directly for makers and studios.",
-    "price": 157,
-    "bulkDiscountAvailable": true,
-    "maxDiscount": 10,
+    "price": 150,
+    "bulkDiscountAvailable": false,
+    "maxDiscount": 0,
     "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-41.jpg",
     "tiers": [
       {
-        "price": 157,
-        "maxQty": 9,
         "minQty": 1,
-        "discountPct": 0
-      },
-      {
-        "price": 149,
-        "maxQty": 49,
-        "minQty": 10,
-        "discountPct": 5
-      },
-      {
-        "price": 141,
         "maxQty": null,
-        "minQty": 50,
-        "discountPct": 10
+        "price": 150,
+        "discountPct": 0
       }
     ],
     "tags": [
@@ -84136,7 +84188,51 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "variants": [
+      {
+        "size": "100 g",
+        "price": 150,
+        "inStock": true,
+        "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-41.jpg",
+        "tiers": [
+          {
+            "minQty": 1,
+            "maxQty": null,
+            "price": 150,
+            "discountPct": 0
+          }
+        ]
+      },
+      {
+        "size": "500 g",
+        "price": 600,
+        "inStock": true,
+        "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-41.jpg",
+        "tiers": [
+          {
+            "minQty": 1,
+            "maxQty": null,
+            "price": 600,
+            "discountPct": 0
+          }
+        ]
+      },
+      {
+        "size": "1 Kg",
+        "price": 1100,
+        "inStock": true,
+        "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-41.jpg",
+        "tiers": [
+          {
+            "minQty": 1,
+            "maxQty": null,
+            "price": 1100,
+            "discountPct": 0
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "0d93e401-3294-422f-8ed9-dbe5fbe8e7b9",
@@ -128608,28 +128704,16 @@
     "name": "Papaya Turmeric Licorice Scrub Gel Base (Skin Glow)",
     "category": "Body & Facial Scrubs",
     "description": "Premium quality Papaya Turmeric Licorice Scrub Gel Base (Skin Glow) sourced directly for makers and studios.",
-    "price": 157,
-    "bulkDiscountAvailable": true,
-    "maxDiscount": 10,
+    "price": 150,
+    "bulkDiscountAvailable": false,
+    "maxDiscount": 0,
     "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-38.jpg",
     "tiers": [
       {
-        "price": 157,
-        "maxQty": 9,
         "minQty": 1,
-        "discountPct": 0
-      },
-      {
-        "price": 149,
-        "maxQty": 49,
-        "minQty": 10,
-        "discountPct": 5
-      },
-      {
-        "price": 141,
         "maxQty": null,
-        "minQty": 50,
-        "discountPct": 10
+        "price": 150,
+        "discountPct": 0
       }
     ],
     "tags": [
@@ -128671,7 +128755,51 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "variants": [
+      {
+        "size": "100 g",
+        "price": 150,
+        "inStock": true,
+        "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-38.jpg",
+        "tiers": [
+          {
+            "minQty": 1,
+            "maxQty": null,
+            "price": 150,
+            "discountPct": 0
+          }
+        ]
+      },
+      {
+        "size": "500 g",
+        "price": 600,
+        "inStock": true,
+        "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-38.jpg",
+        "tiers": [
+          {
+            "minQty": 1,
+            "maxQty": null,
+            "price": 600,
+            "discountPct": 0
+          }
+        ]
+      },
+      {
+        "size": "1 Kg",
+        "price": 1100,
+        "inStock": true,
+        "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-38.jpg",
+        "tiers": [
+          {
+            "minQty": 1,
+            "maxQty": null,
+            "price": 1100,
+            "discountPct": 0
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "191c963e-3590-4efe-ba2a-29a844a84da8",
@@ -454662,7 +454790,7 @@
     "name": "Apricot Scrub - 1 kg",
     "category": "Body & Facial Scrubs",
     "description": "Body & Facial Scrubs: Apricot Scrub - 1 kg — Exfoliating botanical bases & mineral salts for professional spa treatments. Available in trial packs and wholesale quantities across India with GST invoicing on Ekora Bazaar.",
-    "price": 491,
+    "price": 150,
     "bulkDiscountAvailable": false,
     "maxDiscount": 0,
     "image": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/3_cf652762-e6ca-4458-b8f2-2079f273f6c0.webp?v=1735195104",
@@ -454670,89 +454798,50 @@
       {
         "minQty": 1,
         "maxQty": null,
-        "price": 491,
+        "price": 150,
         "discountPct": 0
       }
     ],
     "variants": [
       {
-        "id": "3680",
-        "size": "1 KG",
-        "price": 491,
+        "size": "100 g",
+        "price": 150,
         "inStock": true,
         "image": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/3_cf652762-e6ca-4458-b8f2-2079f273f6c0.webp?v=1735195104",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 491,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 466,
-            "discountPct": 5
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 442,
-            "discountPct": 10
+            "price": 150,
+            "discountPct": 0
           }
         ]
       },
       {
-        "id": "3681",
-        "size": "10 KG",
-        "price": 4565,
+        "size": "500 g",
+        "price": 600,
         "inStock": true,
         "image": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/3_cf652762-e6ca-4458-b8f2-2079f273f6c0.webp?v=1735195104",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 4565,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 4337,
-            "discountPct": 5
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 4109,
-            "discountPct": 10
+            "price": 600,
+            "discountPct": 0
           }
         ]
       },
       {
-        "id": "3682",
-        "size": "25 KG",
-        "price": 9953,
+        "size": "1 Kg",
+        "price": 1100,
         "inStock": true,
         "image": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/3_cf652762-e6ca-4458-b8f2-2079f273f6c0.webp?v=1735195104",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 9953,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 9455,
-            "discountPct": 5
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 8958,
-            "discountPct": 10
+            "price": 1100,
+            "discountPct": 0
           }
         ]
       }
@@ -481991,124 +482080,58 @@
     "name": "Foot Scrub Base",
     "category": "Body & Facial Scrubs",
     "description": "Intensive exfoliating foot scrub base formulated with activated charcoal and volcanic pumice granules. Deeply cleanses, softens rough heels, removes calluses, and deodorizes tired feet with salon-grade efficacy. Ready to scent with cooling peppermint or tea tree oils.",
-    "price": 130,
-    "bulkDiscountAvailable": true,
-    "maxDiscount": 10,
+    "price": 150,
+    "bulkDiscountAvailable": false,
+    "maxDiscount": 0,
     "image": "/images/products/scrubs/foot-scrub-base.webp",
     "tiers": [
       {
-        "price": 130,
-        "maxQty": 9,
         "minQty": 1,
-        "discountPct": 0
-      },
-      {
-        "price": 115,
-        "maxQty": 49,
-        "minQty": 10,
-        "discountPct": 11.5
-      },
-      {
-        "price": 110,
         "maxQty": null,
-        "minQty": 50,
-        "discountPct": 15.4
+        "price": 150,
+        "discountPct": 0
       }
     ],
     "variants": [
       {
-        "size": "100 G",
-        "price": 130,
+        "size": "100 g",
+        "price": 150,
+        "inStock": true,
+        "image": "/images/products/scrubs/foot-scrub-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 130,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 115,
-            "discountPct": 11.5
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 110,
-            "discountPct": 15.4
+            "price": 150,
+            "discountPct": 0
           }
         ]
       },
       {
-        "size": "200 G",
-        "price": 290,
+        "size": "500 g",
+        "price": 600,
+        "inStock": true,
+        "image": "/images/products/scrubs/foot-scrub-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 290,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 270,
-            "discountPct": 6.9
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 260,
-            "discountPct": 10.3
-          }
-        ]
-      },
-      {
-        "size": "500 G",
-        "price": 500,
-        "tiers": [
-          {
-            "minQty": 1,
-            "maxQty": 9,
-            "price": 500,
+            "price": 600,
             "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 475,
-            "discountPct": 5
-          },
-          {
-            "minQty": 50,
-            "maxQty": null,
-            "price": 450,
-            "discountPct": 10
           }
         ]
       },
       {
         "size": "1 Kg",
-        "price": 850,
+        "price": 1100,
+        "inStock": true,
+        "image": "/images/products/scrubs/foot-scrub-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 850,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 750,
-            "discountPct": 11.8
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 700,
-            "discountPct": 17.6
+            "price": 1100,
+            "discountPct": 0
           }
         ]
       }
@@ -482143,123 +482166,57 @@
     "category": "Body & Facial Scrubs",
     "description": "Antioxidant-rich moisturizing and anti-ageing scrub base infused with virgin herbal seed extract and organic green tea extract. Gently buffs away dead skin cells while restoring essential fatty acids and cellular hydration. Perfect for luxurious spa treatments.",
     "price": 150,
-    "bulkDiscountAvailable": true,
-    "maxDiscount": 10,
+    "bulkDiscountAvailable": false,
+    "maxDiscount": 0,
     "image": "/images/products/scrubs/hemp-and-green-tea-scrub-base.webp",
     "tiers": [
       {
-        "price": 150,
-        "maxQty": 9,
         "minQty": 1,
-        "discountPct": 0
-      },
-      {
-        "price": 135,
-        "maxQty": 49,
-        "minQty": 10,
-        "discountPct": 10
-      },
-      {
-        "price": 130,
         "maxQty": null,
-        "minQty": 50,
-        "discountPct": 13.3
+        "price": 150,
+        "discountPct": 0
       }
     ],
     "variants": [
       {
-        "size": "100 G",
+        "size": "100 g",
         "price": 150,
+        "inStock": true,
+        "image": "/images/products/scrubs/hemp-and-green-tea-scrub-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
+            "maxQty": null,
             "price": 150,
             "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 135,
-            "discountPct": 10
-          },
-          {
-            "minQty": 50,
-            "maxQty": null,
-            "price": 130,
-            "discountPct": 13.3
           }
         ]
       },
       {
-        "size": "200 G",
-        "price": 330,
+        "size": "500 g",
+        "price": 600,
+        "inStock": true,
+        "image": "/images/products/scrubs/hemp-and-green-tea-scrub-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 330,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 305,
-            "discountPct": 7.6
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 295,
-            "discountPct": 10.6
-          }
-        ]
-      },
-      {
-        "size": "500 G",
-        "price": 550,
-        "tiers": [
-          {
-            "minQty": 1,
-            "maxQty": 9,
-            "price": 550,
+            "price": 600,
             "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 495,
-            "discountPct": 10
-          },
-          {
-            "minQty": 50,
-            "maxQty": null,
-            "price": 490,
-            "discountPct": 10.9
           }
         ]
       },
       {
         "size": "1 Kg",
-        "price": 1000,
+        "price": 1100,
+        "inStock": true,
+        "image": "/images/products/scrubs/hemp-and-green-tea-scrub-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 1000,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 950,
-            "discountPct": 5
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 900,
-            "discountPct": 10
+            "price": 1100,
+            "discountPct": 0
           }
         ]
       }
@@ -482297,123 +482254,57 @@
     "category": "Body & Facial Scrubs",
     "description": "Ultra-nourishing crystalline sugar scrub base that polishes away dullness and melts into skin. Infused with skin-softening emollients that leave behind an irresistible luminous glow and silky-smooth barrier protection.",
     "price": 150,
-    "bulkDiscountAvailable": true,
-    "maxDiscount": 10,
+    "bulkDiscountAvailable": false,
+    "maxDiscount": 0,
     "image": "/images/products/scrubs/skin-glow-sugar-scrub-base.webp",
     "tiers": [
       {
-        "price": 150,
-        "maxQty": 9,
         "minQty": 1,
-        "discountPct": 0
-      },
-      {
-        "price": 135,
-        "maxQty": 49,
-        "minQty": 10,
-        "discountPct": 10
-      },
-      {
-        "price": 130,
         "maxQty": null,
-        "minQty": 50,
-        "discountPct": 13.3
+        "price": 150,
+        "discountPct": 0
       }
     ],
     "variants": [
       {
-        "size": "100 G",
+        "size": "100 g",
         "price": 150,
+        "inStock": true,
+        "image": "/images/products/scrubs/skin-glow-sugar-scrub-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
+            "maxQty": null,
             "price": 150,
             "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 135,
-            "discountPct": 10
-          },
-          {
-            "minQty": 50,
-            "maxQty": null,
-            "price": 130,
-            "discountPct": 13.3
           }
         ]
       },
       {
-        "size": "200 G",
-        "price": 330,
+        "size": "500 g",
+        "price": 600,
+        "inStock": true,
+        "image": "/images/products/scrubs/skin-glow-sugar-scrub-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 330,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 305,
-            "discountPct": 7.6
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 295,
-            "discountPct": 10.6
-          }
-        ]
-      },
-      {
-        "size": "500 G",
-        "price": 550,
-        "tiers": [
-          {
-            "minQty": 1,
-            "maxQty": 9,
-            "price": 550,
+            "price": 600,
             "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 495,
-            "discountPct": 10
-          },
-          {
-            "minQty": 50,
-            "maxQty": null,
-            "price": 490,
-            "discountPct": 10.9
           }
         ]
       },
       {
         "size": "1 Kg",
-        "price": 1000,
+        "price": 1100,
+        "inStock": true,
+        "image": "/images/products/scrubs/skin-glow-sugar-scrub-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 1000,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 950,
-            "discountPct": 5
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 900,
-            "discountPct": 10
+            "price": 1100,
+            "discountPct": 0
           }
         ]
       }
@@ -482449,124 +482340,58 @@
     "name": "Foaming Scrub Cream Base",
     "category": "Body & Facial Scrubs",
     "description": "Premium luxury foaming scrub cream base for gentle yet invigorating body and facial exfoliation. Rich whipped velvety cream with fine exfoliating walnut/apricot granules that transforms into a silky cleansing lather. 100% cosmetic grade, paraben-free, and customizable with essential oils and botanicals.",
-    "price": 130,
-    "bulkDiscountAvailable": true,
-    "maxDiscount": 10,
+    "price": 150,
+    "bulkDiscountAvailable": false,
+    "maxDiscount": 0,
     "image": "/images/products/scrubs/foaming-scrub-cream-base.webp",
     "tiers": [
       {
-        "price": 130,
-        "maxQty": 9,
         "minQty": 1,
-        "discountPct": 0
-      },
-      {
-        "price": 115,
-        "maxQty": 49,
-        "minQty": 10,
-        "discountPct": 11.5
-      },
-      {
-        "price": 110,
         "maxQty": null,
-        "minQty": 50,
-        "discountPct": 15.4
+        "price": 150,
+        "discountPct": 0
       }
     ],
     "variants": [
       {
-        "size": "100 G",
-        "price": 130,
+        "size": "100 g",
+        "price": 150,
+        "inStock": true,
+        "image": "/images/products/scrubs/foaming-scrub-cream-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 130,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 115,
-            "discountPct": 11.5
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 110,
-            "discountPct": 15.4
+            "price": 150,
+            "discountPct": 0
           }
         ]
       },
       {
-        "size": "200 G",
-        "price": 290,
+        "size": "500 g",
+        "price": 600,
+        "inStock": true,
+        "image": "/images/products/scrubs/foaming-scrub-cream-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 290,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 270,
-            "discountPct": 6.9
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 260,
-            "discountPct": 10.3
-          }
-        ]
-      },
-      {
-        "size": "500 G",
-        "price": 500,
-        "tiers": [
-          {
-            "minQty": 1,
-            "maxQty": 9,
-            "price": 500,
+            "price": 600,
             "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 475,
-            "discountPct": 5
-          },
-          {
-            "minQty": 50,
-            "maxQty": null,
-            "price": 450,
-            "discountPct": 10
           }
         ]
       },
       {
         "size": "1 Kg",
-        "price": 850,
+        "price": 1100,
+        "inStock": true,
+        "image": "/images/products/scrubs/foaming-scrub-cream-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 850,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 750,
-            "discountPct": 11.8
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 700,
-            "discountPct": 17.6
+            "price": 1100,
+            "discountPct": 0
           }
         ]
       }
@@ -482602,123 +482427,57 @@
     "category": "Body & Facial Scrubs",
     "description": "Soothing spot-correction and anti-acne herbal scrub gel base combining cooling cucumber, adaptogenic ashwagandha, and astringent witch hazel. Calms inflammation, tightens pores, and refines uneven skin texture.",
     "price": 150,
-    "bulkDiscountAvailable": true,
-    "maxDiscount": 10,
+    "bulkDiscountAvailable": false,
+    "maxDiscount": 0,
     "image": "/images/products/scrubs/cucumber-ashwagandha-witch-hazel-scrub-gel-base.webp",
     "tiers": [
       {
-        "price": 150,
-        "maxQty": 9,
         "minQty": 1,
-        "discountPct": 0
-      },
-      {
-        "price": 135,
-        "maxQty": 49,
-        "minQty": 10,
-        "discountPct": 10
-      },
-      {
-        "price": 130,
         "maxQty": null,
-        "minQty": 50,
-        "discountPct": 13.3
+        "price": 150,
+        "discountPct": 0
       }
     ],
     "variants": [
       {
-        "size": "100 G",
+        "size": "100 g",
         "price": 150,
+        "inStock": true,
+        "image": "/images/products/scrubs/cucumber-ashwagandha-witch-hazel-scrub-gel-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
+            "maxQty": null,
             "price": 150,
             "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 135,
-            "discountPct": 10
-          },
-          {
-            "minQty": 50,
-            "maxQty": null,
-            "price": 130,
-            "discountPct": 13.3
           }
         ]
       },
       {
-        "size": "200 G",
-        "price": 330,
+        "size": "500 g",
+        "price": 600,
+        "inStock": true,
+        "image": "/images/products/scrubs/cucumber-ashwagandha-witch-hazel-scrub-gel-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 330,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 305,
-            "discountPct": 7.6
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 295,
-            "discountPct": 10.6
-          }
-        ]
-      },
-      {
-        "size": "500 G",
-        "price": 550,
-        "tiers": [
-          {
-            "minQty": 1,
-            "maxQty": 9,
-            "price": 550,
+            "price": 600,
             "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 495,
-            "discountPct": 10
-          },
-          {
-            "minQty": 50,
-            "maxQty": null,
-            "price": 490,
-            "discountPct": 10.9
           }
         ]
       },
       {
         "size": "1 Kg",
-        "price": 1000,
+        "price": 1100,
+        "inStock": true,
+        "image": "/images/products/scrubs/cucumber-ashwagandha-witch-hazel-scrub-gel-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 1000,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 950,
-            "discountPct": 5
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 900,
-            "discountPct": 10
+            "price": 1100,
+            "discountPct": 0
           }
         ]
       }
@@ -482757,123 +482516,57 @@
     "category": "Body & Facial Scrubs",
     "description": "Luminescent skin-glow scrub gel base powered by natural papaya enzymes (papain), curcumin-rich turmeric, and licorice root extract. Targets dark spots, hyperpigmentation, and sun damage for an illuminated complexion.",
     "price": 150,
-    "bulkDiscountAvailable": true,
-    "maxDiscount": 10,
+    "bulkDiscountAvailable": false,
+    "maxDiscount": 0,
     "image": "/images/products/scrubs/papaya-turmeric-licorice-scrub-gel-base.webp",
     "tiers": [
       {
-        "price": 150,
-        "maxQty": 9,
         "minQty": 1,
-        "discountPct": 0
-      },
-      {
-        "price": 135,
-        "maxQty": 49,
-        "minQty": 10,
-        "discountPct": 10
-      },
-      {
-        "price": 130,
         "maxQty": null,
-        "minQty": 50,
-        "discountPct": 13.3
+        "price": 150,
+        "discountPct": 0
       }
     ],
     "variants": [
       {
-        "size": "100 G",
+        "size": "100 g",
         "price": 150,
+        "inStock": true,
+        "image": "/images/products/scrubs/papaya-turmeric-licorice-scrub-gel-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
+            "maxQty": null,
             "price": 150,
             "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 135,
-            "discountPct": 10
-          },
-          {
-            "minQty": 50,
-            "maxQty": null,
-            "price": 130,
-            "discountPct": 13.3
           }
         ]
       },
       {
-        "size": "200 G",
-        "price": 330,
+        "size": "500 g",
+        "price": 600,
+        "inStock": true,
+        "image": "/images/products/scrubs/papaya-turmeric-licorice-scrub-gel-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 330,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 305,
-            "discountPct": 7.6
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 295,
-            "discountPct": 10.6
-          }
-        ]
-      },
-      {
-        "size": "500 G",
-        "price": 550,
-        "tiers": [
-          {
-            "minQty": 1,
-            "maxQty": 9,
-            "price": 550,
+            "price": 600,
             "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 495,
-            "discountPct": 10
-          },
-          {
-            "minQty": 50,
-            "maxQty": null,
-            "price": 490,
-            "discountPct": 10.9
           }
         ]
       },
       {
         "size": "1 Kg",
-        "price": 1000,
+        "price": 1100,
+        "inStock": true,
+        "image": "/images/products/scrubs/papaya-turmeric-licorice-scrub-gel-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 1000,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 950,
-            "discountPct": 5
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 900,
-            "discountPct": 10
+            "price": 1100,
+            "discountPct": 0
           }
         ]
       }
@@ -482911,123 +482604,57 @@
     "category": "Body & Facial Scrubs",
     "description": "Rejuvenating anti-ageing scrub gel base packed with polyphenols from nutrient-dense moringa leaf extract and green tea. Promotes youthful skin elasticity, unclogs pores, and stimulates collagen renewal with gentle herbal exfoliation.",
     "price": 150,
-    "bulkDiscountAvailable": true,
-    "maxDiscount": 10,
+    "bulkDiscountAvailable": false,
+    "maxDiscount": 0,
     "image": "/images/products/scrubs/green-tea-moringa-scrub-gel-base.webp",
     "tiers": [
       {
-        "price": 150,
-        "maxQty": 9,
         "minQty": 1,
-        "discountPct": 0
-      },
-      {
-        "price": 135,
-        "maxQty": 49,
-        "minQty": 10,
-        "discountPct": 10
-      },
-      {
-        "price": 130,
         "maxQty": null,
-        "minQty": 50,
-        "discountPct": 13.3
+        "price": 150,
+        "discountPct": 0
       }
     ],
     "variants": [
       {
-        "size": "100 G",
+        "size": "100 g",
         "price": 150,
+        "inStock": true,
+        "image": "/images/products/scrubs/green-tea-moringa-scrub-gel-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
+            "maxQty": null,
             "price": 150,
             "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 135,
-            "discountPct": 10
-          },
-          {
-            "minQty": 50,
-            "maxQty": null,
-            "price": 130,
-            "discountPct": 13.3
           }
         ]
       },
       {
-        "size": "200 G",
-        "price": 330,
+        "size": "500 g",
+        "price": 600,
+        "inStock": true,
+        "image": "/images/products/scrubs/green-tea-moringa-scrub-gel-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 330,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 305,
-            "discountPct": 7.6
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 295,
-            "discountPct": 10.6
-          }
-        ]
-      },
-      {
-        "size": "500 G",
-        "price": 550,
-        "tiers": [
-          {
-            "minQty": 1,
-            "maxQty": 9,
-            "price": 550,
+            "price": 600,
             "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 495,
-            "discountPct": 10
-          },
-          {
-            "minQty": 50,
-            "maxQty": null,
-            "price": 490,
-            "discountPct": 10.9
           }
         ]
       },
       {
         "size": "1 Kg",
-        "price": 1000,
+        "price": 1100,
+        "inStock": true,
+        "image": "/images/products/scrubs/green-tea-moringa-scrub-gel-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 1000,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 950,
-            "discountPct": 5
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 900,
-            "discountPct": 10
+            "price": 1100,
+            "discountPct": 0
           }
         ]
       }
@@ -483065,123 +482692,57 @@
     "category": "Body & Facial Scrubs",
     "description": "Crystal-clear foaming gel scrub base engineered for clarifying and deep cleansing body polishes. Rich foaming action with biodegradable exfoliating micro-beads that rinse clean without leaving any greasy residue. Compatible with all water and oil-soluble cosmetic extracts.",
     "price": 150,
-    "bulkDiscountAvailable": true,
-    "maxDiscount": 10,
+    "bulkDiscountAvailable": false,
+    "maxDiscount": 0,
     "image": "/images/products/scrubs/foaming-gel-scrub-base.webp",
     "tiers": [
       {
-        "price": 150,
-        "maxQty": 9,
         "minQty": 1,
-        "discountPct": 0
-      },
-      {
-        "price": 135,
-        "maxQty": 49,
-        "minQty": 10,
-        "discountPct": 10
-      },
-      {
-        "price": 130,
         "maxQty": null,
-        "minQty": 50,
-        "discountPct": 13.3
+        "price": 150,
+        "discountPct": 0
       }
     ],
     "variants": [
       {
-        "size": "100 G",
+        "size": "100 g",
         "price": 150,
+        "inStock": true,
+        "image": "/images/products/scrubs/foaming-gel-scrub-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
+            "maxQty": null,
             "price": 150,
             "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 135,
-            "discountPct": 10
-          },
-          {
-            "minQty": 50,
-            "maxQty": null,
-            "price": 130,
-            "discountPct": 13.3
           }
         ]
       },
       {
-        "size": "200 G",
-        "price": 330,
+        "size": "500 g",
+        "price": 600,
+        "inStock": true,
+        "image": "/images/products/scrubs/foaming-gel-scrub-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 330,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 305,
-            "discountPct": 7.6
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 295,
-            "discountPct": 10.6
-          }
-        ]
-      },
-      {
-        "size": "500 G",
-        "price": 550,
-        "tiers": [
-          {
-            "minQty": 1,
-            "maxQty": 9,
-            "price": 550,
+            "price": 600,
             "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 495,
-            "discountPct": 10
-          },
-          {
-            "minQty": 50,
-            "maxQty": null,
-            "price": 490,
-            "discountPct": 10.9
           }
         ]
       },
       {
         "size": "1 Kg",
-        "price": 1000,
+        "price": 1100,
+        "inStock": true,
+        "image": "/images/products/scrubs/foaming-gel-scrub-base.webp",
         "tiers": [
           {
             "minQty": 1,
-            "maxQty": 9,
-            "price": 1000,
-            "discountPct": 0
-          },
-          {
-            "minQty": 10,
-            "maxQty": 49,
-            "price": 950,
-            "discountPct": 5
-          },
-          {
-            "minQty": 50,
             "maxQty": null,
-            "price": 900,
-            "discountPct": 10
+            "price": 1100,
+            "discountPct": 0
           }
         ]
       }
@@ -558950,7 +558511,7 @@
     "name": "Hemp and Green Tea Scrub Base (Moisturising and Anti-Ageing)",
     "category": "Body & Facial Scrubs",
     "description": "Body & Facial Scrubs: Hemp and Green Tea Scrub Base (Moisturising and Anti-Ageing) — Exfoliating botanical bases & mineral salts for professional spa treatments. Available in trial packs and wholesale quantities across India with GST invoicing on Ekora Bazaar.",
-    "price": 157,
+    "price": 150,
     "bulkDiscountAvailable": false,
     "maxDiscount": 0,
     "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-34-247x296.jpg",
@@ -558958,7 +558519,7 @@
       {
         "minQty": 1,
         "maxQty": null,
-        "price": 157,
+        "price": 150,
         "discountPct": 0
       }
     ],
@@ -558984,7 +558545,51 @@
       "soap-atelier"
     ],
     "isQuoteOnly": true,
-    "inStock": false
+    "inStock": false,
+    "variants": [
+      {
+        "size": "100 g",
+        "price": 150,
+        "inStock": true,
+        "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-34-247x296.jpg",
+        "tiers": [
+          {
+            "minQty": 1,
+            "maxQty": null,
+            "price": 150,
+            "discountPct": 0
+          }
+        ]
+      },
+      {
+        "size": "500 g",
+        "price": 600,
+        "inStock": true,
+        "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-34-247x296.jpg",
+        "tiers": [
+          {
+            "minQty": 1,
+            "maxQty": null,
+            "price": 600,
+            "discountPct": 0
+          }
+        ]
+      },
+      {
+        "size": "1 Kg",
+        "price": 1100,
+        "inStock": true,
+        "image": "https://jindeal.com/wp-content/uploads/2024/03/Capture-34-247x296.jpg",
+        "tiers": [
+          {
+            "minQty": 1,
+            "maxQty": null,
+            "price": 1100,
+            "discountPct": 0
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "2792",
