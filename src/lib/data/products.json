@@ -110512,10 +110512,9 @@
     "price": 377,
     "bulkDiscountAvailable": true,
     "maxDiscount": 10,
-    "image": "https://jindeal.com/wp-content/uploads/2020/08/Shampoo-base-SF2.jpg",
+    "image": "/images/products/sulfate-free-shampoo-base-transparent.jpg",
     "images": [
-      "https://jindeal.com/wp-content/uploads/2020/08/Shampoo-base-SF2.jpg",
-      "https://jindeal.com/wp-content/uploads/2020/08/shampoobase.png"
+      "/images/products/sulfate-free-shampoo-base-transparent.jpg"
     ],
     "tiers": [
       {
@@ -126542,7 +126541,7 @@
     "price": 139,
     "bulkDiscountAvailable": true,
     "maxDiscount": 10,
-    "image": "https://jindeal.com/wp-content/uploads/2021/11/Pearly-Shampoo-Base.jpg",
+    "image": "/images/products/pearly-shampoo-base.jpg",
     "tiers": [
       {
         "price": 139,
@@ -126980,7 +126979,7 @@
     "price": 335,
     "bulkDiscountAvailable": true,
     "maxDiscount": 10,
-    "image": "https://jindeal.com/wp-content/uploads/2021/11/anti-hair-fall-Shampoo-base.jpg",
+    "image": "/images/products/anti-hair-fall-shampoo-base-pearly.jpg",
     "tiers": [
       {
         "price": 335,
@@ -548968,7 +548967,7 @@
     "price": 139,
     "bulkDiscountAvailable": false,
     "maxDiscount": 0,
-    "image": "https://jindeal.com/wp-content/uploads/2020/08/shampoo-base-copy-247x296.jpg",
+    "image": "/images/products/shampoo-base-transparent.jpg",
     "tiers": [
       {
         "minQty": 1,
@@ -549009,7 +549008,7 @@
     "price": 335,
     "bulkDiscountAvailable": false,
     "maxDiscount": 0,
-    "image": "https://jindeal.com/wp-content/uploads/2021/11/anti-hair-fall-Shampoo-base-247x296.jpg",
+    "image": "/images/products/anti-hair-fall-shampoo-base-pearly.jpg",
     "tiers": [
       {
         "minQty": 1,
@@ -552680,7 +552679,7 @@
     "price": 279,
     "bulkDiscountAvailable": false,
     "maxDiscount": 0,
-    "image": "https://jindeal.com/wp-content/uploads/2022/07/karatin-247x296.jpg",
+    "image": "/images/products/keratin-shampoo-base-pearly.jpg",
     "tiers": [
       {
         "minQty": 1,
