@@ -157,9 +157,15 @@ export default function AdminProductManagementPage() {
         throw new Error(data.error || 'Failed to delete product')
       }
 
+      const deletedId = deleteTarget.id
       const deletedTitle = deleteTarget.title
       deleteDialogRef.current?.close()
       setDeleteTarget(null)
+      setModalState((prev) =>
+        prev.open && prev.mode === 'edit' && prev.product.id === deletedId
+          ? { open: false }
+          : prev
+      )
       setLastSavedProduct(null)
       setSuccessMsg(data.message || `Deleted "${deletedTitle}".`)
       void fetchProducts()
@@ -578,6 +584,7 @@ export default function AdminProductManagementPage() {
           defaultCategory={selectedCategory}
           onClose={() => setModalState({ open: false })}
           onSaved={handleProductSaved}
+          onRequestDelete={openDeleteDialog}
         />
       )}
 

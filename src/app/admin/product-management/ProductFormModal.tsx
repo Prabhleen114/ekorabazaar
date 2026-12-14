@@ -52,6 +52,7 @@ interface ProductFormModalProps {
   defaultCategory?: string
   onClose: () => void
   onSaved: (savedProduct: AdminProductItem, mode: 'create' | 'edit') => void
+  onRequestDelete?: (product: AdminProductItem) => void
 }
 
 function generateIdempotencyKey(): string {
@@ -75,6 +76,7 @@ export default function ProductFormModal({
   defaultCategory,
   onClose,
   onSaved,
+  onRequestDelete,
 }: ProductFormModalProps) {
   const isEdit = mode === 'edit' && Boolean(product)
 
@@ -906,6 +908,17 @@ export default function ProductFormModal({
                 ? 'Save Product Changes'
                 : 'Create Product'}
             </button>
+            {isEdit && product && onRequestDelete && (
+              <button
+                type="button"
+                onClick={() => onRequestDelete(product)}
+                disabled={savingProduct || uploadingImage}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50 transition-colors"
+              >
+                <Trash2 className="w-4 h-4" />
+                Delete Product
+              </button>
+            )}
           </div>
         </form>
       </div>
