@@ -22,6 +22,7 @@ const DOMAIN_FILTERS = [
   { id: "soap", label: "Soap Making" },
   { id: "perfume-attar", label: "Perfume & Attar" },
   { id: "shampoo-base", label: "Shampoo Bases" },
+  { id: "resin-moulds", label: "Resin & Moulds" },
 ];
 
 const LEVEL_FILTERS: Array<{ id: "all" | "Beginner" | "Intermediate" | "Expert"; label: string }> = [
@@ -35,9 +36,10 @@ function inferDomain(post: BlogCardSummary): string {
   if (post.domain) return post.domain;
   const text = `${post.slug} ${post.title} ${post.tag || ""}`.toLowerCase();
   if (text.includes("candle") || text.includes("wax") || text.includes("wick")) return "candle";
-  if (text.includes("soap") || text.includes("botanical") || text.includes("mould")) return "soap";
-  if (text.includes("perfume") || text.includes("fragrance") || text.includes("essential") || text.includes("ifra")) return "perfume-attar";
+  if (text.includes("soap") || text.includes("botanical") || text.includes("lye")) return "soap";
+  if (text.includes("perfume") || text.includes("fragrance") || text.includes("essential") || text.includes("ifra") || text.includes("attar")) return "perfume-attar";
   if (text.includes("shampoo") || text.includes("hair")) return "shampoo-base";
+  if (text.includes("resin") || text.includes("mould")) return "resin-moulds";
   return "other";
 }
 

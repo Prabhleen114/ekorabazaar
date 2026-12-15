@@ -1787,6 +1787,23 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
               </div>
             </div>
           </div>
+
+          <div className="bg-white border border-[#E8E2D9] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#A8520F] block">
+                Maker Knowledge Base &bull; 125+ Tutorials
+              </span>
+              <p className="text-sm sm:text-base font-serif font-bold text-stone-900 m-0">
+                Explore step-by-step guides for candle making, soap crafting, perfumery, and shampoo bases
+              </p>
+            </div>
+            <Link
+              href="/blog"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1A1613] hover:bg-[#A8520F] text-white text-xs font-bold uppercase tracking-wider transition-colors shrink-0 no-underline"
+            >
+              <span>Read Maker Blog &rarr;</span>
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -1849,6 +1866,9 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
             </Link>
             <Link href="/guides" className="hover:text-white" style={{ padding: "4px 0", textDecoration: "none" }}>
               Sourcing &amp; Quality Guides
+            </Link>
+            <Link href="/blog" className="hover:text-white" style={{ padding: "4px 0", textDecoration: "none" }}>
+              Maker Tutorial Blog
             </Link>
             <Link href="/tools/fragrance-load-calculator" className="hover:text-white" style={{ padding: "4px 0", textDecoration: "none" }}>
               Fragrance Load Calculator

@@ -1,4 +1,12 @@
-import { extractBlogFaqs, getAllPosts, getPostBySlug, markdownToHtml, extractToc } from "@/lib/blog";
+import {
+  extractBlogFaqs,
+  extractToc,
+  getAllPosts,
+  getPostBySlug,
+  getRelatedPosts,
+  inferBlogDomain,
+  markdownToHtml,
+} from "@/lib/blog";
 import { generateFaqSchema } from "@/lib/seo";
 import { getGuideContentBySlug } from "@/lib/guides";
 import { isDeprecatedProductId } from "@/lib/product-redirects";
@@ -18,14 +26,26 @@ const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://ekorabazaar.in";
 
 type Props = { params: Promise<{ slug: string }> };
 
+function resolveAbsoluteUrl(url: string): string {
+  if (url.startsWith("http://") || url.startsWith("https://")) return url;
+  return `${BASE_URL}${url.startsWith("/") ? url : `/${url}`}`;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = getPostBySlug(slug);
-  if (!post) return { title: "Article Not Found" };
+  if (!post) {
+    return {
+      title: "Article Not Found",
+      robots: { index: false, follow: false },
+    };
+  }
 
   const { frontmatter } = post;
   const title = frontmatter.title;
-  const description = frontmatter.description;
+  const rawDescription = frontmatter.description.trim();
+  const description =
+    rawDescription.length > 160 ? `${rawDescription.slice(0, 157).trimEnd()}...` : rawDescription;
 
   if (frontmatter.draft) {
     return {
@@ -35,25 +55,40 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
+  const ogImage = frontmatter.featuredImage
+    ? resolveAbsoluteUrl(frontmatter.featuredImage)
+    : `${BASE_URL}/og-image.jpg`;
+
   return {
     title,
     description,
+    ...(frontmatter.tags.length > 0 ? { keywords: frontmatter.tags } : {}),
     alternates: { canonical: `${BASE_URL}/blog/${slug}` },
+    robots: { index: true, follow: true },
     openGraph: {
       title,
       description,
       url: `${BASE_URL}/blog/${slug}`,
       type: "article",
-      publishedTime: frontmatter.publishedAt,
-      modifiedTime: frontmatter.updatedAt,
+      siteName: "Ekora Bazaar",
+      ...(frontmatter.publishedAt ? { publishedTime: frontmatter.publishedAt } : {}),
+      ...(frontmatter.updatedAt || frontmatter.publishedAt
+        ? { modifiedTime: frontmatter.updatedAt || frontmatter.publishedAt }
+        : {}),
       images: [
         {
-          url: frontmatter.featuredImage || `${BASE_URL}/og-image.jpg`,
+          url: ogImage,
           width: 1200,
           height: 630,
           alt: title,
         },
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
     },
     authors: [{ name: frontmatter.author }],
   };
@@ -65,16 +100,40 @@ export async function generateStaticParams() {
 
 export const dynamicParams = false;
 
-async function getRelatedProducts(tags: string[]): Promise<ProductCardItem[]> {
-  if (!tags.length) return [];
-  const matchingCat = ALL_CATEGORIES.find(
-    (c) => tags.includes(c.label) || tags.includes(c.id)
-  );
-  if (!matchingCat) return [];
-  try {
-    const products = await prisma.product.findMany({
+const DOMAIN_FALLBACK_CATEGORY: Record<string, string> = {
+  candle: "Candle Waxes & Additives",
+  soap: "Artisan Soap Bases",
+  "perfume-attar": "Fragrance Oils",
+  "shampoo-base": "Haircare & Wash Bases",
+  "resin-moulds": "Eco-Resin & Stone Moulds",
+};
+
+const DOMAIN_GUIDE_FALLBACKS: Record<string, Array<{ label: string; slug: string }>> = {
+  candle: [
+    { label: "Candle Making Supplies", slug: "candle-making-supplies" },
+    { label: "Candle Waxes & Additives", slug: "candle-waxes-additives" },
+    { label: "Wick Systems & Hardware", slug: "wick-systems-hardware" },
+  ],
+  soap: [{ label: "Artisan Soap Bases", slug: "artisan-soap-bases" }],
+  "perfume-attar": [{ label: "Fragrance Oils", slug: "fragrance-oils" }],
+  "shampoo-base": [{ label: "Haircare & Wash Bases", slug: "haircare-wash-bases" }],
+};
+
+// Deduplicate build-time / ISR category lookups so 127 articles share ~10 queries total
+const categoryProductsCache = new Map<string, { expiresAt: number; promise: Promise<ProductCardItem[]> }>();
+const CATEGORY_CACHE_TTL_MS = 5 * 60 * 1000;
+
+function fetchCategoryProducts(categoryId: string): Promise<ProductCardItem[]> {
+  const now = Date.now();
+  const cached = categoryProductsCache.get(categoryId);
+  if (cached && cached.expiresAt > now) {
+    return cached.promise;
+  }
+
+  const promise = prisma.product
+    .findMany({
       where: {
-        category: matchingCat.id,
+        category: categoryId,
         status: ProductStatus.PUBLISHED,
         isActive: true,
         stock: { gt: 0 },
@@ -94,16 +153,24 @@ async function getRelatedProducts(tags: string[]): Promise<ProductCardItem[]> {
       },
       take: 12,
       orderBy: { createdAt: "desc" },
-    });
-    return products
-      .filter((p) => !isDeprecatedProductId(String(p.id)))
-      .slice(0, 4);
-  } catch {
-    return [];
-  }
+    })
+    .then((products) => products.filter((p) => !isDeprecatedProductId(String(p.id))).slice(0, 4))
+    .catch(() => []);
+
+  categoryProductsCache.set(categoryId, { expiresAt: now + CATEGORY_CACHE_TTL_MS, promise });
+  return promise;
+}
+
+async function getRelatedProducts(tags: string[], domain: string): Promise<ProductCardItem[]> {
+  const matchingCat =
+    ALL_CATEGORIES.find((c) => tags.includes(c.label) || tags.includes(c.id)) ||
+    ALL_CATEGORIES.find((c) => c.id === DOMAIN_FALLBACK_CATEGORY[domain]);
+  if (!matchingCat) return [];
+  return fetchCategoryProducts(matchingCat.id);
 }
 
 function formatDate(iso: string) {
+  if (!iso || Number.isNaN(Date.parse(iso))) return "";
   return new Date(iso).toLocaleDateString("en-IN", {
     day: "numeric",
     month: "long",
@@ -117,46 +184,72 @@ export default async function BlogArticlePage({ params }: Props) {
   if (!post) notFound();
 
   const { frontmatter, content } = post;
+  const domain = inferBlogDomain(post);
   const htmlContent = markdownToHtml(content);
   const toc = extractToc(content);
   const faqs = extractBlogFaqs(content);
-  const relatedProducts = await getRelatedProducts(frontmatter.tags);
+  const relatedProducts = await getRelatedProducts(frontmatter.tags, domain);
+  const relatedArticles = getRelatedPosts(post, 4);
 
-  // Related guides: same category slug (only link guides with authored content)
-  const relatedGuides = frontmatter.tags
+  // Related guides: match category slug or domain fallback (only link guides with authored content)
+  const tagGuides = frontmatter.tags
     .map((tag) => ALL_CATEGORIES.find((c) => c.label === tag || c.id === tag))
     .filter(Boolean)
     .map((cat) => ({
       label: cat!.label,
       slug: cat!.label.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
     }))
+    .filter((g) => Boolean(getGuideContentBySlug(g.slug)));
+
+  const relatedGuides = (tagGuides.length > 0 ? tagGuides : DOMAIN_GUIDE_FALLBACKS[domain] || [])
     .filter((g) => Boolean(getGuideContentBySlug(g.slug)))
     .slice(0, 3);
 
-  const articleSchema = {
+  const wordCount = content.split(/\s+/).filter(Boolean).length;
+  const pubValid = Boolean(frontmatter.publishedAt && !Number.isNaN(Date.parse(frontmatter.publishedAt)));
+  const modStr = frontmatter.updatedAt || frontmatter.publishedAt;
+  const modValid = Boolean(modStr && !Number.isNaN(Date.parse(modStr)));
+  const isOrgAuthor = !frontmatter.author || /team|lab|desk|ekora/i.test(frontmatter.author);
+
+  const articleSchema: Record<string, unknown> = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
+    "@id": `${BASE_URL}/blog/${slug}#article`,
     headline: frontmatter.title,
     description: frontmatter.description,
-    image: [frontmatter.featuredImage || `${BASE_URL}/og-image.jpg`],
     url: `${BASE_URL}/blog/${slug}`,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": `${BASE_URL}/blog/${slug}`,
     },
-    datePublished: frontmatter.publishedAt,
-    dateModified: frontmatter.updatedAt || frontmatter.publishedAt,
-    author: {
-      "@type": frontmatter.author && !frontmatter.author.includes("Team") && !frontmatter.author.includes("Lab") ? "Person" : "Organization",
-      name: frontmatter.author || "Ekora Bazaar Editorial Team",
-      url: BASE_URL,
+    isPartOf: {
+      "@type": "Blog",
+      "@id": `${BASE_URL}/blog#blog`,
+      name: "Ekora Bazaar Maker Knowledge Base",
+      url: `${BASE_URL}/blog`,
     },
+    inLanguage: "en-IN",
+    wordCount,
+    ...(frontmatter.tags[0] ? { articleSection: frontmatter.tags[0] } : {}),
+    ...(frontmatter.tags.length > 0 ? { keywords: frontmatter.tags.join(", ") } : {}),
+    ...(frontmatter.featuredImage ? { image: [resolveAbsoluteUrl(frontmatter.featuredImage)] } : {}),
+    ...(pubValid ? { datePublished: frontmatter.publishedAt } : {}),
+    ...(modValid ? { dateModified: modStr } : {}),
+    author: isOrgAuthor
+      ? {
+          "@type": "Organization",
+          name: frontmatter.author || "Ekora Bazaar Editorial Team",
+          url: `${BASE_URL}/about`,
+        }
+      : {
+          "@type": "Person",
+          name: frontmatter.author,
+        },
     publisher: {
       "@type": "Organization",
       "@id": `${BASE_URL}/#organization`,
       name: "Ekora Bazaar",
       url: BASE_URL,
-      logo: { "@type": "ImageObject", url: `${BASE_URL}/images/rectangle%20logo%20ekora%20bazaar.jpeg` },
     },
   };
 
@@ -224,16 +317,22 @@ export default async function BlogArticlePage({ params }: Props) {
                 <span>Reviewed by {frontmatter.reviewedBy || "Ekora Formulation Review Desk"}</span>
                 <span>·</span>
                 <span>{frontmatter.readingTimeMinutes} min read</span>
-                <span>·</span>
-                <time dateTime={frontmatter.publishedAt}>
-                  {formatDate(frontmatter.publishedAt)}
-                </time>
-                {frontmatter.updatedAt && frontmatter.updatedAt !== frontmatter.publishedAt && (
+                {formatDate(frontmatter.publishedAt) && (
                   <>
                     <span>·</span>
-                    <span>Updated {formatDate(frontmatter.updatedAt)}</span>
+                    <time dateTime={frontmatter.publishedAt}>
+                      {formatDate(frontmatter.publishedAt)}
+                    </time>
                   </>
                 )}
+                {frontmatter.updatedAt &&
+                  frontmatter.updatedAt !== frontmatter.publishedAt &&
+                  formatDate(frontmatter.updatedAt) && (
+                    <>
+                      <span>·</span>
+                      <span>Updated {formatDate(frontmatter.updatedAt)}</span>
+                    </>
+                  )}
               </div>
             </div>
 
@@ -300,6 +399,39 @@ export default async function BlogArticlePage({ params }: Props) {
                   ))}
                 </ul>
               </div>
+            )}
+
+            {/* Related Articles (Contextual Internal Links) */}
+            {relatedArticles.length > 0 && (
+              <section aria-labelledby="related-articles-heading" className="mt-10 p-6 bg-white rounded-2xl border border-brand-linen">
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <h2 id="related-articles-heading" className="text-lg font-bold font-serif text-brand-charcoal">
+                    Related Maker Tutorials
+                  </h2>
+                  <Link href="/blog" className="text-xs font-semibold text-brand-orange hover:underline">
+                    All Tutorials →
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {relatedArticles.map((rel) => (
+                    <Link
+                      key={rel.slug}
+                      href={`/blog/${rel.slug}`}
+                      className="group block p-4 rounded-xl bg-stone-50 border border-brand-linen/80 hover:border-brand-orange/50 hover:bg-white transition-all"
+                    >
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-brand-orange block mb-1">
+                        {rel.frontmatter.tags[0] || "Maker Tutorial"}
+                      </span>
+                      <h3 className="font-bold text-sm text-brand-charcoal group-hover:text-brand-orange transition-colors line-clamp-2 mb-1">
+                        {rel.frontmatter.title}
+                      </h3>
+                      <p className="text-xs text-brand-charcoal/65 line-clamp-2">
+                        {rel.frontmatter.description}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </section>
             )}
           </div>
 

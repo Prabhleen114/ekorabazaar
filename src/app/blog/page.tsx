@@ -1,4 +1,4 @@
-import { getAllPosts } from "@/lib/blog";
+import { getAllPosts, inferBlogDomain } from "@/lib/blog";
 import BuyerNavbar from "@/components/BuyerNavbar";
 import BuyerFooter from "@/components/BuyerFooter";
 import BlogDirectoryClient, { type BlogCardSummary } from "./BlogDirectoryClient";
@@ -9,26 +9,51 @@ import serialize from "serialize-javascript";
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://ekorabazaar.in";
 
 export const metadata: Metadata = {
-  title: "Craft Maker Knowledge Base | Blog",
+  title: "Maker Knowledge Base & Craft Tutorials",
   description:
     "Step-by-step beginner, intermediate, and expert tutorials on candle making, soap crafting, perfume blending, and shampoo bases in India.",
+  keywords: [
+    "candle making tutorials India",
+    "soap making guides India",
+    "perfume formulation blog",
+    "attar blending guide",
+    "shampoo base formulation",
+    "Ekora Bazaar knowledge base",
+  ],
   alternates: { canonical: `${BASE_URL}/blog` },
+  robots: { index: true, follow: true },
   openGraph: {
-    title: "Craft Maker Knowledge Base | Blog",
+    title: "Maker Knowledge Base & Craft Tutorials",
     description:
       "Step-by-step tutorials across candle making, soap crafting, perfume & attar, and shampoo bases for Indian makers.",
     url: `${BASE_URL}/blog`,
     type: "website",
+    siteName: "Ekora Bazaar",
     images: [{ url: `${BASE_URL}/og-image.jpg`, width: 1200, height: 630, alt: "Ekora Bazaar Craft Maker Blog" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Maker Knowledge Base & Craft Tutorials",
+    description:
+      "Step-by-step tutorials across candle making, soap crafting, perfume & attar, and shampoo bases for Indian makers.",
+    images: [`${BASE_URL}/og-image.jpg`],
   },
 };
 
 function formatDate(iso: string) {
+  if (!iso || Number.isNaN(Date.parse(iso))) return "";
   return new Date(iso).toLocaleDateString("en-IN", {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
+}
+
+function buildAuthorRef(author: string) {
+  const isOrg = !author || /team|lab|desk|ekora/i.test(author);
+  return isOrg
+    ? { "@type": "Organization", name: author || "Ekora Bazaar Editorial Team", url: `${BASE_URL}/about` }
+    : { "@type": "Person", name: author };
 }
 
 export default function BlogIndexPage() {
@@ -38,12 +63,54 @@ export default function BlogIndexPage() {
     title: p.frontmatter.title,
     description: p.frontmatter.description,
     author: p.frontmatter.author,
-    domain: p.frontmatter.domain,
+    domain: inferBlogDomain(p),
     level: p.frontmatter.level,
     tag: p.frontmatter.tags[0],
     readingTimeMinutes: p.frontmatter.readingTimeMinutes,
     publishedAtFormatted: formatDate(p.frontmatter.publishedAt),
   }));
+
+  const blogSchema = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": `${BASE_URL}/blog#blog`,
+    url: `${BASE_URL}/blog`,
+    name: "Ekora Bazaar Maker Knowledge Base",
+    description:
+      "Step-by-step beginner, intermediate, and expert tutorials on candle making, soap crafting, perfume blending, and shampoo bases in India.",
+    inLanguage: "en-IN",
+    publisher: {
+      "@type": "Organization",
+      "@id": `${BASE_URL}/#organization`,
+      name: "Ekora Bazaar",
+      url: BASE_URL,
+    },
+    blogPost: posts.map((p) => {
+      const pubValid = p.frontmatter.publishedAt && !Number.isNaN(Date.parse(p.frontmatter.publishedAt));
+      const modStr = p.frontmatter.updatedAt || p.frontmatter.publishedAt;
+      const modValid = modStr && !Number.isNaN(Date.parse(modStr));
+      return {
+        "@type": "BlogPosting",
+        "@id": `${BASE_URL}/blog/${p.slug}#article`,
+        headline: p.frontmatter.title,
+        description: p.frontmatter.description,
+        url: `${BASE_URL}/blog/${p.slug}`,
+        mainEntityOfPage: `${BASE_URL}/blog/${p.slug}`,
+        ...(pubValid ? { datePublished: p.frontmatter.publishedAt } : {}),
+        ...(modValid ? { dateModified: modStr } : {}),
+        author: buildAuthorRef(p.frontmatter.author),
+        ...(p.frontmatter.featuredImage
+          ? {
+              image: [
+                p.frontmatter.featuredImage.startsWith("http")
+                  ? p.frontmatter.featuredImage
+                  : `${BASE_URL}${p.frontmatter.featuredImage.startsWith("/") ? p.frontmatter.featuredImage : `/${p.frontmatter.featuredImage}`}`,
+              ],
+            }
+          : {}),
+      };
+    }),
+  };
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -59,7 +126,7 @@ export default function BlogIndexPage() {
       <BuyerNavbar />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serialize(breadcrumbSchema, { isJSON: true }) }}
+        dangerouslySetInnerHTML={{ __html: serialize([blogSchema, breadcrumbSchema], { isJSON: true }) }}
       />
 
       <div className="pt-22 pb-16 px-4 md:px-6 max-w-6xl mx-auto w-full flex-1 space-y-8">

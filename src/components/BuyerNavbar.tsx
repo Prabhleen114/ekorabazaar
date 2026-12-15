@@ -352,6 +352,14 @@ export default function BuyerNavbar() {
                         <span>Sourcing &amp; Buying Guides</span>
                         <span className="text-xs text-stone-400 font-normal">Quality Specs &rarr;</span>
                       </Link>
+                      <Link
+                        href="/blog"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="text-sm font-semibold text-stone-800 hover:text-[#A8520F] transition-colors py-1 flex items-center justify-between"
+                      >
+                        <span>Maker Knowledge Base</span>
+                        <span className="text-xs text-stone-400 font-normal">Tutorial Blog &rarr;</span>
+                      </Link>
                     </div>
                   </div>
 
@@ -515,6 +523,14 @@ export default function BuyerNavbar() {
                   >
                     <span>Sourcing &amp; Quality Guides</span>
                     <span className="text-[10px] text-stone-500 font-normal">Specs &rarr;</span>
+                  </Link>
+                  <Link
+                    href="/blog"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="text-xs uppercase tracking-widest font-bold text-[#1A1613] py-2 border-b border-[#E8E2D9] flex items-center justify-between"
+                  >
+                    <span>Maker Knowledge Base</span>
+                    <span className="text-[10px] text-[#A8520F] font-semibold">Blog &rarr;</span>
                   </Link>
                   <Link
                     href="/tools/fragrance-load-calculator"
@@ -713,6 +729,22 @@ export default function BuyerNavbar() {
           Formulations
         </Link>
         <Link
+          href="/blog"
+          onMouseEnter={() => setActiveMegaMenuId(null)}
+          className="hidden xl:inline-flex hover:text-[#A8520F] transition-colors"
+          style={{
+            fontSize: "13px",
+            fontWeight: 700,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            padding: "16px 0",
+            textDecoration: "none",
+            color: "#1A1613",
+          }}
+        >
+          Blog
+        </Link>
+        <Link
           href="/tools/fragrance-load-calculator"
           onMouseEnter={() => setActiveMegaMenuId(null)}
           className="hidden 2xl:inline-flex hover:text-[#A8520F] transition-colors"
@@ -797,6 +829,24 @@ export default function BuyerNavbar() {
                     </span>
                     <span className="text-[11px] text-stone-500 leading-tight block">
                       Purity benchmarks, wax melt temps &amp; specs
+                    </span>
+                  </div>
+                </Link>
+
+                <Link
+                  href="/blog"
+                  onClick={() => setAcademyMenuOpen(false)}
+                  className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#FAF8F4] transition-colors group"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center shrink-0 text-[#A8520F] group-hover:bg-[#A8520F] group-hover:text-white transition-colors">
+                    <BookOpen className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-stone-900 group-hover:text-[#A8520F] transition-colors block">
+                      Maker Knowledge Base &bull; Blog
+                    </span>
+                    <span className="text-[11px] text-stone-500 leading-tight block">
+                      125+ tutorials on candles, soaps, perfume &amp; haircare
                     </span>
                   </div>
                 </Link>

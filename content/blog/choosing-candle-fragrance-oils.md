@@ -1,6 +1,6 @@
 ---
 title: How to Choose Fragrance Oils for Candle Making in India
-description: Practical technical criteria for selecting candle fragrance oils in India—comparing soy vs paraffin binding, flash point timing, curing curves, and hot throw testing.
+description: Technical criteria for selecting candle fragrance oils in India—comparing soy vs paraffin binding, flash point timing, curing curves, and hot throw testing.
 publishedAt: 2026-11-28T09:00:00.000Z
 updatedAt: 2026-11-28T09:00:00.000Z
 author: Ekora Bazaar Editorial Team

@@ -123,11 +123,23 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
       { path: '/refund-policy', priority: 0.3, changeFrequency: 'monthly' },
     ];
 
-    return staticRoutes.map((route) => ({
-      url: `${BASE_URL}${route.path}`,
-      changeFrequency: route.changeFrequency,
-      priority: route.priority,
-    }));
+    const { getAllPosts } = await import('@/lib/blog');
+    const latestBlogIso = getAllPosts()
+      .map((p) => p.frontmatter.updatedAt || p.frontmatter.publishedAt)
+      .filter((d) => Boolean(d) && !Number.isNaN(Date.parse(d)))
+      .sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+
+    return staticRoutes.map((route) => {
+      const entry: MetadataRoute.Sitemap[number] = {
+        url: `${BASE_URL}${route.path}`,
+        changeFrequency: route.changeFrequency,
+        priority: route.priority,
+      };
+      if (route.path === '/blog' && latestBlogIso) {
+        entry.lastModified = new Date(latestBlogIso);
+      }
+      return entry;
+    });
   }
 
   if (id === 'categories') {
@@ -269,12 +281,19 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
   if (id === 'blog') {
     const { getAllPosts } = await import('@/lib/blog');
     const posts = getAllPosts();
-    return posts.map(post => ({
-      url: `${BASE_URL}/blog/${post.slug}`,
-      lastModified: new Date(post.frontmatter.updatedAt || post.frontmatter.publishedAt),
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    }));
+    return posts.map((post) => {
+      const dateStr = post.frontmatter.updatedAt || post.frontmatter.publishedAt;
+      const parsedTime = dateStr ? Date.parse(dateStr) : Number.NaN;
+      const entry: MetadataRoute.Sitemap[number] = {
+        url: `${BASE_URL}/blog/${post.slug}`,
+        changeFrequency: 'monthly' as const,
+        priority: 0.7,
+      };
+      if (!Number.isNaN(parsedTime)) {
+        entry.lastModified = new Date(parsedTime);
+      }
+      return entry;
+    });
   }
 
   if (id === 'stores') {
