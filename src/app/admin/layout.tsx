@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Receipt, ExternalLink, Menu, X } from 'lucide-react'
 import { BILLING_APP_URL } from '@/config/billing'
+import AdminNumberInputGuard from './AdminNumberInputGuard'
 
 export const metadata: Metadata = {
   robots: {
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
 
 export default function AdminDashboardLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-gray-900 text-gray-100">
+    <div className="admin-panel min-h-screen flex flex-col md:flex-row bg-gray-900 text-gray-100">
+      <AdminNumberInputGuard />
       <input id="admin-nav-toggle" type="checkbox" className="peer hidden" />
 
       {/* Mobile Top Bar */}

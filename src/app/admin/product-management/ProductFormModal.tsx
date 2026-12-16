@@ -244,7 +244,8 @@ export default function ProductFormModal({
       throw new Error(`"${file.name}" exceeds the 5MB limit.`)
     }
     const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
-    if (!validTypes.includes(file.type)) {
+    const extOk = /\.(jpe?g|png|webp)$/i.test(file.name)
+    if (!validTypes.includes((file.type || '').toLowerCase()) && !extOk) {
       throw new Error('Only JPG, JPEG, PNG, and WEBP images are allowed.')
     }
 
@@ -277,15 +278,15 @@ export default function ProductFormModal({
     setUploadingImage(true)
     setError('')
     try {
-      const uploadedUrls: string[] = []
+      let currentCount = images.length
       for (const file of files) {
-        if (images.length + uploadedUrls.length >= 15) {
+        if (currentCount >= 15) {
           throw new Error('Maximum 15 images allowed per product.')
         }
         const url = await uploadImageFile(file)
-        uploadedUrls.push(url)
+        currentCount += 1
+        setImages((prev) => Array.from(new Set([...prev, url])))
       }
-      setImages((prev) => Array.from(new Set([...prev, ...uploadedUrls])))
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Image upload failed')
     } finally {

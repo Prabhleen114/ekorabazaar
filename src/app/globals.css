@@ -148,6 +148,17 @@ html {
   display: none;
 }
 
+/* ── Admin Panel: hide numeric input spinner arrows ─────────── */
+.admin-panel input[type="number"]::-webkit-inner-spin-button,
+.admin-panel input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.admin-panel input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 /* ── Safe-area padding (iOS home bar) ───────────────────────── */
 @supports (padding-bottom: env(safe-area-inset-bottom)) {
   .pb-safe {

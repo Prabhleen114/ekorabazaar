@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { normalizeImageSrc, shouldBypassImageOptimizer } from "@/lib/image-optimization";
 
 export interface ProductImageClientProps {
@@ -31,12 +31,24 @@ export default function ProductImageClient({
   const initialSrc = normalizeImageSrc(src, defaultFallback);
   const [imgSrc, setImgSrc] = useState(initialSrc);
   const [isLoaded, setIsLoaded] = useState(false);
+  const prevSrcRef = useRef(initialSrc);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
     const nextSrc = normalizeImageSrc(src, defaultFallback);
-    setImgSrc(nextSrc);
-    setIsLoaded(false);
+    if (nextSrc !== prevSrcRef.current) {
+      prevSrcRef.current = nextSrc;
+      setImgSrc(nextSrc);
+      setIsLoaded(false);
+    }
   }, [src, defaultFallback]);
+
+  useEffect(() => {
+    const node = imgRef.current;
+    if (node && node.complete && node.naturalWidth > 0) {
+      setIsLoaded(true);
+    }
+  }, [imgSrc]);
 
   const shouldBeUnoptimized =
     typeof unoptimized === "boolean" ? unoptimized : shouldBypassImageOptimizer(imgSrc);
@@ -51,6 +63,7 @@ export default function ProductImageClient({
       )}
       <Image
         ref={(node) => {
+          imgRef.current = node;
           if (node && node.complete && node.naturalWidth > 0 && !isLoaded) {
             setIsLoaded(true);
           }

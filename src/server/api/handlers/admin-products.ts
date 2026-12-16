@@ -1870,8 +1870,8 @@ export async function handlePostAdminUploadImage(req: NextRequest) {
       return NextResponse.json({ error: 'Image must be less than 5MB' }, { status: 400 });
     }
 
-    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-    if (!validTypes.includes(file.type)) {
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', ''];
+    if (!validTypes.includes((file.type || '').toLowerCase())) {
       return NextResponse.json(
         { error: 'Only JPG, JPEG, PNG, and WEBP files are allowed.' },
         { status: 400 }
