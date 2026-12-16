@@ -48,6 +48,10 @@ export default function ShopClient({
   const selectedDiscipline = searchParams.get("discipline") || null;
   const selectedDepartment = searchParams.get("department") || null;
   const selectedCategory = searchParams.get("category") || null;
+  const selectedAudience = searchParams.get("audience") || null;
+  const selectedSeason = searchParams.get("season") || null;
+  const selectedStyle = searchParams.get("style") || null;
+  const isFineFragrances = (selectedCategory || "").trim().toLowerCase() === "fine fragrances";
   const searchQuery = searchParams.get("q") || "";
   const priceOption = (searchParams.get("priceOption") as PriceOption) || "all";
   const minPrice = searchParams.get("minPrice") || "";
@@ -275,6 +279,9 @@ export default function ShopClient({
     (selectedDiscipline ? 1 : 0) +
     (selectedDepartment ? 1 : 0) +
     (selectedCategory ? 1 : 0) +
+    (selectedAudience ? 1 : 0) +
+    (selectedSeason ? 1 : 0) +
+    (selectedStyle ? 1 : 0) +
     (priceOption !== "all" || minPrice || maxPrice ? 1 : 0) +
     (inStockOnly ? 1 : 0) +
     (searchQuery ? 1 : 0);
@@ -453,6 +460,94 @@ export default function ShopClient({
           </div>
         </div>
       </div>
+
+      {/* Fine Fragrances Sub-Categorization Filter Strip */}
+      {isFineFragrances && (
+        <div className="bg-white border border-stone-200/90 rounded-2xl p-4 shadow-2xs flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 w-20 shrink-0">
+              Profile
+            </span>
+            {[
+              { label: "All", value: null },
+              { label: "Masculine", value: "Masculine" },
+              { label: "Feminine", value: "Feminine" },
+              { label: "Unisex", value: "Unisex" },
+            ].map((opt) => {
+              const active =
+                opt.value === null
+                  ? !selectedAudience
+                  : (selectedAudience || "").toLowerCase() === opt.value.toLowerCase();
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  onClick={() => updateUrlParams({ audience: opt.value })}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                    active
+                      ? "bg-[#1A1613] text-white border-[#1A1613]"
+                      : "bg-stone-50 text-stone-700 border-stone-200 hover:border-[#A8520F] hover:text-[#A8520F]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 w-20 shrink-0">
+              Season
+            </span>
+            {["Spring", "Summer", "Autumn", "Winter"].map((s) => {
+              const active = (selectedSeason || "").toLowerCase() === s.toLowerCase();
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => updateUrlParams({ season: active ? null : s })}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                    active
+                      ? "bg-[#A8520F] text-white border-[#A8520F]"
+                      : "bg-stone-50 text-stone-700 border-stone-200 hover:border-[#A8520F] hover:text-[#A8520F]"
+                  }`}
+                >
+                  {s}
+                </button>
+              );
+            })}
+            <span className="hidden sm:inline-block mx-2 h-4 w-px bg-stone-200" aria-hidden="true" />
+            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 w-20 sm:w-auto shrink-0">
+              Collection
+            </span>
+            {["Designer", "Oriental"].map((st) => {
+              const active = (selectedStyle || "").toLowerCase() === st.toLowerCase();
+              return (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => updateUrlParams({ style: active ? null : st })}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                    active
+                      ? "bg-[#8C734B] text-white border-[#8C734B]"
+                      : "bg-stone-50 text-stone-700 border-stone-200 hover:border-[#8C734B] hover:text-[#8C734B]"
+                  }`}
+                >
+                  {st}
+                </button>
+              );
+            })}
+            {(selectedAudience || selectedSeason || selectedStyle) && (
+              <button
+                type="button"
+                onClick={() => updateUrlParams({ audience: null, season: null, style: null })}
+                className="ml-auto text-xs font-semibold text-[#A8520F] hover:underline cursor-pointer"
+              >
+                Reset sub-filters
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* ========================================================================= */}
       {/* MAIN PRODUCT GRID */}

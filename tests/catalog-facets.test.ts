@@ -94,6 +94,56 @@ describe("catalog facets and moulds sorting", () => {
     expect(
       perfumeBases?.popularLinks?.some((l) => l.href.startsWith("https://wa.me/") && l.label.includes("Custom Formulation"))
     ).toBe(true);
+
+    const perfume = NAV_CATEGORIES.find((c) => c.id === "perfume");
+    const ffCol = perfume?.columns?.find((col) => col.heading === "Fine Fragrances");
+    expect(ffCol).toBeDefined();
+    const ffLabels = ffCol?.links.map((l) => l.label) || [];
+    expect(ffLabels.some((l) => l.includes("Masculine"))).toBe(true);
+    expect(ffLabels.some((l) => l.includes("Feminine"))).toBe(true);
+    expect(ffLabels.some((l) => l.includes("Unisex"))).toBe(true);
+    expect(ffLabels.some((l) => l.includes("Designer"))).toBe(true);
+    expect(ffLabels.some((l) => l.includes("Oriental"))).toBe(true);
+  });
+
+  it("filters Fine Fragrances cleanly by overlapping audience, season, and collection tags", () => {
+    const ffSample = [
+      {
+        id: "8175",
+        name: "Aventus — Fine Fragrance Oil (Inspired)",
+        category: "Fine Fragrances",
+        department: "Scent & Flavor Lab",
+        disciplines: ["perfumery-attar"],
+        tags: ["fine fragrances", "masculine", "spring", "summer", "autumn", "designer"],
+        price: 576,
+        inStock: true,
+      },
+      {
+        id: "8135",
+        name: "Alien — Fine Fragrance Oil (Inspired)",
+        category: "Fine Fragrances",
+        department: "Scent & Flavor Lab",
+        disciplines: ["perfumery-attar"],
+        tags: ["fine fragrances", "feminine", "autumn", "winter", "designer"],
+        price: 1024,
+        inStock: true,
+      },
+      {
+        id: "8114",
+        name: "Amber Oudh — Fine Fragrance Oil",
+        category: "Fine Fragrances",
+        department: "Scent & Flavor Lab",
+        disciplines: ["perfumery-attar"],
+        tags: ["fine fragrances", "unisex", "autumn", "winter", "oriental"],
+        price: 1760,
+        inStock: true,
+      },
+    ];
+
+    expect(filterAndSortCatalogProducts(ffSample, { category: "Fine Fragrances", audience: "Masculine" }).total).toBe(1);
+    expect(filterAndSortCatalogProducts(ffSample, { category: "Fine Fragrances", audience: "Feminine", season: "Winter" }).items[0].id).toBe("8135");
+    expect(filterAndSortCatalogProducts(ffSample, { category: "Fine Fragrances", style: "Oriental" }).items[0].id).toBe("8114");
+    expect(filterAndSortCatalogProducts(ffSample, { category: "Fine Fragrances", season: "Autumn", style: "Designer" }).total).toBe(2);
   });
 
   it("keeps Craft Studio filter entries free of emojis", () => {

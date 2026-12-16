@@ -11,6 +11,7 @@ export const CATEGORIES = {
     { label: "Cosmetic Preservatives & Chemicals", id: "Cosmetic Preservatives & Chemicals" },
   ],
   SCENTS_AND_BOTANICALS: [
+    { label: "Fine Fragrances", id: "Fine Fragrances" },
     { label: "Fragrance Oils", id: "Fragrance Oils" },
     { label: "Skin Safe Fragrances", id: "Skin Safe Fragrances" },
     { label: "Essential Oils", id: "Essential Oils" },
@@ -142,6 +143,10 @@ const CATEGORY_ALIASES: Record<string, string> = {
   "ready to use attars": "Ready-to-Use Attars",
   "ready-to-use attar": "Ready-to-Use Attars",
   "ready-to-use attars": "Ready-to-Use Attars",
+  "fine fragrance": "Fine Fragrances",
+  "fine fragrances": "Fine Fragrances",
+  "fine fragrance oil": "Fine Fragrances",
+  "fine fragrance oils": "Fine Fragrances",
 };
 
 export function normalizeCategoryName(raw: string | null | undefined): string {

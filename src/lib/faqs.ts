@@ -332,6 +332,28 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
     ];
   }
 
+  // 3b. Fine Fragrances (Masculine / Feminine / Unisex / Seasonal / Designer / Oriental)
+  if (norm.includes("fine fragrance")) {
+    return [
+      {
+        question: `How can I filter Fine Fragrances on Ekora Bazaar?`,
+        answer: `Every fragrance in our Fine Fragrances catalog carries one primary profile (Masculine, Feminine, or Unisex), overlapping seasonal tags (Spring, Summer, Autumn, Winter), and collection tags (Designer or Oriental) so you can quickly narrow down scents in the shop.`
+      },
+      {
+        question: `What pack sizes are available for Fine Fragrances?`,
+        answer: `All 404 Fine Fragrance Oils are available in 100 g trial packs and 1 Kg bulk studio containers with transparent INR pricing and GST invoicing.`
+      },
+      {
+        question: `What does "(Inspired)" mean on designer-style fragrance oils?`,
+        answer: `Inspired-by oils are independently formulated concentrated fragrance compounds referencing familiar olfactory profiles for perfumery and personal-care brands. They are not original trademarked perfumes or affiliated with any designer house.`
+      },
+      {
+        question: `Can I pair Fine Fragrances with Ekora Bazaar Perfume Bases?`,
+        answer: `Yes. Pair them with our unscented Pure Natural Attar Base, Reed Diffuser Base, Car Freshener Base, DPG, or Premium Alcohol Base with Fixatives Added — or message us on WhatsApp (+91 9041500605) for custom formulations.`
+      }
+    ];
+  }
+
   // 3. Perfume Fragrance Oils (intent-specific)
   if (norm.includes("perfume fragrance oils")) {
     return [

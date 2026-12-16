@@ -1,0 +1,19 @@
+{
+  "plate": "plate.png",
+  "scale": 3,
+  "center_x": 864.0,
+  "body_radius": 249.0,
+  "shade_x0": 611,
+  "label_top": 825.0,
+  "label_bottom": 1659.0,
+  "old_top": 804,
+  "old_bottom": 1680,
+  "paper_peak": [
+    255,
+    245,
+    228
+  ],
+  "shade_gamma": 0.55,
+  "blur": 0.7,
+  "grain": 1.3
+}

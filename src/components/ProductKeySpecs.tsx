@@ -21,8 +21,9 @@ export default function ProductKeySpecs({ product }: Props) {
     lowerCat.includes("scented reed diffuser base") ||
     lowerCat.includes("car diffuser base") ||
     lowerCat.includes("ready-to-use attar");
+  const isFineFragrance = lowerCat === "fine fragrances";
   const isRawPerfumeBase = lowerCat === "perfume bases";
-  const showRawFragranceDosageTable = isFragranceOrOil && !isReadyToUseBase && !isRawPerfumeBase;
+  const showRawFragranceDosageTable = isFragranceOrOil && !isReadyToUseBase && !isRawPerfumeBase && !isFineFragrance;
   const isFlammableSolvent =
     isRawPerfumeBase &&
     (product.name.toLowerCase().includes("alcohol") || product.name.toLowerCase().includes("ethanol"));
@@ -34,6 +35,8 @@ export default function ProductKeySpecs({ product }: Props) {
     const heart = Array.isArray(product.fragranceNotes.heart) ? product.fragranceNotes.heart.join(", ") : product.fragranceNotes.heart;
     const base = Array.isArray(product.fragranceNotes.base) ? product.fragranceNotes.base.join(", ") : product.fragranceNotes.base;
     scentNotesText = [top && `Top: ${top}`, heart && `Heart: ${heart}`, base && `Base: ${base}`].filter(Boolean).join(" • ");
+  } else if (isFineFragrance) {
+    scentNotesText = "Concentrated Fine Fragrance Oil (EDP, EDT, Roll-On Attar & Personal Care Grade)";
   } else if (isRawPerfumeBase) {
     scentNotesText = "Neutral / Unscented ready-to-blend carrier base";
   } else if (isFragranceOrOil) {
@@ -65,6 +68,8 @@ export default function ProductKeySpecs({ product }: Props) {
     } else {
       usageRateText = "Ready to use — fill directly into roll-on vials or apply lightly on pulse points";
     }
+  } else if (isFineFragrance) {
+    usageRateText = "EDP: 15–25% • EDT: 8–15% • Roll-On Attars: 15–30% in Attar Base • Pair with Ekora Perfume Bases";
   } else if (isRawPerfumeBase) {
     usageRateText = "Just add fragrance oil (no complex compounding needed). Contact us on WhatsApp for custom formulations";
   } else if (isFragranceOrOil) {

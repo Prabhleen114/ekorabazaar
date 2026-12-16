@@ -38,6 +38,7 @@ export const DEPARTMENTS: DepartmentConfig[] = [
     slug: "scent-flavor-lab",
     description: "Concentrated fragrance blends, steam-distilled essential oils, food-grade flavors, and hydrosols.",
     subcategories: [
+      "Fine Fragrances",
       "Fragrance Oils",
       "Skin Safe Fragrances",
       "Essential Oils",

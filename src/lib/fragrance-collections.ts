@@ -18,6 +18,7 @@ export interface WholesaleCategoryDefinition {
 }
 
 export const FRAGRANCE_PRIORITY_SLUGS = [
+  "fine-fragrances",
   "perfume-fragrance-oils",
   "fragrance-oils",
   "essential-oils",
@@ -118,6 +119,15 @@ export const FRAGRANCE_INTENT_COLLECTIONS: WholesaleCategoryDefinition[] = [
 ];
 
 export const CORE_CATEGORY_SEO_OVERRIDES: Record<string, Partial<WholesaleCategoryDefinition>> = {
+  "fine-fragrances": {
+    seoTitle: "Fine Fragrances Wholesale India | 400+ Designer & Oriental Oils",
+    seoDescription:
+      "Shop 404 wholesale Fine Fragrance Oils in India — Masculine, Feminine, Unisex, Designer-inspired, Oriental, Oud & seasonal collections in 100 g and 1 Kg packs with GST invoicing on Ekora Bazaar.",
+    h1: "Fine Fragrances — Designer-Inspired & Oriental Oils",
+    heroIntro:
+      "Explore 404 concentrated Fine Fragrance Oils organized by Masculine, Feminine, and Unisex profiles, seasons (Spring, Summer, Autumn, Winter), and Designer or Oriental collections in 100 g and 1 Kg studio packs.",
+    isFragranceRelated: true,
+  },
   "fragrance-oils": {
     seoTitle: "Buy Fragrance Oils Online in India | Wholesale Candles, Soaps & Perfumes",
     seoDescription:
@@ -297,6 +307,7 @@ export const PERFUME_BASE_CATEGORY_SLUGS = new Set([
 ]);
 
 export const FRAGRANCE_RELATED_CROSS_LINKS = [
+  { label: "Fine Fragrances", href: "/wholesale/fine-fragrances" },
   { label: "Perfume Fragrance Oils", href: "/wholesale/perfume-fragrance-oils" },
   { label: "Perfume Bases", href: "/wholesale/perfume-bases" },
   { label: "Scented Reed Diffuser Bases", href: "/wholesale/scented-reed-diffuser-bases" },

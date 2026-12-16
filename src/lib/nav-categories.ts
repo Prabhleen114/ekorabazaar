@@ -49,6 +49,7 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
       {
         heading: "Scents, Moulds & Colours",
         links: [
+          { label: "Fine Fragrances (404)", href: "/shop?category=Fine%20Fragrances", badge: "New" },
           { label: "Fragrance Oils", href: "/shop?category=Fragrance%20Oils", badge: "From ₹109" },
           { label: "Skin Safe Fragrances", href: "/shop?category=Skin%20Safe%20Fragrances" },
           { label: "Essential Oils", href: "/shop?category=Essential%20Oils" },
@@ -182,6 +183,21 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
           { label: "Ready-to-Use Attars", href: "/shop?category=Ready-to-Use%20Attars", badge: "From ₹250" },
           { label: "Food-Grade Flavor Oils", href: "/shop?category=Food-Grade%20Flavor%20Oils" },
           { label: "Hydrosols & Floral Waters", href: "/shop?category=Hydrosols%20%26%20Floral%20Waters" },
+        ],
+      },
+      {
+        heading: "Fine Fragrances",
+        links: [
+          { label: "All Fine Fragrances (404)", href: "/shop?category=Fine%20Fragrances", badge: "New" },
+          { label: "Masculine", href: "/shop?category=Fine%20Fragrances&audience=Masculine" },
+          { label: "Feminine", href: "/shop?category=Fine%20Fragrances&audience=Feminine" },
+          { label: "Unisex", href: "/shop?category=Fine%20Fragrances&audience=Unisex" },
+          { label: "Designer Inspired", href: "/shop?category=Fine%20Fragrances&style=Designer" },
+          { label: "Oriental & Oud", href: "/shop?category=Fine%20Fragrances&style=Oriental" },
+          { label: "Spring Scents", href: "/shop?category=Fine%20Fragrances&season=Spring" },
+          { label: "Summer Scents", href: "/shop?category=Fine%20Fragrances&season=Summer" },
+          { label: "Autumn Scents", href: "/shop?category=Fine%20Fragrances&season=Autumn" },
+          { label: "Winter Scents", href: "/shop?category=Fine%20Fragrances&season=Winter" },
         ],
       },
       {

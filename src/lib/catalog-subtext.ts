@@ -28,6 +28,7 @@ export const CATEGORY_APPLICATION_SUBTEXT: Record<string, string> = {
   "Cake & Chocolate Decorating": "Food-safe flexible silicone tools for confectioners, chocolatiers & cake artists",
 
   // 3. Scent & Flavor Lab
+  "Fine Fragrances": "Concentrated designer-inspired & oriental fine fragrance oils for EDP, EDT, roll-on attars & luxury personal care",
   "Fragrance Oils": "Concentrated IFRA-compliant aroma oils for luxury candle making, diffusers, soaps & mists",
   "Skin Safe Fragrances": "Gentle, IFRA-51 certified fine fragrance compounds safe for leave-on skincare & perfumes",
   "Essential Oils": "100% steam-distilled pure botanical extracts for aromatherapy & holistic personal care",

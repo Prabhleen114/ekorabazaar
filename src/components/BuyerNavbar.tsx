@@ -280,6 +280,14 @@ export default function BuyerNavbar() {
                         <span className="text-xs text-stone-400 font-normal">Cosmetic Grade &rarr;</span>
                       </Link>
                       <Link
+                        href="/shop?category=Fine%20Fragrances"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="text-sm font-semibold text-stone-800 hover:text-[#A8520F] transition-colors py-1 flex items-center justify-between"
+                      >
+                        <span>Fine Fragrances</span>
+                        <span className="text-xs text-stone-400 font-normal">404 Designer &amp; Oriental &rarr;</span>
+                      </Link>
+                      <Link
                         href="/shop?category=Perfume%20Bases"
                         onClick={() => setMobileMenuOpen(false)}
                         className="text-sm font-semibold text-stone-800 hover:text-[#A8520F] transition-colors py-1 flex items-center justify-between"

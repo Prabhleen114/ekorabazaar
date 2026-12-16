@@ -12,6 +12,9 @@ export interface ProductFilterParams {
   category?: string | null;
   department?: string | null;
   discipline?: string | null;
+  audience?: string | null;
+  season?: string | null;
+  style?: string | null;
   priceOption?: string | null;
   minPrice?: string | number | null;
   maxPrice?: string | number | null;
@@ -255,6 +258,9 @@ export function filterAndSortCatalogProducts(
   const normalizedCategory = rawCategory ? normalizeCategoryName(rawCategory) : null;
   const department = params.department ? String(params.department).trim().toLowerCase() : null;
   const discipline = params.discipline ? String(params.discipline).trim() : null;
+  const audience = params.audience ? String(params.audience).trim().toLowerCase() : null;
+  const season = params.season ? String(params.season).trim().toLowerCase() : null;
+  const style = params.style ? String(params.style).trim().toLowerCase() : null;
   const inStockOnly = params.inStockOnly === true || params.inStockOnly === "true";
   const bounds = parsePriceBounds(params.priceOption, params.minPrice, params.maxPrice);
 
@@ -288,6 +294,15 @@ export function filterAndSortCatalogProducts(
 
     if (discipline && (!p.disciplines || !p.disciplines.includes(discipline))) {
       return false;
+    }
+
+    if (audience || season || style) {
+      const pTags = Array.isArray((p as any).tags)
+        ? (p as any).tags.map((t: string) => String(t).trim().toLowerCase())
+        : [];
+      if (audience && !pTags.includes(audience)) return false;
+      if (season && !pTags.includes(season)) return false;
+      if (style && !pTags.includes(style)) return false;
     }
 
     if (inStockOnly && !p.inStock) {
