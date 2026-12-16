@@ -31,6 +31,10 @@ export const CATEGORY_APPLICATION_SUBTEXT: Record<string, string> = {
   "Fragrance Oils": "Concentrated IFRA-compliant aroma oils for luxury candle making, diffusers, soaps & mists",
   "Skin Safe Fragrances": "Gentle, IFRA-51 certified fine fragrance compounds safe for leave-on skincare & perfumes",
   "Essential Oils": "100% steam-distilled pure botanical extracts for aromatherapy & holistic personal care",
+  "Perfume Bases": "Reed diffuser bases, attar carriers, car freshener bases, DPG & fixative alcohol bases — just add fragrance oil",
+  "Scented Reed Diffuser Bases": "Pre-blended, ready-to-use scented reed diffuser liquids — just pour into your diffuser bottle & add reeds",
+  "Car Diffuser Bases": "Pre-blended, ready-to-use car hanging diffuser liquids — just fill your wooden-cap car bottle & hang",
+  "Ready-to-Use Attars": "Pre-blended, non-alcoholic concentrated fine attars ready for roll-on bottling & personal wear",
   "Food-Grade Flavor Oils": "Lip-safe & culinary-grade flavorings for lip balms, tints & confectionery craft",
   "Hydrosols & Floral Waters": "Steam-distilled aromatic floral distillates for facial mists, toners & formulation bases",
 

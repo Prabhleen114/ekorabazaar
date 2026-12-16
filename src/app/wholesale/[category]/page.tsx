@@ -9,6 +9,7 @@ import {
   getAllWholesaleDefinitions,
   resolveWholesaleCategoryBySlug,
   FRAGRANCE_RELATED_CROSS_LINKS,
+  PERFUME_BASE_CATEGORY_SLUGS,
   WholesaleCategoryDefinition,
 } from "@/lib/fragrance-collections";
 import { normalizeProductBasePriceToINR } from "@/lib/pricing";
@@ -367,6 +368,30 @@ export default async function WholesaleCategoryPage({ params }: Props) {
                 );
               })}
             </div>
+          </div>
+        )}
+
+        {/* Custom Formulation WhatsApp Banner for Perfume Bases & Ready-to-Use Blends */}
+        {PERFUME_BASE_CATEGORY_SLUGS.has(slug) && (
+          <div className="mb-8 bg-emerald-50/90 border border-emerald-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block mb-1">
+                Custom Formulation Service
+              </span>
+              <p className="text-sm text-emerald-950 m-0 leading-relaxed">
+                Looking for a custom fragrance, private-label blend, or tailored base formulation? Message our formulation desk on WhatsApp.
+              </p>
+            </div>
+            <a
+              href={`https://wa.me/919041500605?text=${encodeURIComponent(
+                `Hi Ekora! I need a custom formulation for ${categoryObj.label}. Please share MOQ, sample options, and pricing.`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 inline-flex items-center justify-center bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors no-underline"
+            >
+              Message on WhatsApp &rarr;
+            </a>
           </div>
         )}
 

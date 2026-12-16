@@ -398,6 +398,50 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
     ];
   }
 
+  // 5c. Ready-to-Use Scented Reed Diffuser Bases, Car Diffuser Bases & Ready-to-Use Attars
+  if (norm.includes("scented reed diffuser base") || norm.includes("car diffuser base") || norm.includes("ready-to-use attar")) {
+    return [
+      {
+        question: `Are these ${categoryLabel} ready to use out of the bottle?`,
+        answer: `Yes. Every blend in our ${categoryLabel} collection is pre-formulated and ready to bottle directly — no additional mixing or dilution is required.`
+      },
+      {
+        question: `What pack sizes and pricing are available?`,
+        answer: `Ready-to-Use Scented Reed Diffuser Bases come in 100 ml (₹300), 500 ml (₹1,200), and 1 Litre (₹2,000). Ready-to-Use Car Diffuser Bases come in 50 ml (₹200), 100 ml (₹350), 500 ml (₹1,500), and 1 Litre (₹2,800). Ready-to-Use Attars come in 50 ml (₹250), 100 ml (₹400), 500 ml (₹2,000), and 1 Litre (₹3,500).`
+      },
+      {
+        question: `Can I request a custom fragrance or base formulation?`,
+        answer: `Yes. For custom formulations, private-label scent matching, or bulk manufacturing runs, message our studio team directly on WhatsApp (+91 9041500605).`
+      },
+      {
+        question: `Do you issue GST tax invoices for wholesale orders?`,
+        answer: `Yes. Enter your GSTIN at checkout to receive a compliant B2B GST invoice with itemized HSN codes.`
+      }
+    ];
+  }
+
+  // 5b. Perfume Bases (reed base, DPG, perfumer's base, ethanol)
+  if (norm.includes("perfume base")) {
+    return [
+      {
+        question: `What products are included under Ekora Bazaar Perfume Bases?`,
+        answer: `Our Perfume Bases collection brings together core perfumery and diffuser carriers — including alcohol-free Reed Diffuser Base, high-purity Dipropylene Glycol (DPG), Perfumer's Base, and 99% Perfumer's Alcohol (Denatured Ethanol) — for fine fragrance, reed diffusers, and car hanging diffusers.`
+      },
+      {
+        question: `What is the difference between Reed Diffuser Base, DPG, and Perfumer's Alcohol (Ethanol)?`,
+        answer: `Reed Diffuser Base is tuned for steady capillary wick draw and clean room evaporation. DPG (Dipropylene Glycol) is an odourless, low-volatility solvent commonly used for fragrance oil dilution and non-alcoholic applications. Perfumer's Alcohol (99% denatured ethanol) is engineered for fine spray perfumes (EDP/EDT) and fast-evaporating room mists.`
+      },
+      {
+        question: `Can I order small trial bottles before buying 1 Litre or bulk studio drums?`,
+        answer: `Yes. Perfume bases and solvents are available across trial sizes (100 ml–500 ml) as well as 1 Litre, 5 Litre, and bulk commercial pack sizes with GST invoicing and weight-based shipping across India.`
+      },
+      {
+        question: `Are batch safety documents (COA, TDS, MSDS) available?`,
+        answer: `Yes. Available Certificates of Analysis (COA), Technical Data Sheets (TDS), and Safety Data Sheets (MSDS) can be downloaded directly from eligible product pages or requested via our sourcing desk.`
+      }
+    ];
+  }
+
   // 6. Essential Oils & Hydrosols
   if (norm.includes("essential") || norm.includes("hydrosol")) {
     return [

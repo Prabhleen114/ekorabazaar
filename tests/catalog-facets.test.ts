@@ -76,6 +76,24 @@ describe("catalog facets and moulds sorting", () => {
     expect(soap?.hasMegaMenu).toBe(true);
     expect(moulds?.href).toContain("Precision%20Studio%20Moulds");
     expect(moulds?.href).toContain("sort=price_asc");
+
+    const perfumeBases = NAV_CATEGORIES.find((c) => c.id === "perfume-bases");
+    expect(perfumeBases?.label).toBe("Perfume Bases");
+    expect(perfumeBases?.hasMegaMenu).toBe(true);
+    const baseLabels = perfumeBases?.columns?.flatMap((col) => col.links.map((l) => l.label)) || [];
+    expect(baseLabels.some((l) => l.includes("Reed Base"))).toBe(true);
+    expect(baseLabels.some((l) => l.includes("Car Freshener Base"))).toBe(true);
+    expect(baseLabels.some((l) => l.includes("Pure Natural Attar Base"))).toBe(true);
+    expect(baseLabels.some((l) => l.includes("Premium Alcohol Base"))).toBe(true);
+    expect(baseLabels.some((l) => l.includes("DPG"))).toBe(true);
+    expect(baseLabels.some((l) => l.includes("Perfumer's Base"))).toBe(true);
+    expect(baseLabels.some((l) => l.includes("Ethanol"))).toBe(true);
+    expect(baseLabels.some((l) => l.includes("Scented Reed Diffuser Bases"))).toBe(true);
+    expect(baseLabels.some((l) => l.includes("Car Diffuser Bases"))).toBe(true);
+    expect(baseLabels.some((l) => l.includes("Ready-to-Use Attars"))).toBe(true);
+    expect(
+      perfumeBases?.popularLinks?.some((l) => l.href.startsWith("https://wa.me/") && l.label.includes("Custom Formulation"))
+    ).toBe(true);
   });
 
   it("keeps Craft Studio filter entries free of emojis", () => {

@@ -21,6 +21,10 @@ export const FRAGRANCE_PRIORITY_SLUGS = [
   "perfume-fragrance-oils",
   "fragrance-oils",
   "essential-oils",
+  "perfume-bases",
+  "scented-reed-diffuser-bases",
+  "car-diffuser-bases",
+  "ready-to-use-attars",
   "candle-fragrance-oils",
   "soap-making-fragrance-oils",
   "skin-safe-fragrances",
@@ -37,7 +41,7 @@ export const FRAGRANCE_INTENT_COLLECTIONS: WholesaleCategoryDefinition[] = [
     slug: "perfume-fragrance-oils",
     label: "Perfume Fragrance Oils",
     id: "Perfume Fragrance Oils",
-    includeCategories: ["Skin Safe Fragrances", "Fragrance Oils", "Essential Oils", "Attar & Perfume Bottles"],
+    includeCategories: ["Skin Safe Fragrances", "Fragrance Oils", "Essential Oils", "Perfume Bases", "Attar & Perfume Bottles"],
     titleMatchPatterns: [
       "perfume",
       "edp",
@@ -141,6 +145,42 @@ export const CORE_CATEGORY_SEO_OVERRIDES: Record<string, Partial<WholesaleCatego
       "Source botanical essential oils in India across herbal, floral, citrus, resin, and woody scent profiles for aromatherapy, skincare, soap making, and perfumery.",
     isFragranceRelated: true,
   },
+  "perfume-bases": {
+    seoTitle: "Perfume Bases Wholesale India | Reed, Attar, Car & Fixative Alcohol Bases",
+    seoDescription:
+      "Buy wholesale unscented reed diffuser base, pure natural attar base, car freshener base, DPG, perfumer's base, and premium alcohol base with fixatives in India on Ekora Bazaar.",
+    h1: "Perfume Bases, Diffuser Carriers & Perfumery Solvents",
+    heroIntro:
+      "Source unscented reed diffuser bases, pure natural attar bases, car freshener bases, high-purity DPG, and premium alcohol bases with fixatives — simply add your fragrance oil. Custom formulations available on WhatsApp.",
+    isFragranceRelated: true,
+  },
+  "scented-reed-diffuser-bases": {
+    seoTitle: "Scented Reed Diffuser Bases Ready to Use India | 21 Luxury Blends",
+    seoDescription:
+      "Shop 21 ready-to-use scented reed diffuser bases in 100 ml, 500 ml, and 1 Litre studio packs. No mixing required — simply pour into diffuser bottles and insert reed sticks.",
+    h1: "Ready-to-Use Scented Reed Diffuser Bases",
+    heroIntro:
+      "21 pre-formulated luxury reed diffuser blends ready for immediate bottling in 100 ml, 500 ml, and 1 Litre packs. Just pour and diffuse — custom formulations available on WhatsApp.",
+    isFragranceRelated: true,
+  },
+  "car-diffuser-bases": {
+    seoTitle: "Car Diffuser Bases Ready to Use India | 21 Luxury Car Perfume Blends",
+    seoDescription:
+      "Shop 21 ready-to-use car hanging diffuser bases in 50 ml, 100 ml, 500 ml, and 1 Litre packs. Designed for refillable wooden-cap glass car perfume bottles across India.",
+    h1: "Ready-to-Use Car Diffuser Bases",
+    heroIntro:
+      "21 pre-formulated luxury car perfume blends ready to fill directly into hanging wooden-cap diffuser bottles in 50 ml, 100 ml, 500 ml, and 1 Litre packs. Custom formulations available on WhatsApp.",
+    isFragranceRelated: true,
+  },
+  "ready-to-use-attars": {
+    seoTitle: "Ready-to-Use Attars Wholesale India | 21 Non-Alcoholic Fine Blends",
+    seoDescription:
+      "Buy 21 ready-to-use non-alcoholic fine attars in 50 ml, 100 ml, 500 ml, and 1 Litre wholesale packs. Fill straight into roll-on vials for boutique perfume brands in India.",
+    h1: "Ready-to-Use Fine Attars (Wholesale & Studio Packs)",
+    heroIntro:
+      "21 pre-formulated non-alcoholic attar blends in 50 ml, 100 ml, 500 ml, and 1 Litre packs, ready to bottle directly into roll-ons or apply neat. Custom formulations available on WhatsApp.",
+    isFragranceRelated: true,
+  },
   "hydrosols-floral-waters": {
     seoTitle: "Floral Hydrosols & Distilled Waters Wholesale India | Cosmetic Grade",
     seoDescription:
@@ -237,8 +277,31 @@ export function resolveCategoryBreadcrumbSlug(categoryName: string | null | unde
   return found ? found.slug : norm;
 }
 
+export const PERFUME_BASE_CATEGORY_NAMES = new Set([
+  "Perfume Bases",
+  "Scented Reed Diffuser Bases",
+  "Car Diffuser Bases",
+  "Ready-to-Use Attars",
+]);
+
+export function isPerfumeBaseCategoryName(category?: string | null): boolean {
+  if (!category) return false;
+  return PERFUME_BASE_CATEGORY_NAMES.has(category.trim());
+}
+
+export const PERFUME_BASE_CATEGORY_SLUGS = new Set([
+  "perfume-bases",
+  "scented-reed-diffuser-bases",
+  "car-diffuser-bases",
+  "ready-to-use-attars",
+]);
+
 export const FRAGRANCE_RELATED_CROSS_LINKS = [
   { label: "Perfume Fragrance Oils", href: "/wholesale/perfume-fragrance-oils" },
+  { label: "Perfume Bases", href: "/wholesale/perfume-bases" },
+  { label: "Scented Reed Diffuser Bases", href: "/wholesale/scented-reed-diffuser-bases" },
+  { label: "Car Diffuser Bases", href: "/wholesale/car-diffuser-bases" },
+  { label: "Ready-to-Use Attars", href: "/wholesale/ready-to-use-attars" },
   { label: "Fragrance Oils", href: "/wholesale/fragrance-oils" },
   { label: "Essential Oils", href: "/wholesale/essential-oils" },
   { label: "Candle Fragrance Oils", href: "/wholesale/candle-fragrance-oils" },

@@ -280,6 +280,14 @@ export default function BuyerNavbar() {
                         <span className="text-xs text-stone-400 font-normal">Cosmetic Grade &rarr;</span>
                       </Link>
                       <Link
+                        href="/shop?category=Perfume%20Bases"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="text-sm font-semibold text-stone-800 hover:text-[#A8520F] transition-colors py-1 flex items-center justify-between"
+                      >
+                        <span>Perfume Bases</span>
+                        <span className="text-xs text-stone-400 font-normal">Reed, DPG &amp; Ethanol &rarr;</span>
+                      </Link>
+                      <Link
                         href="/shop?department=Precision%20Studio%20Moulds&sort=price_asc"
                         onClick={() => setMobileMenuOpen(false)}
                         className="text-sm font-semibold text-stone-800 hover:text-[#A8520F] transition-colors py-1 flex items-center justify-between"
@@ -625,11 +633,11 @@ export default function BuyerNavbar() {
         onMouseLeave={scheduleCloseMegaMenu}
       >
         <nav
-          className="flex items-center flex-wrap max-w-[1440px] mx-auto"
+          className="flex items-center flex-wrap xl:flex-nowrap max-w-[1440px] mx-auto"
           aria-label="Main categories"
           style={{
-            padding: "0 clamp(16px, 4vw, 40px)",
-            gap: "24px",
+            padding: "0 clamp(16px, 2.5vw, 36px)",
+            gap: "clamp(10px, 1.3vw, 22px)",
           }}
         >
           {NAV_CATEGORIES.map((item) => {
@@ -642,7 +650,7 @@ export default function BuyerNavbar() {
                   onMouseEnter={() => openMegaMenu(item.id)}
                   onClick={() => setActiveMegaMenuId((prev) => (prev === item.id ? null : item.id))}
                   aria-expanded={isOpen}
-                  className="bg-[#A8520F] hover:bg-[#8f440b] text-white text-[13px] font-bold tracking-[0.08em] uppercase px-5 py-3.5 flex items-center gap-2.5 transition-colors cursor-pointer border-none"
+                  className="bg-[#A8520F] hover:bg-[#8f440b] text-white text-[11.5px] xl:text-[12px] 2xl:text-[13px] font-bold tracking-[0.05em] 2xl:tracking-[0.08em] uppercase whitespace-nowrap shrink-0 px-3.5 xl:px-4 2xl:px-5 py-3.5 flex items-center gap-2 transition-colors cursor-pointer border-none"
                 >
                   <svg
                     aria-hidden="true"
@@ -673,7 +681,7 @@ export default function BuyerNavbar() {
                   href={item.href}
                   onMouseEnter={() => setActiveMegaMenuId(null)}
                   onClick={() => setActiveMegaMenuId(null)}
-                  className={`py-4 text-[13px] font-bold tracking-[0.08em] uppercase transition-colors no-underline ${
+                  className={`py-4 text-[11.5px] xl:text-[12px] 2xl:text-[13px] font-bold tracking-[0.04em] 2xl:tracking-[0.08em] uppercase whitespace-nowrap shrink-0 transition-colors no-underline ${
                     item.isAccentText
                       ? "text-[#A8520F] hover:text-[#8f440b]"
                       : "text-[#1A1613] hover:text-[#A8520F]"
@@ -691,7 +699,7 @@ export default function BuyerNavbar() {
                 onMouseEnter={() => openMegaMenu(item.id)}
                 onClick={() => setActiveMegaMenuId((prev) => (prev === item.id ? null : item.id))}
                 aria-expanded={isOpen}
-                className={`relative py-4 text-[13px] font-bold tracking-[0.08em] uppercase flex items-center gap-1 bg-transparent border-none cursor-pointer transition-colors ${
+                className={`relative py-4 text-[11.5px] xl:text-[12px] 2xl:text-[13px] font-bold tracking-[0.04em] 2xl:tracking-[0.08em] uppercase whitespace-nowrap shrink-0 flex items-center gap-1 bg-transparent border-none cursor-pointer transition-colors ${
                   isOpen ? "text-[#A8520F]" : "text-[#1A1613] hover:text-[#A8520F]"
                 }`}
               >
@@ -715,7 +723,7 @@ export default function BuyerNavbar() {
         <Link
           href="/formulations"
           onMouseEnter={() => setActiveMegaMenuId(null)}
-          className="hidden xl:inline-flex hover:text-[#A8520F] transition-colors"
+          className="hidden 2xl:inline-flex hover:text-[#A8520F] transition-colors whitespace-nowrap shrink-0"
           style={{
             fontSize: "13px",
             fontWeight: 700,
@@ -747,7 +755,7 @@ export default function BuyerNavbar() {
         <Link
           href="/tools/fragrance-load-calculator"
           onMouseEnter={() => setActiveMegaMenuId(null)}
-          className="hidden 2xl:inline-flex hover:text-[#A8520F] transition-colors"
+          className="hidden min-[1600px]:inline-flex hover:text-[#A8520F] transition-colors whitespace-nowrap shrink-0"
           style={{
             fontSize: "13px",
             fontWeight: 700,
@@ -763,7 +771,7 @@ export default function BuyerNavbar() {
 
         {/* The Academy Dropdown Menu (Formulations, Sourcing Guides, Fragrance Calculator) */}
         <div
-          className="relative ml-auto"
+          className="relative ml-auto shrink-0"
           onMouseEnter={() => {
             setActiveMegaMenuId(null);
             setAcademyMenuOpen(true);
@@ -774,7 +782,7 @@ export default function BuyerNavbar() {
             type="button"
             onClick={() => setAcademyMenuOpen((prev) => !prev)}
             aria-expanded={academyMenuOpen}
-            className="flex items-center gap-1.5 py-4 text-[13px] font-bold tracking-[0.08em] uppercase text-[#1A1613] hover:text-[#A8520F] transition-colors cursor-pointer bg-transparent border-none"
+            className="flex items-center gap-1.5 py-4 text-[11.5px] xl:text-[12px] 2xl:text-[13px] font-bold tracking-[0.04em] 2xl:tracking-[0.08em] uppercase whitespace-nowrap text-[#1A1613] hover:text-[#A8520F] transition-colors cursor-pointer bg-transparent border-none"
           >
             <span>The Academy</span>
             <ChevronDown
@@ -954,16 +962,29 @@ export default function BuyerNavbar() {
                         <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">
                           Quick Shortcuts
                         </span>
-                        {activeMegaItem.popularLinks.map((pLink) => (
-                          <Link
-                            key={pLink.href}
-                            href={pLink.href}
-                            onClick={() => setActiveMegaMenuId(null)}
-                            className="block text-xs font-semibold text-[#A8520F] hover:underline py-0.5 no-underline"
-                          >
-                            {pLink.label} &rarr;
-                          </Link>
-                        ))}
+                        {activeMegaItem.popularLinks.map((pLink) =>
+                          pLink.href.startsWith("http") ? (
+                            <a
+                              key={pLink.href}
+                              href={pLink.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setActiveMegaMenuId(null)}
+                              className="block text-xs font-semibold text-emerald-700 hover:underline py-0.5 no-underline"
+                            >
+                              {pLink.label} &rarr;
+                            </a>
+                          ) : (
+                            <Link
+                              key={pLink.href}
+                              href={pLink.href}
+                              onClick={() => setActiveMegaMenuId(null)}
+                              className="block text-xs font-semibold text-[#A8520F] hover:underline py-0.5 no-underline"
+                            >
+                              {pLink.label} &rarr;
+                            </Link>
+                          )
+                        )}
                       </div>
                     )}
                   </div>

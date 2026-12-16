@@ -12,10 +12,20 @@ interface Props {
 }
 
 export default function ProductKeySpecs({ product }: Props) {
+  const lowerCat = product.category.toLowerCase();
   const isFragranceOrOil =
-    product.category.toLowerCase().includes("fragrance") ||
-    product.category.toLowerCase().includes("essential") ||
-    product.category.toLowerCase().includes("scent");
+    lowerCat.includes("fragrance") ||
+    lowerCat.includes("essential") ||
+    lowerCat.includes("scent");
+  const isReadyToUseBase =
+    lowerCat.includes("scented reed diffuser base") ||
+    lowerCat.includes("car diffuser base") ||
+    lowerCat.includes("ready-to-use attar");
+  const isRawPerfumeBase = lowerCat === "perfume bases";
+  const showRawFragranceDosageTable = isFragranceOrOil && !isReadyToUseBase && !isRawPerfumeBase;
+  const isFlammableSolvent =
+    isRawPerfumeBase &&
+    (product.name.toLowerCase().includes("alcohol") || product.name.toLowerCase().includes("ethanol"));
 
   // 1. Scent Notes
   let scentNotesText = "Natural craft formulation grade aroma";
@@ -24,15 +34,17 @@ export default function ProductKeySpecs({ product }: Props) {
     const heart = Array.isArray(product.fragranceNotes.heart) ? product.fragranceNotes.heart.join(", ") : product.fragranceNotes.heart;
     const base = Array.isArray(product.fragranceNotes.base) ? product.fragranceNotes.base.join(", ") : product.fragranceNotes.base;
     scentNotesText = [top && `Top: ${top}`, heart && `Heart: ${heart}`, base && `Base: ${base}`].filter(Boolean).join(" • ");
+  } else if (isRawPerfumeBase) {
+    scentNotesText = "Neutral / Unscented ready-to-blend carrier base";
   } else if (isFragranceOrOil) {
-    if (product.category.toLowerCase().includes("essential")) {
+    if (lowerCat.includes("essential")) {
       scentNotesText = "100% Pure Botanical Essential Oil • Batch Tested GC-MS Verified";
     } else {
       scentNotesText = "Premium Concentrated Aroma Compound • IFRA 50th Standards Compliant";
     }
-  } else if (product.category.toLowerCase().includes("wax")) {
+  } else if (lowerCat.includes("wax")) {
     scentNotesText = "Neutral / Unscented natural base wax (compatible with all oil-soluble fragrances)";
-  } else if (product.category.toLowerCase().includes("mould") || product.category.toLowerCase().includes("mold")) {
+  } else if (lowerCat.includes("mould") || lowerCat.includes("mold")) {
     scentNotesText = "Odorless platinum / tin cured silicone (food-grade & craft grade)";
   } else {
     scentNotesText = "Standard studio craft formulation profile";
@@ -45,11 +57,21 @@ export default function ProductKeySpecs({ product }: Props) {
       .slice(0, 3)
       .map(([k, v]) => `${k}: ${v}`)
       .join(" • ");
+  } else if (isReadyToUseBase) {
+    if (lowerCat.includes("scented reed")) {
+      usageRateText = "Ready to use — pour directly into your glass diffuser bottle and insert rattan or fibre reed sticks";
+    } else if (lowerCat.includes("car diffuser")) {
+      usageRateText = "Ready to use — fill directly into hanging wooden-cap car diffuser bottles and invert briefly to diffuse";
+    } else {
+      usageRateText = "Ready to use — fill directly into roll-on vials or apply lightly on pulse points";
+    }
+  } else if (isRawPerfumeBase) {
+    usageRateText = "Just add fragrance oil (no complex compounding needed). Contact us on WhatsApp for custom formulations";
   } else if (isFragranceOrOil) {
     usageRateText = "Candles: 6–10% • Soap: 2–3% • Diffusers: 15–20% (See Dosage Table below)";
-  } else if (product.category.toLowerCase().includes("wax")) {
+  } else if (lowerCat.includes("wax")) {
     usageRateText = "100% pure or blend up to 30% with botanical waxes";
-  } else if (product.category.toLowerCase().includes("pigment") || product.category.toLowerCase().includes("mica")) {
+  } else if (lowerCat.includes("pigment") || lowerCat.includes("mica")) {
     usageRateText = "0.1% to 1% by weight for deep, vibrant opacity";
   } else {
     usageRateText = "As per batch formulation requirement";
@@ -57,9 +79,13 @@ export default function ProductKeySpecs({ product }: Props) {
 
   // 3. Flash Point
   let flashPointText = "> 93°C / 200°F (High flash point candle & wax melt safe; prevents flash off during pouring)";
-  if (product.category.toLowerCase().includes("essential")) {
+  if (isFlammableSolvent) {
+    flashPointText = "Flammable liquid — keep away from open flames, heat sources, and sparks; use only in cold blending";
+  } else if (isReadyToUseBase) {
+    flashPointText = "Ambient flameless fragrance use — keep tightly capped away from direct flame and high heat";
+  } else if (lowerCat.includes("essential")) {
     flashPointText = "Varies by botanical distillate (~45°C–55°C for citrus, 75°C+ for woody/resin oils; check batch SDS)";
-  } else if (!isFragranceOrOil && !product.category.toLowerCase().includes("wax")) {
+  } else if (!isFragranceOrOil && !lowerCat.includes("wax")) {
     flashPointText = "Non-combustible under standard ambient studio processing";
   }
 
@@ -148,8 +174,8 @@ export default function ProductKeySpecs({ product }: Props) {
         </div>
       </div>
 
-      {/* 2. Fragrance Intensity & Tabular Dosage Guide (Only for Fragrances & Oils) */}
-      {isFragranceOrOil && (
+      {/* 2. Fragrance Intensity & Tabular Dosage Guide (Only for Raw Fragrances & Oils) */}
+      {showRawFragranceDosageTable && (
         <div className="border border-amber-200/80 bg-white rounded-lg overflow-hidden shadow-xs">
           {/* Header with Intensity Indicator */}
           <div className="bg-[#FAF7F2] px-4 py-3 border-b border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">

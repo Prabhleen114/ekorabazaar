@@ -15,7 +15,7 @@ import { generateProductMetadata, generateProductSchema, generateProductGroupSch
 import { isNonPublicDevSeller } from "@/lib/storefront-visibility";
 import { getCategoryFaqs } from "@/lib/faqs";
 import { getDepartmentForCategory } from "@/lib/taxonomy";
-import { resolveCategoryBreadcrumbSlug } from "@/lib/fragrance-collections";
+import { resolveCategoryBreadcrumbSlug, isPerfumeBaseCategoryName } from "@/lib/fragrance-collections";
 import { getProductApplicationSubtext } from "@/lib/catalog-subtext";
 import ProductKeySpecs from "@/components/ProductKeySpecs";
 import ProductFaqSection from "@/components/ProductFaqSection";
@@ -450,6 +450,10 @@ export default async function ProductDetailsPage({ params }: Props) {
   const bulkWhatsappUrl = `https://wa.me/919041500605?text=${encodeURIComponent(
     `Hi Ekora! I need 100+ units of ${displayProduct.name} (ID: ${displayProduct.id}) for studio production. Please share volume tier quote and dispatch lead time.`
   )}`;
+  const customFormulationWhatsappUrl = `https://wa.me/919041500605?text=${encodeURIComponent(
+    `Hi Ekora! I'm interested in a custom formulation for ${displayProduct.name} (ID: ${displayProduct.id}). Please share MOQ, turnaround time, and pricing.`
+  )}`;
+  const showCustomFormulationCta = isPerfumeBaseCategoryName(displayProduct.category);
 
   const isFragranceOrOil =
     displayProduct.category.toLowerCase().includes("fragrance") ||
@@ -596,6 +600,28 @@ export default async function ProductDetailsPage({ params }: Props) {
           />
 
           {/* 9. Key Specs Table (Replaces long poetic description; 5 structured rows) */}
+          {showCustomFormulationCta && (
+            <div className="mt-5 p-4 bg-emerald-50/90 border border-emerald-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.18em] text-emerald-800 font-sans font-bold block mb-0.5">
+                  Custom Formulation Available
+                </span>
+                <p className="text-xs text-emerald-950 font-sans m-0 leading-relaxed">
+                  Want a custom scent, signature blend, or private-label base? Message our studio team on WhatsApp.
+                </p>
+              </div>
+              <a
+                href={customFormulationWhatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto shrink-0 bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-lg text-xs uppercase tracking-wider font-bold flex items-center justify-center gap-2 transition-colors min-h-[40px] no-underline"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>WhatsApp Us</span>
+              </a>
+            </div>
+          )}
+
           <div className="mt-6">
             <ProductKeySpecs product={displayProduct} />
           </div>
