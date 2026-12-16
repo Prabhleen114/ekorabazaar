@@ -78,6 +78,7 @@ import {
   handleGetAdminManageProductById,
   handlePostAdminManageProduct,
   handlePatchAdminManageProduct,
+  handlePatchAdminManageProductPricingUnit,
   handleDeleteAdminManageProduct,
   handlePostAdminUploadImage,
 } from './handlers/admin-products';
@@ -199,6 +200,7 @@ export const allRoutes: RouteDefinition[] = [
   { method: 'POST', pattern: '/admin/product-management/products', handler: handlePostAdminManageProduct },
   { method: 'GET', pattern: '/admin/product-management/products/:id', handler: handleGetAdminManageProductById },
   { method: 'PATCH', pattern: '/admin/product-management/products/:id', handler: handlePatchAdminManageProduct },
+  { method: 'PATCH', pattern: '/admin/product-management/products/:id/pricing-unit', handler: handlePatchAdminManageProductPricingUnit },
   { method: 'DELETE', pattern: '/admin/product-management/products/:id', handler: handleDeleteAdminManageProduct },
   { method: 'POST', pattern: '/admin/upload-image', handler: handlePostAdminUploadImage },
   { method: 'GET', pattern: '/admin/sellers', handler: handleGetAdminSellers },

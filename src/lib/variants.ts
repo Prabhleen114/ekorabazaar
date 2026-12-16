@@ -93,6 +93,41 @@ function isMeasurementUnitLabel(label?: string | null): boolean {
 }
 
 /**
+ * Reads an admin- or DB-explicit packaging unit from a Product record
+ * (stored inside `wholesaleTiers.unit` or top-level unit fields).
+ */
+export function extractExplicitDbUnit(product?: Record<string, unknown> | null): string | null {
+  if (!product || typeof product !== 'object') return null;
+  const rawWholesale = product.wholesaleTiers as Record<string, unknown> | unknown[] | null | undefined;
+  const wholesaleUnit =
+    rawWholesale && !Array.isArray(rawWholesale) && typeof rawWholesale === 'object'
+      ? (rawWholesale.unit ?? rawWholesale.packagingUnit)
+      : undefined;
+
+  const explicitFields = [
+    wholesaleUnit,
+    product.unit,
+    product.packSize,
+    product.netWeight,
+    product.volume,
+    product.size,
+  ];
+  for (const field of explicitFields) {
+    if (typeof field === 'string' && field.trim()) {
+      const normalized = normalizePackagingUnitLabel(field);
+      if (
+        normalized &&
+        normalized.toLowerCase() !== 'paise' &&
+        !GENERIC_NON_UNIT_LABELS.has(normalized.toLowerCase())
+      ) {
+        return normalized;
+      }
+    }
+  }
+  return null;
+}
+
+/**
  * Extracts an explicit packaging size/weight/count from existing product metadata,
  * title, or explicit description packaging clauses. Never invents missing sizes.
  */
@@ -101,6 +136,11 @@ export function extractPackagingUnitFromProduct(
   catalogItem?: Record<string, unknown> | null,
   resolvedVariants?: ProductVariantNormalized[]
 ): string | null {
+  const explicitDbUnit = extractExplicitDbUnit(product);
+  if (explicitDbUnit && !(Array.isArray(resolvedVariants) && resolvedVariants.length > 1)) {
+    return explicitDbUnit;
+  }
+
   if (Array.isArray(resolvedVariants) && resolvedVariants.length === 1) {
     const onlySize = normalizePackagingUnitLabel(resolvedVariants[0]?.size);
     if (onlySize && !GENERIC_NON_UNIT_LABELS.has(onlySize.toLowerCase())) {
@@ -114,11 +154,6 @@ export function extractPackagingUnitFromProduct(
     catalogItem?.volume,
     catalogItem?.unit,
     catalogItem?.size,
-    product?.packSize,
-    product?.netWeight,
-    product?.volume,
-    product?.unit,
-    product?.size,
   ];
   for (const field of explicitFields) {
     if (typeof field === 'string' && field.trim()) {
@@ -281,10 +316,12 @@ export function resolveProductVariantsAndUnit(params: {
         const price = roundVariantPriceINR(
           rawPrice > 0 ? (objVariantsInPaise ? rawPrice / 100 : rawPrice) : dbBaseInr
         );
-        const tiers =
-          idx === 0 && dbTiers.length > 0 && Math.abs(price - dbBaseInr) <= 1
-            ? dbTiers
-            : normalizeRawTierList(v?.tiers, price, moq, objVariantsInPaise);
+        const hasExplicitVariantTiers = Array.isArray(v?.tiers) && v.tiers.length > 0;
+        const tiers = hasExplicitVariantTiers
+          ? normalizeRawTierList(v?.tiers, price, moq, objVariantsInPaise)
+          : idx === 0 && dbTiers.length > 0 && Math.abs(price - dbBaseInr) <= 1
+          ? dbTiers
+          : normalizeRawTierList(v?.tiers, price, moq, objVariantsInPaise);
         return {
           ...(v?.id ? { id: String(v.id) } : {}),
           size,
@@ -371,6 +408,15 @@ export function resolveProductVariantsAndUnit(params: {
         };
       })
       .filter((v): v is ProductVariantNormalized => v !== null && v.price > 0);
+  }
+
+  const explicitDbUnit = extractExplicitDbUnit(product);
+  if (
+    explicitDbUnit &&
+    (!dbObjVariants || dbObjVariants.length === 0) &&
+    resolvedVariants.length === 1
+  ) {
+    resolvedVariants = [{ ...resolvedVariants[0], size: explicitDbUnit }];
   }
 
   const effectiveBaseTiers =

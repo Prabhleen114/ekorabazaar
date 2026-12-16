@@ -57,8 +57,15 @@ export default function ProductCard({ product, index = 0, priority = false }: { 
 
   // Derive bulk tier price safely using canonical INR base price:
   let bulkTierPriceFormatted: string | null = null;
-  if (!isEffectivelyZero && !hasMultipleVariants && product.wholesaleTiers && Array.isArray(product.wholesaleTiers) && product.wholesaleTiers.length > 1) {
-    const validTiers = product.wholesaleTiers
+  const rawCardTiers = Array.isArray(product.wholesaleTiers)
+    ? (product.wholesaleTiers as Array<{ price?: unknown; minQty?: unknown }>)
+    : product.wholesaleTiers &&
+      typeof product.wholesaleTiers === 'object' &&
+      Array.isArray((product.wholesaleTiers as Record<string, unknown>).tiers)
+    ? ((product.wholesaleTiers as Record<string, unknown>).tiers as Array<{ price?: unknown; minQty?: unknown }>)
+    : null;
+  if (!isEffectivelyZero && !hasMultipleVariants && rawCardTiers && rawCardTiers.length > 1) {
+    const validTiers = rawCardTiers
       .filter((t: any) => t && Number(t.price) > 0)
       .sort((a: any, b: any) => (Number(a.minQty) || 1) - (Number(b.minQty) || 1));
     if (validTiers.length > 1) {

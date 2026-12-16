@@ -14,8 +14,10 @@ import {
   FolderTree,
   Plus,
   ExternalLink,
+  Layers,
 } from 'lucide-react'
 import ProductFormModal, { AdminProductItem, CategoryOption } from './ProductFormModal'
+import QuickPricingUnitModal from './QuickPricingUnitModal'
 
 function formatINR(val: number | null | undefined): string {
   if (val === null || val === undefined || isNaN(val)) return '—'
@@ -54,6 +56,7 @@ export default function AdminProductManagementPage() {
     | { open: true; mode: 'create'; product: null }
     | { open: true; mode: 'edit'; product: AdminProductItem }
   >({ open: false })
+  const [quickPricingProduct, setQuickPricingProduct] = useState<AdminProductItem | null>(null)
 
   const [deleteTarget, setDeleteTarget] = useState<AdminProductItem | null>(null)
   const [deletingProduct, setDeletingProduct] = useState(false)
@@ -478,17 +481,34 @@ export default function AdminProductManagementPage() {
                               <div className="text-[11px] font-mono text-gray-400 mt-0.5">
                                 ID: {product.id} &bull; {product.source}
                               </div>
-                              {product.variants && product.variants.length > 1 && (
+                              {product.variants && product.variants.length > 1 ? (
                                 <div className="flex flex-wrap items-center gap-1 mt-1">
                                   {product.variants.map((v, vIdx) => (
-                                    <span
+                                    <button
                                       key={v.id || `${product.id}-v-${vIdx}`}
-                                      className="inline-flex items-center px-1.5 py-0.5 rounded bg-orange-50 border border-orange-200/80 text-[10px] font-semibold text-orange-800"
-                                      title={`${v.size}: ${formatINR(v.priceINR)}`}
+                                      type="button"
+                                      onClick={() => setQuickPricingProduct(product)}
+                                      className="inline-flex items-center px-1.5 py-0.5 rounded bg-orange-50 border border-orange-200/80 text-[10px] font-semibold text-orange-800 hover:bg-orange-100"
+                                      title={`${v.size}: ${formatINR(v.priceINR)} — click to edit unit & bulk tiers`}
                                     >
                                       {v.size}
-                                    </span>
+                                    </button>
                                   ))}
+                                </div>
+                              ) : (
+                                <div className="mt-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => setQuickPricingProduct(product)}
+                                    className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-semibold transition-colors ${
+                                      product.unit
+                                        ? 'bg-indigo-50 border-indigo-200 text-indigo-800 hover:bg-indigo-100'
+                                        : 'bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100'
+                                    }`}
+                                    title="Click to change unit / pack size"
+                                  >
+                                    {product.unit ? `Unit: ${product.unit}` : 'Set unit'}
+                                  </button>
                                 </div>
                               )}
                             </div>
@@ -523,9 +543,32 @@ export default function AdminProductManagementPage() {
                                 )
                               }
                             }
-                            return product.sellingPriceINR > 0
-                              ? formatINR(product.sellingPriceINR)
-                              : 'Quote / ₹0'
+                            const discountTiers = (product.wholesaleTiers || []).filter(
+                              (t) => t.discountPct > 0 || t.minQty > 1
+                            )
+                            return (
+                              <div className="flex flex-col">
+                                <span>
+                                  {product.sellingPriceINR > 0
+                                    ? formatINR(product.sellingPriceINR)
+                                    : 'Quote / ₹0'}
+                                </span>
+                                {discountTiers.length > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setQuickPricingProduct(product)}
+                                    className="text-left text-[10px] font-medium text-indigo-700 hover:underline mt-0.5"
+                                    title="Click to modify bulk tier pricing"
+                                  >
+                                    {discountTiers
+                                      .slice(0, 2)
+                                      .map((t) => `${t.minQty}+ ${formatINR(t.price)}`)
+                                      .join(', ')}
+                                    {discountTiers.length > 2 ? '…' : ''}
+                                  </button>
+                                )}
+                              </div>
+                            )
                           })()}
                         </td>
                         <td className="p-4 whitespace-nowrap">
@@ -557,6 +600,15 @@ export default function AdminProductManagementPage() {
                         </td>
                         <td className="p-4 text-right whitespace-nowrap">
                           <div className="inline-flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setQuickPricingProduct(product)}
+                              title="Modify bulk tier pricing and unit"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 transition-colors"
+                            >
+                              <Layers className="w-3.5 h-3.5" />
+                              Tiers &amp; Unit
+                            </button>
                             <button
                               type="button"
                               onClick={() => openEditModal(product)}
@@ -622,6 +674,19 @@ export default function AdminProductManagementPage() {
           onClose={() => setModalState({ open: false })}
           onSaved={handleProductSaved}
           onRequestDelete={openDeleteDialog}
+        />
+      )}
+
+      {/* Quick Bulk Tier Pricing & Unit Modal */}
+      {quickPricingProduct && (
+        <QuickPricingUnitModal
+          key={`quick-${quickPricingProduct.id}`}
+          product={quickPricingProduct}
+          onClose={() => setQuickPricingProduct(null)}
+          onSaved={(updated) => {
+            setQuickPricingProduct(null)
+            handleProductSaved(updated, 'edit')
+          }}
         />
       )}
 

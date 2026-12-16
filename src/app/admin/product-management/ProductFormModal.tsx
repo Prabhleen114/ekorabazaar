@@ -12,6 +12,13 @@ import {
   ChevronUp,
 } from 'lucide-react'
 import { DEPARTMENTS, getDepartmentForCategory } from '@/lib/taxonomy'
+import BulkTierEditor, {
+  AdminWholesaleTier,
+  TierDraftRow,
+  UNIT_PRESETS,
+  tiersToDraftRows,
+  validateAndParseTierRows,
+} from './BulkTierEditor'
 
 export interface CategoryOption {
   name: string
@@ -26,6 +33,7 @@ export interface AdminProductVariant {
   inStock: boolean
   stock?: number
   weightKg?: number | null
+  tiers?: AdminWholesaleTier[]
 }
 
 interface VariantDraftRow {
@@ -36,6 +44,8 @@ interface VariantDraftRow {
   stock: string
   inStock: boolean
   weightKg: string
+  tierRows: TierDraftRow[]
+  showTiers: boolean
 }
 
 export interface AdminProductItem {
@@ -49,6 +59,9 @@ export interface AdminProductItem {
   isLiveOnStorefront: boolean
   stock: number
   moq: number
+  unit?: string | null
+  explicitUnit?: string | null
+  wholesaleTiers?: AdminWholesaleTier[]
   lengthCm?: number | null
   breadthCm?: number | null
   heightCm?: number | null
@@ -123,6 +136,12 @@ export default function ProductFormModal({
   )
   const [stock, setStock] = useState(isEdit && product ? String(product.stock ?? 0) : '0')
   const [moq, setMoq] = useState(isEdit && product ? String(product.moq ?? 1) : '1')
+  const [unit, setUnit] = useState(
+    isEdit && product ? product.explicitUnit || product.unit || '' : ''
+  )
+  const [baseTierRows, setBaseTierRows] = useState<TierDraftRow[]>(() =>
+    isEdit && product ? tiersToDraftRows(product.wholesaleTiers) : []
+  )
   const [description, setDescription] = useState(isEdit && product ? product.description || '' : '')
   const [featureInput, setFeatureInput] = useState('')
   const [isActive, setIsActive] = useState(
@@ -142,6 +161,8 @@ export default function ProductFormModal({
       stock: v.stock !== undefined && v.stock !== null ? String(v.stock) : '',
       inStock: v.inStock !== false,
       weightKg: v.weightKg && v.weightKg > 0 ? String(v.weightKg) : '',
+      tierRows: tiersToDraftRows(v.tiers),
+      showTiers: Boolean(v.tiers && v.tiers.length > 1),
     }))
   })
   const [images, setImages] = useState<string[]>(() => {
@@ -341,6 +362,8 @@ export default function ProductFormModal({
         stock: '',
         inStock: true,
         weightKg: '',
+        tierRows: [],
+        showTiers: false,
       },
     ])
   }
@@ -357,6 +380,9 @@ export default function ProductFormModal({
         (idx === 0 && !prev.some((r) => isEdit && product && r.id === product.id))
       if (patch.price !== undefined && matchesParent) {
         setSellingPrice(patch.price)
+      }
+      if (patch.size !== undefined && next.length === 1) {
+        setUnit(patch.size)
       }
       return next
     })
@@ -428,6 +454,12 @@ export default function ProductFormModal({
       }
     }
 
+    const parsedBaseTiers = validateAndParseTierRows(baseTierRows, parsedSelling, 'Bulk tier')
+    if (parsedBaseTiers.error) {
+      setError(parsedBaseTiers.error)
+      return
+    }
+
     const parsedVariants: Array<{
       id?: string
       size: string
@@ -435,6 +467,7 @@ export default function ProductFormModal({
       stock?: number
       inStock: boolean
       weightKg?: number | null
+      tiers?: AdminWholesaleTier[]
     }> = []
 
     for (let i = 0; i < variants.length; i++) {
@@ -463,6 +496,15 @@ export default function ProductFormModal({
         setError(`Variant "${cleanSize}": weight must be greater than 0.`)
         return
       }
+      const parsedVarTiers = validateAndParseTierRows(
+        row.tierRows,
+        parsedVarPrice,
+        `Variant "${cleanSize}" tier`
+      )
+      if (parsedVarTiers.error) {
+        setError(parsedVarTiers.error)
+        return
+      }
       parsedVariants.push({
         ...(row.id ? { id: row.id } : {}),
         size: cleanSize,
@@ -470,6 +512,7 @@ export default function ProductFormModal({
         ...(parsedVarStock !== undefined ? { stock: parsedVarStock } : {}),
         inStock: row.inStock,
         ...(parsedVarWeight !== null ? { weightKg: parsedVarWeight } : {}),
+        tiers: parsedVarTiers.tiers,
       })
     }
 
@@ -487,6 +530,8 @@ export default function ProductFormModal({
         mrp: parsedMrp,
         stock: parsedStock,
         moq: parsedMoq,
+        unit: unit.trim() || null,
+        wholesaleTiers: parsedBaseTiers.tiers,
         lengthCm: parsedLength,
         breadthCm: parsedBreadth,
         heightCm: parsedHeight,
@@ -691,6 +736,52 @@ export default function ProductFormModal({
                 className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
               />
             </div>
+
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="admin-product-unit"
+                className="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1"
+              >
+                Unit / Pack Size {variants.length > 1 ? '(Base / Default Unit)' : '(e.g. 1 Kg, 500 g, 100 ml, 1 pc)'}
+              </label>
+              <input
+                id="admin-product-unit"
+                type="text"
+                value={unit}
+                onChange={(e) => {
+                  const val = e.target.value
+                  setUnit(val)
+                  if (variants.length === 1) {
+                    setVariants((prev) => prev.map((r, i) => (i === 0 ? { ...r, size: val } : r)))
+                  }
+                }}
+                placeholder="e.g. 1 Kg, 500 g, 100 ml, 1 Litre, 100 pcs, Set of 12 pcs"
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+              />
+              <div className="flex flex-wrap gap-1.5 mt-1.5">
+                {UNIT_PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => {
+                      setUnit(preset)
+                      if (variants.length === 1) {
+                        setVariants((prev) =>
+                          prev.map((r, i) => (i === 0 ? { ...r, size: preset } : r))
+                        )
+                      }
+                    }}
+                    className={`px-2 py-0.5 rounded text-[11px] font-medium border transition-colors ${
+                      unit.trim().toLowerCase() === preset.toLowerCase()
+                        ? 'bg-orange-600 text-white border-orange-600'
+                        : 'bg-white text-gray-700 border-gray-200 hover:border-orange-300'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           {/* Pricing Section (MRP vs Selling Price in INR) */}
@@ -763,6 +854,18 @@ export default function ProductFormModal({
             </p>
           </div>
 
+          {/* Bulk Tier Pricing */}
+          <BulkTierEditor
+            rows={baseTierRows}
+            basePriceINR={!isNaN(parsedSellPreview) && parsedSellPreview > 0 ? parsedSellPreview : 0}
+            onChange={setBaseTierRows}
+            title={
+              variants.length > 1
+                ? 'Default / Base Product Bulk Tier Pricing'
+                : 'Bulk Tier Pricing (Quantity Discounts)'
+            }
+          />
+
           {/* Variants & Per-Variant Pricing */}
           <div className="p-4 rounded-xl bg-orange-50/40 border border-orange-100 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -771,7 +874,7 @@ export default function ProductFormModal({
                   Variants &amp; Pricing (Single Product ID)
                 </h3>
                 <p className="text-[11px] text-gray-500 mt-0.5">
-                  All variants (e.g. 1 Kg, 5 Kg, 25 Kg) share this product&apos;s image and ID with separate prices.
+                  All variants (e.g. 1 Kg, 5 Kg, 25 Kg) share this product&apos;s image and ID with separate prices and bulk tiers.
                 </p>
               </div>
               <button
@@ -788,79 +891,120 @@ export default function ProductFormModal({
               <div className="space-y-2">
                 {variants.map((row, idx) => {
                   const isPrimaryLinked = Boolean(isEdit && product && row.id === product.id)
+                  const parsedVarPrice = parseFloat(row.price)
+                  const varBasePrice =
+                    !isNaN(parsedVarPrice) && parsedVarPrice > 0 ? parsedVarPrice : 0
                   return (
                     <div
                       key={row.key}
-                      className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 rounded-lg bg-white border border-gray-200"
+                      className="p-2.5 rounded-lg bg-white border border-gray-200 space-y-2"
                     >
-                      <div className="sm:col-span-4">
-                        <label className="block text-[10px] font-medium uppercase tracking-wider text-gray-500 mb-0.5">
-                          Size / Label *
-                        </label>
-                        <input
-                          type="text"
-                          value={row.size}
-                          onChange={(e) => handleUpdateVariantRow(idx, { size: e.target.value })}
-                          placeholder="e.g. 1 Kg, 5 Kg, 25 Kg"
-                          className="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
-                        />
-                        {row.id && !isPrimaryLinked && (
-                          <p className="text-[10px] font-mono text-gray-400 truncate mt-0.5" title={`Linked ID: ${row.id}`}>
-                            Linked: {row.id}
-                          </p>
-                        )}
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                        <div className="sm:col-span-4">
+                          <label className="block text-[10px] font-medium uppercase tracking-wider text-gray-500 mb-0.5">
+                            Size / Unit Label *
+                          </label>
+                          <input
+                            type="text"
+                            value={row.size}
+                            onChange={(e) => handleUpdateVariantRow(idx, { size: e.target.value })}
+                            placeholder="e.g. 1 Kg, 5 Kg, 25 Kg"
+                            className="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          />
+                          {row.id && !isPrimaryLinked && (
+                            <p className="text-[10px] font-mono text-gray-400 truncate mt-0.5" title={`Linked ID: ${row.id}`}>
+                              Linked: {row.id}
+                            </p>
+                          )}
+                        </div>
+                        <div className="sm:col-span-3">
+                          <label className="block text-[10px] font-medium uppercase tracking-wider text-gray-500 mb-0.5">
+                            Price (₹) *
+                          </label>
+                          <input
+                            type="number"
+                            min="1"
+                            step="1"
+                            value={row.price}
+                            onChange={(e) => handleUpdateVariantRow(idx, { price: e.target.value })}
+                            placeholder="e.g. 266"
+                            className="w-full px-2.5 py-1.5 text-xs font-semibold border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="block text-[10px] font-medium uppercase tracking-wider text-gray-500 mb-0.5">
+                            Stock
+                          </label>
+                          <input
+                            type="number"
+                            min="0"
+                            step="1"
+                            value={row.stock}
+                            onChange={(e) => handleUpdateVariantRow(idx, { stock: e.target.value })}
+                            placeholder="Auto"
+                            className="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          />
+                        </div>
+                        <div className="sm:col-span-2 flex items-center gap-1.5 pt-3">
+                          <input
+                            id={`var-instock-${row.key}`}
+                            type="checkbox"
+                            checked={row.inStock}
+                            onChange={(e) => handleUpdateVariantRow(idx, { inStock: e.target.checked })}
+                            className="w-3.5 h-3.5 rounded border-gray-300 text-orange-600 focus:ring-orange-500"
+                          />
+                          <label htmlFor={`var-instock-${row.key}`} className="text-[11px] text-gray-700 cursor-pointer">
+                            In Stock
+                          </label>
+                        </div>
+                        <div className="sm:col-span-1 flex justify-end pt-3">
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveVariantRow(idx)}
+                            aria-label={`Remove variant ${row.size || idx + 1}`}
+                            title="Remove variant"
+                            className="p-1.5 rounded-md text-red-600 hover:bg-red-50 transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
-                      <div className="sm:col-span-3">
-                        <label className="block text-[10px] font-medium uppercase tracking-wider text-gray-500 mb-0.5">
-                          Price (₹) *
-                        </label>
-                        <input
-                          type="number"
-                          min="1"
-                          step="1"
-                          value={row.price}
-                          onChange={(e) => handleUpdateVariantRow(idx, { price: e.target.value })}
-                          placeholder="e.g. 266"
-                          className="w-full px-2.5 py-1.5 text-xs font-semibold border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
-                        />
-                      </div>
-                      <div className="sm:col-span-2">
-                        <label className="block text-[10px] font-medium uppercase tracking-wider text-gray-500 mb-0.5">
-                          Stock
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          step="1"
-                          value={row.stock}
-                          onChange={(e) => handleUpdateVariantRow(idx, { stock: e.target.value })}
-                          placeholder="Auto"
-                          className="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
-                        />
-                      </div>
-                      <div className="sm:col-span-2 flex items-center gap-1.5 pt-3">
-                        <input
-                          id={`var-instock-${row.key}`}
-                          type="checkbox"
-                          checked={row.inStock}
-                          onChange={(e) => handleUpdateVariantRow(idx, { inStock: e.target.checked })}
-                          className="w-3.5 h-3.5 rounded border-gray-300 text-orange-600 focus:ring-orange-500"
-                        />
-                        <label htmlFor={`var-instock-${row.key}`} className="text-[11px] text-gray-700 cursor-pointer">
-                          In Stock
-                        </label>
-                      </div>
-                      <div className="sm:col-span-1 flex justify-end pt-3">
+
+                      <div className="flex items-center justify-between pt-1 border-t border-gray-100">
                         <button
                           type="button"
-                          onClick={() => handleRemoveVariantRow(idx)}
-                          aria-label={`Remove variant ${row.size || idx + 1}`}
-                          title="Remove variant"
-                          className="p-1.5 rounded-md text-red-600 hover:bg-red-50 transition-colors"
+                          onClick={() =>
+                            handleUpdateVariantRow(idx, { showTiers: !row.showTiers })
+                          }
+                          className="text-[11px] font-semibold text-indigo-700 hover:text-indigo-900 inline-flex items-center gap-1"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          {row.showTiers ? (
+                            <ChevronUp className="w-3.5 h-3.5" />
+                          ) : (
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          )}
+                          Bulk Tiers ({row.tierRows.length})
                         </button>
+                        {row.tierRows.length > 0 && (
+                          <span className="text-[10px] text-gray-500">
+                            {row.tierRows
+                              .map((t) => `${t.minQty}+ ₹${t.price || '—'}`)
+                              .join(' • ')}
+                          </span>
+                        )}
                       </div>
+
+                      {row.showTiers && (
+                        <BulkTierEditor
+                          compact
+                          rows={row.tierRows}
+                          basePriceINR={varBasePrice}
+                          onChange={(nextRows) =>
+                            handleUpdateVariantRow(idx, { tierRows: nextRows })
+                          }
+                          title={`Bulk Tiers for ${row.size || `Variant #${idx + 1}`}`}
+                        />
+                      )}
                     </div>
                   )
                 })}

@@ -260,6 +260,13 @@ const optionalDimensionField = z
   .optional()
   .nullable()
 
+export const AdminWholesaleTierSchema = z.object({
+  minQty: z.number().int().min(1, 'Min quantity must be at least 1').max(100000),
+  maxQty: z.number().int().min(1).max(100000).optional().nullable(),
+  price: z.number().finite().positive('Tier price must be greater than ₹0'),
+  discountPct: z.number().finite().min(0).max(99.9).optional(),
+})
+
 export const AdminProductVariantSchema = z.object({
   id: z.string().trim().min(1).max(128).optional(),
   size: z.string().trim().min(1, 'Variant size/label is required').max(120),
@@ -267,6 +274,7 @@ export const AdminProductVariantSchema = z.object({
   stock: z.number().int().min(0, 'Variant stock cannot be negative').optional(),
   inStock: z.boolean().optional(),
   weightKg: optionalDimensionField,
+  tiers: z.array(AdminWholesaleTierSchema).max(20).optional(),
 })
 
 const AdminProductBaseSchema = z.object({
@@ -277,6 +285,8 @@ const AdminProductBaseSchema = z.object({
   mrp: z.number().finite().positive('MRP must be greater than ₹0').optional().nullable(),
   stock: z.number().int().min(0, 'Stock cannot be negative').optional(),
   moq: z.number().int().min(1, 'MOQ must be at least 1').max(10000).optional(),
+  unit: z.string().trim().max(120).optional().nullable(),
+  wholesaleTiers: z.array(AdminWholesaleTierSchema).max(20).optional(),
   lengthCm: optionalDimensionField,
   breadthCm: optionalDimensionField,
   heightCm: optionalDimensionField,
@@ -311,6 +321,24 @@ export const AdminProductUpdateSchema = AdminProductBaseSchema.refine(
   mrpNotBelowSellingPrice,
   mrpRefinementOptions
 )
+
+export const AdminProductPricingUnitUpdateSchema = z
+  .object({
+    sellingPrice: z.number().finite().positive('Selling price must be greater than ₹0').optional(),
+    mrp: z.number().finite().positive('MRP must be greater than ₹0').optional().nullable(),
+    moq: z.number().int().min(1, 'MOQ must be at least 1').max(10000).optional(),
+    unit: z.string().trim().max(120).optional().nullable(),
+    wholesaleTiers: z.array(AdminWholesaleTierSchema).max(20).optional(),
+    variants: z.array(AdminProductVariantSchema).max(50).optional(),
+  })
+  .refine(
+    (data) =>
+      data.mrp === undefined ||
+      data.mrp === null ||
+      data.sellingPrice === undefined ||
+      data.mrp >= data.sellingPrice,
+    mrpRefinementOptions
+  )
 
 export const AdminProductCreateSchema = AdminProductBaseSchema.extend({
   stock: z.number().int().min(0, 'Stock cannot be negative').default(0),
