@@ -818,6 +818,8 @@ export async function handleProducts(req: NextRequest) {
     audience: searchParams.get('audience'),
     season: searchParams.get('season'),
     style: searchParams.get('style'),
+    baseType: searchParams.get('baseType'),
+    scentFormat: searchParams.get('scentFormat'),
     priceOption: searchParams.get('priceOption'),
     minPrice: searchParams.get('minPrice'),
     maxPrice: searchParams.get('maxPrice'),

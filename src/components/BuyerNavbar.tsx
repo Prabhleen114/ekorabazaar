@@ -30,6 +30,8 @@ export default function BuyerNavbar() {
   const [academyMenuOpen, setAcademyMenuOpen] = useState(false);
   const [activeMegaMenuId, setActiveMegaMenuId] = useState<string | null>(null);
   const [expandedMobileCatId, setExpandedMobileCatId] = useState<string | null>(null);
+  const [expandedSubmenuKey, setExpandedSubmenuKey] = useState<string | null>(null);
+  const [expandedMobileSubKey, setExpandedMobileSubKey] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [cartCount, setCartCount] = useState(0);
   const megaNavRef = useRef<HTMLDivElement | null>(null);
@@ -98,12 +100,15 @@ export default function BuyerNavbar() {
       if (e.key === "Escape") {
         setMobileMenuOpen(false);
         setActiveMegaMenuId(null);
+        setExpandedSubmenuKey(null);
+        setExpandedMobileSubKey(null);
         setAcademyMenuOpen(false);
       }
     };
     const handleClickOutside = (e: MouseEvent) => {
       if (megaNavRef.current && !megaNavRef.current.contains(e.target as Node)) {
         setActiveMegaMenuId(null);
+        setExpandedSubmenuKey(null);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -118,14 +123,29 @@ export default function BuyerNavbar() {
   const openMegaMenu = (id: string) => {
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
     setAcademyMenuOpen(false);
-    setActiveMegaMenuId(id);
+    setActiveMegaMenuId((prev) => {
+      if (prev !== id) setExpandedSubmenuKey(null);
+      return id;
+    });
   };
 
   const scheduleCloseMegaMenu = () => {
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
     hoverTimerRef.current = setTimeout(() => {
       setActiveMegaMenuId(null);
+      setExpandedSubmenuKey(null);
     }, 150);
+  };
+
+  const toggleSubmenu = (key: string) => {
+    setExpandedSubmenuKey((prev) => (prev === key ? null : key));
+  };
+
+  const closeAllMenus = () => {
+    setActiveMegaMenuId(null);
+    setExpandedSubmenuKey(null);
+    setMobileMenuOpen(false);
+    setExpandedMobileSubKey(null);
   };
 
   const activeMegaItem = NAV_CATEGORIES.find((c) => c.id === activeMegaMenuId && c.hasMegaMenu) || null;
@@ -285,7 +305,7 @@ export default function BuyerNavbar() {
                         className="text-sm font-semibold text-stone-800 hover:text-[#A8520F] transition-colors py-1 flex items-center justify-between"
                       >
                         <span>Fine Fragrances</span>
-                        <span className="text-xs text-stone-400 font-normal">404 Designer &amp; Oriental &rarr;</span>
+                        <span className="text-xs text-stone-400 font-normal">Designer &amp; Oriental &rarr;</span>
                       </Link>
                       <Link
                         href="/shop?category=Perfume%20Bases"
@@ -300,7 +320,7 @@ export default function BuyerNavbar() {
                         onClick={() => setMobileMenuOpen(false)}
                         className="text-sm font-semibold text-stone-800 hover:text-[#A8520F] transition-colors py-1 flex items-center justify-between"
                       >
-                        <span>All Studio Moulds (From ₹38)</span>
+                        <span>All Studio Moulds</span>
                         <span className="text-xs text-stone-400 font-normal">Low to High &rarr;</span>
                       </Link>
                       <Link
@@ -326,7 +346,7 @@ export default function BuyerNavbar() {
                         className="text-sm font-bold text-stone-900 hover:text-[#A8520F] transition-colors py-1 flex items-center justify-between"
                       >
                         <span>All Wholesale Products</span>
-                        <span className="text-xs text-[#A8520F] font-semibold">Browse 400+ &rarr;</span>
+                        <span className="text-xs text-[#A8520F] font-semibold">Browse All &rarr;</span>
                       </Link>
                       <Link
                         href="/classes"
@@ -501,21 +521,91 @@ export default function BuyerNavbar() {
                                   {col.heading}
                                 </span>
                                 <div className="flex flex-col gap-1">
-                                  {col.links.map((sub) => (
-                                    <Link
-                                      key={sub.href + sub.label}
-                                      href={sub.href}
-                                      onClick={() => setMobileMenuOpen(false)}
-                                      className="text-xs text-stone-700 hover:text-[#A8520F] py-1 flex items-center justify-between"
-                                    >
-                                      <span>{sub.label}</span>
-                                      {sub.badge && (
-                                        <span className="text-[10px] bg-amber-50 text-[#A8520F] px-1.5 py-0.5 rounded font-semibold">
-                                          {sub.badge}
-                                        </span>
-                                      )}
-                                    </Link>
-                                  ))}
+                                  {col.links.map((sub) => {
+                                    const hasSub = Boolean(sub.subgroups && sub.subgroups.length > 0);
+                                    const subKey = `${cat.id}-${col.heading}-${sub.label}`;
+                                    const subPanelId = `mobile-sub-${subKey.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
+                                    const isSubExpanded = expandedMobileSubKey === subKey;
+                                    if (!hasSub) {
+                                      return (
+                                        <Link
+                                          key={sub.href + sub.label}
+                                          href={sub.href}
+                                          onClick={closeAllMenus}
+                                          className="text-xs text-stone-700 hover:text-[#A8520F] py-1 flex items-center justify-between"
+                                        >
+                                          <span>{sub.label}</span>
+                                          {sub.badge && (
+                                            <span className="text-[10px] bg-amber-50 text-[#A8520F] px-1.5 py-0.5 rounded font-semibold">
+                                              {sub.badge}
+                                            </span>
+                                          )}
+                                        </Link>
+                                      );
+                                    }
+                                    return (
+                                      <div key={subKey} className="rounded-lg">
+                                        <div className="flex items-center justify-between gap-1">
+                                          <Link
+                                            href={sub.href}
+                                            onClick={closeAllMenus}
+                                            className="flex-1 text-xs font-semibold text-stone-800 hover:text-[#A8520F] py-1 flex items-center gap-2 min-w-0"
+                                          >
+                                            <span className="truncate">{sub.label}</span>
+                                            {sub.badge && (
+                                              <span className="text-[10px] bg-amber-50 text-[#A8520F] px-1.5 py-0.5 rounded font-semibold shrink-0">
+                                                {sub.badge}
+                                              </span>
+                                            )}
+                                          </Link>
+                                          <button
+                                            type="button"
+                                            onClick={() => setExpandedMobileSubKey(isSubExpanded ? null : subKey)}
+                                            aria-expanded={isSubExpanded}
+                                            aria-controls={subPanelId}
+                                            aria-label={`${isSubExpanded ? "Collapse" : "Expand"} ${sub.label} subcategories`}
+                                            className="w-8 h-8 flex items-center justify-center rounded-md text-stone-500 hover:bg-stone-200/60 hover:text-[#A8520F] shrink-0 cursor-pointer border-0 bg-transparent"
+                                          >
+                                            <ChevronRight
+                                              className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                                                isSubExpanded ? "rotate-90 text-[#A8520F]" : ""
+                                              }`}
+                                            />
+                                          </button>
+                                        </div>
+                                        <div
+                                          id={subPanelId}
+                                          hidden={!isSubExpanded}
+                                          className="ml-2 pl-3 border-l-2 border-[#A8520F]/25 space-y-2 pb-1.5 pt-1"
+                                        >
+                                          {sub.subgroups!.map((grp, grpIdx) => (
+                                            <div key={`${subKey}-g-${grpIdx}`} className="space-y-0.5">
+                                              {grp.heading && (
+                                                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block pt-0.5">
+                                                  {grp.heading}
+                                                </span>
+                                              )}
+                                              {grp.links.map((leaf) => (
+                                                <Link
+                                                  key={leaf.href + leaf.label}
+                                                  href={leaf.href}
+                                                  onClick={closeAllMenus}
+                                                  className="text-xs text-stone-600 hover:text-[#A8520F] py-1 flex items-center justify-between"
+                                                >
+                                                  <span>{leaf.label}</span>
+                                                  {leaf.badge && (
+                                                    <span className="text-[9px] bg-amber-50 text-[#A8520F] px-1.5 py-0.5 rounded font-semibold">
+                                                      {leaf.badge}
+                                                    </span>
+                                                  )}
+                                                </Link>
+                                              ))}
+                                            </div>
+                                          ))}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
                                 </div>
                               </div>
                             ))}
@@ -727,57 +817,7 @@ export default function BuyerNavbar() {
             );
           })}
 
-        {/* Quick Direct Links for Wide Desktops */}
-        <Link
-          href="/formulations"
-          onMouseEnter={() => setActiveMegaMenuId(null)}
-          className="hidden 2xl:inline-flex hover:text-[#A8520F] transition-colors whitespace-nowrap shrink-0"
-          style={{
-            fontSize: "13px",
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            padding: "16px 0",
-            textDecoration: "none",
-            color: "#1A1613",
-          }}
-        >
-          Formulations
-        </Link>
-        <Link
-          href="/blog"
-          onMouseEnter={() => setActiveMegaMenuId(null)}
-          className="hidden xl:inline-flex hover:text-[#A8520F] transition-colors"
-          style={{
-            fontSize: "13px",
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            padding: "16px 0",
-            textDecoration: "none",
-            color: "#1A1613",
-          }}
-        >
-          Blog
-        </Link>
-        <Link
-          href="/tools/fragrance-load-calculator"
-          onMouseEnter={() => setActiveMegaMenuId(null)}
-          className="hidden min-[1600px]:inline-flex hover:text-[#A8520F] transition-colors whitespace-nowrap shrink-0"
-          style={{
-            fontSize: "13px",
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            padding: "16px 0",
-            textDecoration: "none",
-            color: "#1A1613",
-          }}
-        >
-          Calculator
-        </Link>
-
-        {/* The Academy Dropdown Menu (Formulations, Sourcing Guides, Fragrance Calculator) */}
+        {/* The Academy Dropdown Menu (Formulations, Sourcing Guides, Blog, Fragrance Calculator) */}
         <div
           className="relative ml-auto shrink-0"
           onMouseEnter={() => {
@@ -862,7 +902,7 @@ export default function BuyerNavbar() {
                       Maker Knowledge Base &bull; Blog
                     </span>
                     <span className="text-[11px] text-stone-500 leading-tight block">
-                      125+ tutorials on candles, soaps, perfume &amp; haircare
+                      Tutorials on candles, soaps, perfume &amp; haircare
                     </span>
                   </div>
                 </Link>
@@ -911,13 +951,17 @@ export default function BuyerNavbar() {
               if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
             }}
             onMouseLeave={scheduleCloseMegaMenu}
-            className="absolute inset-x-0 top-full bg-white border-t border-b border-[#E8E2D9] shadow-2xl z-50 transition-opacity duration-150 motion-reduce:transition-none"
+            className="absolute inset-x-0 top-full bg-white border-t border-b border-[#E8E2D9] shadow-2xl z-50 max-h-[calc(100dvh-10rem)] overflow-y-auto overscroll-contain transition-opacity duration-150 motion-reduce:transition-none"
           >
-              <div className="max-w-[1360px] mx-auto px-6 lg:px-10 py-6 grid grid-cols-12 gap-8 items-stretch">
+              <div className="max-w-[1360px] mx-auto px-6 lg:px-10 py-6 grid grid-cols-12 gap-6 lg:gap-8 items-stretch">
                 {/* Category Columns */}
                 <div
-                  className={`col-span-8 lg:col-span-9 grid gap-7 ${
-                    activeMegaItem.columns.length >= 3 ? "grid-cols-3" : "grid-cols-2"
+                  className={`${
+                    activeMegaItem.columns.length >= 4
+                      ? "col-span-12 grid grid-cols-2 lg:grid-cols-4 gap-6"
+                      : `col-span-8 lg:col-span-9 grid gap-7 ${
+                          activeMegaItem.columns.length >= 3 ? "grid-cols-3" : "grid-cols-2"
+                        }`
                   }`}
                 >
                   {activeMegaItem.columns.map((col) => (
@@ -926,59 +970,139 @@ export default function BuyerNavbar() {
                         {col.heading}
                       </span>
                       <ul className="space-y-1 m-0 p-0 list-none">
-                        {col.links.map((subLink) => (
-                          <li key={subLink.href + subLink.label}>
-                            <Link
-                              href={subLink.href}
-                              onClick={() => setActiveMegaMenuId(null)}
-                              className="group flex items-center justify-between gap-2 py-1.5 px-2 -mx-2 rounded-lg text-[13px] font-medium text-[#1A1613] hover:bg-[#FAF8F4] hover:text-[#A8520F] transition-colors no-underline"
-                            >
-                              <span className="truncate">{subLink.label}</span>
-                              <span className="flex items-center gap-1.5 shrink-0">
-                                {subLink.badge && (
-                                  <span className="text-[10px] font-bold bg-amber-50 text-[#A8520F] border border-amber-200/70 px-1.5 py-0.5 rounded-full">
-                                    {subLink.badge}
+                        {col.links.map((subLink) => {
+                          const hasSub = Boolean(subLink.subgroups && subLink.subgroups.length > 0);
+                          const subKey = `${activeMegaItem.id}-${col.heading}-${subLink.label}`;
+                          const subPanelId = `desktop-sub-${subKey.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
+                          const isExpanded = expandedSubmenuKey === subKey;
+
+                          if (!hasSub) {
+                            return (
+                              <li key={subLink.href + subLink.label}>
+                                <Link
+                                  href={subLink.href}
+                                  onClick={closeAllMenus}
+                                  className="group flex items-center justify-between gap-2 py-1.5 px-2 -mx-2 rounded-lg text-[13px] font-medium text-[#1A1613] hover:bg-[#FAF8F4] hover:text-[#A8520F] transition-colors no-underline"
+                                >
+                                  <span className="truncate">{subLink.label}</span>
+                                  <span className="flex items-center gap-1.5 shrink-0">
+                                    {subLink.badge && (
+                                      <span className="text-[10px] font-bold bg-amber-50 text-[#A8520F] border border-amber-200/70 px-1.5 py-0.5 rounded-full">
+                                        {subLink.badge}
+                                      </span>
+                                    )}
+                                    <ChevronRight className="w-3.5 h-3.5 text-stone-300 group-hover:text-[#A8520F] group-hover:translate-x-0.5 transition-all" />
                                   </span>
-                                )}
-                                <ChevronRight className="w-3.5 h-3.5 text-stone-300 group-hover:text-[#A8520F] group-hover:translate-x-0.5 transition-all" />
-                              </span>
-                            </Link>
-                          </li>
-                        ))}
+                                </Link>
+                              </li>
+                            );
+                          }
+
+                          return (
+                            <li key={subKey} className="-mx-2">
+                              <div
+                                className={`flex items-center justify-between gap-1 rounded-lg transition-colors ${
+                                  isExpanded ? "bg-[#FAF8F4]" : "hover:bg-[#FAF8F4]"
+                                }`}
+                              >
+                                <Link
+                                  href={subLink.href}
+                                  onClick={closeAllMenus}
+                                  className={`flex-1 flex items-center gap-2 py-1.5 pl-2 pr-1 text-[13px] font-semibold transition-colors no-underline min-w-0 ${
+                                    isExpanded ? "text-[#A8520F]" : "text-[#1A1613] hover:text-[#A8520F]"
+                                  }`}
+                                >
+                                  <span className="truncate">{subLink.label}</span>
+                                  {subLink.badge && (
+                                    <span className="text-[10px] font-bold bg-amber-50 text-[#A8520F] border border-amber-200/70 px-1.5 py-0.5 rounded-full shrink-0">
+                                      {subLink.badge}
+                                    </span>
+                                  )}
+                                </Link>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleSubmenu(subKey)}
+                                  aria-expanded={isExpanded}
+                                  aria-controls={subPanelId}
+                                  aria-label={`${isExpanded ? "Collapse" : "Expand"} ${subLink.label} options`}
+                                  className={`w-7 h-7 mr-1 flex items-center justify-center rounded-md border-0 bg-transparent cursor-pointer shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-[#A8520F] ${
+                                    isExpanded
+                                      ? "text-[#A8520F] bg-amber-100/60"
+                                      : "text-stone-400 hover:text-[#A8520F] hover:bg-stone-200/60"
+                                  }`}
+                                >
+                                  <ChevronRight
+                                    className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                                      isExpanded ? "rotate-90" : ""
+                                    }`}
+                                  />
+                                </button>
+                              </div>
+                              <div
+                                id={subPanelId}
+                                hidden={!isExpanded}
+                                className="mt-1 mb-2 ml-3 pl-3 pr-2 py-2 border-l-2 border-[#A8520F]/40 bg-[#FAF8F4]/70 rounded-r-lg space-y-2.5"
+                              >
+                                {subLink.subgroups!.map((group, groupIdx) => (
+                                  <div key={`${subKey}-grp-${groupIdx}`} className="space-y-1">
+                                    {group.heading && (
+                                      <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-stone-500 block">
+                                        {group.heading}
+                                      </span>
+                                    )}
+                                    <ul className="space-y-0.5 m-0 p-0 list-none">
+                                      {group.links.map((leaf) => (
+                                        <li key={leaf.href + leaf.label}>
+                                          <Link
+                                            href={leaf.href}
+                                            onClick={closeAllMenus}
+                                            className="flex items-center justify-between gap-2 py-1 px-1.5 -mx-1.5 rounded-md text-[12px] font-medium text-[#4A423B] hover:bg-white hover:text-[#A8520F] transition-colors no-underline"
+                                          >
+                                            <span className="truncate">{leaf.label}</span>
+                                            {leaf.badge && (
+                                              <span className="text-[9px] font-semibold bg-white text-[#A8520F] border border-amber-200/70 px-1.5 py-0.5 rounded-full shrink-0">
+                                                {leaf.badge}
+                                              </span>
+                                            )}
+                                          </Link>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                ))}
+                              </div>
+                            </li>
+                          );
+                        })}
                       </ul>
                     </div>
                   ))}
                 </div>
 
-                {/* Right Studio Summary / Direct Action Panel */}
-                <div className="col-span-4 lg:col-span-3 bg-[#FAF8F4] border border-[#E8E2D9] rounded-2xl p-5 flex flex-col justify-between">
-                  <div>
-                    {activeMegaItem.startingBadge && (
-                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#0B6B4E] bg-[#E3F5EE] px-2.5 py-1 rounded-full mb-3">
-                        {activeMegaItem.startingBadge}
-                      </span>
-                    )}
-                    <span className="font-serif text-xl font-bold text-[#1A1613] mb-1.5 block">
-                      {activeMegaItem.label}
-                    </span>
-                    <p className="text-xs text-[#5C534B] leading-relaxed m-0">
-                      {activeMegaItem.tagline}
-                    </p>
-
-                    {activeMegaItem.popularLinks && activeMegaItem.popularLinks.length > 0 && (
-                      <div className="mt-4 pt-3 border-t border-[#E8E2D9] space-y-1.5">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">
-                          Quick Shortcuts
+                {/* Studio Summary / Direct Action Panel */}
+                {activeMegaItem.columns.length >= 4 ? (
+                  <div className="col-span-12 bg-[#FAF8F4] border border-[#E8E2D9] rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center gap-3 min-w-0">
+                      {activeMegaItem.startingBadge && (
+                        <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#0B6B4E] bg-[#E3F5EE] px-2.5 py-1 rounded-full shrink-0">
+                          {activeMegaItem.startingBadge}
                         </span>
-                        {activeMegaItem.popularLinks.map((pLink) =>
+                      )}
+                      <p className="text-xs text-[#5C534B] leading-snug m-0">
+                        {activeMegaItem.tagline}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-4 shrink-0">
+                      {activeMegaItem.popularLinks &&
+                        activeMegaItem.popularLinks.map((pLink) =>
                           pLink.href.startsWith("http") ? (
                             <a
                               key={pLink.href}
                               href={pLink.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              onClick={() => setActiveMegaMenuId(null)}
-                              className="block text-xs font-semibold text-emerald-700 hover:underline py-0.5 no-underline"
+                              onClick={closeAllMenus}
+                              className="text-xs font-semibold text-emerald-700 hover:underline no-underline whitespace-nowrap"
                             >
                               {pLink.label} &rarr;
                             </a>
@@ -986,28 +1110,82 @@ export default function BuyerNavbar() {
                             <Link
                               key={pLink.href}
                               href={pLink.href}
-                              onClick={() => setActiveMegaMenuId(null)}
-                              className="block text-xs font-semibold text-[#A8520F] hover:underline py-0.5 no-underline"
+                              onClick={closeAllMenus}
+                              className="text-xs font-semibold text-[#A8520F] hover:underline no-underline whitespace-nowrap"
                             >
                               {pLink.label} &rarr;
                             </Link>
                           )
                         )}
-                      </div>
-                    )}
+                      <Link
+                        href={activeMegaItem.href}
+                        onClick={closeAllMenus}
+                        className="inline-flex items-center justify-center gap-2 bg-[#1A1613] hover:bg-[#A8520F] text-white text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-xl transition-colors no-underline whitespace-nowrap"
+                      >
+                        <span>{activeMegaItem.ctaLabel || `Shop ${activeMegaItem.label}`}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
                   </div>
+                ) : (
+                  <div className="col-span-4 lg:col-span-3 bg-[#FAF8F4] border border-[#E8E2D9] rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                      {activeMegaItem.startingBadge && (
+                        <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#0B6B4E] bg-[#E3F5EE] px-2.5 py-1 rounded-full mb-3">
+                          {activeMegaItem.startingBadge}
+                        </span>
+                      )}
+                      <span className="font-serif text-xl font-bold text-[#1A1613] mb-1.5 block">
+                        {activeMegaItem.label}
+                      </span>
+                      <p className="text-xs text-[#5C534B] leading-relaxed m-0">
+                        {activeMegaItem.tagline}
+                      </p>
 
-                  <div className="pt-4 mt-4 border-t border-[#E8E2D9] flex items-center justify-between gap-2">
-                    <Link
-                      href={activeMegaItem.href}
-                      onClick={() => setActiveMegaMenuId(null)}
-                      className="w-full inline-flex items-center justify-center gap-2 bg-[#1A1613] hover:bg-[#A8520F] text-white text-xs font-bold uppercase tracking-wider px-4 py-3 rounded-xl transition-colors no-underline"
-                    >
-                      <span>{activeMegaItem.ctaLabel || `Shop ${activeMegaItem.label}`}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                      {activeMegaItem.popularLinks && activeMegaItem.popularLinks.length > 0 && (
+                        <div className="mt-4 pt-3 border-t border-[#E8E2D9] space-y-1.5">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">
+                            Quick Shortcuts
+                          </span>
+                          {activeMegaItem.popularLinks.map((pLink) =>
+                            pLink.href.startsWith("http") ? (
+                              <a
+                                key={pLink.href}
+                                href={pLink.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={closeAllMenus}
+                                className="block text-xs font-semibold text-emerald-700 hover:underline py-0.5 no-underline"
+                              >
+                                {pLink.label} &rarr;
+                              </a>
+                            ) : (
+                              <Link
+                                key={pLink.href}
+                                href={pLink.href}
+                                onClick={closeAllMenus}
+                                className="block text-xs font-semibold text-[#A8520F] hover:underline py-0.5 no-underline"
+                              >
+                                {pLink.label} &rarr;
+                              </Link>
+                            )
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="pt-4 mt-4 border-t border-[#E8E2D9] flex items-center justify-between gap-2">
+                      <Link
+                        href={activeMegaItem.href}
+                        onClick={closeAllMenus}
+                        className="w-full inline-flex items-center justify-center gap-2 bg-[#1A1613] hover:bg-[#A8520F] text-white text-xs font-bold uppercase tracking-wider px-4 py-3 rounded-xl transition-colors no-underline"
+                      >
+                        <span>{activeMegaItem.ctaLabel || `Shop ${activeMegaItem.label}`}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
           </div>
         )}

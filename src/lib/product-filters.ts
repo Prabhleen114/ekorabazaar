@@ -15,6 +15,8 @@ export interface ProductFilterParams {
   audience?: string | null;
   season?: string | null;
   style?: string | null;
+  baseType?: string | null;
+  scentFormat?: string | null;
   priceOption?: string | null;
   minPrice?: string | number | null;
   maxPrice?: string | number | null;
@@ -24,6 +26,43 @@ export interface ProductFilterParams {
   order?: string | null;
   page?: number | string | null;
   limit?: number | string | null;
+}
+
+export const PERFUME_AND_DIFFUSER_BASES_LABEL = "Perfume & Diffuser Bases";
+const UNIFIED_BASE_CATEGORY_SET = new Set([
+  "perfume bases",
+  "scented reed diffuser bases",
+  "car diffuser bases",
+  "ready-to-use attars",
+]);
+
+function matchesBaseType(pCatLower: string, nameLower: string, baseType: string): boolean {
+  if (baseType === "reed") {
+    return (
+      pCatLower === "scented reed diffuser bases" ||
+      (pCatLower === "perfume bases" && (nameLower.includes("reed") || nameLower.includes("diffuser base")))
+    );
+  }
+  if (baseType === "car") {
+    return (
+      pCatLower === "car diffuser bases" ||
+      (pCatLower === "perfume bases" && /\bcar\b/.test(nameLower))
+    );
+  }
+  if (baseType === "attar") {
+    return (
+      pCatLower === "ready-to-use attars" ||
+      (pCatLower === "perfume bases" && nameLower.includes("attar"))
+    );
+  }
+  if (baseType === "solvents") {
+    return (
+      pCatLower === "perfume bases" &&
+      !nameLower.includes("alcohol-free") &&
+      /(alcohol|ethanol|dpg|dipropylene|solvent|fixative|perfumer)/.test(nameLower)
+    );
+  }
+  return true;
 }
 
 /**
@@ -235,6 +274,10 @@ export function computeCatalogFacets(
       if (p.category === "Skin Safe Fragrances") {
         categories["Fragrance Oils"] = (categories["Fragrance Oils"] || 0) + 1;
       }
+      if (UNIFIED_BASE_CATEGORY_SET.has(p.category.toLowerCase())) {
+        categories[PERFUME_AND_DIFFUSER_BASES_LABEL] =
+          (categories[PERFUME_AND_DIFFUSER_BASES_LABEL] || 0) + 1;
+      }
     }
     if (Array.isArray(p.disciplines)) {
       for (const d of p.disciplines) {
@@ -261,6 +304,8 @@ export function filterAndSortCatalogProducts(
   const audience = params.audience ? String(params.audience).trim().toLowerCase() : null;
   const season = params.season ? String(params.season).trim().toLowerCase() : null;
   const style = params.style ? String(params.style).trim().toLowerCase() : null;
+  const baseType = params.baseType ? String(params.baseType).trim().toLowerCase() : null;
+  const scentFormat = params.scentFormat ? String(params.scentFormat).trim().toLowerCase() : null;
   const inStockOnly = params.inStockOnly === true || params.inStockOnly === "true";
   const bounds = parsePriceBounds(params.priceOption, params.minPrice, params.maxPrice);
 
@@ -276,16 +321,30 @@ export function filterAndSortCatalogProducts(
       : rawProducts.map(normalizeProduct);
 
   const passesFacetFilters = (p: NormalizedProduct) => {
+    const pCat = (p.category || "").toLowerCase();
     if (normalizedCategory) {
-      const pCat = (p.category || "").toLowerCase();
       const targetCat = normalizedCategory.toLowerCase();
       if (targetCat === "fragrance oils") {
         if (pCat !== "fragrance oils" && pCat !== "skin safe fragrances") {
           return false;
         }
+      } else if (targetCat === "perfume & diffuser bases") {
+        if (!UNIFIED_BASE_CATEGORY_SET.has(pCat)) {
+          return false;
+        }
       } else if (pCat !== targetCat) {
         return false;
       }
+    }
+
+    if (baseType || scentFormat) {
+      if (!UNIFIED_BASE_CATEGORY_SET.has(pCat)) {
+        return false;
+      }
+      const nameLower = (p.name || "").toLowerCase();
+      if (baseType && !matchesBaseType(pCat, nameLower, baseType)) return false;
+      if (scentFormat === "unscented" && pCat !== "perfume bases") return false;
+      if (scentFormat === "scented" && pCat === "perfume bases") return false;
     }
 
     if (department && p.department && p.department.toLowerCase() !== department) {

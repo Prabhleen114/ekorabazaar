@@ -148,7 +148,9 @@ async function isCatalogCacheStaleAcrossWorkers(): Promise<boolean> {
 }
 
 export function normalizeProductCore(text: string): string {
-  const base = (text || "").split(/[|—–]/)[0].toUpperCase();
+  // Only split on pipe ("|") SEO subtitles — never strip em-dash ("—") or en-dash ("–"),
+  // which carry distinct product types/designs (e.g., Reed vs Car vs Attar blends, UV sticker designs).
+  const base = (text || "").split("|")[0].toUpperCase();
   return base
     .replace(/\b(VEDINI|JINDEAL|LYBA|EKORA\s*BAZAAR|EKORA)\b/g, "")
     .replace(/\b(WITH\s+MARKINGS|WITH\s+JUG\s+BEAKER\s+MARKINGS|WITH\s+BEAKER\s+MARKINGS)\b/g, "")

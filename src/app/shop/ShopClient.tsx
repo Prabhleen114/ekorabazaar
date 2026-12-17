@@ -51,7 +51,16 @@ export default function ShopClient({
   const selectedAudience = searchParams.get("audience") || null;
   const selectedSeason = searchParams.get("season") || null;
   const selectedStyle = searchParams.get("style") || null;
+  const selectedBaseType = searchParams.get("baseType") || null;
+  const selectedScentFormat = searchParams.get("scentFormat") || null;
   const isFineFragrances = (selectedCategory || "").trim().toLowerCase() === "fine fragrances";
+  const isPerfumeBaseView = [
+    "perfume & diffuser bases",
+    "perfume bases",
+    "scented reed diffuser bases",
+    "car diffuser bases",
+    "ready-to-use attars",
+  ].includes((selectedCategory || "").trim().toLowerCase());
   const searchQuery = searchParams.get("q") || "";
   const priceOption = (searchParams.get("priceOption") as PriceOption) || "all";
   const minPrice = searchParams.get("minPrice") || "";
@@ -282,6 +291,8 @@ export default function ShopClient({
     (selectedAudience ? 1 : 0) +
     (selectedSeason ? 1 : 0) +
     (selectedStyle ? 1 : 0) +
+    (selectedBaseType ? 1 : 0) +
+    (selectedScentFormat ? 1 : 0) +
     (priceOption !== "all" || minPrice || maxPrice ? 1 : 0) +
     (inStockOnly ? 1 : 0) +
     (searchQuery ? 1 : 0);
@@ -543,6 +554,119 @@ export default function ShopClient({
                 className="ml-auto text-xs font-semibold text-[#A8520F] hover:underline cursor-pointer"
               >
                 Reset sub-filters
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Perfume & Diffuser Bases Side-by-Side Comparison Strip (Scented & Unscented) */}
+      {isPerfumeBaseView && (
+        <div className="bg-white border border-stone-200/90 rounded-2xl p-4 shadow-2xs flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 w-16 shrink-0">
+              Use
+            </span>
+            {[
+              { label: "All", value: null },
+              { label: "Reed Diffuser", value: "reed" },
+              { label: "Car Diffuser", value: "car" },
+              { label: "Attar", value: "attar" },
+              { label: "Alcohol & Solvents", value: "solvents" },
+            ].map((opt) => {
+              const catLower = (selectedCategory || "").trim().toLowerCase();
+              const inferredType =
+                selectedBaseType?.toLowerCase() ||
+                (catLower === "scented reed diffuser bases"
+                  ? "reed"
+                  : catLower === "car diffuser bases"
+                  ? "car"
+                  : catLower === "ready-to-use attars"
+                  ? "attar"
+                  : null);
+              const active = opt.value === null ? !inferredType : inferredType === opt.value;
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  onClick={() =>
+                    updateUrlParams({
+                      category: "Perfume & Diffuser Bases",
+                      baseType: opt.value,
+                    })
+                  }
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                    active
+                      ? "bg-[#1A1613] text-white border-[#1A1613]"
+                      : "bg-stone-50 text-stone-700 border-stone-200 hover:border-[#A8520F] hover:text-[#A8520F]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 w-16 shrink-0">
+              Format
+            </span>
+            {[
+              { label: "All", value: null },
+              { label: "Unscented", value: "unscented" },
+              { label: "Ready-to-Use Scented", value: "scented" },
+            ].map((opt) => {
+              const catLower = (selectedCategory || "").trim().toLowerCase();
+              const inferredFormat =
+                selectedScentFormat?.toLowerCase() ||
+                (catLower === "perfume bases"
+                  ? "unscented"
+                  : ["scented reed diffuser bases", "car diffuser bases", "ready-to-use attars"].includes(catLower)
+                  ? "scented"
+                  : null);
+              const active = opt.value === null ? !inferredFormat : inferredFormat === opt.value;
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  onClick={() => {
+                    const inferredType =
+                      selectedBaseType ||
+                      (catLower === "scented reed diffuser bases"
+                        ? "reed"
+                        : catLower === "car diffuser bases"
+                        ? "car"
+                        : catLower === "ready-to-use attars"
+                        ? "attar"
+                        : null);
+                    updateUrlParams({
+                      category: "Perfume & Diffuser Bases",
+                      baseType: inferredType,
+                      scentFormat: opt.value,
+                    });
+                  }}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                    active
+                      ? "bg-[#A8520F] text-white border-[#A8520F]"
+                      : "bg-stone-50 text-stone-700 border-stone-200 hover:border-[#A8520F] hover:text-[#A8520F]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+            {(selectedBaseType || selectedScentFormat || (selectedCategory || "").toLowerCase() !== "perfume & diffuser bases") && (
+              <button
+                type="button"
+                onClick={() =>
+                  updateUrlParams({
+                    category: "Perfume & Diffuser Bases",
+                    baseType: null,
+                    scentFormat: null,
+                  })
+                }
+                className="ml-auto text-xs font-semibold text-[#A8520F] hover:underline cursor-pointer"
+              >
+                Compare all bases
               </button>
             )}
           </div>

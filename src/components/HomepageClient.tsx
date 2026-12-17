@@ -210,7 +210,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
       href: "/shop?category=Diffuser%20Bottles%20%26%20Reed%20Sticks",
       chips: [
         { label: "Diffuser bottles & reeds", href: "/shop?category=Diffuser%20Bottles%20%26%20Reed%20Sticks" },
-        { label: "Perfume oils", href: "/shop?category=Fragrance%20Oils" },
+        { label: "Reed & car bases", href: "/shop?category=Perfume%20%26%20Diffuser%20Bases" },
         { label: "Car hanging diffusers", href: "/shop?category=Car%20Hanging%20Diffusers" },
       ],
     },
@@ -255,9 +255,11 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
       blurb: "Perfume oils, essential oils and food-safe flavours.",
       seeAllHref: "/shop?department=Scent%20%26%20Flavor%20Lab",
       chips: [
+        { label: "Fine Fragrances", href: "/shop?category=Fine%20Fragrances" },
         { label: "Fragrance Oils", href: "/shop?category=Fragrance%20Oils" },
         { label: "Skin Safe Fragrances", href: "/shop?category=Skin%20Safe%20Fragrances" },
         { label: "Essential Oils", href: "/shop?category=Essential%20Oils" },
+        { label: "Perfume & Diffuser Bases", href: "/shop?category=Perfume%20%26%20Diffuser%20Bases" },
         { label: "Food-Grade Flavor Oils", href: "/shop?category=Food-Grade%20Flavor%20Oils" },
         { label: "Hydrosols & Floral Waters", href: "/shop?category=Hydrosols%20%26%20Floral%20Waters" },
       ],
