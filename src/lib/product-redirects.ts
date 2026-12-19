@@ -1248,10 +1248,175 @@ export const OIL_DUPLICATE_MAPPINGS: ProductRedirect[] = [
   }
 ];
 
+export const MICAS_PIGMENTS_DUPLICATE_MAPPINGS: ProductRedirect[] = [
+  // Mica Powder (14 standalone listings -> 1 unified listing under canonical ID 2969)
+  {
+    "deprecatedId": "2968",
+    "canonicalId": "2969",
+    "productName": "Black Pearl Mica Powder",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "2967",
+    "canonicalId": "2969",
+    "productName": "Rus Berry Mica Powder",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "2966",
+    "canonicalId": "2969",
+    "productName": "Golden Gold Mica Powder",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "2965",
+    "canonicalId": "2969",
+    "productName": "White Mica Powder (Silver)",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "2964",
+    "canonicalId": "2969",
+    "productName": "Blue 620 Mica Powder",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "2963",
+    "canonicalId": "2969",
+    "productName": "Rose C025 Mica Powder",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "2962",
+    "canonicalId": "2969",
+    "productName": "Red Violet Mica Powder",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "6b389391-f271-47fd-a3f9-b47efd0e0a99",
+    "canonicalId": "2969",
+    "productName": "Dark Green Mica Powder",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "1acb8a68-9bc0-4d35-826b-c559ba80aea6",
+    "canonicalId": "2969",
+    "productName": "Blue Pearl Mica Powder",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "b2f99046-96b7-49bf-a95a-9d1213a1be73",
+    "canonicalId": "2969",
+    "productName": "Antik Violet Mica Powder",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "4883b0db-3f5d-43b0-b3aa-45ddefebad50",
+    "canonicalId": "2969",
+    "productName": "White Mica Powder (Silver)",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "c19d9fdc-095c-463b-b0f6-80d8bca41685",
+    "canonicalId": "2969",
+    "productName": "Shadow Violet Mica Powder",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "c26b367d-c95b-49e8-b990-32e52201a0b8",
+    "canonicalId": "2969",
+    "productName": "Russet Red Mica Powder",
+    "category": "Micas & Pigments"
+  },
+  // Soap and Cosmetic Liquid Colour (11 listings -> 1 unified listing under 76697529-a78a-4501-8fbc-e8a06164aa50)
+  {
+    "deprecatedId": "53f4b5cf-7631-45fa-b819-704000fff529",
+    "canonicalId": "76697529-a78a-4501-8fbc-e8a06164aa50",
+    "productName": "Soap and Cosmetic Liquid Colour Pink Color",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "37036353-1324-4b93-b079-b8805626dadf",
+    "canonicalId": "76697529-a78a-4501-8fbc-e8a06164aa50",
+    "productName": "Soap and Cosmetic Liquid Colour Dark Green Color",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "4fe797a6-518d-4bbd-a258-8d08ea0909ac",
+    "canonicalId": "76697529-a78a-4501-8fbc-e8a06164aa50",
+    "productName": "Soap and Cosmetic Liquid Colour Red Color",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "4e259b54-7dfb-4a68-ae10-e5aad364cb7d",
+    "canonicalId": "76697529-a78a-4501-8fbc-e8a06164aa50",
+    "productName": "Soap and Cosmetic Liquid Colour Blue Color",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "18511c58-96fd-4a98-8f88-be382860db99",
+    "canonicalId": "76697529-a78a-4501-8fbc-e8a06164aa50",
+    "productName": "Soap and Cosmetic Liquid Colour Green Color",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "17a29f0a-9022-4d29-8853-ac765292bae4",
+    "canonicalId": "76697529-a78a-4501-8fbc-e8a06164aa50",
+    "productName": "Soap and Cosmetic Liquid Colour Yellow Color",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "cfbf6028-4420-42b7-83ed-dae771e6c412",
+    "canonicalId": "76697529-a78a-4501-8fbc-e8a06164aa50",
+    "productName": "Soap and Cosmetic Liquid Colour Rose Color",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "97861736-e716-49da-94f7-25f65191d96d",
+    "canonicalId": "76697529-a78a-4501-8fbc-e8a06164aa50",
+    "productName": "Soap and Cosmetic Liquid Colour Brown Color",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "1f4831d0-e51b-4a68-b73c-a63bac4c71fe",
+    "canonicalId": "76697529-a78a-4501-8fbc-e8a06164aa50",
+    "productName": "Soap and Cosmetic Liquid Colour Grape Purple Color",
+    "category": "Micas & Pigments"
+  },
+  {
+    "deprecatedId": "89784a87-b62b-4e48-8b1b-7695a95c8f8d",
+    "canonicalId": "76697529-a78a-4501-8fbc-e8a06164aa50",
+    "productName": "Soap and Cosmetic Liquid Colour Seagreen Color",
+    "category": "Micas & Pigments"
+  },
+  // Tempera Paint 500 ml duplicate (03e9000d missing Pink -> canonical ID 7420)
+  {
+    "deprecatedId": "03e9000d-6d5f-43c0-aac7-3d6e62a01419",
+    "canonicalId": "7420",
+    "productName": "Tempera Paint (500 ml Each Color) - Red",
+    "category": "Micas & Pigments"
+  },
+  // Liquid Color Pigments for Concrete 30ml duplicate (-> canonical ID 5)
+  {
+    "deprecatedId": "b862452d-8ceb-4a33-9573-a23e32132cb7",
+    "canonicalId": "5",
+    "productName": "Liquid Color Pigments for Concrete, Eco Casting Powder, Jesmonite, Clay & Plaster – 30ml | 10 Vibrant Shades",
+    "category": "Micas & Pigments"
+  },
+  // Candle Powder Color Pigments 500g pack merged as size variant (-> canonical ID 1249)
+  {
+    "deprecatedId": "1215",
+    "canonicalId": "1249",
+    "productName": "Candle Powder Color Pigments (500g Bulk Pack)",
+    "category": "Micas & Pigments"
+  }
+];
+
 export const ALL_DUPLICATE_MAPPINGS: ProductRedirect[] = [
   ...CONFIRMED_DUPLICATE_MAPPINGS,
   ...MOULD_DUPLICATE_MAPPINGS,
   ...OIL_DUPLICATE_MAPPINGS,
+  ...MICAS_PIGMENTS_DUPLICATE_MAPPINGS,
 ];
 
 export const DEPRECATED_TO_CANONICAL_ID_MAP: Record<string, string> = Object.fromEntries(

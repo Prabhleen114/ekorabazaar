@@ -552,9 +552,23 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
         price: 139,
         customerPrice: 139,
       };
+      const legacy2969Fixture = {
+        id: '2969',
+        name: 'Light Green Mica Powder',
+        price: 140,
+        inStock: true,
+        variants: [
+          { id: '2969-25gm', size: '25 GM', price: 140, inStock: true },
+          { id: '2969-50gm', size: '50 GM', price: 252, inStock: true },
+          { id: '2969-100gm', size: '100 GM', price: 476, inStock: true },
+          { id: '2969-250gm', size: '250 GM', price: 1050, inStock: true },
+          { id: '2969-500gm', size: '500 GM', price: 1960, inStock: true },
+          { id: '2969-1kg', size: '1 KG', price: 3500, inStock: true },
+        ],
+      };
       const resolved2969 = resolveProductVariantsAndUnit({
         product: p2969DbSlightlyLower,
-        catalogItem: findJsonProduct('2969'),
+        catalogItem: legacy2969Fixture,
       });
       // Explicit source prices remain authoritative (never scaled by 139/140)
       expect(resolved2969.variants.map((v) => v.size)).toEqual([
@@ -576,7 +590,7 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
       // Base product without variantLabel keeps DB price ₹139
       const baseLine = resolveLineItemPricing({
         product: p2969DbSlightlyLower,
-        catalogItem: findJsonProduct('2969'),
+        catalogItem: legacy2969Fixture,
         quantity: 1,
       });
       expect(baseLine.unitPriceINR).toBe(139);
@@ -629,9 +643,23 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
         ['2969-1kg', getMockProduct('2969-1kg')],
         ['2969-500gm', getMockProduct('2969-500gm')],
       ]);
+      const legacy2969Fixture = {
+        id: '2969',
+        name: 'Light Green Mica Powder',
+        price: 140,
+        inStock: true,
+        variants: [
+          { id: '2969-25gm', size: '25 GM', price: 140, inStock: true },
+          { id: '2969-50gm', size: '50 GM', price: 252, inStock: true },
+          { id: '2969-100gm', size: '100 GM', price: 476, inStock: true },
+          { id: '2969-250gm', size: '250 GM', price: 1050, inStock: true },
+          { id: '2969-500gm', size: '500 GM', price: 1960, inStock: true },
+          { id: '2969-1kg', size: '1 KG', price: 3500, inStock: true },
+        ],
+      };
       const res2969 = resolveProductVariantsAndUnit({
         product: getMockProduct('2969'),
-        catalogItem: findJsonProduct('2969'),
+        catalogItem: legacy2969Fixture,
         variantDbMap,
       });
       const v1kg = res2969.variants.find((v) => v.size === '1 Kg');
@@ -679,7 +707,7 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
       const cartItemsPayload = [
         { productId: '725', variantLabel: '100 ml', quantity: 10, price: 1 }, // Flat ₹480 * 10 = ₹4,800 (bulk tiers removed)
         { productId: '904', variantLabel: '1 Litre', quantity: 1, price: 1 }, // Should be ₹1,050
-        { productId: '2969', variantLabel: '1 Kg', quantity: 1, price: 1 }, // Live linked DRAFT row ₹3,600
+        { productId: '2969', variantLabel: 'Light Green / 1 Kg', quantity: 1, price: 1 }, // Live linked DRAFT row ₹3,600
         { productId: '45', variantLabel: 'Complete Set (All 3 Flowers)', quantity: 1, price: 1 }, // DB variant ₹1,000
         { productId: '2877', quantity: 1, price: 2000 }, // Must remain ₹2,378!
       ];
@@ -701,7 +729,7 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
       ).toEqual([
         ['725', '100 ml', '100 ml', 480],
         ['904', '1 Litre', '1 Litre', 1050],
-        ['2969', '1 Kg', '1 Kg', 3600],
+        ['2969', 'Light Green / 1 Kg', 'Light Green / 1 Kg', 3600],
         ['45', 'Complete Set (All 3 Flowers)', 'Complete Set (All 3 Flowers)', 1000],
         ['2877', undefined, undefined, 2378],
       ]);
@@ -814,7 +842,7 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
       const postOut = await handlePostCart(
         new NextRequest('http://localhost/api/cart', {
           method: 'POST',
-          body: JSON.stringify({ productId: '2969', quantity: 1, variantLabel: '500 GM' }),
+          body: JSON.stringify({ productId: '2969', quantity: 1, variantLabel: 'Light Green / 500g' }),
         })
       );
       expect(postOut.status).toBe(400);
@@ -822,7 +850,7 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
       const linePricing = resolveLineItemPricing({
         product: getMockProduct('2969'),
         catalogItem: findJsonProduct('2969'),
-        variantLabel: '500 GM',
+        variantLabel: 'Light Green / 500g',
         quantity: 1,
         variantDbMap: new Map([['2969-500gm', getMockProduct('2969-500gm')]]),
       });
