@@ -110,7 +110,7 @@ export function getCategoryFaqs(productName: string, category: string): FaqItem[
       },
       {
         question: `What wholesale volume packaging is available for small businesses?`,
-        answer: `We supply in 500ml, 1 Liter, 5 Liter, and bulk carboys sealed with tamper-evident caps. Tier discounts apply automatically when ordering higher volumes with a verified GST tax invoice.`,
+        answer: `We supply in 500ml, 1 Liter, 5 Liter, and larger carboys sealed with tamper-evident caps, with transparent INR pricing and a verified GST tax invoice.`,
         tag: "Wholesale & B2B"
       }
     ];
@@ -185,7 +185,7 @@ export function getCategoryFaqs(productName: string, category: string): FaqItem[
       },
       {
         question: `Can I purchase bulk sacks (25kg carton / sack) with a GST invoice for small businesses?`,
-        answer: `Yes. We provide automatic wholesale volume tier discounts (up to 20% off) at 12+ and 52+ units. Valid B2B GST tax invoices with input tax credit (ITC) are automatically generated with every order.`,
+        answer: `Yes. Valid B2B GST tax invoices with input tax credit (ITC) are automatically generated with every order.`,
         tag: "Wholesale & B2B"
       }
     ];
@@ -269,8 +269,8 @@ export function getCategoryFaqs(productName: string, category: string): FaqItem[
       tag: "Documentation"
     },
     {
-      question: `What wholesale discounts are available for small businesses?`,
-      answer: `We provide automatic tier discounts on eligible bulk quantities. Valid B2B GST tax invoices with Input Tax Credit (ITC) eligibility are generated automatically at checkout.`,
+      question: `Can I get a GST tax invoice for studio and business orders?`,
+      answer: `Yes. Valid B2B GST tax invoices with Input Tax Credit (ITC) eligibility are generated automatically at checkout.`,
       tag: "B2B Pricing"
     },
     {
@@ -300,8 +300,8 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
         answer: `Wash with warm soapy water after every casting cycle. Never use sharp metal tools or abrasive pads. Store flat in cool, dust-free containers away from direct UV sunlight to prevent silicone warping.`
       },
       {
-        question: `Can I order sample moulds before bulk wholesale cartons?`,
-        answer: `Yes. Single-unit trial orders ship pan-India from ₹90 Standard (up to 1 kg, +₹25/500g) or ₹200/kg (Express) with automatic GST invoicing and bulk tier discounts on studio restocks.`
+        question: `Can I order sample moulds before larger studio restocks?`,
+        answer: `Yes. Single-unit trial orders ship pan-India from ₹90 Standard (up to 1 kg, +₹25/500g) or ₹200/kg (Express) with automatic GST invoicing.`
       }
     ];
   }
@@ -476,8 +476,8 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
         answer: `Store essential oils in tightly capped amber glass below 22°C away from UV light (12–24 months typical shelf life; 6–12 months for citrus oils). Keep floral hydrosols cool and uncontaminated.`
       },
       {
-        question: `What volume tiers are available for indie skincare and candle studios?`,
-        answer: `Available from 15ml–100ml trial bottles up to 500ml, 1 Litre, and bulk studio drums with transparent INR pricing and B2B GST invoices.`
+        question: `What pack sizes are available for indie skincare and candle studios?`,
+        answer: `Available from 15ml–100ml trial bottles up to 500ml, 1 Litre, and studio drums with transparent INR pricing and B2B GST invoices.`
       }
     ];
   }
@@ -494,8 +494,8 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
         answer: `Most cold-pressed carrier oils and raw butters have a shelf life of 12 to 24 months when stored below 22°C in a dry, dark place. Tightly sealed amber glass or HDPE packaging helps prevent oxidation.`
       },
       {
-        question: `What volume tiers are available for cosmetic brands?`,
-        answer: `Butters and carrier oils are available from 100g/100ml trial packs up to 5kg, 25kg, and commercial bulk tiers with GST invoicing and ₹90 base pan-India delivery (up to 1 kg, +₹25/500g).`
+        question: `What pack sizes are available for cosmetic brands?`,
+        answer: `Butters and carrier oils are available from 100g/100ml trial packs up to 5kg and 25kg packs with GST invoicing and ₹90 base pan-India delivery (up to 1 kg, +₹25/500g).`
       }
     ];
   }
@@ -505,7 +505,7 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
     return [
       {
         question: `How do I buy wholesale candle waxes and additives on Ekora Bazaar?`,
-        answer: `Browse our verified Indian wax suppliers above. Volume tiers (e.g. 1kg, 5kg slabs, and 25kg master cartons) with automatic wholesale pricing are clearly shown on every product page. Place your order online with transparent ₹90 base pan-India shipping (+₹25/500g above 1 kg, ₹200/kg Express) and automatic GST input tax credit (ITC) invoices.`
+        answer: `Browse our verified Indian wax suppliers above. Available pack sizes (e.g. 1kg, 5kg slabs, and 25kg master cartons) with transparent INR pricing are clearly shown on every product page. Place your order online with ₹90 base pan-India shipping (+₹25/500g above 1 kg, ₹200/kg Express) and automatic GST input tax credit (ITC) invoices.`
       },
       {
         question: `What is the difference between container soy wax and pillar soy wax?`,
@@ -516,8 +516,8 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
         answer: `Yes. All natural soy wax flakes and beeswax supplied through Ekora Bazaar undergo gas chromatography (GC-MS) verification to ensure 100% botanical/natural origin, zero paraffin blending, and zero toxic heavy metals.`
       },
       {
-        question: `What are the minimum order quantities (MOQ) for bulk candle waxes?`,
-        answer: `Standard catalog MOQs start as low as 1 unit (1kg trial slab) so small businesses can conduct test burns before scaling to 12+ or 52+ carton wholesale tiers with up to 20% discount.`
+        question: `What are the minimum order quantities (MOQ) for candle waxes?`,
+        answer: `Standard catalog MOQs start as low as 1 unit (1kg trial slab) so small businesses can conduct test burns before ordering larger slabs or cartons.`
       },
       {
         question: `What is the shipping cost for heavy 25kg bulk wax cartons?`,
@@ -542,8 +542,8 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
         answer: `The recommended fragrance load is 1% to 2% (approx. 10g to 20g per 1kg of soap base). Incorporate fragrance oils when the melted base has cooled down to 50°C–52°C to prevent aromatic evaporation.`
       },
       {
-        question: `What are the wholesale volume tiers for soap manufacturers?`,
-        answer: `Soap bases are available in 1kg blocks, 10kg cartons, and 50kg production batches with automatic volume tier discounts configured directly on the platform.`
+        question: `What pack sizes are available for soap manufacturers?`,
+        answer: `Soap bases are available in 1 kg slabs, 5 kg boxes, 10 kg cartons, 20 kg batches, and 25 kg master packs with transparent pack pricing shown directly on each product page.`
       }
     ];
   }
@@ -552,7 +552,7 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
   return [
     {
       question: `How do I buy ${categoryLabel} in bulk on Ekora Bazaar?`,
-      answer: `You can purchase ${categoryLabel} directly online through Ekora Bazaar. Browse our verified manufacturers above, review their automated wholesale tiers and minimum order quantities (MOQ), and checkout securely with weight-based pan-India shipping (₹90 up to 1 kg + ₹25/500g Standard, ₹200/kg Express).`
+      answer: `You can purchase ${categoryLabel} directly online through Ekora Bazaar. Browse our verified manufacturers above, review their pack sizes and minimum order quantities (MOQ), and checkout securely with weight-based pan-India shipping (₹90 up to 1 kg + ₹25/500g Standard, ₹200/kg Express).`
     },
     {
       question: `Are batch documents and quality specifications available?`,

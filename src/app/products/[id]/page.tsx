@@ -448,7 +448,7 @@ export default async function ProductDetailsPage({ params }: Props) {
   }
 
   const bulkWhatsappUrl = `https://wa.me/919041500605?text=${encodeURIComponent(
-    `Hi Ekora! I need 100+ units of ${displayProduct.name} (ID: ${displayProduct.id}) for studio production. Please share volume tier quote and dispatch lead time.`
+    `Hi Ekora! I need 100+ units of ${displayProduct.name} (ID: ${displayProduct.id}) for studio production. Please share a custom quote and dispatch lead time.`
   )}`;
   const customFormulationWhatsappUrl = `https://wa.me/919041500605?text=${encodeURIComponent(
     `Hi Ekora! I'm interested in a custom formulation for ${displayProduct.name} (ID: ${displayProduct.id}). Please share MOQ, turnaround time, and pricing.`
@@ -745,7 +745,7 @@ export default async function ProductDetailsPage({ params }: Props) {
                 Need 100+ units? Get a quote on WhatsApp
               </h2>
               <p className="text-xs text-stone-600 font-sans mt-0.5">
-                Direct factory sourcing, custom batch fills, and commercial tier pricing.
+                Direct factory sourcing, custom batch fills, and commercial order support.
               </p>
             </div>
             <a

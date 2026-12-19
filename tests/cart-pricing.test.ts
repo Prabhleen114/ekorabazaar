@@ -96,20 +96,20 @@ describe('Cart Pricing & Line Total Verification Suite', () => {
       expect(unit * qty).toBe(240);
     });
 
-    it('Quantity 12: dynamically shifts to tier rate ₹155, Line Total ₹1,860', () => {
+    it('Quantity 12: stays flat base rate ₹240, Line Total ₹2,880 (bulk tiers removed)', () => {
       const qty = 12;
       const unit = calculateItemPrice(tieredProduct, qty);
-      expect(unit).toBe(155);
-      expect(unit * qty).toBe(1860);
-      expect(formatRupees(unit * qty)).toBe('1,860');
+      expect(unit).toBe(240);
+      expect(unit * qty).toBe(2880);
+      expect(formatRupees(unit * qty)).toBe('2,880');
     });
 
-    it('Quantity 52: dynamically shifts to tier rate ₹140, Line Total ₹7,280', () => {
+    it('Quantity 52: stays flat base rate ₹240, Line Total ₹12,480 (bulk tiers removed)', () => {
       const qty = 52;
       const unit = calculateItemPrice(tieredProduct, qty);
-      expect(unit).toBe(140);
-      expect(unit * qty).toBe(7280);
-      expect(formatRupees(unit * qty)).toBe('7,280');
+      expect(unit).toBe(240);
+      expect(unit * qty).toBe(12480);
+      expect(formatRupees(unit * qty)).toBe('12,480');
     });
   });
 

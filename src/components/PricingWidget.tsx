@@ -347,9 +347,8 @@ export default function PricingWidget({
     (packagingUnit && packagingUnit.trim() ? packagingUnit.trim() : null);
   const priceUnitSuffix = currentUnitLabel || "unit";
 
-  // Safeguard: Ensure tier price is positive; never let an invalid 0-rupee tier collapse displayPrice
-  const validTierPrice = currentTier && typeof currentTier.price === 'number' && currentTier.price > 0 ? currentTier.price : null;
-  const displayPrice = validTierPrice ?? (activeBasePrice > 0 ? activeBasePrice : 0);
+  // Flat unit price per selected variant (bulk quantity discounts have been removed platform-wide)
+  const displayPrice = activeBasePrice > 0 ? activeBasePrice : 0;
   const effectiveAvailable = available && !(selectedVariant && selectedVariant.inStock === false);
   const isQuoteOnlyEffective = isQuoteOnly || !displayPrice || displayPrice <= 0 || !activeBasePrice || activeBasePrice <= 0;
   const subtotal = displayPrice * quantity;
@@ -850,10 +849,6 @@ export default function PricingWidget({
                 <span className="ml-1 text-xs font-sans font-semibold text-stone-600 bg-stone-100 border border-stone-200 px-2 py-0.5">
                   Bulk Inquiry Only
                 </span>
-              ) : currentTier && currentTier.discountPct > 0 ? (
-                <span className="ml-1 text-xs font-sans font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5">
-                  Save {currentTier.discountPct}%
-                </span>
               ) : null}
             </div>
           </div>
@@ -890,31 +885,14 @@ export default function PricingWidget({
           </span>
         </div>
 
-        {/* 3. QUANTITY: 44PX STEPPER, QUICK-PICK BUTTONS & LIVE TIER LINE */}
+        {/* 3. QUANTITY: 44PX STEPPER & QUICK-PICK BUTTONS */}
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
             <label className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-sans">
               Quantity
             </label>
-            {/* Live Tier Discount Line (replaces 3 bulky slab cards) */}
             <div className="text-xs font-sans text-right">
-              {currentTier && currentTier.discountPct > 0 ? (
-                <span className="text-emerald-800 font-semibold bg-emerald-50 border border-emerald-200/90 px-2 py-0.5">
-                  Buy {currentTier.minQty}+, pay ₹{displayPrice} each (Save {currentTier.discountPct}%)
-                </span>
-              ) : (
-                (() => {
-                  const nextDiscountTier = activeTiers?.find(t => t && t.discountPct > 0 && Number(t.price) > 0);
-                  if (nextDiscountTier) {
-                    return (
-                      <span className="text-stone-600">
-                        Buy {nextDiscountTier.minQty}+, pay <strong className="text-stone-900">₹{nextDiscountTier.price}</strong> each (Save {nextDiscountTier.discountPct}%)
-                      </span>
-                    );
-                  }
-                  return <span className="text-stone-400">Standard Atelier Price</span>;
-                })()
-              )}
+              <span className="text-stone-400">Standard Atelier Price</span>
             </div>
           </div>
 

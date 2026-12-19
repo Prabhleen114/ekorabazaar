@@ -269,10 +269,13 @@ describe('Admin Product Management — Variants & Published/Rejected Status', ()
     const data = await res.json();
     expect(data.products).toHaveLength(1);
     expect(data.products[0].id).toBe(TURMERIC_PARENT_ID);
-    expect(data.products[0].variants).toHaveLength(2);
+    expect(data.products[0].variants).toHaveLength(5);
     expect(data.products[0].variants.map((v: { size: string; priceINR: number }) => [v.size, v.priceINR])).toEqual([
-      ['1 Kg', 266],
-      ['25 Kg', 6349],
+      ['1 KG SLAB', 266],
+      ['5 KG BOX', 1224],
+      ['10 KG CARTON', 2341],
+      ['20 KG BATCH', 4362],
+      ['25 KG MASTER PACK', 6349],
     ]);
   });
 

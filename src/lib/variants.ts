@@ -235,49 +235,12 @@ function roundVariantPriceINR(value: number): number {
 }
 
 function normalizeRawTierList(
-  rawTiers: unknown,
+  _rawTiers: unknown,
   variantBaseINR: number,
   moq = 1,
-  containerInPaise = false
+  _containerInPaise = false
 ): NormalizedWholesaleTier[] {
-  if (!Array.isArray(rawTiers) || rawTiers.length === 0) {
-    return variantBaseINR > 0
-      ? [{ minQty: moq, maxQty: null, price: variantBaseINR, discountPct: 0 }]
-      : [];
-  }
-
-  const validRawTiers = rawTiers.filter(
-    (t): t is Record<string, unknown> => Boolean(t) && Number((t as Record<string, unknown>).price) > 0
-  );
-  const firstTierRaw = validRawTiers.length > 0 ? Number(validRawTiers[0].price) : 0;
-  const tiersInPaise = containerInPaise || (variantBaseINR > 0 && firstTierRaw >= variantBaseINR * 50);
-
-  const normalized = validRawTiers
-    .map((t) => {
-      const rawTPrice = Number(t.price);
-      const priceINR = roundVariantPriceINR(tiersInPaise ? rawTPrice / 100 : rawTPrice);
-      const minQty = Number(t.minQty) || moq;
-      const maxQty = t.maxQty !== null && t.maxQty !== undefined ? Number(t.maxQty) : null;
-      const discountPct =
-        typeof t.discountPct === 'number'
-          ? t.discountPct
-          : variantBaseINR > 0 && priceINR < variantBaseINR
-          ? Number((((variantBaseINR - priceINR) / variantBaseINR) * 100).toFixed(1))
-          : 0;
-      return {
-        ...t,
-        minQty,
-        maxQty,
-        price: priceINR,
-        discountPct,
-      };
-    })
-    .filter((t) => t.price > 0)
-    .sort((a, b) => a.minQty - b.minQty);
-
-  return normalized.length > 0
-    ? normalized
-    : variantBaseINR > 0
+  return variantBaseINR > 0
     ? [{ minQty: moq, maxQty: null, price: variantBaseINR, discountPct: 0 }]
     : [];
 }
@@ -512,19 +475,14 @@ export function resolveLineItemPricing(params: {
         moq: catalogItem?.moq ?? 1,
       };
 
-  // Compute tier-aware unit price in INR
-  let unitPriceINR = matchedVariant ? matchedVariant.price : (product ? normalizeProductBasePriceToINR(product) : Number(catalogItem?.price || 0));
+  // Compute flat unit price in INR (bulk quantity discounts have been removed platform-wide)
+  const rawUnitPrice = matchedVariant
+    ? matchedVariant.price
+    : product
+    ? normalizeProductBasePriceToINR(product)
+    : Number(catalogItem?.price || 0);
+  const unitPriceINR = roundVariantPriceINR(rawUnitPrice);
   const activeTiers = matchedVariant ? matchedVariant.tiers : tiers;
-  if (Array.isArray(activeTiers) && activeTiers.length > 0 && unitPriceINR > 0) {
-    const qty = Math.max(1, Number(quantity) || 1);
-    const matching = activeTiers
-      .filter((t) => t && t.price > 0 && qty >= t.minQty)
-      .sort((a, b) => b.minQty - a.minQty);
-    if (matching.length > 0) {
-      unitPriceINR = matching[0].price;
-    }
-  }
-  unitPriceINR = roundVariantPriceINR(unitPriceINR);
 
   const displayTitle =
     matchedVariant &&

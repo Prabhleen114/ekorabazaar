@@ -543,9 +543,6 @@ export default function AdminProductManagementPage() {
                                 )
                               }
                             }
-                            const discountTiers = (product.wholesaleTiers || []).filter(
-                              (t) => t.discountPct > 0 || t.minQty > 1
-                            )
                             return (
                               <div className="flex flex-col">
                                 <span>
@@ -553,20 +550,6 @@ export default function AdminProductManagementPage() {
                                     ? formatINR(product.sellingPriceINR)
                                     : 'Quote / ₹0'}
                                 </span>
-                                {discountTiers.length > 0 && (
-                                  <button
-                                    type="button"
-                                    onClick={() => setQuickPricingProduct(product)}
-                                    className="text-left text-[10px] font-medium text-indigo-700 hover:underline mt-0.5"
-                                    title="Click to modify bulk tier pricing"
-                                  >
-                                    {discountTiers
-                                      .slice(0, 2)
-                                      .map((t) => `${t.minQty}+ ${formatINR(t.price)}`)
-                                      .join(', ')}
-                                    {discountTiers.length > 2 ? '…' : ''}
-                                  </button>
-                                )}
                               </div>
                             )
                           })()}
@@ -603,11 +586,11 @@ export default function AdminProductManagementPage() {
                             <button
                               type="button"
                               onClick={() => setQuickPricingProduct(product)}
-                              title="Modify bulk tier pricing and unit"
+                              title="Modify pricing, unit, and pack variants"
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 transition-colors"
                             >
                               <Layers className="w-3.5 h-3.5" />
-                              Tiers &amp; Unit
+                              Pricing &amp; Unit
                             </button>
                             <button
                               type="button"

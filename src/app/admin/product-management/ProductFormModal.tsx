@@ -12,13 +12,28 @@ import {
   ChevronUp,
 } from 'lucide-react'
 import { DEPARTMENTS, getDepartmentForCategory } from '@/lib/taxonomy'
-import BulkTierEditor, {
-  AdminWholesaleTier,
-  TierDraftRow,
-  UNIT_PRESETS,
-  tiersToDraftRows,
-  validateAndParseTierRows,
-} from './BulkTierEditor'
+
+export interface AdminWholesaleTier {
+  minQty: number
+  maxQty: number | null
+  price: number
+  discountPct: number
+}
+
+export const UNIT_PRESETS = [
+  '100 g',
+  '250 g',
+  '500 g',
+  '1 Kg',
+  '5 Kg',
+  '10 Kg',
+  '25 Kg',
+  '100 ml',
+  '500 ml',
+  '1 Litre',
+  '1 pc',
+  'Set of 12 pcs',
+]
 
 export interface CategoryOption {
   name: string
@@ -44,8 +59,6 @@ interface VariantDraftRow {
   stock: string
   inStock: boolean
   weightKg: string
-  tierRows: TierDraftRow[]
-  showTiers: boolean
 }
 
 export interface AdminProductItem {
@@ -139,9 +152,6 @@ export default function ProductFormModal({
   const [unit, setUnit] = useState(
     isEdit && product ? product.explicitUnit || product.unit || '' : ''
   )
-  const [baseTierRows, setBaseTierRows] = useState<TierDraftRow[]>(() =>
-    isEdit && product ? tiersToDraftRows(product.wholesaleTiers) : []
-  )
   const [description, setDescription] = useState(isEdit && product ? product.description || '' : '')
   const [featureInput, setFeatureInput] = useState('')
   const [isActive, setIsActive] = useState(
@@ -161,8 +171,6 @@ export default function ProductFormModal({
       stock: v.stock !== undefined && v.stock !== null ? String(v.stock) : '',
       inStock: v.inStock !== false,
       weightKg: v.weightKg && v.weightKg > 0 ? String(v.weightKg) : '',
-      tierRows: tiersToDraftRows(v.tiers),
-      showTiers: Boolean(v.tiers && v.tiers.length > 1),
     }))
   })
   const [images, setImages] = useState<string[]>(() => {
@@ -363,8 +371,6 @@ export default function ProductFormModal({
         stock: '',
         inStock: true,
         weightKg: '',
-        tierRows: [],
-        showTiers: false,
       },
     ])
   }
@@ -455,12 +461,6 @@ export default function ProductFormModal({
       }
     }
 
-    const parsedBaseTiers = validateAndParseTierRows(baseTierRows, parsedSelling, 'Bulk tier')
-    if (parsedBaseTiers.error) {
-      setError(parsedBaseTiers.error)
-      return
-    }
-
     const parsedVariants: Array<{
       id?: string
       size: string
@@ -468,7 +468,6 @@ export default function ProductFormModal({
       stock?: number
       inStock: boolean
       weightKg?: number | null
-      tiers?: AdminWholesaleTier[]
     }> = []
 
     for (let i = 0; i < variants.length; i++) {
@@ -497,15 +496,6 @@ export default function ProductFormModal({
         setError(`Variant "${cleanSize}": weight must be greater than 0.`)
         return
       }
-      const parsedVarTiers = validateAndParseTierRows(
-        row.tierRows,
-        parsedVarPrice,
-        `Variant "${cleanSize}" tier`
-      )
-      if (parsedVarTiers.error) {
-        setError(parsedVarTiers.error)
-        return
-      }
       parsedVariants.push({
         ...(row.id ? { id: row.id } : {}),
         size: cleanSize,
@@ -513,7 +503,6 @@ export default function ProductFormModal({
         ...(parsedVarStock !== undefined ? { stock: parsedVarStock } : {}),
         inStock: row.inStock,
         ...(parsedVarWeight !== null ? { weightKg: parsedVarWeight } : {}),
-        tiers: parsedVarTiers.tiers,
       })
     }
 
@@ -532,7 +521,6 @@ export default function ProductFormModal({
         stock: parsedStock,
         moq: parsedMoq,
         unit: unit.trim() || null,
-        wholesaleTiers: parsedBaseTiers.tiers,
         lengthCm: parsedLength,
         breadthCm: parsedBreadth,
         heightCm: parsedHeight,
@@ -855,18 +843,6 @@ export default function ProductFormModal({
             </p>
           </div>
 
-          {/* Bulk Tier Pricing */}
-          <BulkTierEditor
-            rows={baseTierRows}
-            basePriceINR={!isNaN(parsedSellPreview) && parsedSellPreview > 0 ? parsedSellPreview : 0}
-            onChange={setBaseTierRows}
-            title={
-              variants.length > 1
-                ? 'Default / Base Product Bulk Tier Pricing'
-                : 'Bulk Tier Pricing (Quantity Discounts)'
-            }
-          />
-
           {/* Variants & Per-Variant Pricing */}
           <div className="p-4 rounded-xl bg-orange-50/40 border border-orange-100 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -875,7 +851,7 @@ export default function ProductFormModal({
                   Variants &amp; Pricing (Single Product ID)
                 </h3>
                 <p className="text-[11px] text-gray-500 mt-0.5">
-                  All variants (e.g. 1 Kg, 5 Kg, 25 Kg) share this product&apos;s image and ID with separate prices and bulk tiers.
+                  All variants (e.g. 1 Kg, 5 Kg, 25 Kg) share this product&apos;s image and ID with separate pack-size prices.
                 </p>
               </div>
               <button
@@ -970,42 +946,6 @@ export default function ProductFormModal({
                           </button>
                         </div>
                       </div>
-
-                      <div className="flex items-center justify-between pt-1 border-t border-gray-100">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleUpdateVariantRow(idx, { showTiers: !row.showTiers })
-                          }
-                          className="text-[11px] font-semibold text-indigo-700 hover:text-indigo-900 inline-flex items-center gap-1"
-                        >
-                          {row.showTiers ? (
-                            <ChevronUp className="w-3.5 h-3.5" />
-                          ) : (
-                            <ChevronDown className="w-3.5 h-3.5" />
-                          )}
-                          Bulk Tiers ({row.tierRows.length})
-                        </button>
-                        {row.tierRows.length > 0 && (
-                          <span className="text-[10px] text-gray-500">
-                            {row.tierRows
-                              .map((t) => `${t.minQty}+ ₹${t.price || '—'}`)
-                              .join(' • ')}
-                          </span>
-                        )}
-                      </div>
-
-                      {row.showTiers && (
-                        <BulkTierEditor
-                          compact
-                          rows={row.tierRows}
-                          basePriceINR={varBasePrice}
-                          onChange={(nextRows) =>
-                            handleUpdateVariantRow(idx, { tierRows: nextRows })
-                          }
-                          title={`Bulk Tiers for ${row.size || `Variant #${idx + 1}`}`}
-                        />
-                      )}
                     </div>
                   )
                 })}

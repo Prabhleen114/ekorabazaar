@@ -387,7 +387,7 @@ describe('Storewide Product Price Parity Suite (All 5 Sources + Product 2877)', 
       expect(shop2877).toBeDefined();
       expect(shop2877!.price).toBe(2378);
       expect((shop2877 as any).variants).toEqual([]);
-      expect(shop2877!.tiers).toEqual([{ minQty: 1, maxQty: null, price: 2378, discountPct: 0 }]);
+      expect(shop2877!.tiers).toEqual([]);
       expect(calculateItemPrice(shop2877, 1)).toBe(2378);
 
       // 2. Guest Cart API (ignoring tampered/stale price on client)
@@ -442,23 +442,23 @@ describe('Storewide Product Price Parity Suite (All 5 Sources + Product 2877)', 
     const cases = [
       { id: '2877', source: 'SCRAPER', qty: 1, expectedUnitINR: 2378 },
       { id: 'scraper-only-9991', source: 'SCRAPER', qty: 1, expectedUnitINR: 300 },
-      { id: 'scraper-only-9991', source: 'SCRAPER', qty: 10, expectedUnitINR: 270 },
-      { id: 'scraper-only-9991', source: 'SCRAPER', qty: 50, expectedUnitINR: 250 },
+      { id: 'scraper-only-9991', source: 'SCRAPER', qty: 10, expectedUnitINR: 300 },
+      { id: 'scraper-only-9991', source: 'SCRAPER', qty: 50, expectedUnitINR: 300 },
       { id: '2418', source: 'ADMIN', qty: 1, expectedUnitINR: 240 },
       { id: '2418', source: 'ADMIN', qty: 10, expectedUnitINR: 240 },
       { id: '2418', source: 'ADMIN', qty: 50, expectedUnitINR: 240 },
       { id: '247', source: 'CATALOG', qty: 1, expectedUnitINR: 228 },
-      { id: '247', source: 'CATALOG', qty: 10, expectedUnitINR: 210 },
-      { id: '247', source: 'CATALOG', qty: 50, expectedUnitINR: 204 },
+      { id: '247', source: 'CATALOG', qty: 10, expectedUnitINR: 228 },
+      { id: '247', source: 'CATALOG', qty: 50, expectedUnitINR: 228 },
       { id: 'seller-tier-prod-1', source: 'SELLER', qty: 1, expectedUnitINR: 240 },
-      { id: 'seller-tier-prod-1', source: 'SELLER', qty: 10, expectedUnitINR: 220 },
-      { id: 'seller-tier-prod-1', source: 'SELLER', qty: 50, expectedUnitINR: 200 },
+      { id: 'seller-tier-prod-1', source: 'SELLER', qty: 10, expectedUnitINR: 240 },
+      { id: 'seller-tier-prod-1', source: 'SELLER', qty: 50, expectedUnitINR: 240 },
       { id: '13', source: 'EKORA_OFFICIAL', qty: 1, expectedUnitINR: 139.2 },
       { id: '13', source: 'EKORA_OFFICIAL', qty: 10, expectedUnitINR: 139.2 },
       { id: '13', source: 'EKORA_OFFICIAL', qty: 50, expectedUnitINR: 139.2 },
       { id: '790', source: 'EKORA_OFFICIAL', qty: 1, expectedUnitINR: 350 },
       { id: '790', source: 'EKORA_OFFICIAL', qty: 10, expectedUnitINR: 350 },
-      { id: '790', source: 'EKORA_OFFICIAL', qty: 50, expectedUnitINR: 315 },
+      { id: '790', source: 'EKORA_OFFICIAL', qty: 50, expectedUnitINR: 350 },
     ];
 
     it.each(cases)(
@@ -541,13 +541,14 @@ describe('Storewide Product Price Parity Suite (All 5 Sources + Product 2877)', 
       expect(drawerSrc).toContain('/api/cart/guest');
     });
 
-    it('ProductCard converts bulk tier prices with normalizeTierPriceToINR (not normalizeTierPriceToRupees)', () => {
+    it('ProductCard renders flat unit prices with no bulk tier labels', () => {
       const cardSrc = fs.readFileSync(
         path.join(process.cwd(), 'src/components/ProductCard.tsx'),
         'utf8'
       );
-      expect(cardSrc).toContain('normalizeTierPriceToINR(rawTierPrice, rawEffective)');
-      expect(cardSrc).not.toContain('normalizeTierPriceToRupees(rawTierPrice, rawEffective)');
+      expect(cardSrc).not.toContain('10+ Bulk');
+      expect(cardSrc).not.toContain('bulkTierPriceFormatted');
+      expect(cardSrc).not.toContain('normalizeTierPriceToRupees');
     });
 
     it('Product page resolves DB tiers via resolveProductVariantsAndUnit (backed by resolveDbProductTiersToINR) without stale JSON tier/variant overrides', () => {

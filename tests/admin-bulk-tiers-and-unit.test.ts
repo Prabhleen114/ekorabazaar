@@ -122,10 +122,10 @@ describe('Admin Direct Bulk Tier Pricing & Unit Change', () => {
     expect(route?.handler).toBe(handlePatchAdminManageProductPricingUnit);
   });
 
-  it('updates unit and bulk tier pricing on a single-unit product and propagates to storefront resolver', async () => {
-    state.products.set('2421', {
-      id: '2421',
-      title: 'Charcoal Soap Base',
+  it('updates unit and keeps flat pricing on a single-unit product and propagates to storefront resolver', async () => {
+    state.products.set('admin-single-test', {
+      id: 'admin-single-test',
+      title: 'Charcoal Soap Base Single Unit',
       category: 'Artisan Soap Bases',
       source: 'ADMIN',
       price: 240,
@@ -142,7 +142,7 @@ describe('Admin Direct Bulk Tier Pricing & Unit Change', () => {
     });
 
     const req = new NextRequest(
-      'http://localhost/api/admin/product-management/products/2421/pricing-unit',
+      'http://localhost/api/admin/product-management/products/admin-single-test/pricing-unit',
       {
         method: 'PATCH',
         body: JSON.stringify({
@@ -160,7 +160,7 @@ describe('Admin Direct Bulk Tier Pricing & Unit Change', () => {
     );
 
     const res = await handlePatchAdminManageProductPricingUnit(req, {
-      params: Promise.resolve({ id: '2421' }),
+      params: Promise.resolve({ id: 'admin-single-test' }),
     });
     expect(res.status).toBe(200);
     const json = await res.json();
@@ -168,25 +168,23 @@ describe('Admin Direct Bulk Tier Pricing & Unit Change', () => {
     expect(json.product.sellingPriceINR).toBe(250);
     expect(json.product.mrpINR).toBe(300);
     expect(json.product.wholesaleTiers).toEqual([
-      { minQty: 1, maxQty: 9, price: 250, discountPct: 0 },
-      { minQty: 10, maxQty: 49, price: 225, discountPct: 10 },
-      { minQty: 50, maxQty: null, price: 200, discountPct: 20 },
+      { minQty: 1, maxQty: null, price: 250, discountPct: 0 },
     ]);
 
-    const dbRow = state.products.get('2421')!;
+    const dbRow = state.products.get('admin-single-test')!;
     const resolved = resolveProductVariantsAndUnit({ product: dbRow, catalogItem: null });
     expect(resolved.packagingUnit).toBe('500 g');
-    expect(resolved.tiers).toHaveLength(3);
+    expect(resolved.tiers).toEqual([{ minQty: 1, maxQty: null, price: 250, discountPct: 0 }]);
 
     const lineAt10 = resolveLineItemPricing({ product: dbRow, quantity: 10 });
-    expect(lineAt10.unitPriceINR).toBe(225);
+    expect(lineAt10.unitPriceINR).toBe(250);
     expect(lineAt10.packagingUnit).toBe('500 g');
 
     const lineAt50 = resolveLineItemPricing({ product: dbRow, quantity: 50 });
-    expect(lineAt50.unitPriceINR).toBe(200);
+    expect(lineAt50.unitPriceINR).toBe(250);
   });
 
-  it('updates per-variant units and explicit Variant 0 bulk tiers on multi-variant products', async () => {
+  it('updates per-variant units and keeps flat pack-size pricing on multi-variant products', async () => {
     state.products.set('soap-multi-1', {
       id: 'soap-multi-1',
       title: 'Triple Butter Super Premium Range Soap Base',
@@ -247,38 +245,32 @@ describe('Admin Direct Bulk Tier Pricing & Unit Change', () => {
     expect(json.product.variants[0]).toMatchObject({
       size: '1 Kg Slab',
       priceINR: 320,
-      tiers: [
-        { minQty: 1, maxQty: 9, price: 320, discountPct: 0 },
-        { minQty: 10, maxQty: null, price: 288, discountPct: 10 },
-      ],
+      tiers: [{ minQty: 1, maxQty: null, price: 320, discountPct: 0 }],
     });
     expect(json.product.variants[1]).toMatchObject({
       size: '20 Kg Box',
       priceINR: 6000,
-      tiers: [
-        { minQty: 1, maxQty: 4, price: 6000, discountPct: 0 },
-        { minQty: 5, maxQty: null, price: 5400, discountPct: 10 },
-      ],
+      tiers: [{ minQty: 1, maxQty: null, price: 6000, discountPct: 0 }],
     });
 
-    // Verify Variant 0 uses its explicit tiers instead of stale base tiers
+    // Verify flat variant pricing regardless of quantity
     const dbRow = state.products.get('soap-multi-1')!;
     const lineVar0At10 = resolveLineItemPricing({
       product: dbRow,
       variantLabel: '1 Kg Slab',
       quantity: 10,
     });
-    expect(lineVar0At10.unitPriceINR).toBe(288);
+    expect(lineVar0At10.unitPriceINR).toBe(320);
 
     const lineVar1At5 = resolveLineItemPricing({
       product: dbRow,
       variantLabel: '20 Kg Box',
       quantity: 5,
     });
-    expect(lineVar1At5.unitPriceINR).toBe(5400);
+    expect(lineVar1At5.unitPriceINR).toBe(6000);
   });
 
-  it('creates a new product with explicit unit and bulk tier pricing via POST', async () => {
+  it('creates a new product with explicit unit and ignores legacy bulk tiers via POST', async () => {
     const res = await handlePostAdminManageProduct(
       new NextRequest('http://localhost/api/admin/product-management/products', {
         method: 'POST',
@@ -301,12 +293,11 @@ describe('Admin Direct Bulk Tier Pricing & Unit Change', () => {
     const json = await res.json();
     expect(json.product.unit).toBe('1000 g');
     expect(json.product.wholesaleTiers).toEqual([
-      { minQty: 1, maxQty: 9, price: 300, discountPct: 0 },
-      { minQty: 10, maxQty: null, price: 270, discountPct: 10 },
+      { minQty: 1, maxQty: null, price: 300, discountPct: 0 },
     ]);
   });
 
-  it('rejects invalid bulk tiers where maxQty < minQty', async () => {
+  it('ignores legacy bulk tier payloads even if maxQty < minQty', async () => {
     state.products.set('prod-err', {
       id: 'prod-err',
       title: 'Test Soap Base',
@@ -332,8 +323,10 @@ describe('Admin Direct Bulk Tier Pricing & Unit Change', () => {
       { params: Promise.resolve({ id: 'prod-err' }) }
     );
 
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(200);
     const data = await res.json();
-    expect(data.error).toContain('Max Qty');
+    expect(data.product.wholesaleTiers).toEqual([
+      { minQty: 1, maxQty: null, price: 200, discountPct: 0 },
+    ]);
   });
 });

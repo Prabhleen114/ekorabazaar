@@ -269,23 +269,9 @@ function buildStoredWholesaleTiersState(params: {
   const existingUnit = extractExplicitDbUnit({ wholesaleTiers: existingRaw });
   const nextUnit = unitInput !== undefined ? normalizeAdminUnitValue(unitInput) : existingUnit;
 
-  let nextBaseTiers: unknown[] = [];
-  if (wholesaleTiersInput !== undefined) {
-    const norm = normalizeAdminTiersForStorage(wholesaleTiersInput, newSellingPriceINR);
-    if (norm.error) return { error: norm.error, value: undefined };
-    nextBaseTiers = norm.tiers;
-  } else {
-    const baseArr = extractBaseTiersArray(existingRaw);
-    if (baseArr.length > 0) {
-      const synced = syncWholesaleTiersWithSellingPrice(
-        baseArr,
-        oldSellingPriceINR,
-        newSellingPriceINR,
-        source
-      );
-      nextBaseTiers = Array.isArray(synced) ? synced : [];
-    }
-  }
+  // Bulk quantity pricing has been removed platform-wide.
+  // Preserve packaging unit and pack-size variants while always storing empty tier lists.
+  const nextBaseTiers: unknown[] = [];
 
   const existingVariantsMap = new Map<string, Record<string, unknown>>();
   const existingObjVariants =
@@ -309,42 +295,7 @@ function buildStoredWholesaleTiersState(params: {
       nextStoredVariants = [];
       for (const v of variantsInput) {
         const cleanSize = normalizeAdminUnitValue(v.size) || v.size.trim();
-        const matchedExisting =
-          (v.id && existingVariantsMap.get(`id:${v.id}`)) ||
-          existingVariantsMap.get(`size:${cleanSize.toLowerCase()}`) ||
-          null;
         const storedPrice = convertINRToProductStorageUnit(v.price, source);
-        let nextVarTiers: unknown[] = [];
-        if (v.tiers !== undefined) {
-          const normVar = normalizeAdminTiersForStorage(
-            v.tiers,
-            v.price,
-            `Variant "${cleanSize}" tier`
-          );
-          if (normVar.error) return { error: normVar.error, value: undefined };
-          nextVarTiers = normVar.tiers;
-        } else {
-          const prevTiers =
-            matchedExisting && Array.isArray(matchedExisting.tiers) ? matchedExisting.tiers : [];
-          const oldVarINR =
-            matchedExisting && Number(matchedExisting.price) > 0
-              ? normalizeProductBasePriceToINR({
-                  price: matchedExisting.price,
-                  source,
-                  wholesaleTiers: prevTiers,
-                })
-              : v.price;
-          if (prevTiers.length > 0) {
-            const syncedVar = syncWholesaleTiersWithSellingPrice(
-              prevTiers,
-              oldVarINR,
-              v.price,
-              source
-            );
-            nextVarTiers = Array.isArray(syncedVar) ? syncedVar : [];
-          }
-        }
-        const isParentVariant = Boolean(productId && v.id === productId);
         nextStoredVariants.push({
           ...(v.id ? { id: v.id } : {}),
           size: cleanSize,
@@ -352,17 +303,18 @@ function buildStoredWholesaleTiersState(params: {
           inStock: v.inStock !== false,
           ...(v.stock !== undefined ? { stock: v.stock } : {}),
           ...(v.weightKg !== undefined && v.weightKg !== null ? { weightKg: v.weightKg } : {}),
-          ...(nextVarTiers.length > 0
-            ? { tiers: nextVarTiers }
-            : isParentVariant && nextBaseTiers.length > 0
-            ? { tiers: nextBaseTiers }
-            : {}),
+          tiers: [],
         });
       }
     }
   } else if (existingObjVariants) {
-    nextStoredVariants = existingObjVariants;
+    nextStoredVariants = existingObjVariants.map((ev) => ({ ...ev, tiers: [] }));
   }
+
+  void wholesaleTiersInput;
+  void oldSellingPriceINR;
+  void newSellingPriceINR;
+  void productId;
 
   if (nextStoredVariants !== null || nextUnit !== null) {
     return {
@@ -372,10 +324,6 @@ function buildStoredWholesaleTiersState(params: {
         ...(nextStoredVariants !== null ? { variants: nextStoredVariants } : {}),
       } as unknown as Prisma.InputJsonValue,
     };
-  }
-
-  if (nextBaseTiers.length > 0) {
-    return { value: nextBaseTiers as unknown as Prisma.InputJsonValue };
   }
 
   return { value: Prisma.JsonNull };
@@ -1288,21 +1236,16 @@ async function syncLinkedChildVariantRows(params: {
         ? childRow.stock
         : parentStock;
 
-    let childNextTiers: Prisma.InputJsonValue | Prisma.NullableJsonNullValueInput | undefined;
-    if (v.tiers !== undefined) {
-      const norm = normalizeAdminTiersForStorage(v.tiers, v.price, `Variant "${v.size}" tier`);
-      childNextTiers =
-        !norm.error && norm.tiers.length > 0
-          ? (norm.tiers as unknown as Prisma.InputJsonValue)
-          : Prisma.JsonNull;
-    } else if (Array.isArray(childRow.wholesaleTiers)) {
-      childNextTiers = syncWholesaleTiersWithSellingPrice(
-        childRow.wholesaleTiers,
-        oldChildINR,
-        v.price,
-        childRow.source
-      );
-    }
+    // Bulk quantity pricing has been removed platform-wide.
+    const childNextTiers =
+      childRow.wholesaleTiers !== null && childRow.wholesaleTiers !== undefined
+        ? syncWholesaleTiersWithSellingPrice(
+            childRow.wholesaleTiers,
+            oldChildINR,
+            v.price,
+            childRow.source
+          ) ?? Prisma.JsonNull
+        : undefined;
 
     const effectiveActive = nextIsActive !== undefined ? nextIsActive : childRow.isActive;
     await prisma.product.update({

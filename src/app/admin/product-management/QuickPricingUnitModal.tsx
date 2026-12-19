@@ -3,12 +3,7 @@
 import { useState, useRef } from 'react'
 import { X, Layers, Plus, Trash2 } from 'lucide-react'
 import type { AdminProductItem } from './ProductFormModal'
-import BulkTierEditor, {
-  TierDraftRow,
-  UNIT_PRESETS,
-  tiersToDraftRows,
-  validateAndParseTierRows,
-} from './BulkTierEditor'
+import { UNIT_PRESETS } from './ProductFormModal'
 
 interface QuickVariantRow {
   key: string
@@ -18,7 +13,6 @@ interface QuickVariantRow {
   inStock: boolean
   stock?: number
   weightKg?: number | null
-  tierRows: TierDraftRow[]
 }
 
 interface QuickPricingUnitModalProps {
@@ -41,10 +35,6 @@ export default function QuickPricingUnitModal({
   const [moq, setMoq] = useState(String(product.moq ?? 1))
   const [unit, setUnit] = useState(product.explicitUnit || product.unit || '')
 
-  const [baseTierRows, setBaseTierRows] = useState<TierDraftRow[]>(() =>
-    tiersToDraftRows(product.wholesaleTiers)
-  )
-
   const hadInitialVariants = Boolean(product.variants && product.variants.length > 0)
   const [variants, setVariants] = useState<QuickVariantRow[]>(() => {
     if (!product.variants || product.variants.length === 0) return []
@@ -56,19 +46,12 @@ export default function QuickPricingUnitModal({
       inStock: v.inStock !== false,
       ...(v.stock !== undefined ? { stock: v.stock } : {}),
       ...(v.weightKg !== undefined ? { weightKg: v.weightKg } : {}),
-      tierRows: tiersToDraftRows(v.tiers),
     }))
   })
 
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const submitLockRef = useRef(false)
-
-  const parsedSellingPreview = parseFloat(sellingPrice)
-  const effectiveSellingForCalc =
-    !isNaN(parsedSellingPreview) && parsedSellingPreview > 0
-      ? parsedSellingPreview
-      : product.sellingPriceINR
 
   const handleAddVariant = () => {
     setVariants((prev) => [
@@ -78,7 +61,6 @@ export default function QuickPricingUnitModal({
         size: '',
         price: prev.length === 0 && sellingPrice ? sellingPrice : '',
         inStock: true,
-        tierRows: [],
       },
     ])
   }
@@ -134,12 +116,6 @@ export default function QuickPricingUnitModal({
       return
     }
 
-    const parsedBaseTiers = validateAndParseTierRows(baseTierRows, parsedSelling, 'Bulk tier')
-    if (parsedBaseTiers.error) {
-      setError(parsedBaseTiers.error)
-      return
-    }
-
     const parsedVariants: Array<{
       id?: string
       size: string
@@ -147,7 +123,6 @@ export default function QuickPricingUnitModal({
       stock?: number
       inStock: boolean
       weightKg?: number | null
-      tiers: ReturnType<typeof validateAndParseTierRows>['tiers']
     }> = []
 
     for (let i = 0; i < variants.length; i++) {
@@ -162,15 +137,6 @@ export default function QuickPricingUnitModal({
         setError(`Variant "${cleanSize}": price must be greater than ₹0.`)
         return
       }
-      const parsedVarTiers = validateAndParseTierRows(
-        row.tierRows,
-        parsedVarPrice,
-        `Variant "${cleanSize}" tier`
-      )
-      if (parsedVarTiers.error) {
-        setError(parsedVarTiers.error)
-        return
-      }
       parsedVariants.push({
         ...(row.id ? { id: row.id } : {}),
         size: cleanSize,
@@ -178,7 +144,6 @@ export default function QuickPricingUnitModal({
         ...(row.stock !== undefined ? { stock: row.stock } : {}),
         inStock: row.inStock,
         ...(row.weightKg !== undefined ? { weightKg: row.weightKg } : {}),
-        tiers: parsedVarTiers.tiers,
       })
     }
 
@@ -190,7 +155,6 @@ export default function QuickPricingUnitModal({
         mrp: parsedMrp,
         moq: parsedMoq,
         unit: unit.trim() || null,
-        wholesaleTiers: parsedBaseTiers.tiers,
       }
       if (parsedVariants.length > 0 || hadInitialVariants) {
         payload.variants = parsedVariants
@@ -206,7 +170,7 @@ export default function QuickPricingUnitModal({
       )
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to update bulk tier pricing and unit')
+        throw new Error(data.error || 'Failed to update pricing, unit, and variants')
       }
       onSaved(data.product)
     } catch (err: unknown) {
@@ -227,7 +191,7 @@ export default function QuickPricingUnitModal({
             </div>
             <div className="min-w-0">
               <h2 className="text-base font-bold text-gray-900 truncate">
-                Bulk Tier Pricing &amp; Unit
+                Pricing, Unit &amp; Variants
               </h2>
               <p className="text-xs text-gray-500 truncate" title={product.title}>
                 {product.title}
@@ -238,7 +202,7 @@ export default function QuickPricingUnitModal({
             type="button"
             onClick={() => !saving && onClose()}
             className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-200"
-            aria-label="Close bulk tier and unit editor"
+            aria-label="Close pricing, unit and variants editor"
           >
             <X className="w-5 h-5" />
           </button>
@@ -357,27 +321,15 @@ export default function QuickPricingUnitModal({
             </div>
           </div>
 
-          {/* Base / Single-Unit Bulk Tier Pricing */}
-          <BulkTierEditor
-            rows={baseTierRows}
-            basePriceINR={effectiveSellingForCalc}
-            onChange={setBaseTierRows}
-            title={
-              variants.length > 1
-                ? 'Default / Base Product Bulk Tiers'
-                : 'Bulk Tier Pricing (Quantity Discounts)'
-            }
-          />
-
-          {/* Variants & Per-Variant Unit + Bulk Tier Pricing */}
+          {/* Variants & Per-Variant Unit Pricing */}
           <div className="p-4 rounded-xl bg-orange-50/40 border border-orange-100 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-gray-800">
-                  Pack Variants, Units &amp; Variant Bulk Tiers ({variants.length})
+                  Pack Variants &amp; Units ({variants.length})
                 </h3>
                 <p className="text-[11px] text-gray-500 mt-0.5">
-                  Modify each pack variant&apos;s unit label, price, and its own bulk quantity tiers.
+                  Modify each pack variant&apos;s unit label and flat selling price.
                 </p>
               </div>
               <button
@@ -390,61 +342,50 @@ export default function QuickPricingUnitModal({
               </button>
             </div>
 
-            {variants.map((row, idx) => {
-              const varPriceNum = parseFloat(row.price)
-              const validVarPrice = !isNaN(varPriceNum) && varPriceNum > 0 ? varPriceNum : 0
-              return (
-                <div
-                  key={row.key}
-                  className="p-3 rounded-lg bg-white border border-gray-200 space-y-2.5"
-                >
-                  <div className="grid grid-cols-12 gap-2 items-end">
-                    <div className="col-span-6">
-                      <label className="block text-[10px] font-medium uppercase tracking-wider text-gray-500 mb-0.5">
-                        Variant Unit / Label *
-                      </label>
-                      <input
-                        type="text"
-                        value={row.size}
-                        onChange={(e) => updateVariant(idx, { size: e.target.value })}
-                        placeholder="e.g. 1 Kg, 5 Kg, 25 Kg"
-                        className="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
-                      />
-                    </div>
-                    <div className="col-span-5">
-                      <label className="block text-[10px] font-medium uppercase tracking-wider text-gray-500 mb-0.5">
-                        Variant Price (₹) *
-                      </label>
-                      <input
-                        type="number"
-                        min="1"
-                        step="any"
-                        value={row.price}
-                        onChange={(e) => updateVariant(idx, { price: e.target.value })}
-                        className="w-full px-2.5 py-1.5 text-xs font-semibold border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
-                      />
-                    </div>
-                    <div className="col-span-1 flex justify-end pb-0.5">
-                      <button
-                        type="button"
-                        onClick={() => removeVariant(idx)}
-                        aria-label={`Remove variant ${row.size || idx + 1}`}
-                        className="p-1.5 rounded-md text-red-600 hover:bg-red-50"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+            {variants.map((row, idx) => (
+              <div
+                key={row.key}
+                className="p-3 rounded-lg bg-white border border-gray-200 space-y-2.5"
+              >
+                <div className="grid grid-cols-12 gap-2 items-end">
+                  <div className="col-span-6">
+                    <label className="block text-[10px] font-medium uppercase tracking-wider text-gray-500 mb-0.5">
+                      Variant Unit / Label *
+                    </label>
+                    <input
+                      type="text"
+                      value={row.size}
+                      onChange={(e) => updateVariant(idx, { size: e.target.value })}
+                      placeholder="e.g. 1 Kg, 5 Kg, 25 Kg"
+                      className="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    />
                   </div>
-                  <BulkTierEditor
-                    compact
-                    rows={row.tierRows}
-                    basePriceINR={validVarPrice}
-                    onChange={(nextRows) => updateVariant(idx, { tierRows: nextRows })}
-                    title={`Bulk Tiers for ${row.size || `Variant #${idx + 1}`}`}
-                  />
+                  <div className="col-span-5">
+                    <label className="block text-[10px] font-medium uppercase tracking-wider text-gray-500 mb-0.5">
+                      Variant Price (₹) *
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      step="any"
+                      value={row.price}
+                      onChange={(e) => updateVariant(idx, { price: e.target.value })}
+                      className="w-full px-2.5 py-1.5 text-xs font-semibold border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    />
+                  </div>
+                  <div className="col-span-1 flex justify-end pb-0.5">
+                    <button
+                      type="button"
+                      onClick={() => removeVariant(idx)}
+                      aria-label={`Remove variant ${row.size || idx + 1}`}
+                      className="p-1.5 rounded-md text-red-600 hover:bg-red-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
-              )
-            })}
+              </div>
+            ))}
           </div>
 
           <div className="flex justify-end gap-3 pt-2 border-t border-gray-100">

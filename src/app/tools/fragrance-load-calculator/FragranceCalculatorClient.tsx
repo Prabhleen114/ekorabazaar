@@ -306,7 +306,7 @@ export default function FragranceCalculatorClient() {
               Wholesale Candle Waxes &amp; Additives
             </h3>
             <p className="text-xs text-brand-charcoal/60 line-clamp-2">
-              Source bulk soy wax, paraffin slabs, beeswax, vybar, and stearic acid at tiered B2B pricing.
+              Source soy wax, paraffin slabs, beeswax, vybar, and stearic acid with transparent B2B pricing.
             </p>
           </Link>
 

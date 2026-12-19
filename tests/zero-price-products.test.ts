@@ -103,38 +103,32 @@ describe('Zero-Price Product Detection & Safeguard Regression Suite', () => {
       // Qty 1 -> Tier 1 (₹5)
       expect(calculateItemPrice(product1058, 1)).toBe(5);
 
-      // Qty 20 -> Tier 2 is discarded (price: 0), so it retains Tier 1 rate (₹5)
+      // Qty 20 -> flat base price ₹5 (bulk quantity tiers removed platform-wide)
       expect(calculateItemPrice(product1058, 20)).toBe(5);
 
-      // Qty 60 -> Tier 3 is valid (₹1)
-      expect(calculateItemPrice(product1058, 60)).toBe(1);
+      // Qty 60 -> flat base price ₹5
+      expect(calculateItemPrice(product1058, 60)).toBe(5);
     });
 
-    it('retains the highest valid volume tier when quantity exceeds a discarded upper zero tier', () => {
-      // 35 catalog items have Tier 1: ₹10, Tier 2: ₹5, Tier 3: ₹0 (52+)
+    it('keeps flat base unit price regardless of quantity or legacy zero upper tier', () => {
       const packagingItem = {
         price: 10, // ₹10.00
         customerPrice: null,
         wholesaleTiers: [
           { minQty: 1, maxQty: 11, price: 10, discountPct: 0 },
           { minQty: 12, maxQty: 51, price: 5, discountPct: 50 },
-          { minQty: 52, maxQty: null, price: 0, discountPct: 100 } // Corrupt 0 tier
+          { minQty: 52, maxQty: null, price: 0, discountPct: 100 }
         ]
       };
 
-      // Qty 1: ₹10
       expect(calculateItemPrice(packagingItem, 1)).toBe(10);
-
-      // Qty 20: ₹5
-      expect(calculateItemPrice(packagingItem, 20)).toBe(5);
-
-      // Qty 100: Above 52. Tier 3 was discarded. Buyer must retain Tier 2 volume discount (₹5), NOT revert to base price (₹10) or become 0
-      expect(calculateItemPrice(packagingItem, 100)).toBe(5);
+      expect(calculateItemPrice(packagingItem, 20)).toBe(10);
+      expect(calculateItemPrice(packagingItem, 100)).toBe(10);
     });
   });
 
   describe('Low-Priced Commercial Items (₹3, ₹5, ₹10, ₹15)', () => {
-    it('authentically prices low-cost supplies across quantities', () => {
+    it('authentically prices low-cost supplies with flat pricing across quantities', () => {
       // ₹3 soap sample box
       const product3 = {
         price: 3,
@@ -147,12 +141,12 @@ describe('Zero-Price Product Detection & Safeguard Regression Suite', () => {
 
       expect(calculateItemPrice(product3, 1)).toBe(3);
       expect(calculateItemPrice(product3, 10)).toBe(3);
-      expect(calculateItemPrice(product3, 50)).toBe(2);
+      expect(calculateItemPrice(product3, 50)).toBe(3);
 
       // Total payable check
       const subtotalQty50 = calculateItemPrice(product3, 50) * 50;
-      expect(subtotalQty50).toBe(100); // ₹100.00
-      expect(inrToPaise(subtotalQty50)).toBe(10000); // 10000 paise at Razorpay boundary
+      expect(subtotalQty50).toBe(150); // ₹150.00
+      expect(inrToPaise(subtotalQty50)).toBe(15000); // 15000 paise at Razorpay boundary
     });
   });
 

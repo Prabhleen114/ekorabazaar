@@ -114,23 +114,15 @@ describe('Product Pricing Consistency Suite', () => {
       expect(inrToPaise(subtotalINR)).toBe(24000);
     });
 
-    it('activates tier 2 bulk pricing (₹155) ONLY at quantity >= 25', () => {
-      // Boundary test: Qty 24 should still be ₹240
+    it('keeps flat base price (₹240) across quantities (bulk tiers removed)', () => {
       expect(calculateItemPrice(product2408, 24)).toBe(240);
-
-      // Boundary test: Qty 25 activates ₹155 tier
-      expect(calculateItemPrice(product2408, 25)).toBe(155);
-
-      // Boundary test: Qty 49 is ₹155
-      expect(calculateItemPrice(product2408, 49)).toBe(155);
+      expect(calculateItemPrice(product2408, 25)).toBe(240);
+      expect(calculateItemPrice(product2408, 49)).toBe(240);
     });
 
-    it('activates tier 3 bulk pricing (₹140) ONLY at quantity >= 50', () => {
-      // Boundary test: Qty 50 activates ₹140 tier
-      expect(calculateItemPrice(product2408, 50)).toBe(140);
-
-      // Qty 100 remains in tier 3
-      expect(calculateItemPrice(product2408, 100)).toBe(140);
+    it('keeps flat base price (₹240) even at qty 50+ (bulk tiers removed)', () => {
+      expect(calculateItemPrice(product2408, 50)).toBe(240);
+      expect(calculateItemPrice(product2408, 100)).toBe(240);
     });
 
     it('verifies checkout payable and Razorpay amount consistency', () => {
@@ -163,16 +155,16 @@ describe('Product Pricing Consistency Suite', () => {
       ],
     };
 
-    it('correctly calculates prices in INR across all tiers', () => {
+    it('correctly calculates flat base price in INR regardless of quantity', () => {
       expect(calculateItemPrice(product574, 1)).toBe(110);
       expect(inrToPaise(calculateItemPrice(product574, 1))).toBe(11000);
 
       expect(calculateItemPrice(product574, 9)).toBe(110);
-      expect(calculateItemPrice(product574, 10)).toBe(104);
-      expect(inrToPaise(calculateItemPrice(product574, 10))).toBe(10400);
+      expect(calculateItemPrice(product574, 10)).toBe(110);
+      expect(inrToPaise(calculateItemPrice(product574, 10))).toBe(11000);
 
-      expect(calculateItemPrice(product574, 50)).toBe(99);
-      expect(inrToPaise(calculateItemPrice(product574, 50))).toBe(9900);
+      expect(calculateItemPrice(product574, 50)).toBe(110);
+      expect(inrToPaise(calculateItemPrice(product574, 50))).toBe(11000);
     });
   });
 
@@ -189,12 +181,10 @@ describe('Product Pricing Consistency Suite', () => {
       ],
     };
 
-    it('strictly charges base price (₹200) when quantity is less than the lowest tier (minQty: 10)', () => {
+    it('strictly charges flat base price (₹200) across all quantities', () => {
       expect(calculateItemPrice(productNoTier1, 1)).toBe(200);
       expect(calculateItemPrice(productNoTier1, 9)).toBe(200);
-
-      // Activates at 10
-      expect(calculateItemPrice(productNoTier1, 10)).toBe(180);
+      expect(calculateItemPrice(productNoTier1, 10)).toBe(200);
     });
   });
 
@@ -211,12 +201,9 @@ describe('Product Pricing Consistency Suite', () => {
       ],
     };
 
-    it('ignores 0-price tiers and preserves base price', () => {
-      // Qty 1 should ignore the 0 tier and fall back to base price ₹500
+    it('ignores legacy tiers and preserves flat base price', () => {
       expect(calculateItemPrice(productWithCorruptTier, 1)).toBe(500);
-
-      // Qty 10 should correctly use the valid tier ₹450
-      expect(calculateItemPrice(productWithCorruptTier, 10)).toBe(450);
+      expect(calculateItemPrice(productWithCorruptTier, 10)).toBe(500);
     });
   });
 
@@ -353,8 +340,8 @@ describe('Product Pricing Consistency Suite', () => {
       expect(normalizeProductBasePriceToINR(sellerWCM444)).toBe(532);
 
       expect(calculateItemPrice(sellerWCM579, 1)).toBe(358);
-      expect(calculateItemPrice(sellerWCM579, 10)).toBe(340);
-      expect(calculateItemPrice(sellerWCM579, 50)).toBe(322);
+      expect(calculateItemPrice(sellerWCM579, 10)).toBe(358);
+      expect(calculateItemPrice(sellerWCM579, 50)).toBe(358);
 
       expect(calculateItemPrice(sellerWCM850, 1)).toBe(377);
       expect(calculateItemPrice(sellerWCM444, 1)).toBe(532);
@@ -365,12 +352,12 @@ describe('Product Pricing Consistency Suite', () => {
       expect(normalizeProductBasePriceToINR(officialSoyWax854)).toBe(380);
 
       expect(calculateItemPrice(officialGardenia304, 1)).toBe(280);
-      expect(calculateItemPrice(officialGardenia304, 10)).toBe(265);
-      expect(calculateItemPrice(officialGardenia304, 50)).toBe(251);
+      expect(calculateItemPrice(officialGardenia304, 10)).toBe(280);
+      expect(calculateItemPrice(officialGardenia304, 50)).toBe(280);
 
       expect(calculateItemPrice(officialSoyWax854, 1)).toBe(380);
-      expect(calculateItemPrice(officialSoyWax854, 12)).toBe(342);
-      expect(calculateItemPrice(officialSoyWax854, 52)).toBe(323);
+      expect(calculateItemPrice(officialSoyWax854, 12)).toBe(380);
+      expect(calculateItemPrice(officialSoyWax854, 52)).toBe(380);
     });
   });
 

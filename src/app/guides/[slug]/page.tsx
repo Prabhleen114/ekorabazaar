@@ -297,14 +297,13 @@ export default async function GuidePage({ params }: Props) {
                 under your own brand.
               </p>
 
-              <h2 className="text-2xl font-bold text-brand-charcoal mt-8 mb-4">2. Minimum Order Quantities and Pricing Tiers</h2>
+              <h2 className="text-2xl font-bold text-brand-charcoal mt-8 mb-4">2. Minimum Order Quantities and Pack Sizes</h2>
               <p className="text-brand-charcoal/70 mb-6">
-                Most wholesale suppliers structure pricing in volume tiers. Understanding your
-                actual consumption rate before committing to a large order prevents over-ordering
-                stock that may degrade before use. Calculate your monthly usage based on current
-                or projected production volume, then add a reasonable safety buffer (typically 15–20%)
-                before selecting a tier. For new materials, always begin with a smaller sample
-                order to test performance before scaling.
+                Understanding your actual consumption rate before committing to a large pack prevents
+                over-ordering stock that may degrade before use. Calculate your monthly usage based
+                on current or projected production volume, then add a reasonable safety buffer
+                (typically 15–20%) before choosing your pack size. For new materials, always begin
+                with a smaller sample order to test performance before scaling.
               </p>
 
               <h2 className="text-2xl font-bold text-brand-charcoal mt-8 mb-4">3. Choosing the Right Variant for Your Application</h2>

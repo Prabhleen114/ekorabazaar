@@ -4,8 +4,8 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import ProductImageClient from '@/components/ProductImageClient'
 import { ALL_CATEGORIES } from '@/lib/categories'
-import { X, Upload, Plus, Trash2 } from 'lucide-react'
-import { normalizeTierPriceToINR, normalizeProductBasePriceToINR } from '@/lib/pricing'
+import { X, Upload } from 'lucide-react'
+import { normalizeProductBasePriceToINR } from '@/lib/pricing'
 
 export default function SellerProductForm({ initialData = null }: { initialData?: any }) {
   const router = useRouter()
@@ -21,15 +21,6 @@ export default function SellerProductForm({ initialData = null }: { initialData?
 
   const [imageUrl, setImageUrl] = useState(initialData?.imageUrl || '')
   const [uploading, setUploading] = useState(false)
-
-  const [tiers, setTiers] = useState<any[]>(
-    (initialData?.wholesaleTiers || []).map((t: any) => ({
-      ...t,
-      price: t.price != null && Number(t.price) > 0
-        ? normalizeTierPriceToINR(Number(t.price), initialBasePriceINR).toString()
-        : ''
-    }))
-  )
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -75,20 +66,6 @@ export default function SellerProductForm({ initialData = null }: { initialData?
     }
   }
 
-  const addTier = () => {
-    setTiers([...tiers, { minQty: 10, maxQty: null, price: '', discountPct: 0 }])
-  }
-
-  const updateTier = (index: number, field: string, value: any) => {
-    const newTiers = [...tiers]
-    newTiers[index][field] = value
-    setTiers(newTiers)
-  }
-
-  const removeTier = (index: number) => {
-    setTiers(tiers.filter((_, i) => i !== index))
-  }
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
@@ -108,15 +85,6 @@ export default function SellerProductForm({ initialData = null }: { initialData?
         return;
       }
 
-      const processedTiers = tiers
-        .filter(t => (parseFloat(t.price) || 0) > 0)
-        .map(t => ({
-          minQty: parseInt(t.minQty, 10) || 1,
-          maxQty: t.maxQty ? parseInt(t.maxQty, 10) : null,
-          price: Math.round(parseFloat(t.price) || 0),
-          discountPct: parseFloat(t.discountPct) || 0
-        }))
-
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
@@ -127,8 +95,7 @@ export default function SellerProductForm({ initialData = null }: { initialData?
           price: Math.round(parsedPrice),
           stock: parseInt(stock, 10),
           moq: parseInt(moq, 10),
-          imageUrl,
-          wholesaleTiers: processedTiers
+          imageUrl
         })
       })
 
@@ -287,46 +254,6 @@ export default function SellerProductForm({ initialData = null }: { initialData?
             className="w-full border border-brand-linen rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-orange/50"
           />
         </div>
-      </div>
-
-      {/* Wholesale Tiers */}
-      <div className="bg-white p-6 md:p-8 rounded-3xl border border-brand-linen shadow-sm space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold font-serif text-brand-charcoal">Wholesale Pricing Tiers</h2>
-          <button type="button" onClick={addTier} className="text-brand-orange font-semibold text-sm flex items-center gap-1 hover:text-brand-terracotta">
-            <Plus className="w-4 h-4" /> Add Tier
-          </button>
-        </div>
-
-        {tiers.length === 0 ? (
-          <p className="text-sm text-brand-charcoal/50 italic">No bulk pricing tiers added.</p>
-        ) : (
-          <div className="space-y-4">
-            {tiers.map((tier, idx) => (
-              <div key={idx} className="flex flex-col sm:flex-row items-end gap-4 p-4 border border-brand-linen bg-stone-50 rounded-xl relative">
-                <div className="flex-1 w-full">
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-brand-charcoal/50 mb-1">Min Qty</label>
-                  <input type="number" required min={1} value={tier.minQty} onChange={e => updateTier(idx, 'minQty', e.target.value)} className="w-full border border-brand-linen rounded-lg px-3 py-2 text-sm" />
-                </div>
-                <div className="flex-1 w-full">
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-brand-charcoal/50 mb-1">Max Qty (Optional)</label>
-                  <input type="number" min={1} value={tier.maxQty || ''} onChange={e => updateTier(idx, 'maxQty', e.target.value)} className="w-full border border-brand-linen rounded-lg px-3 py-2 text-sm" placeholder="No limit" />
-                </div>
-                <div className="flex-1 w-full">
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-brand-charcoal/50 mb-1">Price/Unit (₹)</label>
-                  <input type="number" step="0.01" required min={0.01} value={tier.price} onChange={e => updateTier(idx, 'price', e.target.value)} className="w-full border border-brand-linen rounded-lg px-3 py-2 text-sm" />
-                </div>
-                <div className="flex-1 w-full">
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-brand-charcoal/50 mb-1">% Off</label>
-                  <input type="number" step="0.1" min={0} max={100} value={tier.discountPct} onChange={e => updateTier(idx, 'discountPct', e.target.value)} className="w-full border border-brand-linen rounded-lg px-3 py-2 text-sm" />
-                </div>
-                <button type="button" onClick={() => removeTier(idx)} className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors shrink-0">
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
 
       {/* Submit */}

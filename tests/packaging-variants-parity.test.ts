@@ -523,11 +523,9 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
         '1 Litre',
       ]);
       expect(res725.variants.map((v) => v.price)).toEqual([109, 312, 480, 2258, 4300]);
-      // 100 ml should carry 3 distinct tiers (₹480, ₹445, ₹420)
+      // Bulk quantity tiers removed: single flat tier at variant price
       expect(res725.variants[2].tiers.map((t) => [t.minQty, t.price])).toEqual([
         [1, 480],
-        [10, 445],
-        [50, 420],
       ]);
 
       const p904 = getMockProduct('904');
@@ -543,11 +541,8 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
         '5 Litres',
       ]);
       expect(res904.variants.map((v) => v.price)).toEqual([130, 360, 550, 1050, 5000]);
-      // Variant 0 preserves DB wholesaleTiers (₹130, ₹115, ₹110)
       expect(res904.variants[0].tiers.map((t) => [t.minQty, t.price])).toEqual([
         [1, 130],
-        [10, 115],
-        [50, 110],
       ]);
     });
 
@@ -612,7 +607,7 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
       });
       expect(resAdmin.variants).toHaveLength(0);
       expect(resAdmin.packagingUnit).toBe('250 ml');
-      expect(resAdmin.tiers.map((t) => t.price)).toEqual([420, 380]);
+      expect(resAdmin.tiers.map((t) => t.price)).toEqual([420]);
     });
 
     it('supports EKORA_OFFICIAL DB object-shaped wholesaleTiers { tiers, variants } (Product 45)', () => {
@@ -645,7 +640,6 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
       expect(v1kg?.inStock).toBe(true);
       expect(v1kg?.tiers.map((t) => [t.minQty, t.price])).toEqual([
         [1, 3600],
-        [5, 3250],
       ]);
       expect(v500g?.inStock).toBe(false);
     });
@@ -683,7 +677,7 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
       // 2. Guest Cart API with tampering attempt (client claims ₹1 for everything)
       mockStore.userRole = 'GUEST';
       const cartItemsPayload = [
-        { productId: '725', variantLabel: '100 ml', quantity: 10, price: 1 }, // Should be ₹445 * 10 = ₹4,450 (10+ bulk tier!)
+        { productId: '725', variantLabel: '100 ml', quantity: 10, price: 1 }, // Flat ₹480 * 10 = ₹4,800 (bulk tiers removed)
         { productId: '904', variantLabel: '1 Litre', quantity: 1, price: 1 }, // Should be ₹1,050
         { productId: '2969', variantLabel: '1 Kg', quantity: 1, price: 1 }, // Live linked DRAFT row ₹3,600
         { productId: '45', variantLabel: 'Complete Set (All 3 Flowers)', quantity: 1, price: 1 }, // DB variant ₹1,000
@@ -705,13 +699,13 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
           i.effectivePrice,
         ])
       ).toEqual([
-        ['725', '100 ml', '100 ml', 445],
+        ['725', '100 ml', '100 ml', 480],
         ['904', '1 Litre', '1 Litre', 1050],
         ['2969', '1 Kg', '1 Kg', 3600],
         ['45', 'Complete Set (All 3 Flowers)', 'Complete Set (All 3 Flowers)', 1000],
         ['2877', undefined, undefined, 2378],
       ]);
-      const expectedSubtotal = 4450 + 1050 + 3600 + 1000 + 2378; // ₹12,478
+      const expectedSubtotal = 4800 + 1050 + 3600 + 1000 + 2378; // ₹12,828
       expect(guestCartJson.totalAmount).toBe(expectedSubtotal);
 
       // 3. Checkout Quote API agrees 100% with Cart
@@ -748,7 +742,7 @@ describe('Packaging Units & Variants Parity Suite (All 5 Sources)', () => {
 
       const orderItems = mockStore.createdOrders[0].items.create;
       expect(orderItems.map((oi) => [oi.productId, oi.priceSnapshot])).toEqual([
-        ['725', 44500],
+        ['725', 48000],
         ['904', 105000],
         ['2969', 360000],
         ['45', 100000],

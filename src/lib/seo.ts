@@ -139,7 +139,7 @@ export function generateCategoryMetadata(
   const title = customTitle || `${categoryName} Wholesale | Bulk Supplier India`;
   const description =
     customDescription ||
-    `Source wholesale ${categoryName} for small businesses and creators. Reliable supply, volume tier pricing, and fast delivery on ${SITE_NAME}.`;
+    `Source wholesale ${categoryName} for small businesses and creators. Reliable supply, transparent INR pricing, and fast delivery on ${SITE_NAME}.`;
 
   const path = `/wholesale/${categorySlug}`;
   return generateStandardMetadata(title, description, path);

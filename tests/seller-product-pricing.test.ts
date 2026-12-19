@@ -74,8 +74,7 @@ describe('Seller Product Pricing Enforcement', () => {
     const createdData = (prisma.product.create as any).mock.calls[0][0].data;
     expect(createdData.price).toBeLessThan(1000); // Guarantees Rupees, not 35800 paise
     expect(Number.isInteger(createdData.price)).toBe(true);
-    expect(createdData.wholesaleTiers[0].price).toBe(360);
-    expect(createdData.wholesaleTiers[1].price).toBe(340);
+    expect(createdData.wholesaleTiers).toBeUndefined();
   });
 
   it('enforces that legacy paise submissions (e.g. 35800 from forms) are normalized to integer Rupees in DB', async () => {
@@ -101,11 +100,10 @@ describe('Seller Product Pricing Enforcement', () => {
     const createdData = (prisma.product.create as any).mock.calls[0][0].data;
     expect(createdData.price).toBe(360); // Integer Rupees
     expect(createdData.price).not.toBe(35800);
-    expect(createdData.wholesaleTiers[0].price).toBe(360);
-    expect(createdData.wholesaleTiers[1].price).toBe(340);
+    expect(createdData.wholesaleTiers).toBeUndefined();
   });
 
-  it('enforces that product updates via handlePatchSellerProductById store integer Rupees in DB', async () => {
+  it('enforces that product updates via handlePatchSellerProductById store integer Rupees in DB and clear bulk tiers', async () => {
     const req = new NextRequest('http://localhost:3000/api/seller/products/prod-existing', {
       method: 'PATCH',
       body: JSON.stringify({
@@ -128,7 +126,6 @@ describe('Seller Product Pricing Enforcement', () => {
     const updatedData = (prisma.product.update as any).mock.calls[0][0].data;
     expect(updatedData.price).toBe(450); // Integer Rupees
     expect(updatedData.price).not.toBe(45000);
-    expect(updatedData.wholesaleTiers[0].price).toBe(450);
-    expect(updatedData.wholesaleTiers[1].price).toBe(425);
+    expect(updatedData.wholesaleTiers).toBeNull();
   });
 });

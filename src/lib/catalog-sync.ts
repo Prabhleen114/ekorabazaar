@@ -54,10 +54,7 @@ export async function syncCatalogProducts(productIds: string[]) {
           source: 'EKORA_OFFICIAL',
           category: catalogItem.category || 'General Silicone Moulds',
           imageUrl: catalogItem.image || '/og-image.jpg',
-          wholesaleTiers: (catalogItem.tiers || []).map((t: any) => ({
-            ...t,
-            price: Math.round((Number(t.price) || 0) * 100)
-          }))
+          wholesaleTiers: undefined
         }
       });
       syncedProducts.push(newProduct);

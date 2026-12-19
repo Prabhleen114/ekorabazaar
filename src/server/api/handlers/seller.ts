@@ -185,27 +185,7 @@ export async function handlePostSellerProduct(req: NextRequest) {
     const roundedPriceRupees = Math.round(roundPrice(priceRupees));
     const finalPriceRupees = Math.max(1, roundedPriceRupees);
 
-    let finalTiers = wholesaleTiers || null;
-    if (Array.isArray(wholesaleTiers) && wholesaleTiers.length > 0) {
-      const tiersInRupees = wholesaleTiers.map((t: any) => {
-        const tPrice = typeof t.price === 'number' ? t.price : parseFloat(String(t.price || 0));
-        const normalizedTierRupees = body.isPaise === true ? tPrice / 100 : tPrice;
-        return {
-          ...t,
-          price: normalizedTierRupees,
-        };
-      });
-      const roundedTiersResult = roundTiersWithDiscountPriority(
-        finalPriceRupees,
-        priceRupees,
-        tiersInRupees
-      );
-      finalTiers = roundedTiersResult.tiers.map((t: any) => ({
-        ...t,
-        price: typeof t.price === 'number' ? Math.round(t.price) : t.price,
-      }));
-    }
-
+    // Bulk quantity pricing has been removed platform-wide.
     const product = await prisma.product.create({
       data: {
         title: title.trim(),
@@ -215,7 +195,7 @@ export async function handlePostSellerProduct(req: NextRequest) {
         stock: stock !== undefined ? parseInt(stock, 10) : 0,
         moq: moq !== undefined ? parseInt(moq, 10) : 1,
         imageUrl: imageUrl || null,
-        wholesaleTiers: finalTiers,
+        wholesaleTiers: undefined,
         sellerId: session.sellerId!,
         source: 'SELLER',
         status: ProductStatus.PUBLISHED,
@@ -272,25 +252,6 @@ export async function handlePatchSellerProductById(req: NextRequest, { params }:
         { status: 400 }
       );
     }
-    if (wholesaleTiers !== undefined && Array.isArray(wholesaleTiers)) {
-      for (const tier of wholesaleTiers) {
-        if (!tier.minQty || tier.minQty < 1 || typeof tier.price !== 'number' || tier.price <= 0) {
-          return NextResponse.json(
-            { error: 'Each wholesale tier must have a valid minQty and positive price.' },
-            { status: 400 }
-          );
-        }
-        if (product.status === ProductStatus.PUBLISHED && tier.minQty < 2) {
-          return NextResponse.json(
-            {
-              error:
-                'Wholesale tiers for published products must require a minimum quantity of 2 or more.',
-            },
-            { status: 400 }
-          );
-        }
-      }
-    }
 
     const updateData: any = {
       ...(title && { title: title.trim() }),
@@ -299,7 +260,8 @@ export async function handlePatchSellerProductById(req: NextRequest, { params }:
       ...(stock !== undefined && { stock: parseInt(stock, 10) }),
       ...(moq !== undefined && { moq: parseInt(moq, 10) }),
       ...(imageUrl !== undefined && { imageUrl: imageUrl || null }),
-      ...(wholesaleTiers !== undefined && { wholesaleTiers: wholesaleTiers || null }),
+      // Bulk quantity pricing has been removed platform-wide.
+      ...(wholesaleTiers !== undefined && { wholesaleTiers: null }),
     };
 
     if (product.status === ProductStatus.REJECTED) {
@@ -312,27 +274,6 @@ export async function handlePatchSellerProductById(req: NextRequest, { params }:
       const rawPriceNum = typeof price === 'number' ? price : parseFloat(String(price));
       const priceRupees = body.isPaise === true ? rawPriceNum / 100 : rawPriceNum;
       roundedNewPriceRupees = Math.max(1, Math.round(roundPrice(priceRupees)));
-    }
-
-    if (wholesaleTiers !== undefined && Array.isArray(wholesaleTiers)) {
-      const currentPriceRupees = roundedNewPriceRupees ?? normalizeProductBasePriceToINR(product);
-      const tiersInRupees = wholesaleTiers.map((t: any) => {
-        const tPrice = typeof t.price === 'number' ? t.price : parseFloat(String(t.price || 0));
-        const normalizedTierRupees = body.isPaise === true ? tPrice / 100 : tPrice;
-        return {
-          ...t,
-          price: normalizedTierRupees,
-        };
-      });
-      const roundedTiersResult = roundTiersWithDiscountPriority(
-        currentPriceRupees,
-        currentPriceRupees,
-        tiersInRupees
-      );
-      updateData.wholesaleTiers = roundedTiersResult.tiers.map((t: any) => ({
-        ...t,
-        price: typeof t.price === 'number' ? Math.round(t.price) : t.price,
-      }));
     }
 
     if (roundedNewPriceRupees !== undefined && roundedNewPriceRupees !== product.price) {

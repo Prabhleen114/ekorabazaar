@@ -9,7 +9,6 @@ import { getGuestCart } from "@/lib/guest-cart";
 import ProductImageClient from "@/components/ProductImageClient";
 import QuickAddButton from "@/components/QuickAddButton";
 import HomepageFaqAccordion from "@/components/HomepageFaqAccordion";
-import { normalizeTierPriceToRupees } from "@/lib/pricing";
 import BestSellersSection from "@/components/BestSellersSection";
 import WhySourceFromEkora from "@/components/WhySourceFromEkora";
 import BuyerNavbar from "@/components/BuyerNavbar";
@@ -1190,13 +1189,6 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
                   : parseFloat(String(p.price || "0"));
               const isZeroOrMissing = p.isQuoteOnly === true || isNaN(rawPrice) || rawPrice <= 0 || p.inStock === false;
               const price = !isZeroOrMissing ? rawPrice : 0;
-              const hasTiers = Boolean(p.tiers && p.tiers.length > 1);
-              const validBulkTier = hasTiers && p.tiers
-                ? p.tiers.find((t: any, idx: number) => idx > 0 && t && Number(t.price) > 0)
-                : null;
-              const bulkPrice = validBulkTier
-                ? normalizeTierPriceToRupees(Number(validBulkTier.price), Math.round(price * 100))
-                : null;
               const singleUnit = !hasMultipleVariants ? (p.packagingUnit || p.variants?.[0]?.size || null) : null;
 
               return (
@@ -1270,9 +1262,6 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
                           </span>
                           {singleUnit && (
                             <span style={{ fontSize: "12px", color: "#6B625A", fontWeight: 500 }}>/ {singleUnit}</span>
-                          )}
-                          {bulkPrice && !hasMultipleVariants && (
-                            <span style={{ fontSize: "11px", color: "#A8520F" }}>(10+ Bulk: ₹{bulkPrice.toLocaleString()})</span>
                           )}
                         </>
                       )}

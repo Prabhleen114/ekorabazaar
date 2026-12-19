@@ -118,52 +118,43 @@ export function convertINRToProductStorageUnit(amountINR: number, source?: strin
 }
 
 /**
- * Synchronizes existing wholesaleTiers when an admin updates the base selling price (in INR),
- * ensuring qty-1 tier matches the updated selling price and higher tiers never exceed it.
+ * Bulk quantity pricing has been removed platform-wide.
+ * Preserves object-shaped pack-size variants/unit (clearing any `tiers` arrays)
+ * and strips legacy array-shaped bulk tier lists to `null`.
  */
 export function syncWholesaleTiersWithSellingPrice(
   rawTiers: any,
-  oldBasePriceINR: number,
-  newSellingPriceINR: number,
-  source?: string | null
+  _oldBasePriceINR: number,
+  _newSellingPriceINR: number,
+  _source?: string | null
 ): any {
-  if (!Array.isArray(rawTiers) || rawTiers.length === 0) {
+  if (rawTiers === null || rawTiers === undefined) {
     return rawTiers;
   }
-
-  const firstRaw = Number(rawTiers[0]?.price ?? rawTiers[0]?.priceINR ?? 0);
-  const existingTiersInPaise =
-    source === "EKORA_OFFICIAL" &&
-    oldBasePriceINR > 0 &&
-    firstRaw > oldBasePriceINR * 1.5;
-
-  return rawTiers.map((tier: any) => {
-    if (!tier || typeof tier !== "object") return tier;
-    const minQty = Number(tier.minQty) || 1;
-    const rawTierPrice = Number(tier.price ?? tier.priceINR ?? 0);
-    const tierPriceINR =
-      rawTierPrice > 0
-        ? normalizeTierPriceToINR(rawTierPrice, oldBasePriceINR > 0 ? oldBasePriceINR : newSellingPriceINR)
-        : newSellingPriceINR;
-
-    let updatedTierINR = minQty <= 1 ? newSellingPriceINR : Math.min(tierPriceINR, newSellingPriceINR);
-    updatedTierINR = updatedTierINR % 1 === 0 ? updatedTierINR : Number(updatedTierINR.toFixed(2));
-
-    const discountPct =
-      newSellingPriceINR > 0 && updatedTierINR < newSellingPriceINR
-        ? Number((((newSellingPriceINR - updatedTierINR) / newSellingPriceINR) * 100).toFixed(1))
-        : 0;
-
-    const storedPrice = existingTiersInPaise
-      ? Math.round(updatedTierINR * 100)
-      : Math.round(updatedTierINR);
-
+  if (Array.isArray(rawTiers)) {
+    return null;
+  }
+  if (typeof rawTiers === "object") {
+    const obj = rawTiers as Record<string, unknown>;
+    const hasUnit = typeof obj.unit === "string" && obj.unit.trim().length > 0;
+    const hasVariants = Array.isArray(obj.variants) && obj.variants.length > 0;
+    if (!hasUnit && !hasVariants) {
+      return null;
+    }
     return {
-      ...tier,
-      price: storedPrice,
-      discountPct,
+      ...(hasUnit ? { unit: obj.unit } : {}),
+      tiers: [],
+      ...(hasVariants
+        ? {
+            variants: (obj.variants as Array<Record<string, unknown>>).map((v) => ({
+              ...v,
+              tiers: [],
+            })),
+          }
+        : {}),
     };
-  });
+  }
+  return null;
 }
 
 /**
@@ -196,10 +187,8 @@ export interface NormalizedWholesaleTier {
 }
 
 /**
- * Resolves authoritative quantity tiers (in INR) solely from the database product record.
- * - If valid DB `wholesaleTiers` exist, normalizes and returns them.
- * - If DB `wholesaleTiers` are null/empty, returns a single base tier at DB `basePriceINR`
- *   without inventing discounts or falling back to stale static catalog tiers.
+ * Resolves the authoritative flat unit price tier (in INR) for a database product record.
+ * Bulk quantity discount tiers have been removed platform-wide.
  */
 export function resolveDbProductTiersToINR(
   product: any,
@@ -216,35 +205,6 @@ export function resolveDbProductTiersToINR(
   }
 
   const moq = Math.max(1, Number(product.moq) || 1);
-  const rawDbContainer = product.wholesaleTiers;
-  const rawDbTiers = Array.isArray(rawDbContainer)
-    ? rawDbContainer
-    : (rawDbContainer && typeof rawDbContainer === "object" && Array.isArray(rawDbContainer.tiers))
-    ? rawDbContainer.tiers
-    : null;
-
-  if (Array.isArray(rawDbTiers) && rawDbTiers.length > 0) {
-    const validTiers = rawDbTiers
-      .filter((t: any) => t && Number(t.price) > 0)
-      .map((t: any) => {
-        const tierINR = normalizeTierPriceToINR(Number(t.price), effectiveBase);
-        const roundedINR = tierINR % 1 === 0 ? tierINR : Number(tierINR.toFixed(2));
-        return {
-          ...t,
-          minQty: Number(t.minQty) || moq,
-          maxQty: t.maxQty !== null && t.maxQty !== undefined ? Number(t.maxQty) : null,
-          price: roundedINR,
-          discountPct: typeof t.discountPct === 'number' ? t.discountPct : 0,
-        };
-      })
-      .filter((t) => t.price > 0)
-      .sort((a, b) => a.minQty - b.minQty);
-
-    if (validTiers.length > 0) {
-      return validTiers;
-    }
-  }
-
   return [{ minQty: moq, maxQty: null, price: effectiveBase, discountPct: 0 }];
 }
 
@@ -271,16 +231,13 @@ export function normalizeTierPriceToRupees(rawTierPrice: number, basePricePaiseO
 
 /**
  * Central Price Calculator:
- * Returns the effective unit price in Indian Rupees (INR) for the given quantity.
+ * Returns the effective flat unit price in Indian Rupees (INR).
  *
- * Adheres strictly to the P0 Architectural Directive:
- * - One consistent INR pricing convention across the platform
- * - Never divides an already-rupee amount by 100
- * - Handles bulk wholesale volume tier qualification
+ * Bulk quantity discount tiers have been removed platform-wide.
  */
 export function calculateItemPrice(
   product: any,
-  quantity: number = 1
+  _quantity: number = 1
 ): number {
   if (!product) return 0;
 
@@ -289,50 +246,8 @@ export function calculateItemPrice(
     return 0;
   }
 
-  let effectivePriceINR = basePriceINR;
-
-  const rawTiersContainer = product.wholesaleTiers || product.tiers;
-  const rawTiers = Array.isArray(rawTiersContainer)
-    ? rawTiersContainer
-    : (rawTiersContainer && typeof rawTiersContainer === "object" && Array.isArray(rawTiersContainer.tiers))
-    ? rawTiersContainer.tiers
-    : null;
-  if (Array.isArray(rawTiers) && rawTiers.length > 0) {
-    // 1. Filter out invalid/zero tiers and normalize all tier prices to INR (Rupees)
-    const validTiers = rawTiers
-      .filter((t: any) => t && Number(t.price) > 0)
-      .map((t: any) => ({
-        ...t,
-        minQty: Number(t.minQty) || 1,
-        maxQty: t.maxQty !== null && t.maxQty !== undefined ? Number(t.maxQty) : Infinity,
-        priceINR: normalizeTierPriceToINR(Number(t.price), basePriceINR)
-      }))
-      .filter((t: any) => t.priceINR > 0)
-      .sort((a: any, b: any) => a.minQty - b.minQty);
-
-    if (validTiers.length > 0) {
-      // 2. Find matching tier for the requested quantity
-      const directTier = validTiers.find((t: any) => {
-        return quantity >= t.minQty && quantity <= t.maxQty;
-      });
-
-      if (directTier && directTier.priceINR > 0) {
-        effectivePriceINR = directTier.priceINR;
-      } else {
-        // If quantity exceeds a capped tier, apply the highest valid volume tier
-        const qualifyingTiers = validTiers.filter((t: any) => quantity >= t.minQty);
-        if (qualifyingTiers.length > 0) {
-          const highestQualifyingTier = qualifyingTiers[qualifyingTiers.length - 1];
-          if (highestQualifyingTier && highestQualifyingTier.priceINR > 0) {
-            effectivePriceINR = highestQualifyingTier.priceINR;
-          }
-        }
-      }
-    }
-  }
-
   // Preserve decimals if present (e.g. 55.20), but keep clean integer where applicable
-  return Math.max(0, effectivePriceINR % 1 === 0 ? effectivePriceINR : Number(effectivePriceINR.toFixed(2)));
+  return Math.max(0, basePriceINR % 1 === 0 ? basePriceINR : Number(basePriceINR.toFixed(2)));
 }
 
 /**

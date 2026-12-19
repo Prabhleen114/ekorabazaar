@@ -200,15 +200,13 @@ export function normalizeProduct(p: any): NormalizedProduct {
     price: rawPrice,
     image: p.image || p.imageUrl || "/og-image.jpg",
     inStock: inStock && !isQuoteOnly,
-    bulkDiscountAvailable: Boolean(
-      p.bulkDiscountAvailable || (Array.isArray(p.wholesaleTiers) && p.wholesaleTiers.length > 1) || (Array.isArray(p.tiers) && p.tiers.length > 1)
-    ),
-    maxDiscount: p.maxDiscount || 0,
+    bulkDiscountAvailable: false,
+    maxDiscount: 0,
     description: p.description || "",
     tags,
     packagingUnit: p.packagingUnit ?? null,
     variants: Array.isArray(p.variants) ? p.variants : [],
-    tiers: Array.isArray(p.tiers) ? p.tiers : (Array.isArray(p.wholesaleTiers) ? p.wholesaleTiers : []),
+    tiers: [],
     isQuoteOnly,
     _isNormalized: true,
     _searchText: searchText,

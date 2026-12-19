@@ -3,7 +3,7 @@ import React from "react";
 import Link from "next/link";
 import ProductImageClient from "@/components/ProductImageClient";
 import { ALL_CATEGORIES } from "@/lib/categories";
-import { calculateItemPrice, normalizeTierPriceToINR, normalizeProductMrpToINR } from "@/lib/pricing";
+import { calculateItemPrice, normalizeProductMrpToINR } from "@/lib/pricing";
 import { extractPackagingUnitFromProduct } from "@/lib/variants";
 import { normalizeProductTitle } from "@/lib/product-title";
 
@@ -55,31 +55,6 @@ export default function ProductCard({ product, index = 0, priority = false }: { 
   const mrpINR = normalizeProductMrpToINR(product);
   const showMrp = !isEffectivelyZero && mrpINR !== null && mrpINR > rawEffective;
 
-  // Derive bulk tier price safely using canonical INR base price:
-  let bulkTierPriceFormatted: string | null = null;
-  const rawCardTiers = Array.isArray(product.wholesaleTiers)
-    ? (product.wholesaleTiers as Array<{ price?: unknown; minQty?: unknown }>)
-    : product.wholesaleTiers &&
-      typeof product.wholesaleTiers === 'object' &&
-      Array.isArray((product.wholesaleTiers as Record<string, unknown>).tiers)
-    ? ((product.wholesaleTiers as Record<string, unknown>).tiers as Array<{ price?: unknown; minQty?: unknown }>)
-    : null;
-  if (!isEffectivelyZero && !hasMultipleVariants && rawCardTiers && rawCardTiers.length > 1) {
-    const validTiers = rawCardTiers
-      .filter((t: any) => t && Number(t.price) > 0)
-      .sort((a: any, b: any) => (Number(a.minQty) || 1) - (Number(b.minQty) || 1));
-    if (validTiers.length > 1) {
-      const lastTier = validTiers[validTiers.length - 1];
-      const rawTierPrice = Number(lastTier.price);
-      const tierInRupees = normalizeTierPriceToINR(rawTierPrice, rawEffective);
-      if (tierInRupees > 0 && tierInRupees < rawEffective) {
-        bulkTierPriceFormatted = tierInRupees >= 1
-          ? (tierInRupees % 1 === 0 ? tierInRupees.toLocaleString('en-IN') : tierInRupees.toFixed(2))
-          : tierInRupees.toFixed(2);
-      }
-    }
-  }
-
   const categoryLabel = ALL_CATEGORIES.find(c => c.id === product.category || c.label === product.category)?.label || product.category || "Wholesale Craft Supplies";
   const displayTitle = normalizeProductTitle(product.title);
 
@@ -126,11 +101,6 @@ export default function ProductCard({ product, index = 0, priority = false }: { 
                 {showMrp && mrpINR !== null && (
                   <span className="text-[11px] text-stone-400 line-through">
                     ₹{mrpINR.toLocaleString('en-IN')}
-                  </span>
-                )}
-                {bulkTierPriceFormatted && (
-                  <span className="text-[10px] text-stone-500">
-                    (10+ Bulk: ₹{bulkTierPriceFormatted})
                   </span>
                 )}
               </>

@@ -329,24 +329,37 @@ export default function ShopClient({
   return (
     <div className="pt-4 md:pt-6 pb-16 px-4 md:px-8 max-w-7xl mx-auto w-full flex-1 flex flex-col gap-5">
       {/* ========================================================================= */}
-      {/* CONCISE TOP TOOLBAR: TITLE, FILTERS BUTTON, SEARCH, SORT & ROW SELECTOR */}
+      {/* HEADER & TOOLBAR (DIPTYQUE EDITORIAL FOR FINE FRAGRANCES, DEFAULT OTHERS) */}
       {/* ========================================================================= */}
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-stone-200/80">
-          {/* Left: Title & Product Count */}
-          <div className="flex items-baseline gap-3">
-            <h1 className="text-xl md:text-2xl font-bold font-serif text-stone-900 tracking-tight">
-              {activeTitle}
+      {isFineFragrances ? (
+        <div className="flex flex-col gap-5 pt-2">
+          {/* Editorial Apothecary Masthead */}
+          <header className="relative mx-auto w-full max-w-4xl text-center px-4 py-6 md:py-8">
+            <div className="flex items-center justify-center gap-3 mb-3.5" aria-hidden="true">
+              <span className="h-px w-12 sm:w-24 bg-[#141312]/25" />
+              <span className="w-1.5 h-1.5 rotate-45 border border-[#141312]/60" />
+              <span className="h-px w-12 sm:w-24 bg-[#141312]/25" />
+            </div>
+            <p className="text-[0.625rem] uppercase tracking-[0.28em] text-[#6B655D] font-sans mb-2.5 leading-normal">
+              Ekora Apothecary &middot; Fine Perfumery
+            </p>
+            <h1 className="font-serif font-normal text-[#141312] tracking-[0.04em] leading-[1.15] [text-wrap:balance] text-[clamp(1.85rem,1.35rem+1.8vw,2.75rem)] mb-2">
+              Fine Fragrances
             </h1>
-            <span className="text-xs md:text-sm font-medium text-stone-500">
-              {totalProducts.toLocaleString()} product{totalProducts !== 1 ? "s" : ""}
-            </span>
-          </div>
+            <p className="font-serif italic text-[0.9rem] text-[#555049] leading-[1.5] max-w-[52ch] mx-auto">
+              Concentrated designer-inspired &amp; oriental oils crafted for fine perfumery
+            </p>
+            <p className="text-[0.625rem] uppercase tracking-[0.22em] text-[#6B655D] font-sans mt-3 leading-normal">
+              {totalProducts.toLocaleString()} {totalProducts === 1 ? "edition" : "editions"}
+            </p>
+            <div className="flex items-center justify-center gap-2 mt-4" aria-hidden="true">
+              <span className="h-px w-16 sm:w-32 bg-[#141312]/20" />
+            </div>
+          </header>
 
-          {/* Right Toolbar Controls */}
-          <div className="flex items-center gap-2.5 sm:gap-3 ml-auto flex-wrap">
-            {/* In-Shop Search Input */}
-            <div className="w-48 sm:w-60 md:w-68">
+          {/* Quiet Monochrome Utility Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#141312]/15">
+            <div className="w-full sm:w-64 md:w-72">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -358,12 +371,13 @@ export default function ShopClient({
                 <input
                   type="text"
                   name="shop-search"
+                  aria-label="Search fine fragrances"
                   value={searchInput}
                   onChange={(e) => handleSearchChange(e.target.value)}
-                  placeholder="Search products..."
-                  className="w-full bg-stone-50 border border-stone-200 rounded-xl pl-8 pr-7 py-2 text-xs font-medium focus:outline-none focus:border-brand-orange focus:bg-white transition-all shadow-2xs"
+                  placeholder="Search a scent, note, or house..."
+                  className="w-full bg-transparent border-0 border-b border-[#141312]/25 rounded-none pl-6 pr-7 py-2 text-xs font-sans text-[#141312] placeholder:text-[#787169] placeholder:italic focus:outline-none focus-visible:outline-none focus:border-[#141312] transition-colors"
                 />
-                <Search className="w-3.5 h-3.5 absolute left-2.5 text-stone-400" />
+                <Search className="w-3.5 h-3.5 absolute left-0 text-[#6B655D]" aria-hidden="true" />
                 {searchInput ? (
                   <button
                     type="button"
@@ -372,190 +386,323 @@ export default function ShopClient({
                       setSearchInput("");
                       updateUrlParams({ q: null });
                     }}
-                    className="absolute right-2 text-stone-400 hover:text-stone-700 p-0.5"
-                    title="Clear search"
+                    className="absolute right-0 text-[#6B655D] hover:text-[#141312] min-h-8 min-w-8 flex items-center justify-center cursor-pointer"
+                    aria-label="Clear search"
                   >
-                    <X className="w-3 h-3" />
+                    <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 ) : null}
               </form>
             </div>
 
-            {/* 1. Concise Filter Button (Expands on click) */}
-            <button
-              type="button"
-              onClick={() => setIsFilterDrawerOpen(true)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all duration-200 ${
-                activeFilterCount > 0
-                  ? "bg-amber-50 border-amber-300 text-amber-900 shadow-xs"
-                  : "bg-white border-stone-200 text-stone-700 hover:border-stone-400 hover:bg-stone-50 shadow-2xs"
-              }`}
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-amber-600" />
-              <span>Filters</span>
-              {activeFilterCount > 0 && (
-                <span className="w-5 h-5 rounded-full bg-amber-600 text-white text-[10px] font-bold flex items-center justify-center">
-                  {activeFilterCount}
-                </span>
-              )}
-            </button>
-
-            {/* 2. Sort Dropdown */}
-            <div className="relative">
-              <select
-                value={sortBy}
-                onChange={(e) => updateUrlParams({ sort: e.target.value === "recommended" ? null : e.target.value })}
-                aria-label="Sort products"
-                className="appearance-none bg-white border border-stone-200 hover:border-stone-400 rounded-xl pl-3 pr-8 py-2 text-xs font-semibold text-stone-800 focus:outline-none focus:border-amber-600 cursor-pointer transition-colors shadow-2xs"
+            <div className="flex items-center gap-3 ml-auto flex-wrap">
+              <button
+                type="button"
+                onClick={() => setIsFilterDrawerOpen(true)}
+                className={`inline-flex items-center gap-2 px-3.5 min-h-9 rounded-none text-[0.6875rem] uppercase tracking-[0.16em] font-sans border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141312] ${
+                  activeFilterCount > 0
+                    ? "bg-[#141312] border-[#141312] text-[#FAF8F4]"
+                    : "bg-transparent border-[#141312]/25 text-[#141312] hover:border-[#141312]"
+                }`}
               >
-                {searchQuery ? (
-                  <option value="recommended">Relevance</option>
-                ) : (
-                  <option value="recommended">Featured</option>
+                <SlidersHorizontal className="w-3 h-3" aria-hidden="true" />
+                <span>Filters</span>
+                {activeFilterCount > 0 && (
+                  <span className="text-[0.625rem] opacity-80">({activeFilterCount})</span>
                 )}
-                <option value="price_asc">Price: Low to High</option>
-                <option value="price_desc">Price: High to Low</option>
-                <option value="newest">Newest Arrivals</option>
-                <option value="discount_desc">Highest Discount %</option>
-              </select>
-              <ChevronDown className="w-3.5 h-3.5 text-stone-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            </div>
+              </button>
 
-            {/* 3. Products Per Row Switcher */}
-            <div className="hidden sm:flex items-center gap-0.5 bg-stone-100 p-0.5 rounded-xl border border-stone-200/80">
-              <button
-                type="button"
-                onClick={() => handleSetGridCols(2)}
-                title="2 products per row"
-                aria-label="2 products per row"
-                className={`p-1.5 rounded-lg text-xs transition-all ${
-                  gridCols === 2 ? "bg-white text-stone-900 shadow-xs" : "text-stone-400 hover:text-stone-700"
-                }`}
-              >
-                <Columns2 className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSetGridCols(3)}
-                title="3 products per row"
-                aria-label="3 products per row"
-                className={`p-1.5 rounded-lg text-xs transition-all ${
-                  gridCols === 3 ? "bg-white text-stone-900 shadow-xs" : "text-stone-400 hover:text-stone-700"
-                }`}
-              >
-                <Columns3 className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSetGridCols(4)}
-                title="4 products per row"
-                aria-label="4 products per row"
-                className={`p-1.5 rounded-lg text-xs transition-all ${
-                  gridCols === 4 ? "bg-white text-stone-900 shadow-xs" : "text-stone-400 hover:text-stone-700"
-                }`}
-              >
-                <Columns4 className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSetGridCols(5)}
-                title="5 products per row"
-                aria-label="5 products per row"
-                className={`hidden xl:block p-1.5 rounded-lg text-xs transition-all ${
-                  gridCols === 5 ? "bg-white text-stone-900 shadow-xs" : "text-stone-400 hover:text-stone-700"
-                }`}
-              >
-                <LayoutGrid className="w-4 h-4" />
-              </button>
+              <div className="relative">
+                <select
+                  value={sortBy}
+                  onChange={(e) => updateUrlParams({ sort: e.target.value === "recommended" ? null : e.target.value })}
+                  aria-label="Sort products"
+                  className="appearance-none bg-transparent border border-[#141312]/25 hover:border-[#141312] rounded-none pl-3 pr-8 min-h-9 text-[0.6875rem] uppercase tracking-[0.14em] font-sans text-[#141312] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141312] cursor-pointer transition-colors"
+                >
+                  {searchQuery ? (
+                    <option value="recommended">Relevance</option>
+                  ) : (
+                    <option value="recommended">Featured</option>
+                  )}
+                  <option value="price_asc">Price: Low to High</option>
+                  <option value="price_desc">Price: High to Low</option>
+                  <option value="newest">Newest Editions</option>
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-[#6B655D] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+              </div>
+
+              <div className="hidden sm:flex items-center border border-[#141312]/20 rounded-none">
+                {[
+                  { cols: 2, label: "2 products per row", Icon: Columns2 },
+                  { cols: 3, label: "3 products per row", Icon: Columns3 },
+                  { cols: 4, label: "4 products per row", Icon: Columns4 },
+                  { cols: 5, label: "5 products per row", Icon: LayoutGrid, xlOnly: true },
+                ].map(({ cols, label, Icon, xlOnly }) => (
+                  <button
+                    key={cols}
+                    type="button"
+                    onClick={() => handleSetGridCols(cols)}
+                    aria-label={label}
+                    aria-pressed={gridCols === cols}
+                    className={`${xlOnly ? "hidden xl:flex" : "flex"} items-center justify-center min-h-9 min-w-9 text-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#141312] ${
+                      gridCols === cols
+                        ? "bg-[#141312] text-[#FAF8F4]"
+                        : "bg-transparent text-[#6B655D] hover:text-[#141312]"
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
+
+          {/* Diptyque-Inspired Hairline Filter Ledger */}
+          <nav
+            aria-label="Fine fragrance filters"
+            className="border-y border-[#141312]/20 bg-[#FAF8F4]/70 px-4 sm:px-6 py-4"
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-4 lg:gap-y-0 lg:divide-x lg:divide-[#141312]/15 items-start">
+              {/* Group 1: Profile */}
+              <div className="lg:col-span-4 lg:pr-6 flex flex-col gap-2">
+                <span className="text-[0.625rem] uppercase tracking-[0.24em] text-[#6B655D] font-sans leading-normal">
+                  Profile
+                </span>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                  {[
+                    { label: "All", value: null },
+                    { label: "Masculine", value: "Masculine" },
+                    { label: "Feminine", value: "Feminine" },
+                    { label: "Unisex", value: "Unisex" },
+                  ].map((opt) => {
+                    const active =
+                      opt.value === null
+                        ? !selectedAudience
+                        : (selectedAudience || "").toLowerCase() === opt.value.toLowerCase();
+                    return (
+                      <button
+                        key={opt.label}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => updateUrlParams({ audience: opt.value })}
+                        className={`min-h-9 px-0.5 font-serif text-[0.9375rem] leading-[1.3] bg-transparent border-0 border-b cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141312] ${
+                          active
+                            ? "text-[#141312] font-bold border-b-[1.5px] border-[#141312]"
+                            : "text-[#555049] font-normal border-transparent hover:text-[#141312] hover:border-[#141312]/35"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Group 2: Collection */}
+              <div className="lg:col-span-3 lg:px-6 flex flex-col gap-2">
+                <span className="text-[0.625rem] uppercase tracking-[0.24em] text-[#6B655D] font-sans leading-normal">
+                  Collection
+                </span>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                  {["Designer", "Oriental"].map((st) => {
+                    const active = (selectedStyle || "").toLowerCase() === st.toLowerCase();
+                    return (
+                      <button
+                        key={st}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => updateUrlParams({ style: active ? null : st })}
+                        className={`min-h-9 px-0.5 font-serif text-[0.9375rem] leading-[1.3] bg-transparent border-0 border-b cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141312] ${
+                          active
+                            ? "text-[#141312] font-bold border-b-[1.5px] border-[#141312]"
+                            : "text-[#555049] font-normal border-transparent hover:text-[#141312] hover:border-[#141312]/35"
+                        }`}
+                      >
+                        {st}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Group 3: Season + Clear */}
+              <div className="lg:col-span-5 lg:pl-6 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[0.625rem] uppercase tracking-[0.24em] text-[#6B655D] font-sans leading-normal">
+                    Season
+                  </span>
+                  {(selectedAudience || selectedSeason || selectedStyle) && (
+                    <button
+                      type="button"
+                      onClick={() => updateUrlParams({ audience: null, season: null, style: null })}
+                      className="font-serif italic text-[0.8125rem] text-[#141312] underline underline-offset-4 hover:opacity-70 cursor-pointer bg-transparent border-0 p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141312]"
+                    >
+                      Clear selection
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                  {["Spring", "Summer", "Autumn", "Winter"].map((s) => {
+                    const active = (selectedSeason || "").toLowerCase() === s.toLowerCase();
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => updateUrlParams({ season: active ? null : s })}
+                        className={`min-h-9 px-0.5 font-serif text-[0.9375rem] leading-[1.3] bg-transparent border-0 border-b cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#141312] ${
+                          active
+                            ? "text-[#141312] font-bold border-b-[1.5px] border-[#141312]"
+                            : "text-[#555049] font-normal border-transparent hover:text-[#141312] hover:border-[#141312]/35"
+                        }`}
+                      >
+                        {s}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </nav>
         </div>
-      </div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-stone-200/80">
+            {/* Left: Title & Product Count */}
+            <div className="flex items-baseline gap-3">
+              <h1 className="text-xl md:text-2xl font-bold font-serif text-stone-900 tracking-tight">
+                {activeTitle}
+              </h1>
+              <span className="text-xs md:text-sm font-medium text-stone-500">
+                {totalProducts.toLocaleString()} product{totalProducts !== 1 ? "s" : ""}
+              </span>
+            </div>
 
-      {/* Fine Fragrances Sub-Categorization Filter Strip */}
-      {isFineFragrances && (
-        <div className="bg-white border border-stone-200/90 rounded-2xl p-4 shadow-2xs flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 w-20 shrink-0">
-              Profile
-            </span>
-            {[
-              { label: "All", value: null },
-              { label: "Masculine", value: "Masculine" },
-              { label: "Feminine", value: "Feminine" },
-              { label: "Unisex", value: "Unisex" },
-            ].map((opt) => {
-              const active =
-                opt.value === null
-                  ? !selectedAudience
-                  : (selectedAudience || "").toLowerCase() === opt.value.toLowerCase();
-              return (
-                <button
-                  key={opt.label}
-                  type="button"
-                  onClick={() => updateUrlParams({ audience: opt.value })}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-                    active
-                      ? "bg-[#1A1613] text-white border-[#1A1613]"
-                      : "bg-stone-50 text-stone-700 border-stone-200 hover:border-[#A8520F] hover:text-[#A8520F]"
-                  }`}
+            {/* Right Toolbar Controls */}
+            <div className="flex items-center gap-2.5 sm:gap-3 ml-auto flex-wrap">
+              {/* In-Shop Search Input */}
+              <div className="w-48 sm:w-60 md:w-68">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+                    updateUrlParams({ q: searchInput.trim() });
+                  }}
+                  className="relative flex items-center"
                 >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 w-20 shrink-0">
-              Season
-            </span>
-            {["Spring", "Summer", "Autumn", "Winter"].map((s) => {
-              const active = (selectedSeason || "").toLowerCase() === s.toLowerCase();
-              return (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => updateUrlParams({ season: active ? null : s })}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-                    active
-                      ? "bg-[#A8520F] text-white border-[#A8520F]"
-                      : "bg-stone-50 text-stone-700 border-stone-200 hover:border-[#A8520F] hover:text-[#A8520F]"
-                  }`}
-                >
-                  {s}
-                </button>
-              );
-            })}
-            <span className="hidden sm:inline-block mx-2 h-4 w-px bg-stone-200" aria-hidden="true" />
-            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 w-20 sm:w-auto shrink-0">
-              Collection
-            </span>
-            {["Designer", "Oriental"].map((st) => {
-              const active = (selectedStyle || "").toLowerCase() === st.toLowerCase();
-              return (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => updateUrlParams({ style: active ? null : st })}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-                    active
-                      ? "bg-[#8C734B] text-white border-[#8C734B]"
-                      : "bg-stone-50 text-stone-700 border-stone-200 hover:border-[#8C734B] hover:text-[#8C734B]"
-                  }`}
-                >
-                  {st}
-                </button>
-              );
-            })}
-            {(selectedAudience || selectedSeason || selectedStyle) && (
+                  <input
+                    type="text"
+                    name="shop-search"
+                    value={searchInput}
+                    onChange={(e) => handleSearchChange(e.target.value)}
+                    placeholder="Search products..."
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl pl-8 pr-7 py-2 text-xs font-medium focus:outline-none focus:border-brand-orange focus:bg-white transition-all shadow-2xs"
+                  />
+                  <Search className="w-3.5 h-3.5 absolute left-2.5 text-stone-400" />
+                  {searchInput ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+                        setSearchInput("");
+                        updateUrlParams({ q: null });
+                      }}
+                      className="absolute right-2 text-stone-400 hover:text-stone-700 p-0.5"
+                      title="Clear search"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  ) : null}
+                </form>
+              </div>
+
+              {/* 1. Concise Filter Button (Expands on click) */}
               <button
                 type="button"
-                onClick={() => updateUrlParams({ audience: null, season: null, style: null })}
-                className="ml-auto text-xs font-semibold text-[#A8520F] hover:underline cursor-pointer"
+                onClick={() => setIsFilterDrawerOpen(true)}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all duration-200 ${
+                  activeFilterCount > 0
+                    ? "bg-amber-50 border-amber-300 text-amber-900 shadow-xs"
+                    : "bg-white border-stone-200 text-stone-700 hover:border-stone-400 hover:bg-stone-50 shadow-2xs"
+                }`}
               >
-                Reset sub-filters
+                <SlidersHorizontal className="w-3.5 h-3.5 text-amber-600" />
+                <span>Filters</span>
+                {activeFilterCount > 0 && (
+                  <span className="w-5 h-5 rounded-full bg-amber-600 text-white text-[10px] font-bold flex items-center justify-center">
+                    {activeFilterCount}
+                  </span>
+                )}
               </button>
-            )}
+
+              {/* 2. Sort Dropdown */}
+              <div className="relative">
+                <select
+                  value={sortBy}
+                  onChange={(e) => updateUrlParams({ sort: e.target.value === "recommended" ? null : e.target.value })}
+                  aria-label="Sort products"
+                  className="appearance-none bg-white border border-stone-200 hover:border-stone-400 rounded-xl pl-3 pr-8 py-2 text-xs font-semibold text-stone-800 focus:outline-none focus:border-amber-600 cursor-pointer transition-colors shadow-2xs"
+                >
+                  {searchQuery ? (
+                    <option value="recommended">Relevance</option>
+                  ) : (
+                    <option value="recommended">Featured</option>
+                  )}
+                  <option value="price_asc">Price: Low to High</option>
+                  <option value="price_desc">Price: High to Low</option>
+                  <option value="newest">Newest Arrivals</option>
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-stone-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+
+              {/* 3. Products Per Row Switcher */}
+              <div className="hidden sm:flex items-center gap-0.5 bg-stone-100 p-0.5 rounded-xl border border-stone-200/80">
+                <button
+                  type="button"
+                  onClick={() => handleSetGridCols(2)}
+                  title="2 products per row"
+                  aria-label="2 products per row"
+                  className={`p-1.5 rounded-lg text-xs transition-all ${
+                    gridCols === 2 ? "bg-white text-stone-900 shadow-xs" : "text-stone-400 hover:text-stone-700"
+                  }`}
+                >
+                  <Columns2 className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSetGridCols(3)}
+                  title="3 products per row"
+                  aria-label="3 products per row"
+                  className={`p-1.5 rounded-lg text-xs transition-all ${
+                    gridCols === 3 ? "bg-white text-stone-900 shadow-xs" : "text-stone-400 hover:text-stone-700"
+                  }`}
+                >
+                  <Columns3 className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSetGridCols(4)}
+                  title="4 products per row"
+                  aria-label="4 products per row"
+                  className={`p-1.5 rounded-lg text-xs transition-all ${
+                    gridCols === 4 ? "bg-white text-stone-900 shadow-xs" : "text-stone-400 hover:text-stone-700"
+                  }`}
+                >
+                  <Columns4 className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSetGridCols(5)}
+                  title="5 products per row"
+                  aria-label="5 products per row"
+                  className={`hidden xl:block p-1.5 rounded-lg text-xs transition-all ${
+                    gridCols === 5 ? "bg-white text-stone-900 shadow-xs" : "text-stone-400 hover:text-stone-700"
+                  }`}
+                >
+                  <LayoutGrid className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -726,7 +873,13 @@ export default function ShopClient({
                       href={`/products/${product.id}`}
                       className="flex flex-col flex-1"
                     >
-                      <div className="aspect-[4/5] w-full bg-[#FAF8F5] relative overflow-hidden flex items-center justify-center mb-3 border border-stone-200/60">
+                      <div
+                        className={`aspect-[4/5] w-full bg-[#FAF8F5] relative overflow-hidden flex items-center justify-center mb-3 transition-colors ${
+                          isFineFragrances
+                            ? "border border-[#141312]/12 group-hover:border-[#141312]/45"
+                            : "border border-stone-200/60"
+                        }`}
+                      >
                         <ProductImageClient
                           src={product.image}
                           alt={`${displayName} - ${categoryLabel}`}
@@ -749,10 +902,23 @@ export default function ShopClient({
                       </div>
 
                       <div className="flex flex-col flex-1">
-                        <span className="text-[10px] uppercase tracking-wider text-stone-500 font-sans mb-1 line-clamp-1">
-                          {categoryLabel}
-                        </span>
-                        <h2 className="font-serif text-sm md:text-base text-stone-900 font-normal leading-snug line-clamp-2 min-h-[2.5rem] md:min-h-[2.75rem] mb-2 group-hover:text-[#8C734B] transition-colors">
+                        {isFineFragrances ? (
+                          <span
+                            className="h-px w-8 bg-[#141312]/25 mb-2 group-hover:w-12 group-hover:bg-[#141312]/60 transition-all"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <span className="text-[10px] uppercase tracking-wider text-stone-500 font-sans mb-1 line-clamp-1">
+                            {categoryLabel}
+                          </span>
+                        )}
+                        <h2
+                          className={`font-serif text-sm md:text-base font-normal leading-snug line-clamp-2 min-h-[2.5rem] md:min-h-[2.75rem] mb-2 transition-colors ${
+                            isFineFragrances
+                              ? "text-[#141312] tracking-[0.01em] group-hover:opacity-70"
+                              : "text-stone-900 group-hover:text-[#8C734B]"
+                          }`}
+                        >
                           {displayName}
                         </h2>
                         {(() => {
@@ -781,9 +947,6 @@ export default function ShopClient({
                                     <span className="text-[11px] text-stone-400 line-through">
                                       ₹{product.mrp.toLocaleString('en-IN')}
                                     </span>
-                                  )}
-                                  {product.bulkDiscountAvailable && (!product.variants || product.variants.length <= 1) && (
-                                    <span className="text-[10px] text-stone-500">(10+ Bulk Tier)</span>
                                   )}
                                 </div>
                               )}

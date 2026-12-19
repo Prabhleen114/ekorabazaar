@@ -248,30 +248,22 @@ describe("Product Filters & Sorter - In-Memory Engine", () => {
       }
     });
 
-    it("sorts by recommended (featured) by highest discount by default", () => {
+    it("sorts by recommended (featured) placing in-stock items first with flat discounts stripped", () => {
       const res = filterAndSortCatalogProducts(SAMPLE_PRODUCTS, {});
-      // Highest discounts in stock: #5: 25%, #3: 20%, #1: 15%, #7: 10%, #2: 0, #6: 0, #4: out of stock
-      expect(res.items[0].id).toBe("5");
-      expect(res.items[1].id).toBe("3");
-      expect(res.items[2].id).toBe("1");
-      expect(res.items[3].id).toBe("7");
+      expect(res.items.every((p) => p.maxDiscount === 0 && !p.bulkDiscountAvailable)).toBe(true);
+      expect(res.items[0].inStock).toBe(true);
     });
 
-    it("sorts by explicit sort: 'featured' by highest discount", () => {
+    it("sorts by explicit sort: 'featured' placing in-stock items first", () => {
       const res = filterAndSortCatalogProducts(SAMPLE_PRODUCTS, { sort: "featured" });
-      expect(res.items[0].id).toBe("5");
-      expect(res.items[1].id).toBe("3");
-      expect(res.items[2].id).toBe("1");
-      expect(res.items[3].id).toBe("7");
+      expect(res.items.every((p) => p.maxDiscount === 0 && !p.bulkDiscountAvailable)).toBe(true);
+      expect(res.items[0].inStock).toBe(true);
     });
 
-    it("sorts by discount_desc", () => {
+    it("handles legacy discount_desc sort without exposing bulk discounts", () => {
       const res = filterAndSortCatalogProducts(SAMPLE_PRODUCTS, { sort: "discount_desc" });
-      // Max discounts: #5: 25%, #3: 20%, #1: 15%, #7: 10%, #2: 0, #4: 0, #6: 0
-      expect(res.items[0].id).toBe("5");
-      expect(res.items[1].id).toBe("3");
-      expect(res.items[2].id).toBe("1");
-      expect(res.items[3].id).toBe("7");
+      expect(res.items.every((p) => p.maxDiscount === 0 && !p.bulkDiscountAvailable)).toBe(true);
+      expect(res.items[0].inStock).toBe(true);
     });
 
     it("handles legacy sort alias parameters seamlessly (sortBy / order)", () => {
