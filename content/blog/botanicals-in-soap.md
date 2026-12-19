@@ -4,7 +4,7 @@ description: How to embed dried flowers, herbs, and seeds into soaps and waxes w
 publishedAt: 2026-10-03T10:00:00.000Z
 author: Ekora Bazaar Editorial Team
 tags:
-  - Dried Botanicals & Additives
+  - Dry Flowers and Clays
 readingTimeMinutes: 9
 ---
 
@@ -28,7 +28,7 @@ Cold-process soap involves an active chemical reaction with high pH (typically 1
 - **Dried Cornflower Petals (*Centaurea cyanus*):** While blue petals can soften slightly, deep blue and pink cornflower petals retain decent structural coloration, especially when sprinkled on the top surface of soap rather than submerged inside the hot core.
 - **Poppy Seeds & Jojoba Beads:** Non-bleeding, stable physical exfoliants that provide visual contrast and gentle skin polishing without discoloration.
 - **Finely Ground Walnut Shell or Apricot Seed Powder:** Stable, earthy exfoliants ideal for gardener or mechanic scrub bars.
-- Explore our [dried botanicals and additives catalog](/wholesale/dried-botanicals-additives) for verified, cosmetic-grade botanical supplies.
+- Explore our [dry flowers and clays catalog](/wholesale/dry-flowers-and-clays) for verified, cosmetic-grade botanical supplies.
 
 ### Botanicals That Discolor in Cold-Process Soap
 - **Lavender Buds:** Turn dark brown or black within 48 hours; can harbor moisture if embedded deeply.

@@ -116,7 +116,7 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
           { label: "Body & Facial Scrubs", href: "/shop?category=Body%20%26%20Facial%20Scrubs" },
           { label: "Raw Butters & Carrier Oils", href: "/shop?category=Raw%20Butters%20%26%20Carrier%20Oils" },
           { label: "Cosmetic Preservatives & Chemicals", href: "/shop?category=Cosmetic%20Preservatives%20%26%20Chemicals" },
-          { label: "Dried Botanicals & Additives", href: "/shop?category=Dried%20Botanicals%20%26%20Additives" },
+          { label: "Dry Flowers and Clays", href: "/shop?category=Dry%20Flowers%20and%20Clays" },
           { label: "Micas & Pigments", href: "/shop?category=Micas%20%26%20Pigments" },
           { label: "Candle & Soap Making", href: "/shop?category=Candle%20%26%20Soap%20Making" },
         ],
@@ -210,7 +210,7 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
           { label: "Fragrance Oils", href: "/shop?category=Fragrance%20Oils" },
           { label: "Essential Oils", href: "/shop?category=Essential%20Oils" },
           { label: "Micas & Pigments", href: "/shop?category=Micas%20%26%20Pigments" },
-          { label: "Dried Botanicals & Additives", href: "/shop?category=Dried%20Botanicals%20%26%20Additives" },
+          { label: "Dry Flowers and Clays", href: "/shop?category=Dry%20Flowers%20and%20Clays" },
         ],
       },
       {

@@ -34,7 +34,7 @@ Browse the curated soap scent catalog under [Soap Making Fragrance Oils](/wholes
 ## 3. Colorants, Botanicals & Moulds
 
 - **Pigments ([Micas & Pigments](/wholesale/micas-pigments)):** Non-bleeding mineral micas and oxides stay crisp in multi-layer soap designs, whereas some synthetic water-soluble dyes migrate over time.
-- **Dried Botanicals ([Dried Botanicals & Additives](/wholesale/dried-botanicals-additives)):** Reserve dried rose petals or calendula mainly for gentle surface garnishes (natural botanicals brown inside wet alkaline CP batter).
+- **Dry Flowers and Clays ([Dry Flowers and Clays](/wholesale/dry-flowers-and-clays)):** Reserve dried rose petals or calendula mainly for gentle surface garnishes (natural botanicals brown inside wet alkaline CP batter).
 - **Moulds ([Soap & Bar Moulds](/wholesale/soap-bar-moulds)):** Silicone loaf moulds for hand-cut bars and multi-cavity silicone bar moulds for uniform retail weight.
 
 All raw materials on Ekora Bazaar ship pan-India at a flat ₹90 fee with itemized GST tax invoices for business buyers.

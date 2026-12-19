@@ -146,6 +146,7 @@ const nextConfig: NextConfig = {
       // Renamed / consolidated wholesale categories
       { source: "/wholesale/diffuser-bottles-accessories", destination: "/wholesale/diffuser-bottles-reed-sticks", permanent: true },
       { source: "/wholesale/lids-caps-closures", destination: "/wholesale/cosmetic-jars-bottles", permanent: true },
+      { source: "/wholesale/dried-botanicals-additives", destination: "/wholesale/dry-flowers-and-clays", permanent: true },
     ];
   }
 };

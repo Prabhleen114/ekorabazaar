@@ -57,7 +57,7 @@ export const CATEGORY_APPLICATION_SUBTEXT: Record<string, string> = {
   // 6. Tools & Studio Equipment
   "Wick Systems & Hardware": "Calibrated cotton & natural wood wicks with sustainer tabs for even container burns",
   "Soap Making Tools": "Stainless steel bevelers, wire cutters & studio moulds for precision soap shaping",
-  "Dried Botanicals & Additives": "Natural dried flowers, petals & mineral additives for candle topping & bath salts",
+  "Dry Flowers and Clays": "Natural dried flowers, petals & mineral clays for candle topping, soap & bath salts",
   "Studio Equipment": "Formulation thermometers, melting pots & digital tools for craft workshops",
   "Stickers & Labels": "High-adhesion waterproof labels & warning stickers for artisan candle & cosmetic packaging",
 };

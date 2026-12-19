@@ -99,7 +99,7 @@ export const DEPARTMENTS: DepartmentConfig[] = [
     subcategories: [
       "Wick Systems & Hardware",
       "Soap Making Tools",
-      "Dried Botanicals & Additives",
+      "Dry Flowers and Clays",
       "Candle & Soap Making",
       "Resin & Concrete Craft",
       "Studio Equipment",

@@ -39,7 +39,7 @@ async function setup() {
     { name: 'Food-Grade Flavor Oils', slug: 'food-grade-flavor-oils' },
     { name: 'Body & Facial Scrubs', slug: 'body-facial-scrubs' },
     { name: 'Haircare & Wash Bases', slug: 'haircare-wash-bases' },
-    { name: 'Dried Botanicals & Additives', slug: 'dried-botanicals-additives' },
+    { name: 'Dry Flowers and Clays', slug: 'dry-flowers-and-clays' },
     { name: 'Stickers & Labels', slug: 'stickers-labels' },
     { name: 'Gift Bags & Pouches', slug: 'gift-bags-pouches' },
     { name: 'Packaging & Containers', slug: 'packaging-containers' },

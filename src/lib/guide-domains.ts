@@ -198,9 +198,9 @@ export const GUIDE_DOMAIN_MAP: Record<
       "Pick the exact low-cost tools—like wave cutters, 99% alcohol spritzers, and wrap film—that make beginner bars look retail-ready.",
     keywords: "wire cutter wave cutter alcohol spray wrap thermometer",
   },
-  "dried-botanicals-additives": {
+  "dry-flowers-and-clays": {
     domainId: "soap",
-    title: "Dried Botanicals & Clays: Avoid Mould & Drain Clogs",
+    title: "Dry Flowers and Clays: Avoid Mould & Drain Clogs",
     description:
       "Know why fresh flowers rot in soap, how clays affect lather, and safe percentages for botanicals in bars and scrubs.",
     keywords: "rose petals calendula multani mitti clay oats exfoliant mould",

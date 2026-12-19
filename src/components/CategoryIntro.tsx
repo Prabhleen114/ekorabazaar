@@ -698,7 +698,7 @@ const INTROS: Record<string, React.ReactNode> = {
         {" · "}
         <Link href="/wholesale/micas-pigments" className="underline hover:text-brand-orange">Micas &amp; Pigments</Link>
         {" · "}
-        <Link href="/wholesale/dried-botanicals-additives" className="underline hover:text-brand-orange">Dried Botanicals</Link>
+        <Link href="/wholesale/dry-flowers-and-clays" className="underline hover:text-brand-orange">Dry Flowers and Clays</Link>
       </p>
     </>
   ),
@@ -1092,15 +1092,15 @@ const INTROS: Record<string, React.ReactNode> = {
         {" · "}
         <Link href="/wholesale/soap-bar-moulds" className="underline hover:text-brand-orange">Soap &amp; Bar Moulds</Link>
         {" · "}
-        <Link href="/wholesale/dried-botanicals-additives" className="underline hover:text-brand-orange">Dried Botanicals</Link>
+        <Link href="/wholesale/dry-flowers-and-clays" className="underline hover:text-brand-orange">Dry Flowers and Clays</Link>
       </p>
     </>
   ),
 
-  "Dried Botanicals & Additives": (
+  "Dry Flowers and Clays": (
     <>
       <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
-        Dried Botanicals & Additives for Soap, Candles & Retail Presentation
+        Dry Flowers and Clays for Soap, Candles & Retail Presentation
       </h2>
       <p className="mb-4">
         Dried botanicals — flowers, herbs, citrus slices, seed pods, and plant material —
