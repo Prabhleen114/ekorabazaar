@@ -12,12 +12,15 @@ import {
   PERFUME_BASE_CATEGORY_SLUGS,
   WholesaleCategoryDefinition,
 } from "@/lib/fragrance-collections";
-import { normalizeProductBasePriceToINR } from "@/lib/pricing";
+import { normalizeProductBasePriceToINR, normalizeProductMrpToINR } from "@/lib/pricing";
 import { extractPackagingUnitFromProduct, resolveProductVariantsAndUnit } from "@/lib/variants";
 import { normalizeProductTitle } from "@/lib/product-title";
 import BuyerNavbar from "@/components/BuyerNavbar";
 import BuyerFooter from "@/components/BuyerFooter";
 import ProductCard from "@/components/ProductCard";
+import FragranceSamples from "@/components/FragranceSamples";
+import { sampleOptions } from "@/lib/fragrance-samples";
+import { isNonPublicDevSeller } from "@/lib/storefront-visibility";
 import CategoryIntro from "@/components/CategoryIntro";
 import NoResults from "@/components/NoResults";
 import { findCatalogJsonProductById, getCatalogJsonProducts } from "@/lib/catalog-json";
@@ -47,6 +50,9 @@ type ProductType = {
   variants?: any[];
   packagingUnit?: string | null;
   isQuoteOnly?: boolean;
+  moq?: number;
+  supplier?: string;
+  currency?: "INR";
 };
 
 function normalizeCategoryName(cat: string | null | undefined): string {
@@ -153,14 +159,16 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
         .filter((t: any) => t && Number(t.price) > 0)
         .map((t: any) => ({
           ...t,
-          price: Math.round(Number(t.price) * 100), // normalize to paise to match ProductCard expectations
+          price: Number(t.price), // Match the INR card price and variant prices.
         }));
 
       return {
         id: String(p.id),
         title: normalizeProductTitle(p.name || p.title),
         category: p.category,
-        price: isQuoteOnly ? 0 : Math.round(rawPrice * 100),
+        price: isQuoteOnly ? 0 : rawPrice,
+        currency: "INR" as const,
+        moq: Number(p.moq) || undefined,
         source: "CATALOG",
         imageUrl: p.image || p.imageUrl || "/og-image.jpg",
         wholesaleTiers: validTiers,
@@ -185,8 +193,12 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
       title: normalizeProductTitle(p.title),
       category: p.category,
       price: normalizeProductBasePriceToINR(p),
+      currency: "INR" as const,
+      moq: p.moq || undefined,
+      supplier: p.sellerId && !isNonPublicDevSeller({ sellerId: p.sellerId, brandName: p.seller?.brandName })
+        ? p.seller?.brandName || undefined : undefined,
       customerPrice: null,
-      mrp: (p as any).mrp ?? null,
+      mrp: normalizeProductMrpToINR(p),
       source: p.source,
       imageUrl: p.imageUrl,
       wholesaleTiers: tiers,
@@ -247,6 +259,13 @@ export default async function WholesaleCategoryPage({ params }: Props) {
   }
 
   const products = await getCachedWholesaleProductsBySlug(slug);
+  const catalogue = products.length ? (
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3">
+      {products.map((product, index) => (
+        <ProductCard key={product.id} product={product} compact priority={index < 4} />
+      ))}
+    </div>
+  ) : <NoResults />;
   const relatedArticles = getPostsByCategory(
     categoryObj.includeCategories?.[0] || categoryObj.label
   ).slice(0, 3);
@@ -337,16 +356,9 @@ export default async function WholesaleCategoryPage({ params }: Props) {
           </Link>
         </div>
 
-        {/* Products Grid — Immediately Visible */}
-        {products.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
-            {products.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index} priority={index < 4} />
-            ))}
-          </div>
-        ) : (
-          <NoResults />
-        )}
+        {slug === "fragrance-oils" ? (
+          <FragranceSamples options={sampleOptions(products)}>{catalogue}</FragranceSamples>
+        ) : catalogue}
 
         {/* Below-the-Fold Category Overview & Actions */}
         <div className="mt-12 bg-white p-6 md:p-8 rounded-2xl border border-brand-linen shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">

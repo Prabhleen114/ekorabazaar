@@ -156,19 +156,16 @@ export default function ProductKeySpecs({ product }: Props) {
   return (
     <div className="space-y-6">
       {/* 1. Main Technical Specs Card */}
-      <div className="border border-stone-200 bg-white overflow-hidden shadow-2xs">
+      <div className="border border-stone-200 bg-white rounded-lg overflow-hidden">
         <div className="bg-stone-50/80 px-4 py-3 border-b border-stone-200 flex items-center justify-between">
-          <h3 className="text-xs uppercase tracking-[0.18em] font-sans font-bold text-stone-900">
-            Key Technical Specifications
+          <h3 className="text-sm font-[system-ui] font-semibold text-stone-900">
+            Technical specifications
           </h3>
-          <span className="text-[11px] text-stone-500 font-sans uppercase">
-            Studio Reference
-          </span>
         </div>
-        <div className="divide-y divide-stone-100 text-xs sm:text-sm font-sans">
+        <div className="divide-y divide-stone-100 text-sm font-[system-ui]">
           {rows.map((row, idx) => (
             <div key={idx} className="flex flex-col sm:flex-row sm:items-center px-4 py-3 gap-1 sm:gap-4 hover:bg-stone-50/40 transition-colors">
-              <span className="w-44 shrink-0 text-stone-500 font-medium text-xs uppercase tracking-wider">
+              <span className="sm:w-44 shrink-0 text-stone-600 font-semibold text-xs">
                 {row.label}
               </span>
               <span className="text-stone-800 font-normal leading-relaxed">

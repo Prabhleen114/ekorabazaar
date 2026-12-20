@@ -402,11 +402,11 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
               borderRadius: "6px",
             }}
           >
-            Factory price · No middleman
+            Wholesale catalogue
           </span>
 
           <h1
-            aria-label="Make your own candles, soaps, perfumes, resin art and chocolates"
+            aria-label="Wholesale supplies for candles, soaps, perfumes, resin art and chocolates"
             style={{
               margin: 0,
               fontFamily: "'Playfair Display', Georgia, serif",
@@ -417,7 +417,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
             }}
           >
             <span aria-hidden="true" style={{ display: "block" }}>
-              Make your own{" "}
+              Supplies for{" "}
             </span>
             <span
               aria-hidden="true"
@@ -439,7 +439,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
           </h1>
 
           <p style={{ margin: 0, fontSize: "18px", lineHeight: 1.55, color: "#4A423B", maxWidth: "520px" }}>
-            So many things to choose from, all in one shop. Wax, moulds, perfume oils, jars and more, straight from the factory.
+            Compare pack sizes and wholesale prices for raw materials, fragrance oils, moulds and packaging.
           </p>
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
@@ -459,7 +459,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
                 textDecoration: "none",
               }}
             >
-              See what you can make →
+              Browse categories →
             </a>
             <Link
               href="/classes"
@@ -478,7 +478,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
                 textDecoration: "none",
               }}
             >
-              First time? Starter kits
+              Starter kits
             </Link>
           </div>
 
@@ -505,7 +505,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
           {/* Quick Studio Tools Bar */}
           <div className="pt-2 flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-[#5C534B]">
             <span className="font-bold text-[#A8520F] uppercase tracking-wider text-[11px] shrink-0">
-              Free Maker Resources:
+              Sourcing tools
             </span>
             <Link
               href="/formulations"
@@ -704,7 +704,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
               >
                 {item.label}{" "}
                 <span aria-hidden="true" style={{ opacity: 0.55, paddingLeft: "22px" }}>
-                  ✦
+                  ·
                 </span>
               </Link>
             ))}
@@ -727,7 +727,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
                 }}
               >
                 {item.label}{" "}
-                <span style={{ opacity: 0.55, paddingLeft: "22px" }}>✦</span>
+                <span style={{ opacity: 0.55, paddingLeft: "22px" }}>·</span>
               </Link>
             ))}
           </div>
@@ -735,6 +735,19 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
       </div>
 
       {/* ── 5.1 Best Sellers Section (Fragrance Oils & Moulds with Repeat Visit Auto-Shuffle) ── */}
+      <section className="max-w-7xl mx-auto px-4 md:px-8 pt-6 md:pt-9" aria-labelledby="sample-offer">
+        <div className="flex flex-wrap gap-4 items-center justify-between border border-[#DED5C8] rounded-lg bg-[#FAF8F5] p-4 sm:px-6 sm:py-5">
+          <div>
+            <p className="text-xs font-[system-ui] uppercase tracking-wider font-semibold text-[#90430D]">Fragrance oils</p>
+            <h2 id="sample-offer" className="font-serif font-semibold text-2xl mt-1">Compare samples before ordering in bulk</h2>
+            <p className="text-sm font-[system-ui] text-stone-600 mt-1">Choose individual scents and see your set total as you go.</p>
+          </div>
+          <Link href="/wholesale/fragrance-oils#samples" className="inline-flex items-center gap-3 rounded-md bg-[#A8520F] hover:bg-[#8f440b] text-white py-3 px-5 text-sm font-[system-ui] font-semibold">
+            Build a sample set <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </section>
+
       <BestSellersSection />
 
       {/* ── 5.2 Why Source from Ekora? ── */}
@@ -774,7 +787,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
                 color: "#A8520F",
               }}
             >
-              What do you want to make?
+              Product catalogue
             </span>
             <h2
               style={{
@@ -785,7 +798,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
                 lineHeight: 1.15,
               }}
             >
-              Swipe through everything
+              Browse by application
             </h2>
           </div>
 
@@ -1115,7 +1128,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
         </div>
       </section>
 
-      {/* ── 7. Trending in the Studio (Curated Real Products Shelf) ── */}
+      {/* ── 7. Featured products (Curated Real Products Shelf) ── */}
       {trendingProducts && trendingProducts.length > 0 && (
         <section
           style={{
@@ -1159,7 +1172,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
                   letterSpacing: "-0.01em",
                 }}
               >
-                Trending in the Studio
+                Featured products
               </h2>
             </div>
             <Link
@@ -1364,10 +1377,10 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
               lineHeight: 1.15,
             }}
           >
-            Every product, in six simple groups
+            Wholesale departments
           </h2>
           <p style={{ margin: 0, fontSize: "16px", color: "#4A423B", maxWidth: "640px", lineHeight: 1.55 }}>
-            Tap anything below to see the products.
+            Select a category to compare products and pack sizes.
           </p>
         </div>
 

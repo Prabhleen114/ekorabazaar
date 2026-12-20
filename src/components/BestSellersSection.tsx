@@ -174,7 +174,7 @@ export default function BestSellersSection() {
               <span>Best Sellers · Fragrance Oils &amp; Moulds</span>
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#1A1613] tracking-tight">
-              Top Studio Fragrances &amp; Precision Moulds
+              Fragrance oils and precision moulds
             </h2>
             <p className="text-sm sm:text-base text-[#5C534B] mt-1.5 max-w-2xl leading-relaxed">
               Tested for high cold &amp; hot scent throw and tear-resistant detail casting.
@@ -261,7 +261,7 @@ export default function BestSellersSection() {
           {displayedItems.map((item, idx) => (
             <div
               key={item.id}
-              className="w-[240px] sm:w-[260px] md:w-[280px] shrink-0 snap-start bg-white border border-[#E8E2D9] rounded-2xl overflow-hidden hover:border-[#1A1613] hover:shadow-md transition-all duration-300 flex flex-col justify-between group"
+              className="w-[240px] sm:w-[260px] md:w-[280px] shrink-0 snap-start bg-white border border-[#E8E2D9] rounded-lg overflow-hidden hover:border-[#8C734B] transition-all duration-300 flex flex-col justify-between group"
             >
               {/* Product Image & Badges */}
               <Link href={`/products/${item.id}`} className="block relative aspect-square w-full bg-[#FAF8F5] overflow-hidden">
@@ -297,7 +297,7 @@ export default function BestSellersSection() {
                   </span>
                   <Link
                     href={`/products/${item.id}`}
-                    className="text-sm sm:text-base font-semibold text-[#1A1613] group-hover:text-amber-800 line-clamp-2 leading-snug"
+                    className="text-sm sm:text-base font-[system-ui] font-semibold text-[#1A1613] group-hover:text-amber-800 line-clamp-2 leading-snug"
                   >
                     {item.name}
                   </Link>

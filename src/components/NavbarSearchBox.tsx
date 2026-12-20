@@ -190,7 +190,7 @@ export default function NavbarSearchBox({
     >
       <form
         onSubmit={handleSubmit}
-        className="flex items-center relative w-full bg-white border-[1.5px] border-[#D5CDBF] rounded-full px-3.5 md:px-4 h-11 md:h-12 shadow-[0_1px_3px_rgba(0,0,0,0.04)] focus-within:ring-2 focus-within:ring-[#1A1613] focus-within:border-[#1A1613] transition-all"
+        className="flex items-center relative w-full bg-white border-[1.5px] border-[#C9BFB2] rounded-lg px-3.5 md:px-4 h-11 md:h-12 shadow-[0_1px_3px_rgba(0,0,0,0.04)] focus-within:ring-2 focus-within:ring-[#1A1613] focus-within:border-[#1A1613] transition-all"
       >
         <button
           type="submit"
@@ -210,13 +210,13 @@ export default function NavbarSearchBox({
             setIsFocused(true);
             setIsOpen(true);
           }}
-          placeholder="Search soy wax, silicone moulds, IFRA fragrance oils…"
+          placeholder="Search materials, oils and packaging"
           autoComplete="off"
           aria-label="Search wholesale products"
           aria-expanded={showDropdown}
           aria-haspopup="listbox"
           aria-autocomplete="list"
-          className="flex-1 min-w-0 border-0 bg-transparent text-[14px] md:text-[15px] text-[#1A1613] placeholder:text-stone-400 focus:outline-none"
+          className="flex-1 min-w-0 border-0 bg-transparent font-[system-ui] text-base md:text-[15px] text-[#1A1613] placeholder:text-stone-500 focus:outline-none"
         />
 
         {/* Clear input button */}

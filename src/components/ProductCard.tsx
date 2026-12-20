@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import Link from "next/link";
+import QuickAddButton from "@/components/QuickAddButton";
 import ProductImageClient from "@/components/ProductImageClient";
 import { ALL_CATEGORIES } from "@/lib/categories";
 import { calculateItemPrice, normalizeProductMrpToINR } from "@/lib/pricing";
@@ -21,10 +22,13 @@ export type ProductCardItem = {
   packagingUnit?: string | null;
   inStock?: boolean;
   stock?: number;
+  moq?: number;
+  supplier?: string;
+  currency?: "INR";
   isQuoteOnly?: boolean;
 };
 
-export default function ProductCard({ product, index = 0, priority = false }: { product: ProductCardItem; index?: number; priority?: boolean }) {
+export default function ProductCard({ product, compact = false, priority = false }: { product: ProductCardItem; compact?: boolean; index?: number; priority?: boolean }) {
   const hasMultipleVariants = Array.isArray(product.variants) && product.variants.length > 1;
   const resolvedUnit =
     product.packagingUnit ??
@@ -58,16 +62,19 @@ export default function ProductCard({ product, index = 0, priority = false }: { 
   const categoryLabel = ALL_CATEGORIES.find(c => c.id === product.category || c.label === product.category)?.label || product.category || "Wholesale Craft Supplies";
   const displayTitle = normalizeProductTitle(product.title);
 
-  return (
+  const canAdd = compact && !hasMultipleVariants && !isEffectivelyZero && product.inStock !== false &&
+    product.variants?.[0]?.inStock !== false && (product.moq ?? 1) <= 1 && (product.stock ?? 1) > 0;
+
+  const details = (
     <Link
       href={`/products/${product.id}`}
-      className="group flex flex-col transition-all duration-300"
+      className="group flex flex-1 min-w-0 flex-col transition-colors focus-visible:outline-offset-2"
     >
-      <div className="aspect-[4/5] w-full bg-[#FAF8F5] relative overflow-hidden flex items-center justify-center mb-3 border border-stone-200/60">
+      <div className={`w-full bg-[#FAF8F5] relative overflow-hidden flex items-center justify-center ${compact ? "aspect-[3/2] border-b border-brand-linen" : "aspect-[4/5] mb-3 border border-stone-200/60"}`}>
         <ProductImageClient
           src={product.imageUrl}
           alt={`${displayTitle} - ${categoryLabel}`}
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          sizes={compact ? "(max-width: 640px) 48vw, (max-width: 960px) 33vw, 220px" : "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"}
           priority={priority}
           quality={80}
           ambientFrame
@@ -76,15 +83,21 @@ export default function ProductCard({ product, index = 0, priority = false }: { 
         />
       </div>
 
-      <div className="flex flex-col flex-1">
-        <span className="text-[10px] uppercase tracking-wider text-stone-500 font-mono mb-1 line-clamp-1">
+      <div className={`flex flex-col flex-1 ${compact ? "p-2.5 sm:p-3 font-[system-ui]" : ""}`}>
+        <span className="text-[11px] tracking-wide text-stone-600 mb-1 line-clamp-1">
           {categoryLabel}
         </span>
-        <h3 className="font-serif text-sm md:text-base text-stone-900 font-normal leading-snug line-clamp-2 min-h-[2.5rem] md:min-h-[2.75rem] mb-2 group-hover:text-[#8C734B] transition-colors">
+        <h3 className="text-sm text-stone-900 font-semibold leading-snug line-clamp-2 min-h-[2.5rem] mb-2 break-words group-hover:text-[#8C734B] transition-colors">
           {displayTitle}
         </h3>
 
-        <div className="mt-auto pt-1 flex items-baseline justify-between text-xs font-sans">
+        {compact && product.supplier && <span className="text-xs text-stone-600 truncate" title={product.supplier}>By {product.supplier}</span>}
+        {compact && (product.moq || hasMultipleVariants) && (
+          <span className="text-xs text-stone-600 mb-2">
+            {[product.moq && `MOQ ${product.moq}`, hasMultipleVariants && `${product.variants?.length} options`].filter(Boolean).join(" · ")}
+          </span>
+        )}
+        <div className="mt-auto pt-1 flex flex-wrap gap-1 items-baseline justify-between text-xs tabular-nums">
           <div className="flex items-baseline gap-1.5 flex-wrap">
             {isEffectivelyZero ? (
               <span className="font-semibold text-xs text-stone-600 italic">Price on Request</span>
@@ -106,11 +119,21 @@ export default function ProductCard({ product, index = 0, priority = false }: { 
               </>
             )}
           </div>
-          <span className="text-[10px] uppercase tracking-widest text-stone-400 group-hover:text-stone-900 transition-colors">
-            View &rarr;
-          </span>
+          {!canAdd && <span className="text-xs font-semibold text-[#94460E] group-hover:underline">
+            {hasMultipleVariants && !isEffectivelyZero ? "Options" : "View"} &rarr;
+          </span>}
         </div>
       </div>
     </Link>
+  );
+  if (!compact) return details;
+  return (
+    <article className="group min-w-0 flex flex-col rounded-lg border border-brand-linen bg-white overflow-hidden hover:border-stone-400 focus-within:ring-2 focus-within:ring-[#A8520F]">
+      {details}
+      {canAdd && <div className="px-2.5 pb-2.5">
+        <QuickAddButton productId={product.id} productName={displayTitle} category={product.category ?? undefined}
+          basePrice={unitPriceINR} variantLabel={product.variants?.[0]?.size} />
+      </div>}
+    </article>
   );
 }

@@ -586,7 +586,7 @@ export default function PricingWidget({
                 {/* DIMENSION 1: Size / Weight / Quantity */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-sans font-semibold">
+                    <label className="text-xs font-semibold uppercase tracking-wider text-stone-600 font-[system-ui]">
                       {compoundVariantData.sizeLabel}
                     </label>
                     <span className="text-xs font-sans font-semibold text-stone-900 bg-stone-100 border border-stone-200 px-2.5 py-0.5 rounded-xs">
@@ -625,7 +625,7 @@ export default function PricingWidget({
                 {/* DIMENSION 2: Color / Shade Swatches */}
                 <div className="space-y-2 pt-2 border-t border-stone-100">
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-sans font-semibold">
+                    <label className="text-xs font-semibold uppercase tracking-wider text-stone-600 font-[system-ui]">
                       {compoundVariantData.colorLabel}
                     </label>
                     <span className="text-xs font-sans font-semibold text-stone-900 bg-stone-100 border border-stone-200 px-2.5 py-0.5 rounded-xs">
@@ -667,7 +667,7 @@ export default function PricingWidget({
             ) : (
               <>
                 <div className="flex items-center justify-between">
-                  <label className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-sans font-semibold">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-stone-600 font-[system-ui]">
                     {isFlowerVariant ? "Choose Flower Design" : (isColorVariant ? "Choose Variant / Color" : "Select Variant / Size")}
                   </label>
                   <span className="text-xs font-sans font-semibold text-stone-900 bg-stone-100 border border-stone-200 px-2.5 py-0.5 rounded-xs">
@@ -760,7 +760,7 @@ export default function PricingWidget({
           colors && colors.length > 0 && (
             <div className="pb-4 border-b border-stone-200 space-y-2.5">
               <div className="flex items-center justify-between">
-                <label className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-sans font-semibold">
+                <label className="text-xs font-semibold uppercase tracking-wider text-stone-600 font-[system-ui]">
                   Select Shade / Color
                 </label>
                 {selectedColor && (
@@ -808,7 +808,7 @@ export default function PricingWidget({
         {/* SINGLE PACKAGING SIZE BADGE (NO FAKE VARIANT SELECTOR) */}
         {!hasMultipleVariants && currentUnitLabel && (
           <div className="pb-3 border-b border-stone-200 flex items-center justify-between gap-2">
-            <span className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-sans font-semibold">
+            <span className="text-xs font-semibold uppercase tracking-wider text-stone-600 font-[system-ui]">
               Pack Size / Unit
             </span>
             <span className="text-xs font-sans font-semibold text-stone-900 bg-stone-100 border border-stone-200 px-2.5 py-0.5 rounded-xs">
@@ -820,18 +820,18 @@ export default function PricingWidget({
         {/* 1. PRICE HIERARCHY HEADER */}
         <div className="pb-3 border-b border-stone-200 flex items-baseline justify-between flex-wrap gap-2">
           <div>
-            <span className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-sans block mb-1">
+            <span className="text-xs font-semibold uppercase tracking-wider text-stone-600 font-[system-ui] block mb-1">
               Wholesale Price
             </span>
-            <div className="flex items-baseline gap-2">
+            <div className="flex flex-wrap items-baseline gap-2">
               {isQuoteOnlyEffective ? (
                 <span className="text-2xl sm:text-3xl font-sans font-bold text-stone-800">
                   Price on Request
                 </span>
               ) : (
                 <>
-                  <span className="text-3xl font-sans font-bold text-stone-900">
-                    ₹{displayPrice.toLocaleString()}
+                  <span className="text-3xl font-[system-ui] tabular-nums font-bold text-stone-900">
+                    ₹{displayPrice.toLocaleString("en-IN")}
                   </span>
                   {mrp !== null && mrp !== undefined && mrp > displayPrice && (
                     <span className="text-base text-stone-400 line-through font-sans">
@@ -853,10 +853,10 @@ export default function PricingWidget({
             </div>
           </div>
           <div className="text-right">
-            <span className="text-[10px] uppercase tracking-[0.18em] text-stone-500 font-sans block">
+            <span className="text-xs font-semibold uppercase tracking-wider text-stone-600 font-[system-ui] block">
               Subtotal
             </span>
-            <span className="text-lg font-sans font-bold text-stone-950">
+            <span className="text-lg font-[system-ui] tabular-nums font-bold text-stone-950">
               {isQuoteOnlyEffective ? "Custom Quote" : `₹${subtotal.toLocaleString()}`}
             </span>
           </div>
@@ -888,11 +888,11 @@ export default function PricingWidget({
         {/* 3. QUANTITY: 44PX STEPPER & QUICK-PICK BUTTONS */}
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <label className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-sans">
+            <label className="text-xs font-semibold uppercase tracking-wider text-stone-600 font-[system-ui]">
               Quantity
             </label>
             <div className="text-xs font-sans text-right">
-              <span className="text-stone-400">Standard Atelier Price</span>
+              <span className="text-stone-600 tabular-nums">Minimum order · {moq} {moq === 1 ? "unit" : "units"}</span>
             </div>
           </div>
 
@@ -988,7 +988,7 @@ export default function PricingWidget({
                       localStorage.setItem('ekora_delivery_pincode', val);
                     }
                   }}
-                  className="flex-1 bg-white border border-stone-300 px-3 py-2 text-base font-sans text-stone-900 rounded-none focus:outline-none focus:border-stone-900 min-h-[44px]"
+                  className="min-w-0 flex-1 bg-white border border-stone-300 px-3 py-2 text-base font-sans text-stone-900 rounded-none focus:outline-none focus:border-stone-900 min-h-[44px]"
                 />
                 <button
                   type="button"
@@ -1029,7 +1029,7 @@ export default function PricingWidget({
                   aria-label="Destination country for export quote"
                   value={exportCountry}
                   onChange={(e) => setExportCountry(e.target.value)}
-                  className="flex-1 bg-white border border-stone-300 px-3 py-2 text-xs font-sans text-stone-900 min-h-[40px]"
+                  className="min-w-0 flex-1 bg-white border border-stone-300 px-3 py-2 text-xs font-sans text-stone-900 min-h-[40px]"
                 >
                   <option value="United States">United States</option>
                   <option value="United Kingdom">United Kingdom</option>
@@ -1107,7 +1107,7 @@ export default function PricingWidget({
               <button
                 type="button"
                 disabled={true}
-                className="w-full bg-stone-200 border border-stone-300 text-stone-400 text-xs uppercase tracking-[0.2em] font-semibold py-4 rounded-none cursor-not-allowed flex items-center justify-center gap-2 min-h-[48px] select-none"
+                className="w-full bg-stone-200 border border-stone-300 text-stone-400 text-sm font-[system-ui] font-semibold py-3.5 rounded-md cursor-not-allowed flex items-center justify-center gap-2 min-h-[48px] select-none"
                 aria-disabled="true"
               >
                 <ShoppingCart className="w-4 h-4 text-stone-400" />
@@ -1117,7 +1117,7 @@ export default function PricingWidget({
               <button
                 type="button"
                 disabled={true}
-                className="w-full border border-stone-300 bg-stone-100 text-stone-400 text-xs uppercase tracking-[0.18em] font-semibold py-3.5 rounded-none cursor-not-allowed flex items-center justify-center gap-2 min-h-[48px] select-none"
+                className="w-full border border-stone-300 bg-stone-100 text-stone-400 text-sm font-semibold py-3.5 rounded-md cursor-not-allowed flex items-center justify-center gap-2 min-h-[48px] select-none"
                 aria-disabled="true"
               >
                 <span>Buy Now (Unavailable)</span>
@@ -1134,7 +1134,7 @@ export default function PricingWidget({
                   category: category || '',
                   customIntent: 'out_of_stock_inquiry'
                 })}
-                className="w-full bg-[#25D366] hover:bg-[#20ba59] text-white text-xs uppercase tracking-[0.18em] font-semibold py-3.5 rounded-none transition-colors duration-200 flex items-center justify-center gap-2 min-h-[48px] shadow-sm font-sans"
+                className="w-full bg-[#25D366] hover:bg-[#20ba59] text-white text-sm font-semibold py-3.5 rounded-md transition-colors duration-200 flex items-center justify-center gap-2 min-h-[48px] shadow-sm font-sans"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>Inquire Restock via WhatsApp</span>
@@ -1152,7 +1152,7 @@ export default function PricingWidget({
                 category: category || '',
                 customIntent: 'wholesale_quote'
               })}
-              className="w-full bg-stone-900 hover:bg-black text-white text-xs uppercase tracking-[0.2em] font-semibold py-4 rounded-none transition-colors duration-200 flex items-center justify-center gap-2 min-h-[48px]"
+              className="w-full bg-stone-900 hover:bg-black text-white text-sm font-[system-ui] font-semibold py-3.5 rounded-md transition-colors duration-200 flex items-center justify-center gap-2 min-h-[48px]"
             >
               <MessageCircle className="w-4 h-4 text-emerald-400" />
               <span>Request Wholesale Quotation</span>
@@ -1163,7 +1163,7 @@ export default function PricingWidget({
                 type="button"
                 onClick={() => handleAction('cart')}
                 disabled={isProcessing}
-                className="w-full bg-stone-900 hover:bg-black text-white text-xs uppercase tracking-[0.2em] font-semibold py-4 rounded-none transition-colors duration-200 flex items-center justify-center gap-2 disabled:opacity-75 shadow-xs min-h-[48px]"
+                className="w-full bg-stone-900 hover:bg-black text-white text-sm font-[system-ui] font-semibold py-3.5 rounded-md transition-colors duration-200 flex items-center justify-center gap-2 disabled:opacity-75 shadow-xs min-h-[48px]"
               >
                 {isAddingToCart ? <Loader2 className="w-4 h-4 animate-spin" /> : (isAddedSuccess ? <Check className="w-4 h-4 text-emerald-400" /> : <ShoppingCart className="w-4 h-4" />)}
                 <span>{isAddingToCart ? "Adding to Cart..." : (isAddedSuccess ? "Added ✓" : "Add to Cart")}</span>
@@ -1173,7 +1173,7 @@ export default function PricingWidget({
                 type="button"
                 onClick={() => handleAction('buy_now')}
                 disabled={isProcessing}
-                className="w-full border border-stone-900 bg-brand-orange text-stone-50 hover:bg-brand-terracotta text-xs uppercase tracking-[0.18em] font-semibold py-3.5 rounded-none transition-colors duration-200 flex items-center justify-center gap-2 disabled:opacity-75 min-h-[48px]"
+                className="w-full border border-stone-900 bg-brand-orange text-stone-50 hover:bg-brand-terracotta text-sm font-semibold py-3.5 rounded-md transition-colors duration-200 flex items-center justify-center gap-2 disabled:opacity-75 min-h-[48px]"
               >
                 {isBuyingNow ? <Loader2 className="w-4 h-4 animate-spin" /> : "Buy Now"}
               </button>
@@ -1207,7 +1207,7 @@ export default function PricingWidget({
       {/* 7. STICKY BOTTOM ACTION BAR (Appears only when main buttons scroll out of view) */}
       {showStickyBar && (
         <div
-          className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-stone-200 p-3 z-40 flex items-center justify-between shadow-[0_-4px_10px_-2px_rgba(0,0,0,0.08)]"
+          className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-stone-200 p-3 z-40 flex flex-wrap gap-2 items-center justify-between shadow-[0_-4px_10px_-2px_rgba(0,0,0,0.08)]"
           style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}
         >
           <div className="flex flex-col pr-2">
@@ -1261,7 +1261,7 @@ export default function PricingWidget({
                 category: category || '',
                 customIntent: 'wholesale_quote'
               })}
-              className="bg-stone-900 text-stone-50 px-4 py-3 text-xs uppercase tracking-wider font-sans font-semibold flex items-center justify-center min-h-[44px]"
+              className="bg-stone-900 text-stone-50 px-3 py-3 rounded-md text-xs font-[system-ui] font-semibold flex items-center justify-center min-h-[44px]"
             >
               Request Quote
             </a>
@@ -1271,7 +1271,7 @@ export default function PricingWidget({
                 type="button"
                 onClick={() => handleAction('cart')}
                 disabled={isProcessing}
-                className="bg-stone-900 text-stone-50 px-4 py-3 text-xs uppercase tracking-wider font-sans font-semibold flex items-center justify-center min-h-[44px]"
+                className="bg-stone-900 text-stone-50 px-3 py-3 rounded-md text-xs font-[system-ui] font-semibold flex items-center justify-center min-h-[44px]"
               >
                 {isAddedSuccess ? "Added ✓" : "Add to Cart"}
               </button>
@@ -1279,7 +1279,7 @@ export default function PricingWidget({
                 type="button"
                 onClick={() => handleAction('buy_now')}
                 disabled={isProcessing}
-                className="bg-brand-orange text-stone-50 px-4 py-3 text-xs uppercase tracking-wider font-sans font-semibold flex items-center justify-center min-h-[44px]"
+                className="bg-brand-orange text-stone-50 px-3 py-3 rounded-md text-xs font-[system-ui] font-semibold flex items-center justify-center min-h-[44px]"
               >
                 {isBuyingNow ? <Loader2 className="w-4 h-4 animate-spin" /> : "Buy Now"}
               </button>

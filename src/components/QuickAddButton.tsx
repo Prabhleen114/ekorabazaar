@@ -30,7 +30,7 @@ export default function QuickAddButton({ productId, productName, basePrice, cate
             customIntent: isZeroPrice ? "wholesale_quote" : "out_of_stock_inquiry",
           });
         }}
-        className="mt-2 block w-full text-center text-[10px] uppercase tracking-widest py-2.5 bg-stone-100 hover:bg-stone-900 hover:text-white border border-stone-200 text-stone-700 font-semibold md:opacity-0 md:group-hover:opacity-100 transition-all"
+        className="block w-full rounded-md text-center text-xs font-[system-ui] py-3 bg-stone-100 hover:bg-stone-900 hover:text-white border border-stone-200 text-stone-700 font-semibold focus-visible:ring-2 focus-visible:ring-[#A8520F] transition-all"
       >
         {label}
       </a>
@@ -100,10 +100,12 @@ export default function QuickAddButton({ productId, productName, basePrice, cate
 
   return (
     <button
+      type="button"
       onClick={handleAddToCart}
-      disabled={loading}
-      className={`mt-2 w-full text-[10px] uppercase tracking-widest py-2.5 transition-all md:opacity-0 md:group-hover:opacity-100 ${
-        success ? 'bg-emerald-600 text-white' : errorMsg ? 'bg-red-600 text-white' : 'bg-stone-900 text-white hover:bg-stone-800'
+      disabled={loading || success}
+      aria-label={productName && !loading && !success && !errorMsg ? `Add ${productName} to cart` : undefined}
+      className={`w-full rounded-md text-[13px] font-[system-ui] font-medium py-2.5 min-h-11 transition-all focus-visible:ring-2 focus-visible:ring-[#A8520F] ${
+        success ? 'bg-emerald-600 text-white' : errorMsg ? 'bg-red-600 text-white' : 'bg-white text-stone-900 border border-stone-300 hover:bg-stone-900 hover:text-white'
       }`}
     >
       {loading ? 'Adding...' : success ? 'Added ✓' : errorMsg ? errorMsg : 'Add to Cart'}

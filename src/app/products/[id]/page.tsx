@@ -567,7 +567,7 @@ export default async function ProductDetailsPage({ params }: Props) {
                 sellerId: productData.sellerId,
                 brandName: productData.supplierName,
               }) && (
-                <p className="text-xs text-stone-500 mt-1">
+                <p className="font-[system-ui] text-sm text-stone-600 mt-2">
                   Supplied by{" "}
                   <Link
                     href={`/store/${productData.sellerId}`}
@@ -736,26 +736,26 @@ export default async function ProductDetailsPage({ params }: Props) {
           </div>
 
           {/* 11. ONE SINGLE BULK CARD (Replaces duplicate quote buttons and supplier banner) */}
-          <div className="mt-8 p-5 bg-[#FAF8F5] border border-stone-300 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="mt-6 p-4 rounded-lg bg-[#FAF8F5] border border-stone-300 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4">
             <div>
               <span className="text-[10px] uppercase tracking-[0.2em] text-[#8C734B] font-sans font-bold block mb-1">
-                Volume Manufacturing
+                Wholesale enquiries
               </span>
               <h2 className="font-serif text-lg font-bold text-stone-900">
-                Need 100+ units? Get a quote on WhatsApp
+                Bulk orders of 100+ units
               </h2>
               <p className="text-xs text-stone-600 font-sans mt-0.5">
-                Direct factory sourcing, custom batch fills, and commercial order support.
+                Ask about volume pricing, packing options and dispatch times.
               </p>
             </div>
             <a
               href={bulkWhatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto shrink-0 bg-stone-900 hover:bg-black text-white px-5 py-3 text-xs uppercase tracking-wider font-semibold flex items-center justify-center gap-2 transition-colors min-h-[44px]"
+              className="w-full sm:w-auto rounded-md bg-stone-900 hover:bg-black text-white px-4 py-3 text-sm font-[system-ui] font-semibold flex items-center justify-center gap-2 transition-colors min-h-[44px]"
             >
               <MessageCircle className="w-4 h-4 text-emerald-400" />
-              <span>Get WhatsApp Quote</span>
+              <span>Request a WhatsApp quote</span>
             </a>
           </div>
 

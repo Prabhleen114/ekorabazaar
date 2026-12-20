@@ -563,6 +563,9 @@ export default function ShopClient({
               <h1 className="text-xl sm:text-2xl md:text-[1.75rem] font-bold font-serif text-stone-900 tracking-tight leading-tight">
                 {activeTitle}
               </h1>
+              {selectedCategory?.trim().toLowerCase() === "fragrance oils" && (
+                <Link href="/wholesale/fragrance-oils#samples" className="text-sm font-semibold text-[#94460E] underline underline-offset-4">Build a sample set</Link>
+              )}
               <span className="text-xs md:text-sm font-medium text-stone-500 whitespace-nowrap">
                 {totalProducts.toLocaleString()} product{totalProducts !== 1 ? "s" : ""}
               </span>
@@ -858,14 +861,14 @@ export default function ShopClient({
                 return (
                   <div
                     key={product.id}
-                    className="group flex flex-col transition-all duration-300"
+                    className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-brand-linen bg-white hover:border-stone-400 focus-within:ring-2 focus-within:ring-[#A8520F] transition-colors"
                   >
                     <Link
                       href={`/products/${product.id}`}
                       className="flex flex-col flex-1"
                     >
                       <div
-                        className={`aspect-[4/5] w-full bg-[#FAF8F5] relative overflow-hidden flex items-center justify-center mb-3 transition-colors ${
+                        className={`aspect-[5/4] w-full bg-[#FAF8F5] relative overflow-hidden flex items-center justify-center mb-3 transition-colors ${
                           isFineFragrances
                             ? "border border-[#141312]/12 group-hover:border-[#141312]/45"
                             : "border border-stone-200/60"
@@ -881,18 +884,18 @@ export default function ShopClient({
                           className=""
                           fallbackSrc="/og-image.jpg"
                         />
-                        {!product.inStock || product.isQuoteOnly ? (
+                        {!product.inStock ? (
                           <div className="absolute top-2.5 left-2.5 z-10 border border-red-700 text-[9px] uppercase tracking-widest px-2 py-0.5 text-white bg-red-600 font-sans font-bold shadow-xs">
                             Out of Stock
                           </div>
-                        ) : product.price === 0 ? (
+                        ) : product.isQuoteOnly || product.price === 0 ? (
                           <div className="absolute top-2.5 left-2.5 z-10 border border-stone-300 text-[9px] uppercase tracking-widest px-2 py-0.5 text-stone-600 bg-white/90 backdrop-blur-xs font-sans">
                             Quote Only
                           </div>
                         ) : null}
                       </div>
 
-                      <div className="flex flex-col flex-1">
+                      <div className="flex flex-col flex-1 px-3">
                         {isFineFragrances ? (
                           <span
                             className="h-px w-8 bg-[#141312]/25 mb-2 group-hover:w-12 group-hover:bg-[#141312]/60 transition-all"
@@ -904,7 +907,7 @@ export default function ShopClient({
                           </span>
                         )}
                         <h2
-                          className={`font-serif text-sm md:text-base font-normal leading-snug line-clamp-2 min-h-[2.5rem] md:min-h-[2.75rem] mb-2 transition-colors ${
+                          className={`font-[system-ui] text-sm md:text-[15px] font-semibold leading-snug line-clamp-2 min-h-[2.65rem] mb-2 transition-colors ${
                             isFineFragrances
                               ? "text-[#141312] tracking-[0.01em] group-hover:opacity-70"
                               : "text-stone-900 group-hover:text-[#8C734B]"
@@ -919,7 +922,7 @@ export default function ShopClient({
                             : "";
 
                           return (
-                            <div className="text-xs font-sans text-stone-800 flex items-baseline justify-between mb-2 mt-auto">
+                            <div className="text-xs font-[system-ui] tabular-nums text-stone-800 flex flex-wrap gap-1 items-baseline justify-between mb-2 mt-auto">
                               {isZeroOrMissing ? (
                                 <span className="text-stone-500 italic">Quote on Request</span>
                               ) : (
@@ -941,7 +944,7 @@ export default function ShopClient({
                                   )}
                                 </div>
                               )}
-                              <span className="text-[10px] uppercase tracking-widest text-stone-400 group-hover:text-stone-900 transition-colors">
+                              <span className="text-xs font-semibold text-[#94460E] group-hover:underline transition-colors">
                                 View &rarr;
                               </span>
                             </div>
@@ -951,7 +954,7 @@ export default function ShopClient({
                     </Link>
 
                     {!(product.isQuoteOnly || product.price == null || isNaN(product.price) || product.price <= 0) && (
-                      <div className="pt-1">
+                      <div className="px-3 pt-1 pb-3">
                         <QuickAddButton
                           productId={String(product.id)}
                           productName={displayName}

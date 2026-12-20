@@ -755,7 +755,7 @@ export default function BuyerNavbar() {
         onMouseLeave={scheduleCloseMegaMenu}
       >
         <nav
-          className="flex items-center flex-wrap xl:flex-nowrap max-w-[1440px] mx-auto"
+          className="flex items-center flex-wrap xl:flex-nowrap max-w-[1440px] mx-auto font-[system-ui]"
           aria-label="Main categories"
           style={{
             padding: "0 clamp(16px, 2.5vw, 36px)",
@@ -772,7 +772,7 @@ export default function BuyerNavbar() {
                   onMouseEnter={() => openMegaMenu(item.id)}
                   onClick={() => setActiveMegaMenuId((prev) => (prev === item.id ? null : item.id))}
                   aria-expanded={isOpen}
-                  className="bg-[#A8520F] hover:bg-[#8f440b] text-white text-[11.5px] xl:text-[12px] 2xl:text-[13px] font-bold tracking-[0.05em] 2xl:tracking-[0.08em] uppercase whitespace-nowrap shrink-0 px-3.5 xl:px-4 2xl:px-5 py-3.5 flex items-center gap-2 transition-colors cursor-pointer border-none"
+                  className="bg-[#A8520F] hover:bg-[#8f440b] text-white text-[11.5px] xl:text-[12px] 2xl:text-[13px] font-bold tracking-[0.025em] uppercase whitespace-nowrap shrink-0 px-3.5 xl:px-4 2xl:px-5 py-3.5 flex items-center gap-2 transition-colors cursor-pointer border-none"
                 >
                   <svg
                     aria-hidden="true"
@@ -803,7 +803,7 @@ export default function BuyerNavbar() {
                   href={item.href}
                   onMouseEnter={() => setActiveMegaMenuId(null)}
                   onClick={() => setActiveMegaMenuId(null)}
-                  className={`py-4 text-[11.5px] xl:text-[12px] 2xl:text-[13px] font-bold tracking-[0.04em] 2xl:tracking-[0.08em] uppercase whitespace-nowrap shrink-0 transition-colors no-underline ${
+                  className={`py-4 text-[11.5px] xl:text-[12px] 2xl:text-[13px] font-bold tracking-[0.025em] uppercase whitespace-nowrap shrink-0 transition-colors no-underline ${
                     item.isAccentText
                       ? "text-[#A8520F] hover:text-[#8f440b]"
                       : "text-[#1A1613] hover:text-[#A8520F]"
@@ -821,7 +821,7 @@ export default function BuyerNavbar() {
                 onMouseEnter={() => openMegaMenu(item.id)}
                 onClick={() => setActiveMegaMenuId((prev) => (prev === item.id ? null : item.id))}
                 aria-expanded={isOpen}
-                className={`relative py-4 text-[11.5px] xl:text-[12px] 2xl:text-[13px] font-bold tracking-[0.04em] 2xl:tracking-[0.08em] uppercase whitespace-nowrap shrink-0 flex items-center gap-1 bg-transparent border-none cursor-pointer transition-colors ${
+                className={`relative py-4 text-[11.5px] xl:text-[12px] 2xl:text-[13px] font-bold tracking-[0.025em] uppercase whitespace-nowrap shrink-0 flex items-center gap-1 bg-transparent border-none cursor-pointer transition-colors ${
                   isOpen ? "text-[#A8520F]" : "text-[#1A1613] hover:text-[#A8520F]"
                 }`}
               >
@@ -854,7 +854,7 @@ export default function BuyerNavbar() {
             type="button"
             onClick={() => setAcademyMenuOpen((prev) => !prev)}
             aria-expanded={academyMenuOpen}
-            className="flex items-center gap-1.5 py-4 text-[11.5px] xl:text-[12px] 2xl:text-[13px] font-bold tracking-[0.04em] 2xl:tracking-[0.08em] uppercase whitespace-nowrap text-[#1A1613] hover:text-[#A8520F] transition-colors cursor-pointer bg-transparent border-none"
+            className="flex items-center gap-1.5 py-4 text-[11.5px] xl:text-[12px] 2xl:text-[13px] font-bold tracking-[0.025em] uppercase whitespace-nowrap text-[#1A1613] hover:text-[#A8520F] transition-colors cursor-pointer bg-transparent border-none"
           >
             <span>The Academy</span>
             <ChevronDown
