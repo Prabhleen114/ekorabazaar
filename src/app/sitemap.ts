@@ -117,6 +117,8 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
       { path: '/faq', priority: 0.7, changeFrequency: 'monthly' },
       { path: '/creator-guidelines', priority: 0.5, changeFrequency: 'monthly' },
       { path: '/shipping-policy', priority: 0.5, changeFrequency: 'monthly' },
+      { path: '/private-label', priority: 0.85, changeFrequency: 'weekly' },
+      { path: '/reselling', priority: 0.85, changeFrequency: 'weekly' },
       { path: '/export', priority: 0.8, changeFrequency: 'weekly' },
       { path: '/privacy', priority: 0.3, changeFrequency: 'monthly' },
       { path: '/terms', priority: 0.3, changeFrequency: 'monthly' },

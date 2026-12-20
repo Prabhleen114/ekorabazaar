@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { trackWhatsAppClick } from "@/lib/tracking";
+import BrandLogo from "@/components/BrandLogo";
 
 export default function Footer() {
   return (
@@ -11,15 +12,8 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
           {/* Brand */}
           <div className="lg:col-span-1">
-            <Link href="/sell" className="inline-block mb-4">
-              <Image
-                src="/images/rectangle logo ekora bazaar.jpeg"
-                alt="Ekora Bazaar"
-                width={232}
-                height={48}
-                className="object-contain mix-blend-multiply"
-                style={{ height: "48px", width: "auto" }}
-              />
+            <Link href="/sell" aria-label="Ekora Bazaar home" className="inline-block mb-4 hover:opacity-85 transition-opacity">
+              <BrandLogo size="md" />
             </Link>
             <p className="text-sm text-brand-charcoal/60 mb-6 max-w-xs leading-relaxed">
               India&apos;s First Creator Commerce Platform. We build the infrastructure for independent creators to thrive.

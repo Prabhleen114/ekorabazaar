@@ -3,8 +3,8 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+import BrandLogo from "@/components/BrandLogo";
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -53,18 +53,11 @@ export default function Navbar() {
           <div className="flex-1 flex justify-start">
             <Link
               href="/"
-              className="flex items-center"
+              aria-label="Ekora Bazaar home"
+              className="flex items-center hover:opacity-85 transition-opacity"
               onClick={() => setMobileMenuOpen(false)}
             >
-              <Image 
-                src="/images/rectangle logo ekora bazaar.jpeg"
-                alt="Ekora Bazaar" 
-                width={194}
-                height={40}
-                priority
-                className="object-contain mix-blend-multiply"
-                style={{ height: "40px", width: "auto" }}
-              />
+              <BrandLogo size="md" />
             </Link>
           </div>
 

@@ -306,11 +306,11 @@ export default async function WholesaleCategoryPage({ params }: Props) {
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serialize([structuredData, breadcrumbSchema, faqSchema], { isJSON: true }) }} />
 
-      <div className="pt-24 pb-12 px-4 md:px-6 max-w-7xl mx-auto w-full flex-1">
+      <div className="pt-3 md:pt-5 pb-12 px-4 md:px-8 max-w-7xl mx-auto w-full flex-1">
 
-        {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="mb-6 text-xs sm:text-sm text-brand-charcoal/60">
-          <ol className="flex items-center gap-2 flex-wrap">
+        {/* Compact Breadcrumb Navigation */}
+        <nav aria-label="Breadcrumb" className="mb-1.5 text-[11px] sm:text-xs text-brand-charcoal/55">
+          <ol className="flex items-center gap-1.5 flex-wrap">
             <li><Link href="/" className="hover:text-brand-orange transition-colors">Home</Link></li>
             <li aria-hidden="true">&rsaquo;</li>
             <li><Link href="/shop" className="hover:text-brand-orange transition-colors">Shop</Link></li>
@@ -319,13 +319,42 @@ export default async function WholesaleCategoryPage({ params }: Props) {
           </ol>
         </nav>
 
-        {/* Header Section */}
-        <div className="mb-8 bg-white p-8 md:p-12 rounded-3xl border border-brand-linen shadow-sm text-center md:text-left flex flex-col md:flex-row items-center gap-8">
-          <div className="flex-1">
-            <h1 className="text-3xl md:text-5xl font-bold font-serif text-brand-charcoal mb-4">
-              {categoryObj.h1 || `Wholesale ${categoryObj.label} in India`}
+        {/* Compact Single-Line Category Header — Products Immediately Above the Fold */}
+        <div className="mb-4 md:mb-5 pb-2.5 border-b border-brand-linen flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-bold font-serif text-brand-charcoal tracking-tight leading-tight">
+              {categoryObj.h1 || categoryObj.label}
             </h1>
-            <p className="text-brand-charcoal/70 text-lg max-w-2xl">
+            <span className="text-xs sm:text-sm font-medium text-stone-500 whitespace-nowrap">
+              {products.length.toLocaleString()} {products.length === 1 ? "product" : "products"}
+            </span>
+          </div>
+          <Link
+            href={shopFilterUrl}
+            className="text-xs sm:text-sm font-semibold text-brand-orange hover:underline whitespace-nowrap shrink-0"
+          >
+            View All &rarr;
+          </Link>
+        </div>
+
+        {/* Products Grid — Immediately Visible */}
+        {products.length > 0 ? (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
+            {products.map((product, index) => (
+              <ProductCard key={product.id} product={product} index={index} priority={index < 4} />
+            ))}
+          </div>
+        ) : (
+          <NoResults />
+        )}
+
+        {/* Below-the-Fold Category Overview & Actions */}
+        <div className="mt-12 bg-white p-6 md:p-8 rounded-2xl border border-brand-linen shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="flex-1">
+            <h2 className="text-xl md:text-2xl font-bold font-serif text-brand-charcoal mb-2">
+              About Wholesale {categoryObj.label}
+            </h2>
+            <p className="text-brand-charcoal/70 text-sm md:text-base max-w-2xl leading-relaxed">
               {categoryObj.heroIntro || (
                 <>
                   Source premium <strong>{categoryObj.label}</strong> directly from verified Indian manufacturers and suppliers.
@@ -333,20 +362,20 @@ export default async function WholesaleCategoryPage({ params }: Props) {
                 </>
               )}
             </p>
-            <div className="mt-6 flex flex-wrap gap-3 justify-center md:justify-start">
-              <Link href={shopFilterUrl} className="bg-brand-orange text-white px-4 md:px-6 py-3 rounded-xl font-semibold shadow-md hover:bg-brand-terracotta transition-colors">
-                Browse Full {categoryObj.label} Catalog
-              </Link>
-              <Link href="/shop" className="bg-stone-100 text-brand-charcoal px-4 md:px-6 py-3 rounded-xl font-semibold hover:bg-stone-200 transition-colors">
-                All Departments
-              </Link>
-            </div>
+          </div>
+          <div className="flex flex-wrap gap-3 shrink-0">
+            <Link href={shopFilterUrl} className="bg-brand-orange text-white px-4 md:px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm hover:bg-brand-terracotta transition-colors">
+              Browse Full Catalog
+            </Link>
+            <Link href="/shop" className="bg-stone-100 text-brand-charcoal px-4 md:px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-stone-200 transition-colors">
+              All Departments
+            </Link>
           </div>
         </div>
 
         {/* Fragrance Priority Cross-Links */}
         {categoryObj.isFragranceRelated && (
-          <div className="mb-8 bg-white p-4 rounded-2xl border border-brand-linen">
+          <div className="mt-6 bg-white p-4 rounded-2xl border border-brand-linen">
             <p className="text-[11px] font-mono uppercase tracking-wider text-brand-charcoal/60 mb-2.5">
               Explore Fragrance &amp; Oil Collections
             </p>
@@ -373,13 +402,17 @@ export default async function WholesaleCategoryPage({ params }: Props) {
 
         {/* Custom Formulation WhatsApp Banner for Perfume Bases & Ready-to-Use Blends */}
         {PERFUME_BASE_CATEGORY_SLUGS.has(slug) && (
-          <div className="mb-8 bg-emerald-50/90 border border-emerald-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="mt-6 bg-emerald-50/90 border border-emerald-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block mb-1">
-                Custom Formulation Service
+                Custom Formulation &amp; Private Label
               </span>
               <p className="text-sm text-emerald-950 m-0 leading-relaxed">
-                Looking for a custom fragrance, private-label blend, or tailored base formulation? Message our formulation desk on WhatsApp.
+                Looking for a custom fragrance, private-label blend, or tailored base formulation? Explore our{" "}
+                <Link href="/private-label" className="font-semibold underline text-emerald-900">
+                  Private Label Program
+                </Link>{" "}
+                or message our formulation desk on WhatsApp.
               </p>
             </div>
             <a
@@ -396,7 +429,7 @@ export default async function WholesaleCategoryPage({ params }: Props) {
         )}
 
         {/* Direct Answer: Category Sourcing Quick Facts */}
-        <div className="mb-10 grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white p-5 rounded-2xl border border-brand-linen">
+        <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white p-5 rounded-2xl border border-brand-linen">
           <div className="p-3 bg-stone-50/70 rounded-xl border border-stone-200/50">
             <span className="text-[10px] font-mono uppercase text-brand-charcoal/50 block mb-0.5">Minimum Order</span>
             <strong className="text-xs sm:text-sm text-brand-charcoal font-semibold">From 1 Unit / Trial Pack</strong>
@@ -414,24 +447,6 @@ export default async function WholesaleCategoryPage({ params }: Props) {
             <strong className="text-xs sm:text-sm text-brand-charcoal font-semibold">24–48h Dispatch Across India</strong>
           </div>
         </div>
-
-        {/* Products Grid */}
-        <div className="mb-8 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-brand-charcoal">Featured {categoryObj.label}</h2>
-          <Link href={shopFilterUrl} className="text-brand-orange font-semibold hover:underline">
-            View All
-          </Link>
-        </div>
-
-        {products.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-            {products.map((product, index) => (
-                <ProductCard key={product.id} product={product} index={index} priority={index < 4} />
-              ))}
-          </div>
-        ) : (
-          <NoResults />
-        )}
         <CategoryIntro categoryLabel={categoryObj.label} />
 
         {/* Related Guides & Articles Section */}

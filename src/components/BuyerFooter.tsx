@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { trackWhatsAppClick } from "@/lib/tracking";
+import BrandLogo from "@/components/BrandLogo";
 
 export default function BuyerFooter() {
   return (
@@ -11,15 +11,8 @@ export default function BuyerFooter() {
         <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-6 gap-6 md:gap-8 mb-8 md:mb-10">
           {/* Brand */}
           <div className="col-span-2 lg:col-span-2">
-            <Link href="/" className="inline-block mb-3">
-              <Image
-                src="/images/rectangle logo ekora bazaar.jpeg"
-                alt="Ekora Bazaar"
-                width={203}
-                height={48}
-                className="object-contain mix-blend-multiply"
-                style={{ height: "42px", width: "auto" }}
-              />
+            <Link href="/" aria-label="Ekora Bazaar home" className="inline-block mb-3 hover:opacity-85 transition-opacity">
+              <BrandLogo size="md" />
             </Link>
             <p className="text-xs sm:text-sm text-brand-charcoal/60 mb-4 max-w-xs leading-relaxed">
               India&apos;s Premium Craft Supplies Marketplace. Batch-tested, reliable raw materials for serious creators.
@@ -70,6 +63,8 @@ export default function BuyerFooter() {
               <li><Link href="/sell/platform" className="hover:text-brand-charcoal transition-colors">Seller Tools</Link></li>
               <li><Link href="/sell/faq" className="hover:text-brand-charcoal transition-colors">Supplier FAQ</Link></li>
               <li><Link href="/sell/why-ekora" className="hover:text-brand-charcoal transition-colors">Why Sell With Us</Link></li>
+              <li><Link href="/private-label" className="hover:text-brand-charcoal transition-colors">Private Label</Link></li>
+              <li><Link href="/reselling" className="hover:text-brand-charcoal transition-colors">Reselling Program</Link></li>
               <li><Link href="/shipping-policy" className="hover:text-brand-charcoal transition-colors">Shipping Policy</Link></li>
               <li><Link href="/export" className="hover:text-brand-charcoal transition-colors text-brand-orange font-semibold">Global Export</Link></li>
             </ul>

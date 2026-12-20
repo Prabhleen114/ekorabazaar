@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
+import BrandLogo from '@/components/BrandLogo'
 import ProductImageClient from "@/components/ProductImageClient"
 import { Minus, Plus, Trash2, ShoppingBag, Truck, ShieldCheck, Gift, ArrowRight } from "lucide-react"
 import { TrackViewCart } from "@/components/GA4Tracker"
@@ -378,16 +378,8 @@ export default function CartPage() {
     <div className="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-6">
       {/* Brand Header */}
       <div className="flex items-center justify-between pb-3 mb-3 border-b border-stone-200">
-        <Link href="/" className="inline-flex items-center group" aria-label="Ekora Bazaar Home">
-          <Image
-            src="/images/rectangle logo ekora bazaar.jpeg"
-            alt="Ekora Bazaar"
-            width={140}
-            height={30}
-            priority
-            className="object-contain mix-blend-multiply group-hover:opacity-85 transition-opacity"
-            style={{ height: "28px", width: "auto" }}
-          />
+        <Link href="/" className="inline-flex items-center group hover:opacity-85 transition-opacity" aria-label="Ekora Bazaar Home">
+          <BrandLogo size="sm" />
         </Link>
         <Link
           href="/shop"

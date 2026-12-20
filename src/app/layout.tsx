@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
-import { Lato, Playfair_Display } from "next/font/google";
+import { Playfair_Display } from "next/font/google";
 import serialize from "serialize-javascript";
 import "./globals.css";
 
-const lato = Lato({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  weight: ["400", "700"],
-  display: "swap",
-});
-
 const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
-  variable: "--font-serif",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-playfair",
   display: "swap",
 });
 const BASE_URL = "https://ekorabazaar.in";
@@ -180,7 +174,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" className={`${playfairDisplay.variable} scroll-smooth`}>
       <head>
         <script
           type="application/ld+json"
@@ -189,9 +183,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body
-        className={`${lato.variable} ${playfairDisplay.variable} font-sans antialiased bg-brand-bg text-brand-charcoal overflow-x-hidden`}
-      >
+      <body className="font-serif antialiased bg-brand-bg text-brand-charcoal overflow-x-hidden">
         {children}
         <HesitationTracker />
         <CITracker />

@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   Menu,
   X,
@@ -19,6 +18,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import NavbarSearchBox from "./NavbarSearchBox";
+import BrandLogo from "./BrandLogo";
 import CartIcon from "./CartIcon";
 import { getGuestCart } from "@/lib/guest-cart";
 import { NAV_CATEGORIES } from "@/lib/nav-categories";
@@ -193,69 +193,61 @@ export default function BuyerNavbar() {
         Skip to main content
       </a>
       <header
-        className={`sticky top-0 inset-x-0 z-50 transition-all duration-200 ${
+        className={`sticky top-0 inset-x-0 z-50 transition-all duration-200 px-3 py-2 sm:px-5 sm:py-2.5 md:px-8 md:py-3 ${
           isScrolled || mobileMenuOpen
             ? "bg-white border-b border-stone-200/90 shadow-sm"
             : "bg-white border-b border-stone-200/70"
         }`}
-        style={{
-          padding: "12px clamp(16px, 4vw, 40px)",
-        }}
       >
-        <div className="flex flex-wrap md:flex-nowrap items-center justify-between gap-y-3 gap-x-4 max-w-[1400px] mx-auto">
-          {/* Brand Logo */}
-          <Link
-            href="/"
-            aria-label="Ekora Bazaar home"
-            className="inline-flex items-center group shrink-0 py-1"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            <Image
-              src="/images/rectangle logo ekora bazaar.jpeg"
-              alt="Ekora Bazaar"
-              width={184}
-              height={38}
-              priority
-              className="object-contain mix-blend-multiply group-hover:opacity-90 transition-opacity h-8 sm:h-9 md:h-10 w-auto"
-              style={{ height: "38px", width: "auto" }}
-            />
-          </Link>
-
-          {/* Desktop Search Bar */}
-          <div className="hidden md:block flex-1 min-w-0 max-w-[560px] mx-4">
-            <NavbarSearchBox />
-          </div>
-
-          {/* Right Actions: Account, Cart, Menu Toggle */}
-          <div className="flex items-center gap-4 sm:gap-6 ml-auto md:ml-0">
+        <div className="max-w-[1400px] mx-auto flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-4">
+          {/* Top row on mobile: Brand Logo + Actions kept on one tight line */}
+          <div className="flex items-center justify-between flex-nowrap gap-2 w-full min-w-0 md:gap-4">
+            {/* Brand Logo */}
             <Link
-              href={currentUser ? "/account" : "/login"}
+              href="/"
+              aria-label="Ekora Bazaar home"
+              className="inline-flex items-center group shrink min-w-0 py-0.5 hover:opacity-85 transition-opacity"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex flex-col items-center justify-center text-stone-700 hover:text-stone-950 transition-colors p-1"
-              aria-label="User profile"
             >
-              <User className="w-5 h-5 text-stone-700 hover:text-stone-950" />
-              <span className="text-[9px] uppercase tracking-widest text-stone-500 mt-0.5 font-sans">
-                {currentUser ? (currentUser.displayName?.split(" ")[0] || "Account") : "Account"}
-              </span>
+              <BrandLogo size="md" />
             </Link>
 
-            <CartIcon />
+            {/* Desktop Search Bar */}
+            <div className="hidden md:block flex-1 min-w-0 max-w-[560px] mx-4">
+              <NavbarSearchBox />
+            </div>
 
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="main-menu-drawer"
-              className="flex items-center justify-center w-11 h-11 rounded-lg border-0 bg-transparent hover:bg-stone-100 transition-colors cursor-pointer text-[#1A1613]"
-              title="Menu"
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
+            {/* Right Actions: Account, Cart, Menu Toggle */}
+            <div className="flex items-center gap-1.5 min-[400px]:gap-2.5 sm:gap-5 shrink-0">
+              <Link
+                href={currentUser ? "/account" : "/login"}
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex flex-col items-center justify-center text-stone-700 hover:text-stone-950 transition-colors px-1 py-0.5 sm:p-1"
+                aria-label="User profile"
+              >
+                <User className="w-5 h-5 text-stone-700 hover:text-stone-950" />
+                <span className="text-[8px] sm:text-[9px] uppercase tracking-wider sm:tracking-widest text-stone-500 mt-0.5 font-sans leading-none">
+                  {currentUser ? (currentUser.displayName?.split(" ")[0] || "Account") : "Account"}
+                </span>
+              </Link>
+
+              <CartIcon />
+
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="main-menu-drawer"
+                className="flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-lg border-0 bg-transparent hover:bg-stone-100 transition-colors cursor-pointer text-[#1A1613]"
+                title="Menu"
+              >
+                {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
+              </button>
+            </div>
           </div>
 
           {/* Mobile Full-Width Search Bar (Row 2) */}
-          <div className="w-full md:hidden order-3 pt-0.5">
+          <div className="w-full md:hidden">
             <NavbarSearchBox isMobile />
           </div>
         </div>
@@ -264,7 +256,7 @@ export default function BuyerNavbar() {
         {mobileMenuOpen && (
           <div
             id="main-menu-drawer"
-            className="border-t border-[#E8E2D9] bg-[#FAF8F4] px-4 sm:px-6 md:px-12 py-5 shadow-sm mt-3 -mx-4 sm:-mx-6 md:-mx-12 max-h-[calc(100vh-140px)] overflow-y-auto overscroll-contain transition-opacity duration-150 motion-reduce:transition-none"
+            className="border-t border-[#E8E2D9] bg-[#FAF8F4] px-3 sm:px-5 md:px-12 py-5 shadow-sm mt-2.5 -mx-3 sm:-mx-5 md:-mx-8 max-h-[calc(100vh-140px)] overflow-y-auto overscroll-contain transition-opacity duration-150 motion-reduce:transition-none"
           >
               <div className="max-w-[1360px] mx-auto">
                 {/* Desktop 3-Column Luxury Layout */}
@@ -422,6 +414,22 @@ export default function BuyerNavbar() {
                           className="flex items-center justify-between p-2.5 rounded-lg hover:bg-stone-50 transition-colors text-xs font-semibold text-stone-700"
                         >
                           <span>{currentUser ? "My Orders & Addresses" : "Sign In / Register"}</span>
+                          <span>&rarr;</span>
+                        </Link>
+                        <Link
+                          href="/private-label"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center justify-between p-2.5 rounded-lg hover:bg-stone-50 transition-colors text-xs font-semibold text-stone-700"
+                        >
+                          <span>Private Label &amp; White Label</span>
+                          <span>&rarr;</span>
+                        </Link>
+                        <Link
+                          href="/reselling"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center justify-between p-2.5 rounded-lg hover:bg-stone-50 transition-colors text-xs font-semibold text-stone-700"
+                        >
+                          <span>Wholesale Reselling Program</span>
                           <span>&rarr;</span>
                         </Link>
                         {currentUser && (
@@ -645,6 +653,22 @@ export default function BuyerNavbar() {
                   >
                     <span>Fragrance Load Calculator</span>
                     <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">Free Tool</span>
+                  </Link>
+                  <Link
+                    href="/private-label"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="text-xs uppercase tracking-widest font-bold text-[#1A1613] py-2 border-b border-[#E8E2D9] flex items-center justify-between"
+                  >
+                    <span>Private Label &amp; White Label</span>
+                    <span className="text-[10px] text-[#A8520F] font-semibold">Custom &rarr;</span>
+                  </Link>
+                  <Link
+                    href="/reselling"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="text-xs uppercase tracking-widest font-bold text-[#1A1613] py-2 border-b border-[#E8E2D9] flex items-center justify-between"
+                  >
+                    <span>Wholesale Reselling</span>
+                    <span className="text-[10px] text-stone-500 font-normal">B2B &rarr;</span>
                   </Link>
                   <Link
                     href="/about"

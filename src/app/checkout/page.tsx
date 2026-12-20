@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
+import BrandLogo from '@/components/BrandLogo'
 import { useRazorpayCheckout } from '@/hooks/useRazorpayCheckout'
 import {
   Check,
@@ -1012,16 +1012,8 @@ export default function CheckoutPage() {
       {/* Compact Top Bar */}
       <header className="bg-white border-b border-stone-200/90 sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="inline-flex items-center group shrink-0" aria-label="Ekora Bazaar Home">
-            <Image
-              src="/images/rectangle logo ekora bazaar.jpeg"
-              alt="Ekora Bazaar"
-              width={168}
-              height={36}
-              priority
-              className="object-contain mix-blend-multiply group-hover:opacity-85 transition-opacity"
-              style={{ height: '32px', width: 'auto' }}
-            />
+          <Link href="/" className="inline-flex items-center group shrink-0 hover:opacity-85 transition-opacity" aria-label="Ekora Bazaar Home">
+            <BrandLogo size="sm" />
           </Link>
 
           {/* Desktop 3-Step Visual Progress Trail */}
