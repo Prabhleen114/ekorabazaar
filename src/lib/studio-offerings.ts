@@ -111,10 +111,10 @@ export const STUDIO_CLASSES: StudioClassOffering[] = [
     matchingKitId: "kit-level-1",
     artworkKind: "foundations",
     slots: [
-      { id: "l1-sat-am", label: "Sat, 26 Dec · 11:00 AM IST (Live Online)", shortLabel: "Sat 26 Dec · 11 AM", mode: "Live Online", seatsLeft: 6 },
-      { id: "l1-sun-pm", label: "Sun, 27 Dec · 4:00 PM IST (Live Online)", shortLabel: "Sun 27 Dec · 4 PM", mode: "Live Online", seatsLeft: 4 },
-      { id: "l1-wed-pm", label: "Wed, 30 Dec · 6:00 PM IST (Live Online)", shortLabel: "Wed 30 Dec · 6 PM", mode: "Live Online", seatsLeft: 8 },
-      { id: "l1-sat-next", label: "Sat, 2 Jan · 11:00 AM IST (In-Studio)", shortLabel: "Sat 2 Jan · Studio", mode: "In-Studio", seatsLeft: 3 },
+      { id: "l1-mon-eve", label: "Mon, 28 Dec · 6:00 PM – 8:00 PM IST (Live Online)", shortLabel: "Mon · 6–8 PM", mode: "Live Online", seatsLeft: 6 },
+      { id: "l1-wed-eve", label: "Wed, 30 Dec · 6:00 PM – 8:00 PM IST (Live Online)", shortLabel: "Wed · 6–8 PM", mode: "Live Online", seatsLeft: 5 },
+      { id: "l1-fri-eve", label: "Fri, 1 Jan · 6:00 PM – 8:00 PM IST (Live Online)", shortLabel: "Fri · 6–8 PM", mode: "Live Online", seatsLeft: 7 },
+      { id: "l1-sun-aft", label: "Sun, 27 Dec · 4:00 PM – 6:00 PM IST (Live Online)", shortLabel: "Sun · 4–6 PM", mode: "Live Online", seatsLeft: 4 },
     ],
   },
   {
@@ -140,9 +140,9 @@ export const STUDIO_CLASSES: StudioClassOffering[] = [
     matchingKitId: "kit-level-2-bakery",
     artworkKind: "bakery",
     slots: [
-      { id: "l2b-sun-am", label: "Sun, 27 Dec · 11:00 AM IST (Live Online)", shortLabel: "Sun 27 Dec · 11 AM", mode: "Live Online", seatsLeft: 5 },
-      { id: "l2b-thu-pm", label: "Thu, 31 Dec · 2:00 PM IST (Live Online)", shortLabel: "Thu 31 Dec · 2 PM", mode: "Live Online", seatsLeft: 7 },
-      { id: "l2b-sun-next", label: "Sun, 3 Jan · 11:00 AM IST (In-Studio)", shortLabel: "Sun 3 Jan · Studio", mode: "In-Studio", seatsLeft: 3 },
+      { id: "l2b-tue-eve", label: "Tue, 29 Dec · 6:00 PM – 8:00 PM IST (Live Online)", shortLabel: "Tue · 6–8 PM", mode: "Live Online", seatsLeft: 5 },
+      { id: "l2b-thu-eve", label: "Thu, 31 Dec · 6:00 PM – 8:00 PM IST (Live Online)", shortLabel: "Thu · 6–8 PM", mode: "Live Online", seatsLeft: 7 },
+      { id: "l2b-sun-aft", label: "Sun, 3 Jan · 4:00 PM – 6:00 PM IST (Live Online)", shortLabel: "Sun · 4–6 PM", mode: "Live Online", seatsLeft: 4 },
     ],
   },
   {
@@ -168,9 +168,9 @@ export const STUDIO_CLASSES: StudioClassOffering[] = [
     matchingKitId: "kit-level-2-drinks",
     artworkKind: "drinks",
     slots: [
-      { id: "l2d-sat-pm", label: "Sat, 26 Dec · 3:00 PM IST (Live Online)", shortLabel: "Sat 26 Dec · 3 PM", mode: "Live Online", seatsLeft: 4 },
-      { id: "l2d-fri-pm", label: "Fri, 1 Jan · 4:00 PM IST (Live Online)", shortLabel: "Fri 1 Jan · 4 PM", mode: "Live Online", seatsLeft: 6 },
-      { id: "l2d-sat-next", label: "Sat, 9 Jan · 11:00 AM IST (In-Studio)", shortLabel: "Sat 9 Jan · Studio", mode: "In-Studio", seatsLeft: 4 },
+      { id: "l2d-wed-eve", label: "Wed, 30 Dec · 6:00 PM – 8:00 PM IST (Live Online)", shortLabel: "Wed · 6–8 PM", mode: "Live Online", seatsLeft: 5 },
+      { id: "l2d-fri-eve", label: "Fri, 1 Jan · 6:00 PM – 8:00 PM IST (Live Online)", shortLabel: "Fri · 6–8 PM", mode: "Live Online", seatsLeft: 6 },
+      { id: "l2d-sun-aft", label: "Sun, 27 Dec · 4:00 PM – 6:00 PM IST (Live Online)", shortLabel: "Sun · 4–6 PM", mode: "Live Online", seatsLeft: 4 },
     ],
   },
   {
@@ -196,9 +196,9 @@ export const STUDIO_CLASSES: StudioClassOffering[] = [
     matchingKitId: "kit-level-2-indian-festives",
     artworkKind: "festives",
     slots: [
-      { id: "l2f-mon-pm", label: "Mon, 28 Dec · 5:00 PM IST (Live Online)", shortLabel: "Mon 28 Dec · 5 PM", mode: "Live Online", seatsLeft: 7 },
-      { id: "l2f-sat-pm", label: "Sat, 2 Jan · 3:00 PM IST (Live Online)", shortLabel: "Sat 2 Jan · 3 PM", mode: "Live Online", seatsLeft: 5 },
-      { id: "l2f-sun-next", label: "Sun, 10 Jan · 2:00 PM IST (In-Studio)", shortLabel: "Sun 10 Jan · Studio", mode: "In-Studio", seatsLeft: 4 },
+      { id: "l2f-mon-eve", label: "Mon, 28 Dec · 6:00 PM – 8:00 PM IST (Live Online)", shortLabel: "Mon · 6–8 PM", mode: "Live Online", seatsLeft: 7 },
+      { id: "l2f-sat-eve", label: "Sat, 2 Jan · 6:00 PM – 8:00 PM IST (Live Online)", shortLabel: "Sat · 6–8 PM", mode: "Live Online", seatsLeft: 5 },
+      { id: "l2f-sun-aft", label: "Sun, 10 Jan · 4:00 PM – 6:00 PM IST (Live Online)", shortLabel: "Sun · 4–6 PM", mode: "Live Online", seatsLeft: 4 },
     ],
   },
 ];

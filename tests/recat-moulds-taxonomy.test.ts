@@ -26,8 +26,24 @@ describe("Precision Studio Moulds recategorization & Resin Art taxonomy", () => 
     const raw = fs.readFileSync(path.resolve(process.cwd(), "src/lib/data/products.json"), "utf8");
     const products = JSON.parse(raw) as CatalogProduct[];
 
-    // Zero product URLs deleted!
-    expect(products.length).toBe(7796);
+    // 11 owner-approved quarantined junk/finished-soap SKUs removed from 7796 -> 7785
+    expect(products.length).toBe(7785);
+    const deletedIds = [
+      "04dfeabc-ddc9-465b-9a8e-c3561473b499",
+      "8a4f30fd-9338-4700-aa03-69f41646c867",
+      "b0714648-a208-4ccf-82d4-2d873b9ddf54",
+      "a6d9d50e-21c4-4905-bbd4-f8fd0fa83f5f",
+      "b45e9009-da38-4ae8-b847-a815c20e1660",
+      "e9c926c6-3fd8-4669-ad9b-aab9640dadba",
+      "ae441fd2-0503-47f0-a728-8e5436d6eb10",
+      "35454e47-310d-434b-b7e5-9ddcac35f987",
+      "373",
+      "3032",
+      "2744",
+    ];
+    for (const id of deletedIds) {
+      expect(products.some((p) => p.id === id)).toBe(false);
+    }
 
     const byId = new Map(products.map((p) => [p.id, p]));
     const mustNotBeMoulds: Array<[string, string]> = [

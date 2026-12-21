@@ -23,6 +23,25 @@ import path from "node:path";
 import crypto from "node:crypto";
 import sharp from "sharp";
 
+// Lightweight .env loader (never prints values!)
+function loadDotEnv() {
+  const envPath = path.resolve(process.cwd(), ".env");
+  if (!fs.existsSync(envPath)) return;
+  for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eq = trimmed.indexOf("=");
+    if (eq <= 0) continue;
+    const key = trimmed.slice(0, eq).trim();
+    let val = trimmed.slice(eq + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    if (!(key in process.env)) process.env[key] = val;
+  }
+}
+loadDotEnv();
+
 const args = process.argv.slice(2);
 const getArg = (name, def) => {
   const found = args.find((a) => a.startsWith(`--${name}=`));
@@ -41,6 +60,8 @@ const CONCURRENCY = Math.max(1, Math.min(8, Number(getArg("concurrency", "4")) |
 const FETCH_TIMEOUT_MS = 10_000;
 
 const GEMINI_KEY = process.env.GEMINI_API_KEY || "";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
+const GEMINI_ENDPOINT = process.env.GEMINI_ENDPOINT || "https://generativelanguage.googleapis.com/v1beta/interactions";
 const OPENAI_KEY = process.env.OPENAI_API_KEY || "";
 const PROVIDER = getArg(
   "provider",
@@ -121,28 +142,68 @@ async function fetchAndResizeImage(url, attempt = 1) {
   }
 }
 
-async function callGemini(item, images) {
-  const parts = [
-    {
-      text: `${SYSTEM_PROMPT}\n\nProduct ID: ${item.id}\nCurrent Category: ${item.currentCategory}\nTitle: ${item.name}\nPrice: INR ${item.price}\nImages attached: ${images.length}`,
-    },
-    ...images.map((img) => ({
-      inline_data: { mime_type: img.mimeType, data: img.base64 },
-    })),
-  ];
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
-  const res = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts }],
-      generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
-    }),
-  });
-  if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${await res.text()}`);
+async function callGemini(item, images, attempt = 1) {
+  const useInteractions = GEMINI_ENDPOINT.includes("/interactions");
+  const promptText = `${SYSTEM_PROMPT}\n\nProduct ID: ${item.id}\nCurrent Category: ${item.currentCategory}\nTitle: ${item.name}\nPrice: INR ${item.price}\nImages attached: ${images.length}\nReturn ONLY raw valid JSON (no markdown fences).`;
+
+  const res = useInteractions
+    ? await fetch(GEMINI_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": GEMINI_KEY,
+        },
+        body: JSON.stringify({
+          model: GEMINI_MODEL,
+          input: [
+            { type: "text", text: promptText },
+            ...images.map((img) => ({
+              type: "image",
+              data: img.base64,
+              mime_type: img.mimeType,
+            })),
+          ],
+        }),
+      })
+    : await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": GEMINI_KEY,
+          },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  { text: promptText },
+                  ...images.map((img) => ({
+                    inline_data: { mime_type: img.mimeType, data: img.base64 },
+                  })),
+                ],
+              },
+            ],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
+          }),
+        }
+      );
+
+  if ((res.status === 429 || res.status === 503) && attempt < 4) {
+    const waitMs = 1500 * Math.pow(2, attempt - 1);
+    await new Promise((r) => setTimeout(r, waitMs));
+    return callGemini(item, images, attempt + 1);
+  }
+  if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
+
   const data = await res.json();
-  const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  return JSON.parse(txt);
+  const txt =
+    data?.output_text ||
+    data?.outputs?.map((o) => o?.text || "").join("") ||
+    data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+    "";
+  const cleaned = txt.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  return JSON.parse(cleaned);
 }
 
 async function callOpenAI(item, images) {
