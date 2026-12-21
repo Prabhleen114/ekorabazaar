@@ -60,8 +60,11 @@ const CONCURRENCY = Math.max(1, Math.min(8, Number(getArg("concurrency", "4")) |
 const FETCH_TIMEOUT_MS = 10_000;
 
 const GEMINI_KEY = process.env.GEMINI_API_KEY || "";
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
-const GEMINI_ENDPOINT = process.env.GEMINI_ENDPOINT || "https://generativelanguage.googleapis.com/v1beta/interactions";
+const GEMINI_MODEL = getArg("model", process.env.GEMINI_MODEL || "gemini-3-flash-preview");
+const GEMINI_ENDPOINT = getArg(
+  "endpoint",
+  process.env.GEMINI_ENDPOINT || "generateContent"
+);
 const OPENAI_KEY = process.env.OPENAI_API_KEY || "";
 const PROVIDER = getArg(
   "provider",
