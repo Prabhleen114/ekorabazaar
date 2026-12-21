@@ -21,15 +21,23 @@ function getAuditLogDelegate(): AuditLogDelegate | null {
   return delegate || null;
 }
 
+const globalForDeleted = globalThis as unknown as {
+  __ekoraDeletedIdsCache?: Set<string> | null;
+  __ekoraDeletedIdsCount?: number | null;
+};
+
 /**
  * Returns product IDs deleted by an admin (stored as AuditLog tombstones with
  * action = 'ADMIN_DELETE_PRODUCT') so static products.json fallback entries
  * never reappear on the storefront or in Product Management after DB deletion.
+ * On transient DB errors, retains the last-known-good tombstone set instead of failing open.
  */
 export async function getDeletedProductIds(): Promise<Set<string>> {
   const delegate = getAuditLogDelegate();
   if (!delegate || typeof delegate.findMany !== 'function') {
-    return new Set();
+    return globalForDeleted.__ekoraDeletedIdsCache
+      ? new Set(globalForDeleted.__ekoraDeletedIdsCache)
+      : new Set();
   }
   try {
     const rows = await delegate.findMany({
@@ -40,55 +48,74 @@ export async function getDeletedProductIds(): Promise<Set<string>> {
     for (const row of rows || []) {
       if (row?.targetId) out.add(String(row.targetId));
     }
-    return out;
+    globalForDeleted.__ekoraDeletedIdsCache = out;
+    globalForDeleted.__ekoraDeletedIdsCount = out.size;
+    return new Set(out);
   } catch {
-    return new Set();
+    return globalForDeleted.__ekoraDeletedIdsCache
+      ? new Set(globalForDeleted.__ekoraDeletedIdsCache)
+      : new Set();
   }
 }
 
 export async function isProductDeleted(id: string): Promise<boolean> {
   if (!id) return false;
+  const idStr = String(id);
   const delegate = getAuditLogDelegate();
   if (!delegate || typeof delegate.findFirst !== 'function') {
-    return false;
+    return Boolean(globalForDeleted.__ekoraDeletedIdsCache?.has(idStr));
   }
   try {
     const row = await delegate.findFirst({
-      where: { action: ADMIN_DELETE_PRODUCT_ACTION, targetId: String(id) },
+      where: { action: ADMIN_DELETE_PRODUCT_ACTION, targetId: idStr },
       select: { id: true },
     });
     return Boolean(row);
   } catch {
-    return false;
+    return Boolean(globalForDeleted.__ekoraDeletedIdsCache?.has(idStr));
   }
 }
 
 export async function getDeletedProductCount(): Promise<number> {
   const delegate = getAuditLogDelegate();
   if (!delegate || typeof delegate.count !== 'function') {
-    return 0;
+    return globalForDeleted.__ekoraDeletedIdsCount ?? 0;
   }
   try {
     const count = await delegate.count({
       where: { action: ADMIN_DELETE_PRODUCT_ACTION },
     });
-    return typeof count === 'number' ? count : 0;
+    if (typeof count === 'number') {
+      globalForDeleted.__ekoraDeletedIdsCount = count;
+      return count;
+    }
+    return globalForDeleted.__ekoraDeletedIdsCount ?? 0;
   } catch {
-    return 0;
+    return globalForDeleted.__ekoraDeletedIdsCount ?? 0;
   }
 }
 
 export async function clearDeletedProductTombstone(id: string): Promise<void> {
   if (!id) return;
+  const idStr = String(id);
   const delegate = getAuditLogDelegate();
   if (!delegate || typeof delegate.deleteMany !== 'function') {
     return;
   }
   try {
     await delegate.deleteMany({
-      where: { action: ADMIN_DELETE_PRODUCT_ACTION, targetId: String(id) },
+      where: { action: ADMIN_DELETE_PRODUCT_ACTION, targetId: idStr },
     });
+    if (globalForDeleted.__ekoraDeletedIdsCache) {
+      globalForDeleted.__ekoraDeletedIdsCache.delete(idStr);
+      globalForDeleted.__ekoraDeletedIdsCount = globalForDeleted.__ekoraDeletedIdsCache.size;
+    }
   } catch {
     // Non-blocking fallback if AuditLog table is unavailable
   }
+}
+
+export function resetDeletedProductsCacheForTest() {
+  globalForDeleted.__ekoraDeletedIdsCache = null;
+  globalForDeleted.__ekoraDeletedIdsCount = null;
 }

@@ -34,8 +34,13 @@ export default function StepGST() {
       setErrors((prev) => ({ ...prev, gstCertificateUrl: "File size must be under 10MB" }));
       return;
     }
-    const fileExt = file.name.split(".").pop();
-    const storageRef = ref(storage, "gst_certificates/" + Date.now() + "_gst." + fileExt);
+    if (!storage) {
+      setErrors((prev) => ({ ...prev, gstCertificateUrl: "Document upload service is currently unavailable." }));
+      return;
+    }
+    const rawExt = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) || "bin";
+    const nonce = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : String(Math.random()).slice(2);
+    const storageRef = ref(storage, "gst_certificates/" + Date.now() + "_" + nonce + "_gst." + rawExt);
     setIsUploading(true);
     setUploadProgress(0);
     setErrors((prev) => ({ ...prev, gstCertificateUrl: "" }));
@@ -48,10 +53,15 @@ export default function StepGST() {
         setErrors((prev) => ({ ...prev, gstCertificateUrl: "Failed to upload file. Please try again." }));
       },
       () => {
-        getDownloadURL(task.snapshot.ref).then((url) => {
-          updateData({ gstCertificateUrl: url });
-          setIsUploading(false);
-        });
+        getDownloadURL(task.snapshot.ref)
+          .then((url) => {
+            updateData({ gstCertificateUrl: url });
+            setIsUploading(false);
+          })
+          .catch(() => {
+            setIsUploading(false);
+            setErrors((prev) => ({ ...prev, gstCertificateUrl: "Uploaded, but could not retrieve document URL. Please retry." }));
+          });
       }
     );
   };

@@ -59,7 +59,7 @@ const LEGACY_PRODUCT_SLUG_MAP: Record<string, string | null> = {
   "decyl-glucoside": "/products/2722",
   "cocobetaine": "/products/2910",
   "xanthan-gum": "/products/2801",
-  "oil-bergamot": "/products/2827",
+  "oil-bergamot": "/products/475",
   "btms-50": "/products/2780",
   "polyquaternium-7": "/products/6493",
   "stearic-acid": "/products/2928",

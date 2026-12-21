@@ -12,12 +12,31 @@ export default function StepCatalogue() {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
 
+  const isHttpsUrl = (value: string) => {
+    try {
+      const parsed = new URL(value.trim());
+      return parsed.protocol === "https:";
+    } catch {
+      return false;
+    }
+  };
+
   const validate = () => {
     const hasAnyCatalogue =
       data.catalogueUrl || data.driveLink || data.dropboxLink || data.otherLink;
     if (!hasAnyCatalogue) {
       setErrors({ catalogue: "Please provide your product catalogue (upload a file or share a link)" });
       return false;
+    }
+    for (const [label, link] of [
+      ["Google Drive link", data.driveLink],
+      ["Dropbox link", data.dropboxLink],
+      ["Catalogue link", data.otherLink],
+    ] as const) {
+      if (link && link.trim() && !isHttpsUrl(link)) {
+        setErrors({ catalogue: `${label} must start with https://` });
+        return false;
+      }
     }
     setErrors({});
     return true;
@@ -32,8 +51,13 @@ export default function StepCatalogue() {
       setErrors({ catalogue: "File size must be under 100MB" });
       return;
     }
-    const fileExt = file.name.split(".").pop();
-    const storageRef = ref(storage, "catalogues/" + Date.now() + "_catalogue." + fileExt);
+    if (!storage) {
+      setErrors({ catalogue: "Document upload service is currently unavailable. Please share a Drive link." });
+      return;
+    }
+    const rawExt = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) || "bin";
+    const nonce = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : String(Math.random()).slice(2);
+    const storageRef = ref(storage, "catalogues/" + Date.now() + "_" + nonce + "_catalogue." + rawExt);
     setIsUploading(true);
     setUploadProgress(0);
     setErrors({});
@@ -46,10 +70,15 @@ export default function StepCatalogue() {
         setErrors({ catalogue: "Failed to upload file. Please try again or provide a Drive link." });
       },
       () => {
-        getDownloadURL(task.snapshot.ref).then((url) => {
-          updateData({ catalogueUrl: url });
-          setIsUploading(false);
-        });
+        getDownloadURL(task.snapshot.ref)
+          .then((url) => {
+            updateData({ catalogueUrl: url });
+            setIsUploading(false);
+          })
+          .catch(() => {
+            setIsUploading(false);
+            setErrors({ catalogue: "Uploaded, but could not retrieve file URL. Please retry or share a Drive link." });
+          });
       }
     );
   };

@@ -77,6 +77,13 @@ let configCacheExpiry = 0;
 
 const CACHE_TTL_MS = 60 * 1000; // 60 seconds
 
+export function invalidateCheckoutConfigCache() {
+  cachedTiers = null;
+  tiersCacheExpiry = 0;
+  cachedConfig = null;
+  configCacheExpiry = 0;
+}
+
 export async function getActiveCheckoutTiers(): Promise<CheckoutTierRecord[]> {
   const now = Date.now();
   if (cachedTiers && now < tiersCacheExpiry) {
@@ -106,10 +113,10 @@ export async function getActiveCheckoutTiers(): Promise<CheckoutTierRecord[]> {
       return mapped;
     }
   } catch (err) {
-    console.warn('Failed to load checkout tiers from DB, using fallback tiers:', err);
+    console.warn('Failed to load checkout tiers from DB, retaining previous/fallback tiers:', err);
   }
 
-  return FALLBACK_TIERS;
+  return cachedTiers ?? FALLBACK_TIERS;
 }
 
 export async function getCheckoutConfig(): Promise<CheckoutRuntimeConfig> {
@@ -130,8 +137,8 @@ export async function getCheckoutConfig(): Promise<CheckoutRuntimeConfig> {
       return cachedConfig;
     }
   } catch (err) {
-    console.warn('Failed to load checkout config from DB, using fallback config:', err);
+    console.warn('Failed to load checkout config from DB, retaining previous/fallback config:', err);
   }
 
-  return FALLBACK_CONFIG;
+  return cachedConfig ?? FALLBACK_CONFIG;
 }

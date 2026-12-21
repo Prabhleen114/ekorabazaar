@@ -93,8 +93,13 @@ export default function StepIdentity() {
       setErrors((prev) => ({ ...prev, [type]: "File size must be under 10MB" }));
       return;
     }
-    const fileExt = file.name.split(".").pop();
-    const storageRef = ref(storage, "identity/" + type + "_" + Date.now() + "." + fileExt);
+    if (!storage) {
+      setErrors((prev) => ({ ...prev, [type]: "Document upload service is currently unavailable." }));
+      return;
+    }
+    const rawExt = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) || "bin";
+    const nonce = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : String(Math.random()).slice(2);
+    const storageRef = ref(storage, "identity/" + type + "_" + Date.now() + "_" + nonce + "." + rawExt);
     setUploadingState((prev) => ({ ...prev, [type]: 1 }));
     setErrors((prev) => ({ ...prev, [type]: "" }));
     const task = uploadBytesResumable(storageRef, file);
@@ -106,10 +111,15 @@ export default function StepIdentity() {
         setErrors((prev) => ({ ...prev, [type]: "Failed to upload file." }));
       },
       () => {
-        getDownloadURL(task.snapshot.ref).then((url) => {
-          updateData({ [type]: url });
-          setUploadingState((prev) => ({ ...prev, [type]: 0 }));
-        });
+        getDownloadURL(task.snapshot.ref)
+          .then((url) => {
+            updateData({ [type]: url });
+            setUploadingState((prev) => ({ ...prev, [type]: 0 }));
+          })
+          .catch(() => {
+            setUploadingState((prev) => ({ ...prev, [type]: 0 }));
+            setErrors((prev) => ({ ...prev, [type]: "Uploaded, but could not retrieve document URL. Please retry." }));
+          });
       }
     );
   };

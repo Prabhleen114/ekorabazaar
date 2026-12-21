@@ -70,7 +70,7 @@ Indian makers primarily craft two formats:
 - 1 kg [Transparent Soap Base](/products/2405): **₹225** + 1 kg [Goat Milk Soap Base](/products/2406): **₹225**
 - 50 ml [Lavender Vanilla Skin-Safe Fragrance](/products/493): **₹254**
 - [Rectangle 75g Soap Mould](/products/6656): **₹339**
-- Optional shimmer: [Golden Gold Mica](/products/2966) (**₹110**)
+- Optional shimmer: [Golden Gold Mica](/products/2969) (**₹110**)
 - [Digital Scale](/products/2946) (**₹320**) + local 99% isopropyl alcohol spray (~₹100)
 
 **Log per test batch:** Base SKU, melt method, fragrance % (start at **1.5%**), pour temp (°C), unmould time (90–120 min at room temp), and **Day-1, Day-7, Day-14** checks for sweating, vanillin browning, hardness, and lather (1–5).
@@ -101,7 +101,7 @@ Indian makers primarily craft two formats:
 
 ## Worked Example: First-Batch Calculation and Cost
 
-**Goal:** Pour **5 × 100 g Goat Milk bars (500 g batch)** using **[Goat Milk Soap Base](/products/2406)**, **[Lavender Vanilla](/products/493)** at **1.5%**, and **[Golden Gold Mica](/products/2966)** at **0.3%**.
+**Goal:** Pour **5 × 100 g Goat Milk bars (500 g batch)** using **[Goat Milk Soap Base](/products/2406)**, **[Lavender Vanilla](/products/493)** at **1.5%**, and **[Golden Gold Mica](/products/2969)** at **0.3%**.
 
 - Goat Milk Base: **491 g** (`0.491 × ₹225 = ₹110`)
 - Fragrance (1.5%): **7.5 g** (~8 ml from ₹254/50 ml = **~₹41**)
