@@ -29,12 +29,38 @@ export interface ProductFilterParams {
 }
 
 export const PERFUME_AND_DIFFUSER_BASES_LABEL = "Perfume & Diffuser Bases";
+export const SUITABLE_FOR_TAG_PREFIX = "suitable-for:";
+
 const UNIFIED_BASE_CATEGORY_SET = new Set([
   "perfume bases",
   "scented reed diffuser bases",
   "car diffuser bases",
   "ready-to-use attars",
 ]);
+
+/**
+ * Returns normalized secondary categories derived from `suitable-for:<Category>` tags
+ * so multi-use products (e.g. moulds compatible with Candle, Soap, Chocolate & Resin)
+ * appear across all matching category filters while keeping ONE canonical /products/[id] URL.
+ */
+export function getSecondaryCategories(p: { category?: string; tags?: unknown }): string[] {
+  if (!Array.isArray(p?.tags)) return [];
+  const primaryLower = (p.category || "").toLowerCase();
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of p.tags) {
+    const t = String(raw || "").trim();
+    if (!t.toLowerCase().startsWith(SUITABLE_FOR_TAG_PREFIX)) continue;
+    const rawCat = t.slice(SUITABLE_FOR_TAG_PREFIX.length).trim();
+    const cat = normalizeCategoryName(rawCat);
+    if (!cat) continue;
+    const lower = cat.toLowerCase();
+    if (lower === primaryLower || seen.has(lower)) continue;
+    seen.add(lower);
+    out.push(cat);
+  }
+  return out;
+}
 
 function matchesBaseType(pCatLower: string, nameLower: string, baseType: string): boolean {
   if (baseType === "reed") {
@@ -281,6 +307,9 @@ export function computeCatalogFacets(
         categories[PERFUME_AND_DIFFUSER_BASES_LABEL] =
           (categories[PERFUME_AND_DIFFUSER_BASES_LABEL] || 0) + 1;
       }
+      for (const secCat of getSecondaryCategories(p)) {
+        categories[secCat] = (categories[secCat] || 0) + 1;
+      }
     }
     if (Array.isArray(p.disciplines)) {
       for (const d of p.disciplines) {
@@ -336,7 +365,10 @@ export function filterAndSortCatalogProducts(
           return false;
         }
       } else if (pCat !== targetCat) {
-        return false;
+        const secondaryLower = getSecondaryCategories(p).map((c) => c.toLowerCase());
+        if (!secondaryLower.includes(targetCat)) {
+          return false;
+        }
       }
     }
 
