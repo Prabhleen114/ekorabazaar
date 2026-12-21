@@ -1,9 +1,14 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { sendGAEvent } from '@next/third-parties/google'
 import { openMiniCart } from '@/components/MiniCartDrawer'
 import { trackWhatsAppClick } from '@/lib/tracking'
+
+const CHOOSE_COLOURS_PRODUCT_IDS = new Set([
+  'ed8b1494-0be9-40f4-8f8d-13de1ddfac1b',
+])
 
 export default function QuickAddButton({ productId, productName, basePrice, category, inStock = true, variantLabel, alwaysVisible = false }: { productId: string, productName?: string, basePrice?: number, category?: string, inStock?: boolean, variantLabel?: string, alwaysVisible?: boolean }) {
   const [loading, setLoading] = useState(false)
@@ -96,6 +101,20 @@ export default function QuickAddButton({ productId, productName, basePrice, cate
     } finally {
       setLoading(false)
     }
+  }
+
+  if (CHOOSE_COLOURS_PRODUCT_IDS.has(String(productId))) {
+    return (
+      <Link
+        href={`/products/${productId}`}
+        onClick={(e) => e.stopPropagation()}
+        className={`mt-2 block w-full text-center text-[10px] uppercase tracking-widest py-2.5 bg-stone-900 text-white hover:bg-stone-800 transition-all cursor-pointer ${
+          alwaysVisible ? 'opacity-100 rounded-lg' : 'md:opacity-0 md:group-hover:opacity-100'
+        }`}
+      >
+        Choose Colours
+      </Link>
+    );
   }
 
   return (
