@@ -85,5 +85,24 @@ describe("Precision Studio Moulds recategorization & Resin Art taxonomy", () => 
     expect(jellyfish?.category).not.toBe("Culinary & Fondant Moulds");
     const loaf = products.find((p) => p.id.startsWith("b568e2be"));
     expect(loaf?.category).not.toBe("Culinary & Fondant Moulds");
+
+    // Owner-flagged products fixed accurately
+    const chocoRose = byId.get("d3d57820-c5b1-4417-a621-4180a5bf3f41");
+    expect(chocoRose?.name).toBe("Choco Rose Petal Confectionery Silicone Mould (CFM009)");
+    expect(chocoRose?.department).toBe("Precision Studio Moulds");
+    expect(chocoRose?.category).toBe("Culinary & Fondant Moulds");
+
+    const wcm342 = byId.get("f41a806f-67a3-4d8d-8a7a-214aeba6f73a");
+    expect(wcm342?.department).toBe("Precision Studio Moulds");
+    expect(wcm342?.category).toBe("Candle & Pillar Moulds");
+
+    // ZERO real mould/cavity products remain outside Precision Studio Moulds
+    const outsideMoulds = products.filter(
+      (p) =>
+        p.department !== "Precision Studio Moulds" &&
+        /\b(mo[u]?lds?|cavit(?:y|ies)|fondant\s*cutter|cookie\s*cutter|baking\s*(?:pan|tray|mo[u]?ld))\b/i.test(p.name) &&
+        !/\b(mo[u]?ld\s*release|release\s*spray|mo[u]?ld\s*cleaner|anti[- ]?mo[u]?ld)\b/i.test(p.name)
+    );
+    expect(outsideMoulds.length).toBe(0);
   });
 });
