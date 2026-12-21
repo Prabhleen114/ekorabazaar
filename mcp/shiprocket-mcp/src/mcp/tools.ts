@@ -59,7 +59,7 @@ export const initializeTools = (server: McpServer) => {
           })
         ).data;
 
-        const pickupPostcode = addressList?.data?.shipping_address?.[0]?.pin_code ?? "110092";
+        const pickupPostcode = addressList?.data?.shipping_address?.[0]?.pin_code ?? "842001";
         const serviceabilityUrl = `${API_DOMAINS.SERVICEABILITY}/courier/ratingserviceability?pickup_postcode=${pickupPostcode}&delivery_postcode=${deliveryPincode}&weight=0.5&cod=0&medium=shiprocketMCP`;
 
         const serviceabilityData = (

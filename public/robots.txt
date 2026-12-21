@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /seller/dashboard/
+Disallow: /start-selling
 Disallow: /admin/
 Disallow: /login
 Disallow: /signup
@@ -16,6 +17,7 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /seller/dashboard/
+Disallow: /start-selling
 Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password
@@ -28,6 +30,7 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /seller/dashboard/
+Disallow: /start-selling
 Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password
@@ -40,6 +43,10 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /seller/dashboard/
+Disallow: /start-selling
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
 Disallow: /account/
 Disallow: /checkout/
 Disallow: /cart/
@@ -49,6 +56,10 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /seller/dashboard/
+Disallow: /start-selling
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
 Disallow: /account/
 Disallow: /checkout/
 Disallow: /cart/
@@ -58,6 +69,10 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /seller/dashboard/
+Disallow: /start-selling
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
 Disallow: /account/
 Disallow: /checkout/
 Disallow: /cart/
@@ -67,6 +82,10 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /seller/dashboard/
+Disallow: /start-selling
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
 Disallow: /account/
 Disallow: /checkout/
 Disallow: /cart/
@@ -76,6 +95,10 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /seller/dashboard/
+Disallow: /start-selling
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
 Disallow: /account/
 Disallow: /checkout/
 Disallow: /cart/
@@ -85,6 +108,10 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /seller/dashboard/
+Disallow: /start-selling
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
 Disallow: /account/
 Disallow: /checkout/
 Disallow: /cart/
@@ -94,6 +121,10 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /seller/dashboard/
+Disallow: /start-selling
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
 Disallow: /account/
 Disallow: /checkout/
 Disallow: /cart/

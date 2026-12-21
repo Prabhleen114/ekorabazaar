@@ -36,9 +36,12 @@ async function main() {
     },
   })
   
-  // Bootstrap Seller
+  // Bootstrap Seller (require dedicated password instead of reusing adminPassword)
   const sellerEmail = (process.env.DUMMY_SELLER_EMAIL || 'official@ekorabazaar.local').toLowerCase().trim()
-  const sellerPassword = process.env.DUMMY_SELLER_PASSWORD || adminPassword
+  const sellerPassword = process.env.DUMMY_SELLER_PASSWORD
+  if (!sellerPassword) {
+    throw new Error('DUMMY_SELLER_PASSWORD must be configured separately (must not reuse ADMIN_SEED_PASSWORD).')
+  }
   const sellerHash = await bcrypt.hash(sellerPassword, 12)
 
   const sellerUser = await prisma.user.upsert({

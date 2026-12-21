@@ -8,23 +8,39 @@ const PRODUCTION_HOSTS = new Set(["ekorabazaar.in", "www.ekorabazaar.in"]);
 
 /**
  * Loads third-party telemetry (GA4 & Microsoft Clarity) strictly on live production hostnames
- * so staging/preview deployments do not pollute production conversion or traffic reports.
+ * AND only after explicit user opt-in ("Accept All" -> cookieConsent === "true").
  */
 export default function ProductionAnalytics() {
-  const [isLiveHost, setIsLiveHost] = useState(false);
+  const [shouldLoad, setShouldLoad] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && PRODUCTION_HOSTS.has(window.location.hostname)) {
-      setIsLiveHost(true);
-    }
+    if (typeof window === "undefined") return;
+    const isLive = PRODUCTION_HOSTS.has(window.location.hostname);
+    if (!isLive) return;
+
+    const evaluate = () => {
+      try {
+        setShouldLoad(localStorage.getItem("cookieConsent") === "true");
+      } catch {
+        setShouldLoad(false);
+      }
+    };
+
+    evaluate();
+    window.addEventListener("ekora:consent-updated", evaluate);
+    window.addEventListener("storage", evaluate);
+    return () => {
+      window.removeEventListener("ekora:consent-updated", evaluate);
+      window.removeEventListener("storage", evaluate);
+    };
   }, []);
 
-  if (!isLiveHost) return null;
+  if (!shouldLoad) return null;
 
   return (
     <>
       <GoogleAnalytics gaId="G-YTRDDR6JBB" />
-      <Script id="microsoft-clarity" strategy="afterInteractive">
+      <Script id="microsoft-clarity" strategy="lazyOnload">
         {`
           (function(c,l,a,r,i,t,y){
               c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};

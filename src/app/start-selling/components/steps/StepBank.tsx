@@ -43,7 +43,7 @@ export default function StepBank() {
       <div className="space-y-5 bg-white p-6 md:p-8 rounded-3xl border border-brand-linen shadow-sm">
         <div className="bg-emerald-50/50 border border-emerald-100 rounded-xl p-4 flex gap-3 mb-2">
           <Shield className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
-          <p className="text-sm font-medium text-emerald-800">Your banking information is encrypted and securely stored.</p>
+          <p className="text-sm font-medium text-emerald-800">Payout details are kept only in memory during this session and are never saved in your browser storage. Final payout verification is completed securely after approval.</p>
         </div>
 
         <div>

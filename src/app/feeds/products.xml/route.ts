@@ -7,6 +7,7 @@ import { normalizeProductBasePriceToINR } from "@/lib/pricing";
 import { normalizeProductTitle } from "@/lib/product-title";
 import { resolveCleanProductDescription } from "@/lib/product-description";
 import { normalizeImageSrc } from "@/lib/image-optimization";
+import { calculateWeightBasedShipping, resolveItemUnitWeightKg } from "@/lib/shipping";
 import fs from "fs";
 import path from "path";
 
@@ -60,6 +61,7 @@ export async function GET() {
     imageLink: string;
     availability: "in_stock" | "out_of_stock";
     priceInr: number;
+    shippingInr: number;
     brand: string;
     productType: string;
   }> = [];
@@ -83,6 +85,7 @@ export async function GET() {
         status: true,
         isActive: true,
         stock: true,
+        weightKg: true,
         imageUrl: true,
         sellerId: true,
         seller: { select: { brandName: true, accountStatus: true } },
@@ -142,6 +145,15 @@ export async function GET() {
         })
       );
 
+      const unitWeightKg = resolveItemUnitWeightKg({
+        product: p as unknown as Record<string, unknown>,
+      });
+      const shippingInr = calculateWeightBasedShipping({
+        items: [{ weightKg: unitWeightKg, quantity: 1 }],
+        shippingMethod: "STANDARD",
+        country: "India",
+      }).shippingChargeINR;
+
       feedItems.push({
         id: canonicalId,
         title: cleanTitle,
@@ -150,6 +162,7 @@ export async function GET() {
         imageLink: resolveFeedImageUrl(p.imageUrl),
         availability: p.stock > 0 ? "in_stock" : "out_of_stock",
         priceInr,
+        shippingInr,
         brand,
         productType: p.category || "Wholesale Craft Supplies",
       });
@@ -192,6 +205,15 @@ export async function GET() {
       })
     );
 
+    const unitWeightKg = resolveItemUnitWeightKg({
+      catalogItem: item as unknown as Record<string, unknown>,
+    });
+    const shippingInr = calculateWeightBasedShipping({
+      items: [{ weightKg: unitWeightKg, quantity: 1 }],
+      shippingMethod: "STANDARD",
+      country: "India",
+    }).shippingChargeINR;
+
     feedItems.push({
       id: canonicalId,
       title,
@@ -200,6 +222,7 @@ export async function GET() {
       imageLink: resolveFeedImageUrl(item.image || item.imageUrl),
       availability: item.inStock === false ? "out_of_stock" : "in_stock",
       priceInr: rawPrice,
+      shippingInr,
       brand: "Ekora Bazaar",
       productType: item.category || "Wholesale Craft Supplies",
     });
@@ -221,7 +244,7 @@ export async function GET() {
       <g:shipping>
         <g:country>IN</g:country>
         <g:service>Standard Pan-India Delivery</g:service>
-        <g:price>90.00 INR</g:price>
+        <g:price>${it.shippingInr.toFixed(2)} INR</g:price>
       </g:shipping>
     </item>`
     )

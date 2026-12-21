@@ -313,15 +313,15 @@ export default function CartPage() {
 
   const handleAddRecommendation = async (rec: { id: string; title: string; price: number; image?: string }) => {
     const { addGuestCartItem, notifyCartUpdated } = await import('@/lib/guest-cart')
-    addGuestCartItem({
-      productId: rec.id,
-      quantity: 1,
-      title: rec.title,
-      basePrice: rec.price,
-      imageUrl: rec.image,
-    })
-
-    if (!isGuest) {
+    if (isGuest) {
+      addGuestCartItem({
+        productId: rec.id,
+        quantity: 1,
+        title: rec.title,
+        basePrice: rec.price,
+        imageUrl: rec.image,
+      })
+    } else {
       try {
         await fetch('/api/cart', {
           method: 'POST',

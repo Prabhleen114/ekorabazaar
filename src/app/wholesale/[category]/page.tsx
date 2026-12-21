@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { ProductStatus } from "@prisma/client";
+import { ProductStatus, SellerAccountStatus } from "@prisma/client";
 import prisma from "@/lib/db";
 import serialize from "serialize-javascript";
 import { generateCategoryMetadata, generateFaqSchema, generateBreadcrumbSchema } from "@/lib/seo";
@@ -12,7 +12,7 @@ import {
   PERFUME_BASE_CATEGORY_SLUGS,
   WholesaleCategoryDefinition,
 } from "@/lib/fragrance-collections";
-import { normalizeProductBasePriceToINR } from "@/lib/pricing";
+import { normalizeProductBasePriceToINR, normalizeProductMrpToINR } from "@/lib/pricing";
 import { extractPackagingUnitFromProduct, resolveProductVariantsAndUnit } from "@/lib/variants";
 import { normalizeProductTitle } from "@/lib/product-title";
 import BuyerNavbar from "@/components/BuyerNavbar";
@@ -32,7 +32,10 @@ export const revalidate = 1800;
 
 type Props = {
   params: Promise<{ category: string }>;
+  searchParams?: Promise<{ page?: string; q?: string }>;
 };
+
+const WHOLESALE_PAGE_SIZE = 36;
 
 type ProductType = {
   id: string;
@@ -47,6 +50,8 @@ type ProductType = {
   variants?: any[];
   packagingUnit?: string | null;
   isQuoteOnly?: boolean;
+  _isINR?: boolean;
+  currency?: string;
 };
 
 function normalizeCategoryName(cat: string | null | undefined): string {
@@ -58,58 +63,95 @@ function slugToCategoryLabel(slug: string): WholesaleCategoryDefinition | undefi
   return resolveWholesaleCategoryBySlug(slug);
 }
 
-async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, searchParamsObj?: any): Promise<ProductType[]> {
+async function getWholesaleProducts(
+  categoryObj: WholesaleCategoryDefinition,
+  searchParamsObj?: { page?: number; q?: string }
+): Promise<{ items: ProductType[]; total: number; page: number; totalPages: number }> {
   const canonicalCategory = normalizeCategoryName(categoryObj.id);
   const categoryList = categoryObj.includeCategories && categoryObj.includeCategories.length > 0
     ? categoryObj.includeCategories
     : [categoryObj.id];
   const categorySetLower = new Set(categoryList.map((c) => c.toLowerCase()));
   const patterns = (categoryObj.titleMatchPatterns || []).map((p) => p.toLowerCase());
+  const requestedPage = Math.max(1, Number(searchParamsObj?.page) || 1);
 
   let products: any[] = [];
+  let totalDbCount = 0;
   try {
-    products = await prisma.product.findMany({
-      where: {
-        OR: categoryList.map((c) => ({ category: { equals: c, mode: "insensitive" as const } })),
-        status: ProductStatus.PUBLISHED,
-        isActive: true,
-        AND: [
-          {
-            OR: [
-              { sellerId: null },
-              { seller: { accountStatus: "ACTIVE" } },
-            ],
+    const whereClause = {
+      OR: categoryList.map((c) => ({ category: { equals: c, mode: "insensitive" as const } })),
+      status: ProductStatus.PUBLISHED,
+      isActive: true,
+      AND: [
+        {
+          OR: [
+            { sellerId: null },
+            { seller: { accountStatus: SellerAccountStatus.ACTIVE } },
+          ],
+        },
+        ...(searchParamsObj?.q
+          ? [{ title: { contains: String(searchParamsObj.q), mode: "insensitive" as const } }]
+          : []),
+      ],
+    };
+
+    if (patterns.length > 0) {
+      products = await prisma.product.findMany({
+        where: whereClause,
+        select: {
+          id: true,
+          title: true,
+          category: true,
+          price: true,
+          customerPrice: true,
+          mrp: true,
+          source: true,
+          imageUrl: true,
+          images: true,
+          moq: true,
+          stock: true,
+          wholesaleTiers: true,
+          sellerId: true,
+          seller: { select: { id: true, brandName: true, accountStatus: true } },
+        },
+        orderBy: [{ stock: "desc" }, { createdAt: "desc" }],
+      });
+    } else {
+      const [rows, count] = await Promise.all([
+        prisma.product.findMany({
+          where: whereClause,
+          select: {
+            id: true,
+            title: true,
+            category: true,
+            price: true,
+            customerPrice: true,
+            mrp: true,
+            source: true,
+            imageUrl: true,
+            images: true,
+            moq: true,
+            stock: true,
+            wholesaleTiers: true,
+            sellerId: true,
+            seller: { select: { id: true, brandName: true, accountStatus: true } },
           },
-          ...(searchParamsObj?.q
-            ? [{ title: { contains: String(searchParamsObj.q), mode: "insensitive" as const } }]
-            : []),
-        ],
-      },
-      select: {
-        id: true,
-        title: true,
-        category: true,
-        price: true,
-        customerPrice: true,
-        mrp: true,
-        source: true,
-        imageUrl: true,
-        images: true,
-        moq: true,
-        stock: true,
-        wholesaleTiers: true,
-        sellerId: true,
-        seller: { select: { id: true, brandName: true, accountStatus: true } },
-      },
-      take: patterns.length > 0 ? 120 : 40,
-      orderBy: [{ stock: "desc" }, { createdAt: "desc" }],
-    });
+          skip: (requestedPage - 1) * WHOLESALE_PAGE_SIZE,
+          take: WHOLESALE_PAGE_SIZE,
+          orderBy: [{ stock: "desc" }, { createdAt: "desc" }],
+        }),
+        prisma.product.count({ where: whereClause }),
+      ]);
+      products = rows;
+      totalDbCount = count;
+    }
   } catch (err) {
     console.warn(`Could not load products for wholesale category ${categoryObj.label} at build time:`, err);
   }
 
   products = products.filter((p) => !isDeprecatedProductId(String(p.id)));
 
+  let total = totalDbCount;
   if (patterns.length > 0 && products.length > 0) {
     const scored = products
       .map((p) => {
@@ -122,16 +164,21 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
       .filter((x) => x.score > 0)
       .sort((a, b) => b.score - a.score)
       .map((x) => x.p);
-    products = scored.slice(0, 36);
+    total = scored.length;
+    const start = (requestedPage - 1) * WHOLESALE_PAGE_SIZE;
+    products = scored.slice(start, start + WHOLESALE_PAGE_SIZE);
   } else {
     products = products
-      .sort((a, b) => ((b.stock > 0 && (b.customerPrice ?? b.price) > 0 ? 1 : 0) - (a.stock > 0 && (a.customerPrice ?? a.price) > 0 ? 1 : 0)))
-      .slice(0, 36);
+      .sort((a, b) => ((b.stock > 0 && (b.customerPrice ?? b.price) > 0 ? 1 : 0) - (a.stock > 0 && (a.customerPrice ?? a.price) > 0 ? 1 : 0)));
+    if (total === 0) total = products.length;
   }
 
+  const totalPages = Math.max(1, Math.ceil(total / WHOLESALE_PAGE_SIZE));
+  const safePage = Math.min(requestedPage, totalPages);
+
   // Fallback to static catalog if DB returned 0 products and there are no search queries applied
-  if (products.length === 0 && !searchParamsObj?.q) {
-    const matching = (getCatalogJsonProducts() as any[])
+  if (products.length === 0 && total === 0 && !searchParamsObj?.q) {
+    const allMatching = (getCatalogJsonProducts() as any[])
       .filter((p) => {
         if (isDeprecatedProductId(String(p.id))) return false;
         const pCat = normalizeCategoryName(p.category);
@@ -143,10 +190,16 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
           return patterns.some((pat) => hay.includes(pat));
         }
         return true;
-      })
-      .slice(0, 36);
+      });
+    const fallbackTotal = allMatching.length;
+    const fallbackTotalPages = Math.max(1, Math.ceil(fallbackTotal / WHOLESALE_PAGE_SIZE));
+    const fallbackPage = Math.min(requestedPage, fallbackTotalPages);
+    const matching = allMatching.slice(
+      (fallbackPage - 1) * WHOLESALE_PAGE_SIZE,
+      fallbackPage * WHOLESALE_PAGE_SIZE
+    );
 
-    return matching.map((p) => {
+    const items = matching.map((p) => {
       const rawPrice = typeof p.price === "number" ? p.price : parseFloat(p.price || "0");
       const isQuoteOnly = p.isQuoteOnly === true || isNaN(rawPrice) || rawPrice <= 0 || p.inStock === false;
       const validTiers = (Array.isArray(p.tiers) ? p.tiers : [])
@@ -169,9 +222,10 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
         isQuoteOnly,
       };
     });
+    return { items, total: fallbackTotal, page: fallbackPage, totalPages: fallbackTotalPages };
   }
 
-  return products.map((p) => {
+  const items = products.map((p) => {
     const effectivePrice = p.customerPrice ?? p.price;
     const isQuoteOnly = p.stock <= 0 || effectivePrice <= 0;
     const catItem = findCatalogJsonProductById(p.id);
@@ -186,30 +240,40 @@ async function getWholesaleProducts(categoryObj: WholesaleCategoryDefinition, se
       category: p.category,
       price: normalizeProductBasePriceToINR(p),
       customerPrice: null,
-      mrp: (p as any).mrp ?? null,
+      mrp: normalizeProductMrpToINR(p),
       source: p.source,
       imageUrl: p.imageUrl,
       wholesaleTiers: tiers,
       variants,
       packagingUnit,
       isQuoteOnly,
+      _isINR: true,
+      currency: "INR",
     };
   });
+  return { items, total, page: safePage, totalPages };
 }
 
-const getCachedWholesaleProductsBySlug = cache(async (slug: string): Promise<ProductType[]> => {
+const getCachedWholesaleProductsBySlug = cache(async (slug: string, page: number = 1) => {
   const categoryObj = slugToCategoryLabel(slug);
-  if (!categoryObj) return [];
-  return getWholesaleProducts(categoryObj);
+  if (!categoryObj) return { items: [] as ProductType[], total: 0, page: 1, totalPages: 1 };
+  return getWholesaleProducts(categoryObj, { page });
 });
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { category: slug } = await params;
+  const resolvedSearch = searchParams ? await searchParams : {};
+  const pageNum = Math.max(1, parseInt(String(resolvedSearch?.page || "1"), 10) || 1);
   const categoryObj = slugToCategoryLabel(slug);
 
   if (!categoryObj) return { title: "Wholesale Category Not Found" };
 
-  const products = await getCachedWholesaleProductsBySlug(slug);
+  const { items: products, totalPages } = await getCachedWholesaleProductsBySlug(slug, pageNum);
+  const safePage = Math.min(pageNum, totalPages);
+  const canonicalUrl =
+    safePage > 1
+      ? `https://ekorabazaar.in/wholesale/${slug}?page=${safePage}`
+      : `https://ekorabazaar.in/wholesale/${slug}`;
 
   if (products.length === 0) {
     return {
@@ -227,7 +291,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   );
   return {
     ...baseMeta,
-    alternates: { canonical: `https://ekorabazaar.in/wholesale/${slug}` },
+    ...(safePage > 1 && baseMeta.title ? { title: `${String(baseMeta.title)} (Page ${safePage})` } : {}),
+    alternates: { canonical: canonicalUrl },
   };
 }
 
@@ -237,8 +302,10 @@ export async function generateStaticParams() {
   }));
 }
 
-export default async function WholesaleCategoryPage({ params }: Props) {
+export default async function WholesaleCategoryPage({ params, searchParams }: Props) {
   const { category: slug } = await params;
+  const resolvedSearch = searchParams ? await searchParams : {};
+  const pageNum = Math.max(1, parseInt(String(resolvedSearch?.page || "1"), 10) || 1);
 
   const categoryObj = slugToCategoryLabel(slug);
 
@@ -246,7 +313,8 @@ export default async function WholesaleCategoryPage({ params }: Props) {
     notFound();
   }
 
-  const products = await getCachedWholesaleProductsBySlug(slug);
+  const { items: products, total: totalProductsCount, page: currentPage, totalPages } =
+    await getCachedWholesaleProductsBySlug(slug, pageNum);
   const relatedArticles = getPostsByCategory(
     categoryObj.includeCategories?.[0] || categoryObj.label
   ).slice(0, 3);
@@ -259,7 +327,7 @@ export default async function WholesaleCategoryPage({ params }: Props) {
     "url": `https://ekorabazaar.in/wholesale/${slug}`,
     "mainEntity": {
       "@type": "ItemList",
-      "numberOfItems": products.length,
+      "numberOfItems": totalProductsCount,
       "itemListElement": products.map((p, idx) => {
         const img = p.imageUrl || "https://ekorabazaar.in/og-image.jpg";
         const absImg = img.startsWith("http") ? img : `https://ekorabazaar.in${img}`;
@@ -326,7 +394,8 @@ export default async function WholesaleCategoryPage({ params }: Props) {
               {categoryObj.h1 || categoryObj.label}
             </h1>
             <span className="text-xs sm:text-sm font-medium text-stone-500 whitespace-nowrap">
-              {products.length.toLocaleString()} {products.length === 1 ? "product" : "products"}
+              {totalProductsCount.toLocaleString()} {totalProductsCount === 1 ? "product" : "products"}
+              {totalPages > 1 ? ` · Page ${currentPage} of ${totalPages}` : ""}
             </span>
           </div>
           <Link
@@ -339,11 +408,38 @@ export default async function WholesaleCategoryPage({ params }: Props) {
 
         {/* Products Grid — Immediately Visible */}
         {products.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
-            {products.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index} priority={index < 4} />
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
+              {products.map((product, index) => (
+                <ProductCard key={product.id} product={product} index={index} priority={index < 4} />
+              ))}
+            </div>
+            {totalPages > 1 && (
+              <nav aria-label="Category pagination" className="mt-8 flex items-center justify-center gap-3">
+                {currentPage > 1 && (
+                  <Link
+                    href={currentPage === 2 ? `/wholesale/${slug}` : `/wholesale/${slug}?page=${currentPage - 1}`}
+                    rel="prev"
+                    className="px-4 py-2 rounded-lg border border-stone-300 bg-white text-sm font-semibold text-brand-charcoal hover:border-brand-orange hover:text-brand-orange transition-colors"
+                  >
+                    &larr; Previous
+                  </Link>
+                )}
+                <span className="text-xs sm:text-sm font-medium text-stone-600 px-2">
+                  Page {currentPage} of {totalPages}
+                </span>
+                {currentPage < totalPages && (
+                  <Link
+                    href={`/wholesale/${slug}?page=${currentPage + 1}`}
+                    rel="next"
+                    className="px-4 py-2 rounded-lg border border-stone-300 bg-white text-sm font-semibold text-brand-charcoal hover:border-brand-orange hover:text-brand-orange transition-colors"
+                  >
+                    Next &rarr;
+                  </Link>
+                )}
+              </nav>
+            )}
+          </>
         ) : (
           <NoResults />
         )}

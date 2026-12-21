@@ -4,7 +4,7 @@ import prisma from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
 import { getSession, signOrderAccessToken, verifyOrderAccessToken } from '@/lib/session';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
-import { calculateItemPrice, inrToPaise, normalizeProductBasePriceToINR } from '@/lib/pricing';
+import { calculateItemPrice, inrToPaise, normalizeProductBasePriceToINR, normalizeProductMrpToINR } from '@/lib/pricing';
 import { normalizeProductTitle } from '@/lib/product-title';
 import { resolveLineItemPricing } from '@/lib/variants';
 import {
@@ -149,7 +149,8 @@ export async function handleQuote(req: Request) {
     for (const item of items as any[]) {
       const pId = String(item.productId || item.id);
       const qty = Math.max(1, Number(item.quantity) || 1);
-      const isGift = Boolean(item.isGift);
+      // Never trust client-supplied isGift flags during pricing quotes
+      const isGift = false;
       const variantLabel =
         typeof item.variantLabel === 'string' && item.variantLabel.trim()
           ? item.variantLabel.trim()
@@ -242,7 +243,14 @@ export async function handleQuote(req: Request) {
     ]);
 
     let couponInput: CouponInput | null = null;
-    if (couponRow && couponRow.status === 'ACTIVE') {
+    const now = new Date();
+    const couponWindowValid =
+      Boolean(couponRow) &&
+      couponRow!.status === 'ACTIVE' &&
+      (!couponRow!.startDate || couponRow!.startDate <= now) &&
+      (!couponRow!.expiryDate || couponRow!.expiryDate >= now) &&
+      (!couponRow!.maxUsageLimit || couponRow!.usageCount < couponRow!.maxUsageLimit);
+    if (couponRow && couponWindowValid) {
       couponInput = {
         code: couponRow.code,
         discountType: couponRow.discountType,
@@ -307,102 +315,208 @@ export async function handleRecommendations(req: Request) {
     const gap = parseFloat(searchParams.get('gap') || '0');
     const cartProductIds = cartIdsRaw ? cartIdsRaw.split(',').filter(Boolean) : [];
 
-    // 1. Fetch active recommendation rules from DB if present
-    const recConsequents: Array<{ productId: string; score: number }> = [];
+    // 1. Fetch active Apriori recommendation rules from DB (RecModelState + RecRule)
+    const ruleScoreMap = new Map<string, number>();
     try {
       const activeState = await (prisma as any).recModelState.findUnique({
         where: { id: 1 },
       });
 
-      if (activeState && cartProductIds.length > 0) {
+      if (activeState?.activeVersion) {
         const rules = await (prisma as any).recRule.findMany({
-          where: {
-            modelVersion: activeState.activeVersion,
-            antecedent: { hasSome: cartProductIds },
-            NOT: { consequent: { in: cartProductIds } },
-          },
-          take: 20,
+          where:
+            cartProductIds.length > 0
+              ? {
+                  modelVersion: activeState.activeVersion,
+                  antecedent: { hasSome: cartProductIds },
+                  NOT: { consequent: { in: cartProductIds } },
+                }
+              : {
+                  modelVersion: activeState.activeVersion,
+                },
+          orderBy: [{ lift: 'desc' }, { confidence: 'desc' }],
+          take: 40,
         });
 
         for (const rule of rules) {
-          recConsequents.push({
-            productId: rule.consequent,
-            score: Number(rule.lift) * Number(rule.confidence),
-          });
+          const score = Number(rule.lift) * Number(rule.confidence);
+          ruleScoreMap.set(
+            String(rule.consequent),
+            Math.max(ruleScoreMap.get(String(rule.consequent)) || 0, score)
+          );
         }
       }
     } catch (e) {
-      // Graceful fallback to catalog bestsellers
+      // Graceful fallback to live catalog discovery when Apriori tables are unavailable/empty
     }
 
-    // 2. Load candidate products from Database
-    const dbCandidates = await prisma.product.findMany({
-      where: {
-        status: 'PUBLISHED',
+    // 2a. Explicitly load ALL Apriori rule consequent products (fixes silent drop when outside fallback window)
+    const ruleProductIds = Array.from(ruleScoreMap.keys()).filter((id) => !cartProductIds.includes(id));
+    const productSelect = {
+      id: true,
+      title: true,
+      price: true,
+      customerPrice: true,
+      mrp: true,
+      imageUrl: true,
+      category: true,
+      wholesaleTiers: true,
+      source: true,
+    } as const;
+
+    const ruleMatchedDbProducts =
+      ruleProductIds.length > 0
+        ? await prisma.product.findMany({
+            where: {
+              id: { in: ruleProductIds },
+              status: 'PUBLISHED',
+              isActive: true,
+              supplierAvailable: true,
+              stock: { gt: 0 },
+            },
+            select: productSelect,
+          })
+        : [];
+
+    const alreadyLoadedIds = new Set<string>([
+      ...cartProductIds,
+      ...ruleMatchedDbProducts.map((p) => String(p.id)),
+    ]);
+
+    // 2b. Only pull fallback catalog candidates if Apriori rules return fewer than targetCount
+    const targetCount = 12;
+    let fallbackDbCandidates: typeof ruleMatchedDbProducts = [];
+    if (ruleMatchedDbProducts.length < targetCount) {
+      const excludeIds = Array.from(alreadyLoadedIds);
+      const dbWhere = {
+        status: 'PUBLISHED' as const,
+        isActive: true,
         supplierAvailable: true,
         stock: { gt: 0 },
-        id: cartProductIds.length > 0 ? { notIn: cartProductIds } : undefined,
-      },
-      take: 40,
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        title: true,
-        price: true,
-        customerPrice: true,
-        imageUrl: true,
-        category: true,
-        wholesaleTiers: true,
-        source: true,
-      },
-    });
+        id: excludeIds.length > 0 ? { notIn: excludeIds } : undefined,
+        NOT: { imageUrl: '/og-image.jpg' },
+      };
+
+      const totalEligible = await prisma.product.count({ where: dbWhere }).catch(() => 0);
+      const poolSize = 200;
+      const maxSkip = Math.max(0, totalEligible - poolSize);
+      const randomSkip = maxSkip > 0 ? Math.floor(Math.random() * (maxSkip + 1)) : 0;
+
+      fallbackDbCandidates = await prisma.product.findMany({
+        where: dbWhere,
+        skip: randomSkip,
+        take: poolSize,
+        orderBy: { id: 'asc' },
+        select: productSelect,
+      });
+
+      if (fallbackDbCandidates.length < 16) {
+        fallbackDbCandidates = await prisma.product.findMany({
+          where: {
+            status: 'PUBLISHED',
+            isActive: true,
+            supplierAvailable: true,
+            stock: { gt: 0 },
+            id: excludeIds.length > 0 ? { notIn: excludeIds } : undefined,
+          },
+          take: poolSize,
+          orderBy: { id: 'asc' },
+          select: productSelect,
+        });
+      }
+    }
+
+    const dbCandidates = [...ruleMatchedDbProducts, ...fallbackDbCandidates];
 
     const candidateProducts: any[] = [];
+    const seenTitles = new Set<string>();
     for (const p of dbCandidates) {
       const pId = String(p.id);
       const priceINR = calculateItemPrice(p, 1);
       if (priceINR <= 0) continue;
+      if (!p.imageUrl || p.imageUrl.endsWith('/og-image.jpg')) continue;
 
-      let score = 1.0;
-      const ruleMatch = recConsequents.find((r) => r.productId === pId);
-      if (ruleMatch) {
-        score += ruleMatch.score * 2.0;
+      const cleanTitle = normalizeProductTitle(p.title || 'Product', 'Product');
+      const titleKey = cleanTitle.toLowerCase();
+      if (seenTitles.has(titleKey)) continue;
+      seenTitles.add(titleKey);
+
+      let tier = 0; // 0 = fallback discovery, 1 = tier-gap closer, 2 = Apriori rule match
+      let score = Math.random(); // tie-breaker strictly inside fallback / equal-lift tiers
+      const ruleScore = ruleScoreMap.get(pId);
+      if (ruleScore !== undefined) {
+        tier = 2;
+        score = ruleScore * 2.0; // strictly rank Apriori matches by lift × confidence
       }
 
       let closesGap = false;
       if (gap > 0 && priceINR >= gap && priceINR <= gap + 500) {
-        score *= 2.5;
+        tier = Math.max(tier, 1);
+        score += 2.5;
         closesGap = true;
       } else if (gap > 0 && priceINR >= gap) {
-        score *= 1.5;
+        score += 0.5;
         closesGap = true;
       }
 
-      const originalPrice = p.customerPrice
+      const normalizedMrp = normalizeProductMrpToINR(p);
+      const mrpNum = normalizedMrp && normalizedMrp > priceINR ? Math.round(normalizedMrp) : 0;
+      const custNum = p.customerPrice
         ? Math.round(normalizeProductBasePriceToINR({ ...p, price: p.customerPrice }))
-        : Math.round(priceINR * 1.3);
+        : 0;
+      const originalPrice = mrpNum > priceINR ? mrpNum : custNum > priceINR ? custNum : priceINR;
 
       candidateProducts.push({
         id: pId,
-        title: normalizeProductTitle(p.title || 'Product', 'Product'),
+        title: cleanTitle,
         price: priceINR,
         originalPrice,
-        image: p.imageUrl || '/og-image.jpg',
+        image: p.imageUrl,
         category: p.category || 'Supplies',
+        tier,
         score,
         closesGap,
         newGapAfter: Math.max(0, gap - priceINR),
       });
     }
 
-    // Sort by score descending and take top 6
-    candidateProducts.sort((a, b) => b.score - a.score);
-    const topRecs = candidateProducts.slice(0, 6);
+    // Strictly prioritize Apriori rule matches -> tier-gap closers -> diverse fallback discovery
+    candidateProducts.sort((a, b) => (b.tier - a.tier) || (b.score - a.score));
 
-    return NextResponse.json({
-      success: true,
-      recommendations: topRecs,
-    });
+    const picked: any[] = [];
+    const overflow: any[] = [];
+    const categoryCounts = new Map<string, number>();
+
+    for (const item of candidateProducts) {
+      if (picked.length >= targetCount) break;
+      const catKey = (item.category || 'other').toLowerCase();
+      const used = categoryCounts.get(catKey) || 0;
+      if (item.tier === 2 || used < 2) {
+        picked.push(item);
+        categoryCounts.set(catKey, used + 1);
+      } else {
+        overflow.push(item);
+      }
+    }
+
+    for (const item of overflow) {
+      if (picked.length >= targetCount) break;
+      picked.push(item);
+    }
+
+    const topRecs = picked.map(({ tier: _t, score: _s, ...rest }) => rest);
+
+    return NextResponse.json(
+      {
+        success: true,
+        recommendations: topRecs,
+      },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+        },
+      }
+    );
   } catch (error: any) {
     console.error('Error generating checkout recommendations:', error);
     return NextResponse.json(
@@ -449,11 +563,17 @@ export async function handleCreateOrder(req: Request) {
       addressId,
       guestAddress,
       customerEmail: requestedCustomerEmail,
+      gstin,
+      businessName,
       couponCode,
       pointsRequested = 0,
       checkoutSessionKey,
       shippingMethod,
     } = validation.data;
+
+    const cleanGstin = typeof gstin === 'string' && gstin.trim() ? gstin.trim().toUpperCase().slice(0, 20) : '';
+    const cleanBusinessName =
+      typeof businessName === 'string' && businessName.trim() ? businessName.trim().slice(0, 150) : '';
 
     let addressSnapshot: any = null;
     let customerPhone = '';
@@ -482,6 +602,8 @@ export async function handleCreateOrder(req: Request) {
       addressSnapshot = {
         ...address,
         ...(explicitEmail ? { email: explicitEmail } : customer?.email ? { email: customer.email } : {}),
+        ...(cleanGstin ? { gstin: cleanGstin } : {}),
+        ...(cleanBusinessName ? { businessName: cleanBusinessName } : {}),
       };
       customerPhone = address.phone || '';
       customerName = address.name || 'Customer';
@@ -489,6 +611,8 @@ export async function handleCreateOrder(req: Request) {
       addressSnapshot = {
         ...guestAddress,
         ...(explicitEmail ? { email: explicitEmail } : {}),
+        ...(cleanGstin ? { gstin: cleanGstin } : {}),
+        ...(cleanBusinessName ? { businessName: cleanBusinessName } : {}),
         id: `guest_addr_${crypto.randomUUID()}`,
       };
       customerPhone = guestAddress.phone;
@@ -1174,12 +1298,26 @@ export async function handleGetOrderSummary(req: Request) {
       );
     }
 
+    const snapshot = (order.pricingSnapshot as Record<string, any> | null) || null;
+    const tierDiscountPaise = Math.round((Number(order.tierDiscount ?? snapshot?.tierDiscount ?? 0) || 0) * 100);
+    const pointsDiscountPaise = Math.round((Number(order.pointsDiscount ?? snapshot?.points?.pointsDiscount ?? 0) || 0) * 100);
+    const rawCouponDiscountPaise =
+      typeof snapshot?.couponDiscount === 'number'
+        ? Math.round(snapshot.couponDiscount * 100)
+        : Math.max(0, order.discount - tierDiscountPaise - pointsDiscountPaise);
+
     const serializedOrder = {
       id: order.id,
       total: order.total,
       subtotal: order.subtotal,
       shipping: order.shipping,
       discount: order.discount,
+      couponCode: order.couponCode || null,
+      tierDiscount: tierDiscountPaise,
+      couponDiscount: Math.max(0, rawCouponDiscountPaise),
+      pointsDiscount: pointsDiscountPaise,
+      pointsRedeemed: Number(order.pointsRedeemed || 0),
+      giftSku: snapshot?.gift?.eligible ? snapshot?.gift?.sku || null : null,
       createdAt: order.createdAt.toISOString(),
       status: order.status,
       paymentStatus: order.paymentStatus,
@@ -1234,9 +1372,14 @@ export async function handleCheckoutAbandon(req: Request) {
       return NextResponse.json({ success: true, skipped: true });
     }
 
-    const safeSessionKey =
-      sessionKey ||
-      (userId ? `user_${userId}` : customerPhone ? `phone_${customerPhone}` : '');
+    // Prevent unauthenticated callers from colliding with or overwriting another user's lead key
+    const safeSessionKey = userId
+      ? `user_${userId}`
+      : sessionKey && !/^(user|phone)_/i.test(sessionKey)
+        ? `anon_${sessionKey}`
+        : customerPhone
+          ? `anon_phone_${crypto.createHash('sha256').update(customerPhone).digest('hex').slice(0, 24)}`
+          : '';
 
     if (!safeSessionKey) {
       return NextResponse.json({ success: true, skipped: true });

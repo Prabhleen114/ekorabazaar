@@ -154,24 +154,24 @@ export default function BuyerNavbar() {
     <>
       {/* ── 1. Announcement Bar ── */}
       <div
-        className="w-full select-none"
+        className="w-full select-none overflow-hidden"
         style={{
           background: "#1A1613",
           color: "#F3EEE6",
-          fontSize: "12px",
-          letterSpacing: "0.12em",
+          fontSize: "11px",
+          letterSpacing: "0.08em",
           textTransform: "uppercase",
-          padding: "10px clamp(16px, 4vw, 40px)",
+          padding: "8px clamp(10px, 3vw, 40px)",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          gap: "16px",
+          gap: "12px",
         }}
       >
         <span className="hidden md:inline text-xs" style={{ color: "#D9D0C4" }}>
           Direct from the factory
         </span>
-        <span style={{ fontWeight: 700, textAlign: "center", flex: 1 }}>
+        <span className="min-w-0 break-words leading-snug" style={{ fontWeight: 700, textAlign: "center", flex: 1 }}>
           99% heavy-metal tested gypsum powder at just ₹110 per kg
         </span>
         <a

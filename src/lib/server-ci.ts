@@ -17,6 +17,7 @@ export interface ServerEventData {
   props?: Record<string, any>;
   utm?: Record<string, any>;
   isSynthetic?: boolean;
+  consentGranted?: boolean;
 }
 
 export {
@@ -49,7 +50,7 @@ export async function logServerCI(data: ServerEventData): Promise<void> {
         utm: data.utm,
         props: data.props,
         is_synthetic: Boolean(data.isSynthetic),
-        consent_granted: true,
+        consent_granted: Boolean(data.consentGranted),
       },
     ])
   );

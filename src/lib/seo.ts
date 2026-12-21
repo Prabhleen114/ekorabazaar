@@ -89,7 +89,11 @@ export function generateProductMetadata(product: any): Metadata {
   const title = qualifiedTitle.length > 60 ? `${qualifiedTitle.slice(0, 57).trimEnd()}...` : qualifiedTitle;
   const basePrice = normalizeProductBasePriceToINR(product);
 
-  const rawCleanDesc = String(product.description || '')
+  const rawCleanDesc = resolveCleanProductDescription({
+    title: rawTitle,
+    category,
+    description: product.description,
+  })
     .replace(/\s+/g, ' ')
     .trim();
   const priceSnippet = basePrice > 0 ? `From ₹${basePrice % 1 === 0 ? basePrice : basePrice.toFixed(2)}. ` : '';
@@ -340,7 +344,8 @@ export function generateProductGroupSchema(
   const baseName = normalizeProductTitle(product.title || product.name, 'Wholesale Craft Supply');
   const rawImg = product.imageUrl || product.image || "/og-image.jpg";
   const absImage = rawImg.startsWith("http") ? rawImg : `${BASE_URL}${rawImg}`;
-  const isAvailable = (product.stock ?? 0) > 0 || product.inStock !== false;
+  const hasExplicitStock = typeof product.stock === 'number';
+  const isAvailable = hasExplicitStock ? product.stock! > 0 : product.inStock !== false;
   let computedSeller = sellerName || (product.seller && product.seller.businessName) || "Ekora Bazaar";
   if (computedSeller === "Ekora Official Development" || computedSeller === "Ekora Official Supplier") {
     computedSeller = "Ekora Bazaar";

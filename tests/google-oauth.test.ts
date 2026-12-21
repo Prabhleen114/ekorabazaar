@@ -316,6 +316,7 @@ describe('Google OAuth & Railway Deployment Flow Verification', () => {
               JSON.stringify({
                 sub: 'google-sub-12345',
                 email: 'maker@ekorabazaar.com',
+                email_verified: true,
                 name: 'Ekora Maker',
                 picture: 'https://example.com/avatar.jpg',
               }),
@@ -409,6 +410,7 @@ describe('Google OAuth & Railway Deployment Flow Verification', () => {
               JSON.stringify({
                 sub: 'google-sub-999',
                 email: 'existing@ekorabazaar.com',
+                email_verified: true,
                 name: 'Existing User',
               }),
               { status: 200 }
@@ -478,6 +480,7 @@ describe('Google OAuth & Railway Deployment Flow Verification', () => {
               JSON.stringify({
                 sub: 'sub-open-redirect',
                 email: 'test@example.com',
+                email_verified: true,
               }),
               { status: 200 }
             )
@@ -525,6 +528,7 @@ describe('Google OAuth & Railway Deployment Flow Verification', () => {
               JSON.stringify({
                 sub: 'db-fail-sub',
                 email: 'fail@example.com',
+                email_verified: true,
                 name: 'Fail User',
               }),
               { status: 200 }
@@ -567,6 +571,7 @@ describe('Google OAuth & Railway Deployment Flow Verification', () => {
               JSON.stringify({
                 sub: 'jwt-fail-sub',
                 email: 'jwt@example.com',
+                email_verified: true,
                 name: 'JWT User',
               }),
               { status: 200 }

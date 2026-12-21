@@ -155,13 +155,16 @@ export default function TermsPage() {
             </h2>
             <ul className="list-disc pl-5 space-y-2">
               <li>
-                <strong>Serviceable Territory:</strong> Ekora Bazaar currently delivers only within
-                India. International shipping is not available.
+                <strong>Serviceable Territory:</strong> Ekora Bazaar delivers pan-India and
+                supports international air export shipping to eligible destinations (customs duties
+                and local import taxes are payable by the buyer).
               </li>
               <li>
-                <strong>Shipping Charges:</strong> A flat delivery charge of{" "}
-                <strong>&inr;90 per order</strong> applies pan-India, regardless of item count or
-                package weight, unless explicitly stated otherwise at checkout.
+                <strong>Shipping Charges:</strong> Shipping is calculated dynamically from total
+                billable order weight in 500g slabs: <strong>&#8377;90 up to 1 kg</strong> (+&#8377;25
+                per additional 500g) for Domestic Standard, <strong>&#8377;200/kg</strong> for
+                Domestic Express, and <strong>&#8377;2,000/kg</strong> for International air export,
+                as shown transparently at checkout.
               </li>
               <li>
                 <strong>Processing &amp; Transit Timelines:</strong> Orders are typically processed

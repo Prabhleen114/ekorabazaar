@@ -110,10 +110,13 @@ body {
   font-family: var(--font-playfair), "Playfair Display", "Playfair Display Fallback", Georgia, serif;
   font-size: var(--type-body-size);
   line-height: var(--type-body-lh);
+  font-variant-numeric: lining-nums tabular-nums;
+  overflow-x: clip;
 }
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 /* ── Minimal scrollbar ──────────────────────────────────────── */

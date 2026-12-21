@@ -1,4 +1,5 @@
 import {
+  isPaiseProductSource,
   normalizeProductBasePriceToINR,
   resolveDbProductTiersToINR,
   type NormalizedWholesaleTier,
@@ -270,8 +271,37 @@ export function resolveProductVariantsAndUnit(params: {
 
   // 1. Explicit DB-stored object variants (e.g. wholesaleTiers: { tiers, variants })
   if (dbObjVariants && dbObjVariants.length > 0) {
-    const firstVarRaw = Number(dbObjVariants[0]?.price || 0);
-    const objVariantsInPaise = dbBaseInr > 0 && firstVarRaw >= dbBaseInr * 50;
+    const rawWholesaleObj = rawWholesale as Record<string, unknown>;
+    const variantPrices = dbObjVariants
+      .map((v) => Number(v?.price || 0))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    const firstVarRaw = variantPrices[0] || 0;
+    const isExplicitInr =
+      rawWholesaleObj.currency === 'INR' ||
+      rawWholesaleObj.unit === 'INR' ||
+      rawWholesaleObj.unit === 'rupees';
+    const isExplicitPaise =
+      rawWholesaleObj.isPaise === true ||
+      rawWholesaleObj.unit === 'paise' ||
+      rawWholesaleObj.currency === 'PAISE';
+    let objVariantsInPaise = false;
+    if (isExplicitPaise) {
+      objVariantsInPaise = true;
+    } else if (!isExplicitInr && dbBaseInr > 0 && variantPrices.length > 0) {
+      const matchesBaseInr = variantPrices.some(
+        (vp) => Math.abs(vp - dbBaseInr) <= Math.max(1, dbBaseInr * 0.1)
+      );
+      const matchesBasePaise = variantPrices.some(
+        (vp) => Math.abs(vp - dbBaseInr * 100) <= Math.max(100, dbBaseInr * 10)
+      );
+      if (matchesBasePaise && !matchesBaseInr) {
+        objVariantsInPaise = true;
+      } else if (!matchesBaseInr && isPaiseProductSource(product?.source as string | null | undefined)) {
+        objVariantsInPaise = firstVarRaw >= dbBaseInr * 10;
+      } else if (!matchesBaseInr) {
+        objVariantsInPaise = firstVarRaw >= dbBaseInr * 50;
+      }
+    }
     resolvedVariants = dbObjVariants
       .map((v, idx) => {
         const size = normalizePackagingUnitLabel(String(v?.size || '')) || String(v?.size || `Option ${idx + 1}`);

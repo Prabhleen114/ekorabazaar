@@ -1,0 +1,23 @@
+# 13 — Technology Stack & Scalability Assessment
+
+## 1. Verified Stack Summary
+- **Frontend / App Server:** Next.js `16.4.6` (App Router, `cacheMaxMemorySize: 10 MB`), React `19.2.4`, TypeScript `5`, Tailwind CSS `4`, Framer Motion `12.42`, Recharts `3.10`, Lucide React `1.21`.
+- **API Architecture:** Single catch-all `/api/[...slug]/route.ts` → `router.ts` → `routes.ts` (~90 endpoints).
+- **Database / ORM:** PostgreSQL `18.7` on Railway (133 MB, 47 tables), Prisma `7.9.1` with `@prisma/adapter-pg`, `pg 8.23.0`.
+- **Hosting / Edge:** Railway (`railway-hikari`, edge `sin1`, `nixpacks.toml`, `railway.json`, `Procfile`); Cloudflare fronts `www.ekorabazaar.in` redirect.
+- **Image Optimization:** Next.js built-in Sharp optimizer tuned for flat RSS (`formats: ['image/webp']`, `imgOptConcurrency: 1`, `imgOptOperationCache: false`, `imgOptSequentialRead: true`, `minimumCacheTTL: 30 days`).
+- **Residual Legacy Services/Deps:** `@supabase/supabase-js` (active upload callers!), `firebase` (active unauth KYC uploads!), `@vercel/analytics` (unused), `groq-sdk` (unused), `vercel.json` (empty crons).
+
+## 2. Scalability Bottlenecks & Disproportionate Cost Risks
+
+| Bottleneck | Exact Cause | Behavior at 10× Scale (80k SKUs / 10k Daily Users) | Remediation |
+| :--- | :--- | :--- | :--- |
+| **1. `products.json` (13.32 MB) in Runtime Trace** | `next.config.ts:15-17` bundles `src/lib/data/products.json` into server trace + `src/lib/catalog.ts` parses/dedupes it in-memory. | At 80k SKUs (~135 MB JSON!), **every cold start & deploy OOMs** the Railway container and adds 10–30s startup latency. | Eliminate dual JSON runtime catalog; serve exclusively from indexed PostgreSQL + Redis/ISR cache. |
+| **2. `public/images/` Bloat (969 files, 178.06 MB in Git)** | Local product studio images committed directly into git alongside duplicate `.bak` JSONs (~26 MB) and 4× favicon versions. | Slows `git clone`, Nixpacks builds, and Railway container image size; forces container restarts to deploy images. | Move media to Cloudflare R2 / S3 + CDN with immutable cache headers (**do NOT reintroduce Supabase**). |
+| **3. Per-Instance In-Memory State** | `rate-limit.ts` (5k Map), `razorpay-reconcile.ts`, `orders-server.ts`, `webhooks-cron.ts`, `admin-products.ts` idempotency map, `checkout-config.ts` (60s), `shiprocket.ts` (8d token). | Fails completely on >1 Railway replica (double-cron, bypassed rate limits, inconsistent tokens, lost idempotency). | Move rate limits, cron locks, and idempotency keys to PostgreSQL or Redis. |
+| **4. 7.03 MB Unpaginated `/feeds/products.xml`** | Generates entire catalog XML in one request (`5.95s` live, `x-nextjs-cache: STALE`). | At 80k SKUs (~70 MB XML), hits memory spikes and Merchant Center timeouts. | Paginate/shard XML feed or stream from pre-built R2 artifact updated incrementally. |
+| **5. Unindexed/Heavy `/wholesale/[category]` & `/shop`** | `/shop` is uncached SSR (`private, no-cache`, 6.98s cold / 654ms warm); `/blog` emits **490 KB HTML**. | High CPU/DB load under bot crawls and peak organic traffic. | Add ISR/stale-while-revalidate caching + lightweight category queries + paginate `/blog`. |
+| **6. 86.7% External Hotlinked Supplier Images** | `4,256` `cdn.shopify.com`, `2,586` `jindeal.com`, `87` `matinimpex.com` passed through `/_next/image`. | Single-threaded Sharp (`imgOptConcurrency: 1`) queues requests and **blocks image rendering** when supplier servers throttle or 404. | Mirror verified active images to owned CDN/R2 once on ingest; pre-generate WebP variants. |
+| **7. Split-Brain DB & Zero Monitoring** | No DB host fingerprint check, no Sentry/OTel alerting, silent `.catch(() => {})` in `audit.ts`, `checkout-finalizer.ts`, `leads-server.ts`. | Failures (like `WebhookEvent = 0` or `ci_events` halting Dec 4) go unnoticed for **weeks**! | Add structured error tracking, healthcheck endpoint (`/api/health` verifying DB host + webhook recency), and cron dead-man alerts. |
+| **8. Single-Region PG (`sin1` vs India users)** | Railway edge in Singapore; unpooled `DATABASE_URL` SSL `rejectUnauthorized: false` default. | Added ~60–120ms RTT per sequential DB query (multiplied on PDPs doing 1.5–1.65s TTFB!). | Collapse sequential queries into parallel `Promise.all` / single joins; cache read-heavy PDP data with tag invalidation. |
+| **9. Stale/Duplicate `StagingChange` Growth** | 24,388 rows (36 MB) from just 16 crawl runs! | At daily crawls, `StagingChange` + `SyncAuditLog` grow **~1–2 GB/year**, dwarfing business tables (Orders = 184 kB!). | Archive/prune `REJECTED`/`SUPERSEDED`/`APPLIED` staging rows >30 days old. |

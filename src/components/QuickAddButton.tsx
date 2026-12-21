@@ -5,7 +5,7 @@ import { sendGAEvent } from '@next/third-parties/google'
 import { openMiniCart } from '@/components/MiniCartDrawer'
 import { trackWhatsAppClick } from '@/lib/tracking'
 
-export default function QuickAddButton({ productId, productName, basePrice, category, inStock = true, variantLabel }: { productId: string, productName?: string, basePrice?: number, category?: string, inStock?: boolean, variantLabel?: string }) {
+export default function QuickAddButton({ productId, productName, basePrice, category, inStock = true, variantLabel, alwaysVisible = false }: { productId: string, productName?: string, basePrice?: number, category?: string, inStock?: boolean, variantLabel?: string, alwaysVisible?: boolean }) {
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
@@ -102,7 +102,9 @@ export default function QuickAddButton({ productId, productName, basePrice, cate
     <button
       onClick={handleAddToCart}
       disabled={loading}
-      className={`mt-2 w-full text-[10px] uppercase tracking-widest py-2.5 transition-all md:opacity-0 md:group-hover:opacity-100 ${
+      className={`mt-2 w-full text-[10px] uppercase tracking-widest py-2.5 transition-all cursor-pointer ${
+        alwaysVisible ? 'opacity-100 rounded-lg' : 'md:opacity-0 md:group-hover:opacity-100'
+      } ${
         success ? 'bg-emerald-600 text-white' : errorMsg ? 'bg-red-600 text-white' : 'bg-stone-900 text-white hover:bg-stone-800'
       }`}
     >

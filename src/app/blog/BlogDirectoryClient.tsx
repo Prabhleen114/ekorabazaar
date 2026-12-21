@@ -47,6 +47,7 @@ export default function BlogDirectoryClient({ posts }: { posts: BlogCardSummary[
   const [domain, setDomain] = useState<string>("all");
   const [level, setLevel] = useState<"all" | "Beginner" | "Intermediate" | "Expert">("all");
   const [query, setQuery] = useState<string>("");
+  const [visibleCount, setVisibleCount] = useState<number>(24);
 
   const q = query.trim().toLowerCase();
 
@@ -61,6 +62,8 @@ export default function BlogDirectoryClient({ posts }: { posts: BlogCardSummary[
       return true;
     });
   }, [posts, domain, level, q]);
+
+  const visiblePosts = filtered.slice(0, visibleCount);
 
   return (
     <div className="space-y-6">
@@ -168,8 +171,9 @@ export default function BlogDirectoryClient({ posts }: { posts: BlogCardSummary[
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {filtered.map((post) => (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {visiblePosts.map((post) => (
             <article
               key={post.slug}
               className="guide-card bg-white rounded-2xl border border-brand-linen p-6 hover:border-brand-orange/50 hover:shadow-md transition-all"
@@ -204,7 +208,19 @@ export default function BlogDirectoryClient({ posts }: { posts: BlogCardSummary[
                 </span>
               </footer>
             </article>
-          ))}
+            ))}
+          </div>
+          {visiblePosts.length < filtered.length && (
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + 24)}
+                className="px-6 py-2.5 rounded-xl bg-brand-charcoal text-white text-sm font-semibold hover:bg-black transition-colors"
+              >
+                Show more articles ({filtered.length - visiblePosts.length} remaining)
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

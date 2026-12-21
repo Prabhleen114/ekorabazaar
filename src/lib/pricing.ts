@@ -210,21 +210,31 @@ export function resolveDbProductTiersToINR(
 
 /**
  * Normalizes a raw wholesale tier price to integer paise.
- * Handles backward compatibility where base price may be passed in paise.
+ * Defaults to `basePriceIsPaise = true` (matching legacy contract `basePaise`);
+ * pass `basePriceIsPaise = false` when supplying a base price in INR rupees.
  */
-export function normalizeTierPriceToPaise(rawTierPrice: number, basePricePaiseOrINR: number): number {
+export function normalizeTierPriceToPaise(
+  rawTierPrice: number,
+  basePricePaiseOrINR: number,
+  basePriceIsPaise: boolean = true
+): number {
   if (!rawTierPrice || isNaN(rawTierPrice) || rawTierPrice <= 0) return 0;
-  const basePriceINR = basePricePaiseOrINR >= 100 ? basePricePaiseOrINR / 100 : basePricePaiseOrINR;
+  const basePriceINR = basePriceIsPaise ? basePricePaiseOrINR / 100 : basePricePaiseOrINR;
   const inr = normalizeTierPriceToINR(rawTierPrice, basePriceINR);
   return Math.round(inr * 100);
 }
 
 /**
  * Normalizes a raw wholesale tier price to Indian Rupees (INR).
- * Backward compatibility alias for normalizeTierPriceToINR.
+ * Defaults to `basePriceIsPaise = true` (matching legacy contract `basePaise`);
+ * pass `basePriceIsPaise = false` when supplying a base price in INR rupees.
  */
-export function normalizeTierPriceToRupees(rawTierPrice: number, basePricePaiseOrINR: number): number {
-  const basePriceINR = basePricePaiseOrINR >= 100 ? basePricePaiseOrINR / 100 : basePricePaiseOrINR;
+export function normalizeTierPriceToRupees(
+  rawTierPrice: number,
+  basePricePaiseOrINR: number,
+  basePriceIsPaise: boolean = true
+): number {
+  const basePriceINR = basePriceIsPaise ? basePricePaiseOrINR / 100 : basePricePaiseOrINR;
   const inr = normalizeTierPriceToINR(rawTierPrice, basePriceINR);
   return inr % 1 === 0 ? inr : Number(inr.toFixed(2));
 }

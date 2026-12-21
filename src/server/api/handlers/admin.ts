@@ -307,6 +307,20 @@ export async function handlePatchAdminCouponById(req: NextRequest, { params }: R
 
     const effectiveDiscountType = data.discountType || existing.discountType;
 
+    if (
+      data.discountType !== undefined &&
+      data.discountType !== existing.discountType &&
+      data.discountValue === undefined
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            'Changing discountType requires supplying a new discountValue in the target unit (percentage 1-100 or rupees).',
+        },
+        { status: 400 }
+      );
+    }
+
     if (data.discountValue !== undefined) {
       if (effectiveDiscountType === DiscountType.PERCENTAGE) {
         if (data.discountValue <= 0 || data.discountValue > 100) {
@@ -846,7 +860,18 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
+    if (
+      (order.status === 'CANCELLED' || order.status === 'REFUNDED') &&
+      (status === 'SHIPPED' || status === 'IN_TRANSIT' || status === 'DELIVERED')
+    ) {
+      return NextResponse.json(
+        { error: `Cannot transition order from ${order.status} to ${status}` },
+        { status: 400 }
+      );
+    }
+
     const shouldRestoreStock = status === 'CANCELLED' && order.status !== 'CANCELLED';
+    let stockRestored = false;
 
     const updated = await prisma.$transaction(async (tx) => {
       const orderUpdateData: any = { status };
@@ -864,18 +889,28 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
         orderUpdateData.paymentStatus = PaymentStatus.REFUNDED;
       }
 
-      const updatedOrder = await tx.order.update({
-        where: { id },
-        data: orderUpdateData,
-      });
-
+      let updatedOrder;
       if (shouldRestoreStock) {
-        for (const item of order.items) {
-          await tx.product.update({
-            where: { id: item.productId },
-            data: { stock: { increment: item.quantity } },
-          }).catch(() => {});
+        // Atomic status lock prevents concurrent admin cancellations from double-restoring stock
+        const locked = await tx.order.updateMany({
+          where: { id, status: { not: OrderStatus.CANCELLED } },
+          data: orderUpdateData,
+        });
+        if (locked.count === 1) {
+          stockRestored = true;
+          for (const item of order.items) {
+            await tx.product.update({
+              where: { id: item.productId },
+              data: { stock: { increment: item.quantity } },
+            }).catch(() => {});
+          }
         }
+        updatedOrder = (await tx.order.findUnique({ where: { id } })) || { ...order, ...orderUpdateData };
+      } else {
+        updatedOrder = await tx.order.update({
+          where: { id },
+          data: orderUpdateData,
+        });
       }
 
       await tx.orderStatusHistory.create({
@@ -888,7 +923,7 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
       return updatedOrder;
     });
 
-    if (shouldRestoreStock) {
+    if (stockRestored) {
       invalidateCatalogCache();
     }
 
@@ -964,6 +999,9 @@ export async function handlePostAdminOrderShip(req: NextRequest, { params }: Rou
     if (order.status === 'PAYMENT_PENDING' || order.paymentStatus !== 'CAPTURED') {
       return NextResponse.json({ error: 'Cannot ship an unpaid order' }, { status: 400 });
     }
+    if (order.status === 'CANCELLED' || order.status === 'REFUNDED') {
+      return NextResponse.json({ error: `Cannot ship a ${order.status.toLowerCase()} order` }, { status: 400 });
+    }
 
     if (action === 'CREATE') {
       if (order.shiprocketOrderId || order.shippingStatus !== ShippingStatus.NOT_CREATED) {
@@ -1002,10 +1040,19 @@ export async function handlePostAdminOrderShip(req: NextRequest, { params }: Rou
       });
       const productMap = new Map(products.map((p) => [p.id, p]));
 
+      const countryStr = String(snap.country || 'India').trim();
+      if (countryStr.toLowerCase() !== 'india') {
+        return NextResponse.json(
+          { error: 'International orders must be shipped via export courier, not domestic Shiprocket API.' },
+          { status: 400 }
+        );
+      }
+
       let totalWeightKg = 0;
       let maxLength = 0;
       let maxBreadth = 0;
-      let totalHeight = 0;
+      let maxHeight = 0;
+      let totalVolumeCm3 = 0;
 
       for (const item of order.items) {
         const prod = productMap.get(item.productId);
@@ -1025,17 +1072,27 @@ export async function handlePostAdminOrderShip(req: NextRequest, { params }: Rou
         totalWeightKg += itemWeightKg * item.quantity;
         maxLength = Math.max(maxLength, itemLengthCm);
         maxBreadth = Math.max(maxBreadth, itemBreadthCm);
-        totalHeight += itemHeightCm * item.quantity;
+        maxHeight = Math.max(maxHeight, itemHeightCm);
+        totalVolumeCm3 += itemLengthCm * itemBreadthCm * itemHeightCm * item.quantity;
       }
+
+      // Compute realistic stacked height from total parcel volume instead of linear N * height
+      const footprint = Math.max(1, maxLength * maxBreadth);
+      const totalHeight = Math.max(maxHeight, Math.ceil(totalVolumeCm3 / footprint));
 
       if (totalWeightKg < 0.05) totalWeightKg = 0.05;
       if (maxLength < 0.5) maxLength = 0.5;
       if (maxBreadth < 0.5) maxBreadth = 0.5;
-      if (totalHeight < 0.5) totalHeight = 0.5;
+      const finalHeight = Math.max(0.5, totalHeight);
 
       const nameParts = snap.name.trim().split(' ');
       const firstName = nameParts[0] || 'Customer';
       const lastName = nameParts.slice(1).join(' ') || '';
+
+      const customerEmail =
+        typeof snap.email === 'string' && snap.email.includes('@') && !snap.email.endsWith('.local')
+          ? snap.email.trim()
+          : order.customer.email;
 
       const payload = {
         order_id: order.id,
@@ -1048,8 +1105,8 @@ export async function handlePostAdminOrderShip(req: NextRequest, { params }: Rou
         billing_city: snap.city,
         billing_pincode: String(snap.pincode),
         billing_state: snap.state,
-        billing_country: snap.country || 'India',
-        billing_email: order.customer.email,
+        billing_country: 'India',
+        billing_email: customerEmail,
         billing_phone: snap.phone,
         shipping_is_billing: true,
         order_items: order.items.map((item: any) => ({
@@ -1060,9 +1117,11 @@ export async function handlePostAdminOrderShip(req: NextRequest, { params }: Rou
         })),
         payment_method: 'Prepaid',
         sub_total: order.subtotal / 100,
+        total_discount: (order.discount || 0) / 100,
+        shipping_charges: (order.shipping || 0) / 100,
         length: parseFloat(maxLength.toFixed(2)),
         breadth: parseFloat(maxBreadth.toFixed(2)),
-        height: parseFloat(totalHeight.toFixed(2)),
+        height: parseFloat(finalHeight.toFixed(2)),
         weight: parseFloat(totalWeightKg.toFixed(3)),
       };
 
@@ -1280,24 +1339,31 @@ export async function handlePostAdminPriceRequest(req: NextRequest, { params }: 
         priceReq.product.source
       );
 
-      await prisma.$transaction([
-        prisma.priceChangeRequest.update({
-          where: { id },
+      const approved = await prisma.$transaction(async (tx) => {
+        const lock = await tx.priceChangeRequest.updateMany({
+          where: { id, status: 'PENDING' },
           data: {
             status: 'APPROVED',
             reviewedAt: new Date(),
             reviewedBy: admin.userId,
           },
-        }),
-        prisma.product.update({
+        });
+        if (lock.count === 0) return false;
+
+        await tx.product.update({
           where: { id: priceReq.productId },
           data: {
             price: priceReq.requestedPrice,
             customerPrice: priceReq.requestedPrice,
             ...(updatedTiers !== undefined ? { wholesaleTiers: updatedTiers as any } : {}),
           },
-        }),
-      ]);
+        });
+        return true;
+      });
+
+      if (!approved) {
+        return NextResponse.json({ error: 'Request is already processed' }, { status: 409 });
+      }
 
       await logAudit(admin.userId!, 'ADMIN_APPROVE_PRICE_REQUEST', priceReq.productId, {
         priceRequestId: id,
@@ -1311,14 +1377,17 @@ export async function handlePostAdminPriceRequest(req: NextRequest, { params }: 
         revalidatePath('/shop');
       } catch {}
     } else if (action === 'REJECT') {
-      await prisma.priceChangeRequest.update({
-        where: { id },
+      const rejected = await prisma.priceChangeRequest.updateMany({
+        where: { id, status: 'PENDING' },
         data: {
           status: 'REJECTED',
           reviewedAt: new Date(),
           reviewedBy: admin.userId,
         },
       });
+      if (rejected.count === 0) {
+        return NextResponse.json({ error: 'Request is already processed' }, { status: 409 });
+      }
     } else {
       return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
     }
@@ -1758,6 +1827,19 @@ export async function handleGetAdminOverview(_req: NextRequest) {
     const { totalOrders, paidOrders, pendingOrders, failedOrders } = orderSummary;
     const totalSalesINR = (salesData._sum.total || 0) / 100;
 
+    let dbHost: string | null = null;
+    let dbName: string | null = null;
+    try {
+      const rawUrl = process.env.DATABASE_URL || process.env.DIRECT_URL || '';
+      if (rawUrl) {
+        const parsed = new URL(rawUrl);
+        dbHost = parsed.hostname || null;
+        dbName = parsed.pathname ? parsed.pathname.replace(/^\//, '') || null : null;
+      }
+    } catch {
+      // Ignore malformed env URL when building diagnostics
+    }
+
     return NextResponse.json({
       totalSalesINR,
       totalOrders,
@@ -1770,6 +1852,8 @@ export async function handleGetAdminOverview(_req: NextRequest) {
       suspendedSellers,
       totalProducts,
       pendingProducts,
+      dbHost,
+      dbName,
     });
   } catch (error: any) {
     console.error('Admin Overview Error:', error);

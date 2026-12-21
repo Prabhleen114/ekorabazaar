@@ -22,6 +22,12 @@ interface OrderSummaryProps {
     subtotal: number;
     shipping: number;
     discount: number;
+    couponCode?: string | null;
+    tierDiscount?: number;
+    couponDiscount?: number;
+    pointsDiscount?: number;
+    pointsRedeemed?: number;
+    giftSku?: string | null;
     createdAt: string;
     status: string;
     paymentStatus: string;
@@ -243,12 +249,49 @@ export default function OrderSuccessClient({ order, error }: OrderSummaryProps) 
             <span>Weight-Based Shipping</span>
             <span>₹{(order.shipping / 100).toFixed(2)}</span>
           </div>
-          {order.discount > 0 && (
-            <div className="flex justify-between text-sm text-emerald-700 font-medium">
-              <span>Coupon Discount</span>
-              <span>-₹{(order.discount / 100).toFixed(2)}</span>
-            </div>
-          )}
+          {(() => {
+            const tierDisc = Number(order.tierDiscount || 0);
+            const couponDisc = Number(order.couponDiscount || 0);
+            const pointsDisc = Number(order.pointsDiscount || 0);
+            const hasBreakdown = tierDisc > 0 || couponDisc > 0 || pointsDisc > 0;
+            if (!hasBreakdown && order.discount <= 0) return null;
+            if (!hasBreakdown) {
+              return (
+                <div className="flex justify-between text-sm text-emerald-700 font-medium">
+                  <span>Order Discount</span>
+                  <span>-₹{(order.discount / 100).toFixed(2)}</span>
+                </div>
+              );
+            }
+            return (
+              <>
+                {tierDisc > 0 && (
+                  <div className="flex justify-between text-sm text-emerald-700 font-medium">
+                    <span>Tier Discount</span>
+                    <span>-₹{(tierDisc / 100).toFixed(2)}</span>
+                  </div>
+                )}
+                {couponDisc > 0 && (
+                  <div className="flex justify-between text-sm text-emerald-700 font-medium">
+                    <span>Coupon Discount{order.couponCode ? ` (${order.couponCode})` : ''}</span>
+                    <span>-₹{(couponDisc / 100).toFixed(2)}</span>
+                  </div>
+                )}
+                {pointsDisc > 0 && (
+                  <div className="flex justify-between text-sm text-emerald-700 font-medium">
+                    <span>Ekora Points{order.pointsRedeemed ? ` (${order.pointsRedeemed} pts)` : ''}</span>
+                    <span>-₹{(pointsDisc / 100).toFixed(2)}</span>
+                  </div>
+                )}
+                {order.giftSku && (
+                  <div className="flex justify-between text-sm text-amber-800 font-medium">
+                    <span>Complimentary Gift</span>
+                    <span>{order.giftSku}</span>
+                  </div>
+                )}
+              </>
+            );
+          })()}
           <div className="flex justify-between text-base font-bold text-stone-950 pt-2 border-t border-stone-200">
             <span>Total Paid (Prepaid)</span>
             <span>₹{(order.total / 100).toFixed(2)}</span>

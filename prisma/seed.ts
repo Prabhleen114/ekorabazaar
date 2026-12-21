@@ -35,9 +35,12 @@ async function main() {
     },
   })
 
-  // Also create official seller user if credentials configured
+  // Also create official seller user only if explicit separate password configured
   const sellerEmail = (process.env.DUMMY_SELLER_EMAIL || 'official@ekorabazaar.local').toLowerCase().trim()
-  const sellerPassword = process.env.DUMMY_SELLER_PASSWORD || adminPassword
+  const sellerPassword = process.env.DUMMY_SELLER_PASSWORD
+  if (!sellerPassword) {
+    throw new Error('DUMMY_SELLER_PASSWORD environment variable is required (must not reuse ADMIN_SEED_PASSWORD).')
+  }
   const sellerHash = await bcrypt.hash(sellerPassword, 12)
 
   const sellerUser = await prisma.user.upsert({

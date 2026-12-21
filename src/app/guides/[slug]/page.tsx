@@ -128,7 +128,7 @@ export default async function GuidePage({ params }: Props) {
           "@id": `${BASE_URL}/#organization`,
           "name": "Ekora Bazaar",
           "url": BASE_URL,
-          "logo": { "@type": "ImageObject", "url": `${BASE_URL}/images/2.png` },
+          "logo": { "@type": "ImageObject", "url": `${BASE_URL}/images/rectangle%20logo%20ekora%20bazaar.jpeg` },
         },
         "author": {
           "@type": "Organization",
@@ -147,7 +147,7 @@ export default async function GuidePage({ params }: Props) {
           "@id": `${BASE_URL}/#organization`,
           "name": "Ekora Bazaar",
           "url": BASE_URL,
-          "logo": { "@type": "ImageObject", "url": `${BASE_URL}/images/2.png` },
+          "logo": { "@type": "ImageObject", "url": `${BASE_URL}/images/rectangle%20logo%20ekora%20bazaar.jpeg` },
         },
         "author": {
           "@type": "Organization",

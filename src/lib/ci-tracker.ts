@@ -60,7 +60,9 @@ function getCookie(name: string): string | null {
 function setCookie(name: string, value: string, days: number) {
   if (typeof document === "undefined") return;
   const expires = new Date(Date.now() + days * 864e5).toUTCString();
-  document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
+  const secureFlag =
+    typeof window !== "undefined" && window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax${secureFlag}`;
 }
 
 export function getOrCreateAnonymousId(): string {
@@ -141,12 +143,11 @@ export function getDeviceType(): "mobile" | "desktop" | "tablet" {
 }
 
 export function hasUserConsent(): boolean {
-  if (typeof window === "undefined") return true;
+  if (typeof window === "undefined") return false;
   try {
-    const c = localStorage.getItem("cookieConsent");
-    return c !== "false";
+    return localStorage.getItem("cookieConsent") === "true";
   } catch {
-    return true;
+    return false;
   }
 }
 

@@ -124,6 +124,10 @@ export async function handleRazorpayWebhook(req: NextRequest) {
         } catch (verifyErr) {
           if (verifyErr instanceof PaymentVerificationError) {
             console.warn('Razorpay webhook payment verification rejected:', verifyErr.message);
+            await tx.webhookEvent.update({
+              where: { eventId },
+              data: { processed: false },
+            });
             return { capturedResult: null, failedOrderId: null };
           }
           throw verifyErr;
@@ -209,17 +213,21 @@ export async function handleRazorpayWebhook(req: NextRequest) {
             include: { order: true },
           });
           if (payment?.orderId && payment.order) {
+            const isRefundProcessed =
+              event.event === 'refund.processed' || event.event === 'payment.refunded';
             const isFullRefund =
-              event.event === 'refund.processed' ||
-              event.event === 'payment.refunded' ||
-              refundAmount >= payment.order.total;
+              isRefundProcessed && (refundAmount <= 0 || refundAmount >= payment.order.total);
+            const isPartialRefund =
+              refundAmount > 0 && refundAmount < payment.order.total;
 
-            await tx.payment.update({
-              where: { id: payment.id },
-              data: { status: PaymentStatus.REFUNDED },
-            });
+            if (isFullRefund) {
+              await tx.payment.update({
+                where: { id: payment.id },
+                data: { status: PaymentStatus.REFUNDED },
+              });
+            }
 
-            // Preserve CANCELLED order status if the order was already cancelled, while updating paymentStatus = REFUNDED
+            // Preserve CANCELLED status; never prematurely mark partial refunds or refund.created as full REFUNDED
             const nextOrderStatus =
               payment.order.status === OrderStatus.CANCELLED
                 ? OrderStatus.CANCELLED
@@ -229,7 +237,7 @@ export async function handleRazorpayWebhook(req: NextRequest) {
             await tx.order.update({
               where: { id: payment.orderId },
               data: {
-                paymentStatus: PaymentStatus.REFUNDED,
+                ...(isFullRefund ? { paymentStatus: PaymentStatus.REFUNDED } : {}),
                 status: nextOrderStatus,
               },
             });
@@ -237,10 +245,11 @@ export async function handleRazorpayWebhook(req: NextRequest) {
               data: {
                 orderId: payment.orderId,
                 status: nextOrderStatus,
-                notes:
-                  payment.order.status === OrderStatus.CANCELLED
-                    ? 'Refund recorded on cancelled order'
-                    : undefined,
+                notes: isPartialRefund
+                  ? `Partial refund ${event.event}: ₹${(refundAmount / 100).toFixed(2)} of ₹${(payment.order.total / 100).toFixed(2)}`
+                  : payment.order.status === OrderStatus.CANCELLED
+                  ? 'Refund recorded on cancelled order'
+                  : `Razorpay webhook: ${event.event}`,
               },
             });
             refundedOrderInfo = { orderId: payment.orderId, status: nextOrderStatus };
@@ -303,16 +312,19 @@ export async function handleShiprocketWebhook(req: NextRequest) {
     const payload = await req.json();
 
     const shipmentId = payload.shipment_id ? String(payload.shipment_id) : null;
-    const awb = payload.awb;
+    const awb = payload.awb ? String(payload.awb) : null;
     const status = payload.current_status || payload.status;
 
-    if (!shipmentId || !status) {
-      return NextResponse.json({ error: 'Missing shipment_id or status' }, { status: 400 });
+    if ((!shipmentId && !awb) || !status) {
+      return NextResponse.json({ error: 'Missing shipment_id/awb or status' }, { status: 400 });
     }
 
     const order = await prisma.order.findFirst({
       where: {
-        OR: [{ shipmentId: shipmentId }, ...(awb ? [{ awbCode: awb }] : [])],
+        OR: [
+          ...(shipmentId ? [{ shipmentId }] : []),
+          ...(awb ? [{ awbCode: awb }] : []),
+        ],
       },
     });
 
@@ -332,6 +344,7 @@ export async function handleShiprocketWebhook(req: NextRequest) {
       if (!shippedAt) shippedAt = new Date();
     } else if (statusUpper === 'IN TRANSIT' || statusUpper === 'OUT FOR DELIVERY') {
       newShippingStatus = ShippingStatus.IN_TRANSIT;
+      newOrderStatus = OrderStatus.IN_TRANSIT;
     } else if (statusUpper === 'DELIVERED') {
       newShippingStatus = ShippingStatus.DELIVERED;
       newOrderStatus = OrderStatus.DELIVERED;
@@ -356,10 +369,14 @@ export async function handleShiprocketWebhook(req: NextRequest) {
         message: 'Ignored older webhook for delivered order',
       });
     }
-    if (order.shippingStatus === ShippingStatus.CANCELLED) {
+    if (
+      order.shippingStatus === ShippingStatus.CANCELLED ||
+      order.status === OrderStatus.CANCELLED ||
+      order.status === OrderStatus.REFUNDED
+    ) {
       return NextResponse.json({
         success: true,
-        message: 'Ignored webhook for cancelled shipment',
+        message: 'Ignored webhook for cancelled or refunded order',
       });
     }
 
@@ -370,6 +387,7 @@ export async function handleShiprocketWebhook(req: NextRequest) {
           shippingStatus: newShippingStatus,
           status: newOrderStatus,
           shippedAt,
+          dispatchedAt: order.dispatchedAt || shippedAt,
           deliveredAt,
         },
       });

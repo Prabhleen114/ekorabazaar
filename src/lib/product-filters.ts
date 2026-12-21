@@ -115,9 +115,14 @@ export function normalizePriceRupees(rawPrice: any): number {
  * Sort comparator that prioritizes in-stock items, highest discount %,
  * bulk discount availability, and then lower price.
  */
+const OFF_TOPIC_FEATURED_RE = /\b(surgical\s*mask|disposable\s*(?:face\s*)?mask|n95|ppe\s*kit|examination\s*glove|latex\s*glove|nitrile\s*glove)\b/i;
+
 const sortByHighestDiscount = (a: NormalizedProduct, b: NormalizedProduct): number => {
   if (a.inStock && !b.inStock) return -1;
   if (!a.inStock && b.inStock) return 1;
+  const offTopicA = OFF_TOPIC_FEATURED_RE.test(a.name || '');
+  const offTopicB = OFF_TOPIC_FEATURED_RE.test(b.name || '');
+  if (offTopicA !== offTopicB) return offTopicA ? 1 : -1;
   const discA = a.maxDiscount || 0;
   const discB = b.maxDiscount || 0;
   if (discB !== discA) return discB - discA;

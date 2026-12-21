@@ -171,12 +171,54 @@ function AdminOrderDetailContent() {
                 <span className="text-gray-500">Subtotal</span>
                 <span className="font-medium">{formatPaise(order.subtotal)}</span>
               </div>
-              {order.discount > 0 && (
-                <div className="flex justify-between text-sm text-emerald-700 font-semibold">
-                  <span>Coupon Discount {order.couponCode ? `(${order.couponCode})` : ''}</span>
-                  <span>-{formatPaise(order.discount)}</span>
-                </div>
-              )}
+              {(() => {
+                const snapPricing = order.pricingSnapshot as Record<string, any> | null
+                const tierDiscPaise = Math.round((Number(order.tierDiscount ?? snapPricing?.tierDiscount ?? 0) || 0) * 100)
+                const pointsDiscPaise = Math.round((Number(order.pointsDiscount ?? snapPricing?.points?.pointsDiscount ?? 0) || 0) * 100)
+                const couponDiscPaise =
+                  typeof snapPricing?.couponDiscount === 'number'
+                    ? Math.round(snapPricing.couponDiscount * 100)
+                    : Math.max(0, Number(order.discount || 0) - tierDiscPaise - pointsDiscPaise)
+                const giftSku = snapPricing?.gift?.eligible ? snapPricing?.gift?.sku : null
+                const hasBreakdown = tierDiscPaise > 0 || couponDiscPaise > 0 || pointsDiscPaise > 0
+                if (!hasBreakdown && !(order.discount > 0) && !giftSku) return null
+                if (!hasBreakdown && order.discount > 0) {
+                  return (
+                    <div className="flex justify-between text-sm text-emerald-700 font-semibold">
+                      <span>Order Discount {order.couponCode ? `(${order.couponCode})` : ''}</span>
+                      <span>-{formatPaise(order.discount)}</span>
+                    </div>
+                  )
+                }
+                return (
+                  <>
+                    {tierDiscPaise > 0 && (
+                      <div className="flex justify-between text-sm text-emerald-700 font-semibold">
+                        <span>Tier Discount</span>
+                        <span>-{formatPaise(tierDiscPaise)}</span>
+                      </div>
+                    )}
+                    {couponDiscPaise > 0 && (
+                      <div className="flex justify-between text-sm text-emerald-700 font-semibold">
+                        <span>Coupon Discount {order.couponCode ? `(${order.couponCode})` : ''}</span>
+                        <span>-{formatPaise(couponDiscPaise)}</span>
+                      </div>
+                    )}
+                    {pointsDiscPaise > 0 && (
+                      <div className="flex justify-between text-sm text-emerald-700 font-semibold">
+                        <span>Ekora Points {order.pointsRedeemed ? `(${order.pointsRedeemed} pts)` : ''}</span>
+                        <span>-{formatPaise(pointsDiscPaise)}</span>
+                      </div>
+                    )}
+                    {giftSku && (
+                      <div className="flex justify-between text-sm text-amber-700 font-semibold">
+                        <span>Free Gift</span>
+                        <span>{giftSku}</span>
+                      </div>
+                    )}
+                  </>
+                )
+              })()}
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">Shipping</span>
                 <span className="font-medium">{formatPaise(order.shipping)}</span>

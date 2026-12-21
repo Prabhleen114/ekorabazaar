@@ -809,6 +809,14 @@ export default function CheckoutPage() {
 
     const isGuestPayload = !signedInUser || !resolvedAddressId || resolvedAddressId.startsWith('guest_')
 
+    let pointsRequested = 0
+    if (typeof window !== 'undefined' && signedInUser) {
+      const savedPoints = Number(sessionStorage.getItem('ekora_points_redeem') || 0)
+      if (Number.isInteger(savedPoints) && savedPoints > 0) {
+        pointsRequested = Math.min(savedPoints, 100000)
+      }
+    }
+
     paymentInitiatedRef.current = true
     checkout({
       apiCreateRoute: '/api/checkout/create-order',
@@ -826,6 +834,7 @@ export default function CheckoutPage() {
         gstin: gstin.trim() || undefined,
         businessName: businessName.trim() || undefined,
         couponCode: appliedCoupon ? appliedCoupon.code : undefined,
+        pointsRequested,
         checkoutSessionKey: checkoutSessionKeyRef.current || undefined,
         shippingMethod: orderShippingMethod,
       },
@@ -840,6 +849,7 @@ export default function CheckoutPage() {
       onSuccess: (data) => {
         if (typeof window !== 'undefined') {
           sessionStorage.removeItem('ekora_applied_coupon')
+          sessionStorage.removeItem('ekora_points_redeem')
           if (data.orderId) {
             sessionStorage.setItem(`ekora_ga_purchase_${data.orderId}`, '1')
           }

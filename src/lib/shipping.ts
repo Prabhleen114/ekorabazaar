@@ -125,16 +125,20 @@ export function isGlassItem(params: {
   if (product?.isGlass === false || catalogItem?.isGlass === false) return false;
 
   const title = String(product?.title || product?.name || catalogItem?.name || catalogItem?.title || '');
-  if (MOULD_TITLE_RE.test(title) || NON_GLASS_MATERIAL_RE.test(title)) {
+  // Strip lid/cap/closure/pump accessory clauses so "Glass Jar with Aluminum Lid" stays classified as glass
+  const stripAccessoryMaterial = (s: string) =>
+    s.replace(/\b(?:with|w\/|and)\s+(?:a\s+)?(?:[\w-]+\s+){0,3}(?:cap|caps|lid|lids|closure|closures|cover|covers|pump|pumps|dropper|droppers|sprayer|sprayers|spray|atomizer|nozzle|collar|ring|stopper|cork)\b/gi, ' ');
+  const primaryTitle = stripAccessoryMaterial(title);
+  if (MOULD_TITLE_RE.test(title) || NON_GLASS_MATERIAL_RE.test(primaryTitle)) {
     return false;
   }
 
   const labelAndUnit = `${String(variantLabel || '')} ${String(packagingUnit || '')}`;
-  if (NON_GLASS_MATERIAL_RE.test(labelAndUnit)) {
+  if (NON_GLASS_MATERIAL_RE.test(stripAccessoryMaterial(labelAndUnit))) {
     return false;
   }
 
-  const directText = `${title} ${labelAndUnit}`;
+  const directText = `${primaryTitle} ${stripAccessoryMaterial(labelAndUnit)}`;
   if (GLASS_ITEM_RE.test(directText) || GLASS_VESSEL_NO_WORD_RE.test(directText)) {
     return true;
   }
@@ -222,8 +226,26 @@ export function resolvePackPieceCount(params: {
     if (varCount && varCount > 0) {
       return { packCount: varCount, fromVariant: true };
     }
-    // Explicit weight/volume variant (e.g. "5 Kg", "100 ml") overrides title pack counts
+    // Check if packagingUnit or title specifies a fixed pack count (e.g. "Pack of 6 - 90ml", "Set of 12 - 100ml")
+    // when variantLabel only names the vessel volume/weight (e.g. "90ml") and no variant defines its own pack count.
     if (WEIGHT_OR_VOLUME_TOKEN_RE.test(variantLabel)) {
+      const hasCountVariants = candidateVariants.some((v) => {
+        const s = typeof v?.size === 'string' ? v.size : '';
+        return EXPLICIT_COUNT_UNIT_RE.test(s) || PACK_OF_COUNT_RE.test(s);
+      });
+      if (!hasCountVariants && !MOULD_TITLE_RE.test(title)) {
+        const unitPackCount =
+          typeof packagingUnit === 'string' && packagingUnit.trim()
+            ? parsePieceCountFromText(packagingUnit, false)
+            : null;
+        if (unitPackCount && unitPackCount > 1) {
+          return { packCount: unitPackCount, fromVariant: false };
+        }
+        const titlePackCount = parsePieceCountFromText(title, false);
+        if (titlePackCount && titlePackCount > 1) {
+          return { packCount: titlePackCount, fromVariant: false };
+        }
+      }
       return { packCount: 1, fromVariant: true };
     }
   }

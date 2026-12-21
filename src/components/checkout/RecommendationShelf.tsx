@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import { Plus, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { normalizeProductTitle } from "@/lib/product-title";
@@ -30,36 +31,42 @@ export default function RecommendationShelf({
   onAddItem,
   className = "",
 }: RecommendationShelfProps) {
-  const [activeTab, setActiveTab] = useState<"best" | "related">("best");
   const [recommendations, setRecommendations] = useState<RecommendationItem[]>([]);
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const cartIdsKey = cartProductIds.join(",");
 
   useEffect(() => {
-    let isMounted = true;
-    const fetchRecs = async () => {
-      setLoading(true);
+    const controller = new AbortController();
+    let active = true;
+
+    const load = async () => {
       try {
-        const ids = cartProductIds.join(",");
-        const res = await fetch(`/api/checkout/recommendations?cartProductIds=${encodeURIComponent(ids)}&gap=${gap}`);
+        const res = await fetch(
+          `/api/checkout/recommendations?cartProductIds=${encodeURIComponent(cartIdsKey)}&gap=${gap}`,
+          { cache: "no-store", signal: controller.signal }
+        );
         if (res.ok) {
           const data = await res.json();
-          if (isMounted && data.recommendations) {
+          if (active && Array.isArray(data.recommendations)) {
             setRecommendations(data.recommendations);
           }
         }
-      } catch (e) {
-        console.error("Failed to load recommendations:", e);
+      } catch (e: unknown) {
+        if ((e as { name?: string })?.name !== "AbortError") {
+          console.error("Failed to load recommendations:", e);
+        }
       } finally {
-        if (isMounted) setLoading(false);
+        if (active && !controller.signal.aborted) setLoading(false);
       }
     };
 
-    fetchRecs();
+    void load();
     return () => {
-      isMounted = false;
+      active = false;
+      controller.abort();
     };
-  }, [cartProductIds.join(","), gap]);
+  }, [cartIdsKey, gap]);
 
   const handleScroll = (dir: "left" | "right") => {
     if (scrollRef.current) {
@@ -72,32 +79,11 @@ export default function RecommendationShelf({
 
   return (
     <div className={`bg-white rounded-xl border border-stone-200 p-3.5 ${className}`}>
-      {/* Tabs */}
+      {/* Single Header (removed duplicate identical tab) */}
       <div className="flex items-center justify-between border-b border-stone-200 pb-2 mb-3">
-        <div className="flex gap-4">
-          <button
-            type="button"
-            onClick={() => setActiveTab("best")}
-            className={`text-xs font-bold pb-1 transition-colors relative ${
-              activeTab === "best"
-                ? "text-red-900 border-b-2 border-red-800"
-                : "text-stone-500 hover:text-stone-800"
-            }`}
-          >
-            Best offers
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("related")}
-            className={`text-xs font-bold pb-1 transition-colors relative ${
-              activeTab === "related"
-                ? "text-red-900 border-b-2 border-red-800"
-                : "text-stone-500 hover:text-stone-800"
-            }`}
-          >
-            You might also like
-          </button>
-        </div>
+        <h3 className="text-xs sm:text-sm font-bold text-red-900 m-0 flex items-center gap-1.5">
+          <span>You might also like</span>
+        </h3>
 
         {/* Carousel arrows */}
         <div className="flex items-center gap-1">
@@ -131,13 +117,14 @@ export default function RecommendationShelf({
             item.originalPrice > item.price
               ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)
               : null;
+          const displayTitle = normalizeProductTitle(item.title);
 
           return (
             <div
               key={item.id}
               className="w-44 shrink-0 border border-stone-200 rounded-lg p-2.5 flex flex-col justify-between bg-stone-50/50 hover:border-red-200 transition-colors group"
             >
-              <div>
+              <Link href={`/products/${item.id}`} className="block">
                 {/* Image & Discount Badge */}
                 <div className="relative w-full h-28 bg-white rounded-md overflow-hidden mb-2 border border-stone-100">
                   {item.closesGap ? (
@@ -153,7 +140,7 @@ export default function RecommendationShelf({
 
                   <Image
                     src={normalizeImageSrc(item.image)}
-                    alt={normalizeProductTitle(item.title)}
+                    alt={displayTitle}
                     fill
                     unoptimized={shouldBypassImageOptimizer(item.image)}
                     sizes="176px"
@@ -162,8 +149,8 @@ export default function RecommendationShelf({
                 </div>
 
                 {/* Title */}
-                <h4 className="text-xs font-medium text-stone-800 line-clamp-2 leading-tight mb-1">
-                  {normalizeProductTitle(item.title)}
+                <h4 className="text-xs font-medium text-stone-800 line-clamp-2 leading-tight mb-1 group-hover:text-red-900 transition-colors">
+                  {displayTitle}
                 </h4>
 
                 {/* Price */}
@@ -177,7 +164,7 @@ export default function RecommendationShelf({
                     </span>
                   )}
                 </div>
-              </div>
+              </Link>
 
               {/* Add Button */}
               <button

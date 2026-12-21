@@ -198,7 +198,7 @@ export async function handlePostSellerProduct(req: NextRequest) {
         wholesaleTiers: undefined,
         sellerId: session.sellerId!,
         source: 'SELLER',
-        status: ProductStatus.PUBLISHED,
+        status: ProductStatus.PENDING_APPROVAL,
       },
     });
 
@@ -265,7 +265,7 @@ export async function handlePatchSellerProductById(req: NextRequest, { params }:
     };
 
     if (product.status === ProductStatus.REJECTED) {
-      updateData.status = ProductStatus.PUBLISHED;
+      updateData.status = ProductStatus.PENDING_APPROVAL;
       updateData.rejectionReason = null;
     }
 
@@ -425,15 +425,16 @@ export async function handlePostSellerUploadImage(req: NextRequest) {
       );
     }
 
-    const safeFilename = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '');
+    const derivedExt = isJpeg ? 'jpg' : isPng ? 'png' : 'webp';
+    const derivedMime = isJpeg ? 'image/jpeg' : isPng ? 'image/png' : 'image/webp';
     const timestamp = Date.now();
     const random = crypto.randomUUID().slice(0, 8);
-    const filePath = `${session.sellerId}/${timestamp}-${random}-${safeFilename}`;
+    const filePath = `${session.sellerId}/${timestamp}-${random}.${derivedExt}`;
 
     const { error: uploadError } = await supabaseServer.storage
       .from('product-images')
       .upload(filePath, buffer, {
-        contentType: file.type,
+        contentType: derivedMime,
         upsert: false,
       });
 
@@ -534,11 +535,22 @@ export async function handlePostSellerApplication(req: NextRequest) {
       currentUserId = newUser.id;
     }
 
+    const existingSeller = await prisma.seller.findUnique({
+      where: { userId: currentUserId },
+      select: { id: true, applicationStatus: true },
+    });
+
+    const preserveStatus =
+      existingSeller &&
+      (existingSeller.applicationStatus === SellerApplicationStatus.APPROVED ||
+        existingSeller.applicationStatus === SellerApplicationStatus.UNDER_REVIEW ||
+        existingSeller.applicationStatus === SellerApplicationStatus.SUBMITTED);
+
     const seller = await prisma.seller.upsert({
       where: { userId: currentUserId },
       update: {
         brandName,
-        applicationStatus: SellerApplicationStatus.DRAFT,
+        ...(preserveStatus ? {} : { applicationStatus: SellerApplicationStatus.DRAFT }),
       },
       create: {
         id: `EKO-SELL-${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
@@ -549,13 +561,25 @@ export async function handlePostSellerApplication(req: NextRequest) {
       },
     });
 
+    const sanitizeDocUrl = (val: unknown): string | null => {
+      if (typeof val !== 'string') return null;
+      const trimmed = val.trim().slice(0, 500);
+      if (!trimmed) return null;
+      try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === 'https:' ? parsed.toString() : null;
+      } catch {
+        return null;
+      }
+    };
+
     const documentUrls = {
-      gstCertificateUrl: typeof body.gstCertificateUrl === 'string' ? body.gstCertificateUrl.slice(0, 500) : null,
-      panCardUrl: typeof body.panCardUrl === 'string' ? body.panCardUrl.slice(0, 500) : null,
-      aadhaarCardUrl: typeof body.aadhaarCardUrl === 'string' ? body.aadhaarCardUrl.slice(0, 500) : null,
-      businessLogoUrl: typeof body.businessLogoUrl === 'string' ? body.businessLogoUrl.slice(0, 500) : null,
-      profilePhotoUrl: typeof body.profilePhotoUrl === 'string' ? body.profilePhotoUrl.slice(0, 500) : null,
-      catalogueUrl: typeof body.catalogueUrl === 'string' ? body.catalogueUrl.slice(0, 500) : null,
+      gstCertificateUrl: sanitizeDocUrl(body.gstCertificateUrl),
+      panCardUrl: sanitizeDocUrl(body.panCardUrl),
+      aadhaarCardUrl: sanitizeDocUrl(body.aadhaarCardUrl),
+      businessLogoUrl: sanitizeDocUrl(body.businessLogoUrl),
+      profilePhotoUrl: sanitizeDocUrl(body.profilePhotoUrl),
+      catalogueUrl: sanitizeDocUrl(body.catalogueUrl),
     };
 
     const gstStatus = gstNumber ? 'PENDING_VERIFICATION' : 'NOT_SUBMITTED';
@@ -628,7 +652,7 @@ export async function handleGetSellerApplication(_req: NextRequest) {
 // ---------------------------------------------------------------------------
 export async function handleGetSellerOverview(_req: NextRequest) {
   try {
-    const session = await requireAuth();
+    const session = await requireSeller();
     if (!session.sellerId) {
       return NextResponse.json({ error: 'Forbidden: Seller account required' }, { status: 403 });
     }
@@ -668,7 +692,7 @@ export async function handleGetSellerOverview(_req: NextRequest) {
 // ---------------------------------------------------------------------------
 export async function handleGetSellerOrders(_req: NextRequest) {
   try {
-    const session = await requireAuth();
+    const session = await requireSeller();
     if (!session.sellerId) {
       return NextResponse.json({ error: 'Forbidden: Seller account required' }, { status: 403 });
     }
@@ -691,8 +715,30 @@ export async function handleGetSellerOrders(_req: NextRequest) {
 
     const orderItems = await prisma.orderItem.findMany({
       where: { sellerId: session.sellerId },
-      include: { order: true },
-      orderBy: { createdAt: 'desc' }
+      select: {
+        id: true,
+        orderId: true,
+        productId: true,
+        productNameSnapshot: true,
+        priceSnapshot: true,
+        quantity: true,
+        subtotal: true,
+        createdAt: true,
+        order: {
+          select: {
+            id: true,
+            status: true,
+            shippingStatus: true,
+            awbCode: true,
+            courierName: true,
+            trackingUrl: true,
+            createdAt: true,
+            shippedAt: true,
+            deliveredAt: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
     });
 
     return NextResponse.json({ locked: false, orders: orderItems });
@@ -708,7 +754,7 @@ export async function handleGetSellerOrders(_req: NextRequest) {
 // ---------------------------------------------------------------------------
 export async function handleGetSellerProducts(_req: NextRequest) {
   try {
-    const session = await requireAuth();
+    const session = await requireSeller();
     if (!session.sellerId) {
       return NextResponse.json({ error: 'Forbidden: Seller account required' }, { status: 403 });
     }
@@ -743,7 +789,7 @@ export async function handleGetSellerProducts(_req: NextRequest) {
 // ---------------------------------------------------------------------------
 export async function handleGetSellerProductById(_req: NextRequest, { params }: RouteContext) {
   try {
-    const session = await requireAuth();
+    const session = await requireSeller();
     if (!session.sellerId) {
       return NextResponse.json({ error: 'Forbidden: Seller account required' }, { status: 403 });
     }
@@ -774,7 +820,7 @@ export async function handleGetSellerProductById(_req: NextRequest, { params }: 
 // ---------------------------------------------------------------------------
 export async function handleDeleteSellerProductById(_req: NextRequest, { params }: RouteContext) {
   try {
-    const session = await requireAuth();
+    const session = await requireSeller();
     if (!session.sellerId) {
       return NextResponse.json({ error: 'Forbidden: Seller account required' }, { status: 403 });
     }

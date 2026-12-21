@@ -321,6 +321,13 @@ export async function handlePostCart(req: NextRequest) {
     });
 
     const targetQty = update ? quantity : (existingCartItem?.quantity || 0) + quantity;
+    const MAX_CART_ITEM_QTY = 1000;
+    if (targetQty > MAX_CART_ITEM_QTY) {
+      return NextResponse.json(
+        { error: `Maximum ${MAX_CART_ITEM_QTY} units allowed per item. Contact us for bulk quotes.` },
+        { status: 400 }
+      );
+    }
     if (product.stock < targetQty) {
       return NextResponse.json(
         { error: `Only ${product.stock} units available (${existingCartItem?.quantity || 0} already in cart)` },

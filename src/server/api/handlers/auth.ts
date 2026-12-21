@@ -322,7 +322,7 @@ export async function handleGoogle(req: NextRequest) {
 
     const statePayload = {
       redirect: redirectTo,
-      nonce: Math.random().toString(36).substring(2, 15),
+      nonce: crypto.randomBytes(16).toString('base64url'),
       redirectUri,
     };
     const state = Buffer.from(JSON.stringify(statePayload)).toString('base64url');
@@ -470,11 +470,16 @@ export async function handleGoogleCallback(req: NextRequest) {
     }
 
     const googleUser = await userRes.json();
-    const { sub: googleId, email, name } = googleUser;
+    const { sub: googleId, email, name, email_verified: emailVerified } = googleUser;
 
     if (!email) {
       console.warn('[Google OAuth Callback] User profile missing email');
       return NextResponse.redirect(new URL('/login?error=no_email_from_google', origin));
+    }
+
+    if (emailVerified !== true) {
+      console.warn('[Google OAuth Callback] Google email is not verified');
+      return NextResponse.redirect(new URL('/login?error=email_not_verified', origin));
     }
 
     console.log(
@@ -569,9 +574,7 @@ export async function handleGoogleCallback(req: NextRequest) {
       sameSite: 'lax',
       path: '/',
     };
-    if (isEkoraDomain) {
-      sessionCookieOptions.domain = '.ekorabazaar.in';
-    }
+    // Keep session cookie host-only to match email/password login & signup (avoids dual-cookie desync)
     response.cookies.set('session', sessionToken, sessionCookieOptions);
 
     response.cookies.delete('oauth_state');

@@ -16,11 +16,13 @@ export default function CookieConsent() {
 
   const acceptConsent = () => {
     localStorage.setItem("cookieConsent", "true");
+    window.dispatchEvent(new CustomEvent("ekora:consent-updated", { detail: { consent: "true" } }));
     setShowConsent(false);
   };
 
   const dismissConsent = () => {
     localStorage.setItem("cookieConsent", "essential");
+    window.dispatchEvent(new CustomEvent("ekora:consent-updated", { detail: { consent: "essential" } }));
     setShowConsent(false);
   };
 

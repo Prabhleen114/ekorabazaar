@@ -219,25 +219,28 @@ export default function MiniCartDrawer() {
   }, [loadCartData]);
 
   const handleUpdateQty = async (productId: string, newQty: number, variantLabel?: string) => {
-    if (newQty <= 0) {
-      removeGuestCartItem(productId, variantLabel);
-      try {
-        await fetch(`/api/cart?productId=${encodeURIComponent(productId)}`, { method: "DELETE" });
-      } catch (_) {}
-    } else {
-      updateGuestCartItemQty(productId, newQty, variantLabel);
-      try {
-        await fetch("/api/cart", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            productId,
-            quantity: newQty,
-            update: true,
-            ...(variantLabel ? { variantLabel } : {}),
-          }),
-        });
-      } catch (_) {}
+    let handledByServer = false;
+    try {
+      const res = newQty <= 0
+        ? await fetch(`/api/cart?productId=${encodeURIComponent(productId)}`, { method: "DELETE" })
+        : await fetch("/api/cart", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              productId,
+              quantity: newQty,
+              update: true,
+              ...(variantLabel ? { variantLabel } : {}),
+            }),
+          });
+      if (res.ok) handledByServer = true;
+    } catch (_) {}
+    if (!handledByServer) {
+      if (newQty <= 0) {
+        removeGuestCartItem(productId, variantLabel);
+      } else {
+        updateGuestCartItemQty(productId, newQty, variantLabel);
+      }
     }
     notifyCartUpdated();
     loadCartData();
@@ -286,30 +289,40 @@ export default function MiniCartDrawer() {
   };
 
   const handleAddRecommendation = async (rec: { id: string; title: string; price: number; image?: string }) => {
-    // 1-Tap add to cart
-    addGuestCartItem({
-      productId: rec.id,
-      quantity: 1,
-      title: rec.title,
-      basePrice: rec.price,
-      imageUrl: rec.image,
-    });
-
+    // Only fall back to guest localStorage when /api/cart returns 401 (prevents double-add qty=2 on /cart sync)
+    let addedToServer = false;
     try {
-      await fetch("/api/cart", {
+      const res = await fetch("/api/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ productId: rec.id, quantity: 1 }),
       });
+      if (res.ok) addedToServer = true;
     } catch (_) {}
+
+    if (!addedToServer) {
+      addGuestCartItem({
+        productId: rec.id,
+        quantity: 1,
+        title: rec.title,
+        basePrice: rec.price,
+        imageUrl: rec.image,
+      });
+    }
 
     notifyCartUpdated();
     loadCartData();
   };
 
   const handleTogglePoints = (redeem: boolean) => {
-    const pts = redeem ? Math.min(quote?.points?.availableBalance || 0, 500) : 0;
+    const maxRedeem = Math.min(quote?.points?.availableBalance || 0, 500);
+    const pts = redeem ? maxRedeem : 0;
     setPointsRedeemed(pts);
+    try {
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("ekora_points_redeem", String(pts));
+      }
+    } catch {}
     syncQuote(items, appliedCouponCode, pts);
   };
 
@@ -575,7 +588,7 @@ export default function MiniCartDrawer() {
                       onToggleRedeem={handleTogglePoints}
                     />
 
-                    {/* Recommendation Shelf (Best offers & You might also like) */}
+                    {/* Recommendation Shelf */}
                     <RecommendationShelf
                       cartProductIds={cartProductIds}
                       gap={gapToNext}

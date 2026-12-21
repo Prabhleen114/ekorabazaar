@@ -649,62 +649,33 @@ export default async function ProductDetailsPage({ params }: Props) {
               </summary>
               <div className="pt-3 space-y-2">
                 <p className="text-xs text-stone-500 font-sans mb-3">
-                  Download certified manufacturer lab dossiers for batch verification and <strong>export customs compliance</strong> (COA, TDS, MSDS, IFRA &amp; commercial invoice available on request):
+                  Certified batch documentation (COA, TDS, MSDS &amp; IFRA where applicable) is shared on request from verified supplier batches to ensure accuracy for your exact lot:
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-sans">
-                  <a
-                    href={`/api/docs/${displayProduct.id}/coa`}
-                    target="_blank"
-                    rel="nofollow noopener noreferrer"
-                    className="p-3 border border-stone-200 bg-stone-50/70 hover:bg-stone-100 flex items-center justify-between text-stone-800 transition-colors"
-                  >
-                    <span className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-amber-700" />
-                      <strong>View COA (PDF)</strong>
-                    </span>
-                    <span className="text-[10px] text-stone-400 font-medium">Batch Assay &rarr;</span>
-                  </a>
-
-                  <a
-                    href={`/api/docs/${displayProduct.id}/tds`}
-                    target="_blank"
-                    rel="nofollow noopener noreferrer"
-                    className="p-3 border border-stone-200 bg-stone-50/70 hover:bg-stone-100 flex items-center justify-between text-stone-800 transition-colors"
-                  >
-                    <span className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-blue-700" />
-                      <strong>View TDS (PDF)</strong>
-                    </span>
-                    <span className="text-[10px] text-stone-400 font-medium">Technical Data &rarr;</span>
-                  </a>
-
-                  <a
-                    href={`/api/docs/${displayProduct.id}/msds`}
-                    target="_blank"
-                    rel="nofollow noopener noreferrer"
-                    className="p-3 border border-stone-200 bg-stone-50/70 hover:bg-stone-100 flex items-center justify-between text-stone-800 transition-colors"
-                  >
-                    <span className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-stone-700" />
-                      <strong>View MSDS (PDF)</strong>
-                    </span>
-                    <span className="text-[10px] text-stone-400 font-medium">Safety Sheet &rarr;</span>
-                  </a>
-
-                  {isFragranceOrOil && (
+                  {[
+                    { label: "Request COA", sub: "Batch Assay", color: "text-amber-700", doc: "COA" },
+                    { label: "Request TDS", sub: "Technical Data", color: "text-blue-700", doc: "TDS" },
+                    { label: "Request MSDS", sub: "Safety Sheet", color: "text-stone-700", doc: "MSDS" },
+                    ...(isFragranceOrOil
+                      ? [{ label: "Request IFRA Sheet", sub: "Compliance", color: "text-emerald-700", doc: "IFRA Certificate" }]
+                      : []),
+                  ].map((item) => (
                     <a
-                      href={`/api/docs/${displayProduct.id}/ifra`}
+                      key={item.doc}
+                      href={`https://wa.me/919041500605?text=${encodeURIComponent(
+                        `Hi Ekora Bazaar! Please share the ${item.doc} for "${displayProduct.name}" (ID: ${displayProduct.id}).`
+                      )}`}
                       target="_blank"
                       rel="nofollow noopener noreferrer"
                       className="p-3 border border-stone-200 bg-stone-50/70 hover:bg-stone-100 flex items-center justify-between text-stone-800 transition-colors"
                     >
                       <span className="flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-emerald-700" />
-                        <strong>View IFRA Certificate (PDF)</strong>
+                        <FileText className={`w-4 h-4 ${item.color}`} />
+                        <strong>{item.label}</strong>
                       </span>
-                      <span className="text-[10px] text-stone-400 font-medium">Compliance &rarr;</span>
+                      <span className="text-[10px] text-stone-500 font-medium">{item.sub} &rarr;</span>
                     </a>
-                  )}
+                  ))}
                 </div>
               </div>
             </details>

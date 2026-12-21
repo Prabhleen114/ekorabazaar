@@ -4,6 +4,7 @@ import { ProductStatus } from '@prisma/client';
 import { getAllWholesaleDefinitions, WholesaleCategoryDefinition } from '@/lib/fragrance-collections';
 import { getCatalogJsonProducts } from '@/lib/catalog-json';
 import { isDeprecatedProductId } from '@/lib/product-redirects';
+import { getDeletedProductIds } from '@/lib/deleted-products';
 import { normalizeProductBasePriceToINR } from '@/lib/pricing';
 import { normalizeProductTitle } from '@/lib/product-title';
 
@@ -183,6 +184,7 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
     const routes: MetadataRoute.Sitemap = [];
     const seenDbIds = new Set<string>();
     const seenStrictSignatures = new Set<string>();
+    const deletedIds = await getDeletedProductIds();
     const buildProductSignature = (
       title: string,
       rawImage: string | null | undefined,
@@ -228,7 +230,7 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
           effectiveInrPrice > 0 &&
           (product.sellerId === null || product.seller?.accountStatus === 'ACTIVE');
 
-        if (!isPublic || isDeprecatedProductId(product.id)) {
+        if (!isPublic || isDeprecatedProductId(product.id) || deletedIds.has(String(product.id))) {
           continue;
         }
         const sig = buildProductSignature(
@@ -255,7 +257,7 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
     // Fallback: append valid, buyable, non-duplicate products from products.json
     for (const p of getCatalogJsonProducts() as any[]) {
       const pid = String(p.id);
-      if (seenDbIds.has(pid) || isDeprecatedProductId(pid)) continue;
+      if (seenDbIds.has(pid) || isDeprecatedProductId(pid) || deletedIds.has(pid)) continue;
       const rawPrice = typeof p.price === 'number' ? p.price : parseFloat(p.price || '0');
       if (p.isQuoteOnly === true || isNaN(rawPrice) || rawPrice <= 0) continue;
 

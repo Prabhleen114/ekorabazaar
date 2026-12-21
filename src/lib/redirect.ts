@@ -102,6 +102,17 @@ export function getPublicOrigin(req?: Request): string {
         return configuredLocalOrigin;
       }
 
+      // Prevent Host / X-Forwarded-Host header injection in production: only reflect allowlisted hosts
+      const hostOnly = rawHost.split(':')[0].toLowerCase();
+      const railwayDomain = (process.env.RAILWAY_PUBLIC_DOMAIN || '').toLowerCase();
+      const isTrustedProdHost =
+        hostOnly === 'ekorabazaar.in' ||
+        hostOnly === 'www.ekorabazaar.in' ||
+        (railwayDomain && hostOnly === railwayDomain);
+      if (process.env.NODE_ENV === 'production' && !local && !isTrustedProdHost) {
+        return railwayDomain ? `https://${railwayDomain}` : 'https://ekorabazaar.in';
+      }
+
       return `${proto}://${rawHost}`;
     }
   }

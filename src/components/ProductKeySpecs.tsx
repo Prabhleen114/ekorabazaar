@@ -94,8 +94,22 @@ export default function ProductKeySpecs({ product }: Props) {
     flashPointText = "Non-combustible under standard ambient studio processing";
   }
 
-  // 4. Shelf Life
-  const shelfLifeText = "24 Months from manufacturing date (sealed in original container away from UV)";
+  // 4. Shelf Life — only state shelf life for consumable formulations/oils/waxes, not durable moulds or hardware
+  const isMouldOrHardware =
+    lowerCat.includes("mould") ||
+    lowerCat.includes("mold") ||
+    lowerCat.includes("jar") ||
+    lowerCat.includes("bottle") ||
+    lowerCat.includes("container") ||
+    lowerCat.includes("tin") ||
+    lowerCat.includes("equipment") ||
+    lowerCat.includes("tool") ||
+    lowerCat.includes("box") ||
+    lowerCat.includes("pouch") ||
+    lowerCat.includes("wick");
+  const shelfLifeText = isMouldOrHardware
+    ? null
+    : "Check batch label for manufacturing & expiry date (store sealed away from UV & moisture)";
 
   // 5. Storage
   let storageText = "Store in original amber glass / HDPE container at 15°C–25°C away from direct sunlight & heat.";
@@ -109,7 +123,7 @@ export default function ProductKeySpecs({ product }: Props) {
     { label: "Scent / Notes", value: scentNotesText },
     { label: "Recommended Usage", value: usageRateText },
     { label: "Flash Point", value: flashPointText },
-    { label: "Shelf Life", value: shelfLifeText },
+    ...(shelfLifeText ? [{ label: "Shelf Life", value: shelfLifeText }] : []),
     { label: "Studio Storage", value: storageText },
   ];
 
@@ -190,21 +204,10 @@ export default function ProductKeySpecs({ product }: Props) {
                 Fragrance Intensity &amp; Formulation Dosage Guide
               </h3>
             </div>
-            {/* Visual Intensity Rating */}
             <div className="flex items-center gap-2 self-start sm:self-auto">
-              <span className="text-xs font-semibold text-stone-600">Throw Intensity:</span>
-              <div className="flex items-center gap-1">
-                {[1, 2, 3, 4, 5].map((level) => (
-                  <span
-                    key={level}
-                    className={`h-2.5 w-4 rounded-xs ${
-                      level <= 4 ? "bg-amber-600" : "bg-stone-200"
-                    }`}
-                    title="Intensity Level 4/5: Strong & Long-Lasting Throw"
-                  />
-                ))}
-              </div>
-              <span className="text-xs font-bold text-amber-900 ml-1">4.5 / 5 (Strong)</span>
+              <span className="text-xs font-medium text-stone-600">
+                Typical usage guidance — throw varies by wax, wick &amp; oil load
+              </span>
             </div>
           </div>
 

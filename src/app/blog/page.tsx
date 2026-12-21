@@ -85,7 +85,7 @@ export default function BlogIndexPage() {
       name: "Ekora Bazaar",
       url: BASE_URL,
     },
-    blogPost: posts.map((p) => {
+    blogPost: posts.slice(0, 30).map((p) => {
       const pubValid = p.frontmatter.publishedAt && !Number.isNaN(Date.parse(p.frontmatter.publishedAt));
       const modStr = p.frontmatter.updatedAt || p.frontmatter.publishedAt;
       const modValid = modStr && !Number.isNaN(Date.parse(modStr));

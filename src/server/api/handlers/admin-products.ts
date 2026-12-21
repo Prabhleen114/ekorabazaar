@@ -1813,7 +1813,7 @@ export async function handlePostAdminUploadImage(req: NextRequest) {
       return NextResponse.json({ error: 'Image must be less than 5MB' }, { status: 400 });
     }
 
-    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', ''];
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
     if (!validTypes.includes((file.type || '').toLowerCase())) {
       return NextResponse.json(
         { error: 'Only JPG, JPEG, PNG, and WEBP files are allowed.' },
@@ -1846,15 +1846,16 @@ export async function handlePostAdminUploadImage(req: NextRequest) {
       );
     }
 
-    const safeFilename = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '') || 'product.jpg';
+    const derivedExt = isJpeg ? 'jpg' : isPng ? 'png' : 'webp';
+    const derivedMime = isJpeg ? 'image/jpeg' : isPng ? 'image/png' : 'image/webp';
     const timestamp = Date.now();
     const random = crypto.randomUUID().slice(0, 8);
-    const filePath = `admin/${timestamp}-${random}-${safeFilename}`;
+    const filePath = `admin/${timestamp}-${random}.${derivedExt}`;
 
     const { error: uploadError } = await supabaseServer.storage
       .from('product-images')
       .upload(filePath, buffer, {
-        contentType: file.type,
+        contentType: derivedMime,
         upsert: false,
       });
 

@@ -103,22 +103,44 @@ type OnboardingContextType = {
 
 const OnboardingContext = createContext<OnboardingContextType | undefined>(undefined);
 
+const SENSITIVE_ONBOARDING_FIELDS: Array<keyof OnboardingData> = [
+  "password",
+  "confirmPassword",
+  "accountNumber",
+  "confirmAccountNumber",
+  "ifscCode",
+  "upiId",
+  "gstNumber",
+  "gstCertificateUrl",
+  "panCardUrl",
+  "aadhaarCardUrl",
+];
+
+function stripSensitiveFields(input: OnboardingData): Partial<OnboardingData> {
+  const sanitized: Partial<OnboardingData> = { ...input };
+  for (const key of SENSITIVE_ONBOARDING_FIELDS) {
+    delete sanitized[key];
+  }
+  return sanitized;
+}
+
 export function OnboardingProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<OnboardingData>(defaultData);
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Load from localStorage on mount
+  // Load non-sensitive draft state from localStorage on mount
   useEffect(() => {
     const savedData = localStorage.getItem("ekoraOnboardingData");
     const savedStep = localStorage.getItem("ekoraOnboardingStep");
     
     if (savedData) {
       try {
-        // Parsing is safe, just don't set state directly. We can set it in initial state instead, but since we are here, we can use a functional update or just keep it since ESLint warns about direct setState.
-        // Actually, just ignore the eslint rule here since it's a valid use case for initialization from local storage
+        const parsed = JSON.parse(savedData) as Partial<OnboardingData>;
+        // Strip any legacy sensitive fields that may have been persisted by older versions
+        const clean = stripSensitiveFields({ ...defaultData, ...parsed });
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setData(JSON.parse(savedData));
+        setData({ ...defaultData, ...clean });
       } catch {
         console.error("Failed to parse onboarding data from localStorage");
       }
@@ -130,10 +152,10 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
     setIsLoaded(true);
   }, []);
 
-  // Save to localStorage when data or step changes
+  // Save ONLY non-sensitive draft fields to localStorage (never passwords, bank, PAN, Aadhaar, or GST)
   useEffect(() => {
     if (isLoaded) {
-      localStorage.setItem("ekoraOnboardingData", JSON.stringify(data));
+      localStorage.setItem("ekoraOnboardingData", JSON.stringify(stripSensitiveFields(data)));
       localStorage.setItem("ekoraOnboardingStep", currentStep.toString());
     }
   }, [data, currentStep, isLoaded]);

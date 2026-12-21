@@ -302,6 +302,7 @@ export async function finalizeRazorpayPaymentTx(
 
   interface PricingSnapshotData {
     couponApplied?: boolean;
+    couponDiscount?: number;
     points?: { pointsEarned?: number };
     gift?: { eligible?: boolean; sku?: string; mrp?: number };
   }
@@ -325,6 +326,10 @@ export async function finalizeRazorpayPaymentTx(
         where: { id: payment.userId },
         select: { email: true, phone: true },
       });
+      const couponOnlyPaise =
+        pricingSnapshot?.couponDiscount !== undefined
+          ? Math.max(0, Math.round(Number(pricingSnapshot.couponDiscount) * 100))
+          : order.discount || 0;
       await tx.couponUsage.create({
         data: {
           couponId: order.couponId,
@@ -332,13 +337,24 @@ export async function finalizeRazorpayPaymentTx(
           userId: payment.userId,
           customerEmail: customer?.email || addressSnapshot?.email || null,
           customerPhone: customer?.phone || addressSnapshot?.phone || null,
-          discountApplied: order.discount || 0,
+          discountApplied: couponOnlyPaise,
         },
       });
-      await tx.coupon.update({
+      const couponRecord = await tx.coupon.findUnique({
         where: { id: order.couponId },
-        data: { usageCount: { increment: 1 } },
+        select: { maxUsageLimit: true },
       });
+      if (couponRecord?.maxUsageLimit !== null && couponRecord?.maxUsageLimit !== undefined) {
+        await tx.coupon.updateMany({
+          where: { id: order.couponId, usageCount: { lt: couponRecord.maxUsageLimit } },
+          data: { usageCount: { increment: 1 } },
+        });
+      } else {
+        await tx.coupon.update({
+          where: { id: order.couponId },
+          data: { usageCount: { increment: 1 } },
+        });
+      }
     }
   }
 
@@ -368,13 +384,22 @@ export async function finalizeRazorpayPaymentTx(
           const avail = row.remaining || 0;
           const take = Math.min(avail, remainingToDebit);
           if (take > 0) {
-            await tx.ekoraPointsLedger.update({
-              where: { id: row.id },
-              data: { remaining: avail - take },
+            // Atomic conditional decrement prevents concurrent double-spend lost updates
+            const dec = await tx.ekoraPointsLedger.updateMany({
+              where: { id: row.id, remaining: { gte: take } },
+              data: { remaining: { decrement: take } },
             });
-            allocations.push({ earnRowId: row.id, points: take });
-            remainingToDebit -= take;
+            if (dec.count === 1) {
+              allocations.push({ earnRowId: row.id, points: take });
+              remainingToDebit -= take;
+            }
           }
+        }
+        const actuallyDebited = pointsToRedeem - remainingToDebit;
+        if (remainingToDebit > 0) {
+          console.warn(
+            `EkoraPoints short debit on order ${order.id}: requested=${pointsToRedeem}, debited=${actuallyDebited}`
+          );
         }
 
         const redeemRow = await tx.ekoraPointsLedger.create({
@@ -382,11 +407,11 @@ export async function finalizeRazorpayPaymentTx(
             userId: payment.userId,
             orderId: order.id,
             type: 'redeem',
-            status: 'completed',
-            points: -pointsToRedeem,
+            status: remainingToDebit > 0 ? 'partial' : 'completed',
+            points: -actuallyDebited,
             remaining: 0,
             idempotencyKey: `redeem_${order.id}`,
-            note: `Redeemed on order ${order.id}`,
+            note: `Redeemed on order ${order.id}${remainingToDebit > 0 ? ` (short ${remainingToDebit} pts)` : ''}`,
           },
         });
 
@@ -409,17 +434,24 @@ export async function finalizeRazorpayPaymentTx(
         .catch(() => null);
 
       if (!existingEarn) {
+        const now = new Date();
+        const releaseDays = 7;
+        const expiryMonths = 6;
+        const issuedAt = new Date(now.getTime() + releaseDays * 86_400_000);
+        const expiresAt = new Date(issuedAt);
+        expiresAt.setMonth(expiresAt.getMonth() + expiryMonths);
         await tx.ekoraPointsLedger.create({
           data: {
             userId: payment.userId,
             orderId: order.id,
             type: 'earn',
-            status: 'available',
+            status: 'pending',
             points: pointsEarned,
             remaining: pointsEarned,
-            issuedAt: new Date(),
+            issuedAt,
+            expiresAt,
             idempotencyKey: `earn_${order.id}`,
-            note: `Earned on order ${order.id}`,
+            note: `Earned on order ${order.id} (releases after ${releaseDays} days, expires in ${expiryMonths} months)`,
           },
         });
       }

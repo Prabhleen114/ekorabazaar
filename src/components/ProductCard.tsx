@@ -22,6 +22,8 @@ export type ProductCardItem = {
   inStock?: boolean;
   stock?: number;
   isQuoteOnly?: boolean;
+  _isINR?: boolean;
+  currency?: string;
 };
 
 export default function ProductCard({ product, index = 0, priority = false }: { product: ProductCardItem; index?: number; priority?: boolean }) {

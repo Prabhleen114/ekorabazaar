@@ -2,11 +2,13 @@ import BuyerNavbar from "@/components/BuyerNavbar";
 import BuyerFooter from "@/components/BuyerFooter";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ShoppingBag } from "lucide-react";
 import dataRaw from "@/lib/data/formulations.json";
 import ProductImageClient from "@/components/ProductImageClient";
+import QuickAddButton from "@/components/QuickAddButton";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { cleanFormulationHtml } from "@/lib/formulation-content";
+import { getMatchedFormulationProducts, injectBuyableLinksIntoHtml } from "@/lib/formulation-products";
 import serialize from "serialize-javascript";
 import { getFormulationFaqs } from "@/lib/faqs";
 import { generateFaqSchema } from "@/lib/seo";
@@ -103,6 +105,9 @@ export default async function FormulationSinglePage({ params }: { params: Promis
 
   const formulationFaqs = getFormulationFaqs(formulation.title, formulation.excerpt);
   const faqSchema = generateFaqSchema(formulationFaqs);
+  const cleanedHtml = cleanFormulationHtml(formulation.content, formulation.title);
+  const linkedHtml = injectBuyableLinksIntoHtml(cleanedHtml, 14);
+  const matchedIngredients = getMatchedFormulationProducts(formulation, 8);
 
   return (
     <div className="min-h-screen bg-brand-bg text-brand-charcoal selection:bg-brand-orange/20">
@@ -132,25 +137,39 @@ export default async function FormulationSinglePage({ params }: { params: Promis
             </p>
           </div>
 
-          {/* Direct Answer Formulation Summary Card */}
-          <div className="mb-10 p-5 bg-white rounded-2xl border border-brand-linen shadow-xs grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3 bg-stone-50 rounded-xl">
-              <span className="text-[10px] font-mono uppercase text-brand-charcoal/50 block">Target pH</span>
-              <strong className="text-xs sm:text-sm text-brand-charcoal">5.0 – 5.5 (Skin Safe)</strong>
-            </div>
-            <div className="p-3 bg-stone-50 rounded-xl">
-              <span className="text-[10px] font-mono uppercase text-brand-charcoal/50 block">Preservation</span>
-              <strong className="text-xs sm:text-sm text-brand-charcoal">Broad-Spectrum 1%</strong>
-            </div>
-            <div className="p-3 bg-stone-50 rounded-xl">
-              <span className="text-[10px] font-mono uppercase text-brand-charcoal/50 block">Shelf Life</span>
-              <strong className="text-xs sm:text-sm text-brand-charcoal">12 – 18 Months</strong>
-            </div>
-            <div className="p-3 bg-stone-50 rounded-xl">
-              <span className="text-[10px] font-mono uppercase text-brand-charcoal/50 block">Batch Scale</span>
-              <strong className="text-xs sm:text-sm text-brand-charcoal">100g to 50kg Proportional</strong>
-            </div>
-          </div>
+          {/* Direct Answer Formulation Summary Card — avoid water-based pH/preservative claims on anhydrous formulas */}
+          {(() => {
+            const formulaText = `${formulation.title} ${formulation.excerpt}`.toLowerCase();
+            const isAnhydrous =
+              /\b(oil|balm|butter|wax|candle|salve|pomade|perfume|attar|diffuser|reed|bath salt|scrub|powder|anhydrous|solid)\b/.test(formulaText) &&
+              !/\b(lotion|cream|shampoo|conditioner|body wash|face wash|cleanser|serum|toner|mist|gel|emulsion|water)\b/.test(formulaText);
+            return (
+              <div className="mb-10 p-5 bg-white rounded-2xl border border-brand-linen shadow-xs grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="p-3 bg-stone-50 rounded-xl">
+                  <span className="text-[10px] font-mono uppercase text-brand-charcoal/50 block">
+                    {isAnhydrous ? "Formula Type" : "Target pH"}
+                  </span>
+                  <strong className="text-xs sm:text-sm text-brand-charcoal">
+                    {isAnhydrous ? "Anhydrous (pH N/A)" : "Verify per batch (5.0–5.5 typical)"}
+                  </strong>
+                </div>
+                <div className="p-3 bg-stone-50 rounded-xl">
+                  <span className="text-[10px] font-mono uppercase text-brand-charcoal/50 block">Preservation</span>
+                  <strong className="text-xs sm:text-sm text-brand-charcoal">
+                    {isAnhydrous ? "Antioxidant if needed" : "Broad-Spectrum (follow guide)"}
+                  </strong>
+                </div>
+                <div className="p-3 bg-stone-50 rounded-xl">
+                  <span className="text-[10px] font-mono uppercase text-brand-charcoal/50 block">Stability</span>
+                  <strong className="text-xs sm:text-sm text-brand-charcoal">Test before scale-up</strong>
+                </div>
+                <div className="p-3 bg-stone-50 rounded-xl">
+                  <span className="text-[10px] font-mono uppercase text-brand-charcoal/50 block">Batch Scale</span>
+                  <strong className="text-xs sm:text-sm text-brand-charcoal">100g to 50kg Proportional</strong>
+                </div>
+              </div>
+            );
+          })()}
 
           {formulation.imageUrl && (
             <div className="w-full mb-12 aspect-[16/9] bg-[#FAF8F5] border border-brand-linen/70 relative rounded-2xl overflow-hidden shadow-md max-h-[500px] flex items-center justify-center">
@@ -165,11 +184,76 @@ export default async function FormulationSinglePage({ params }: { params: Promis
             </div>
           )}
 
-          {/* Render the cleaned & sanitized HTML content */}
+          {/* Render the cleaned, buyable-linked & sanitized HTML content */}
           <div
-            className="prose prose-lg max-w-none prose-headings:font-serif prose-headings:text-brand-charcoal prose-p:text-brand-charcoal/80 prose-p:leading-relaxed prose-a:text-brand-orange hover:prose-a:text-brand-orange/80 prose-li:text-brand-charcoal/80 prose-img:rounded-xl prose-img:shadow-sm prose-img:w-auto prose-img:max-w-full prose-img:h-auto prose-img:mx-auto prose-img:object-contain"
-            dangerouslySetInnerHTML={{ __html: sanitizeHtml(cleanFormulationHtml(formulation.content, formulation.title)) }}
+            className="prose prose-lg max-w-none prose-headings:font-serif prose-headings:text-brand-charcoal prose-p:text-brand-charcoal/80 prose-p:leading-relaxed prose-a:text-brand-orange prose-a:underline prose-a:underline-offset-2 prose-a:font-semibold hover:prose-a:text-brand-orange/80 prose-li:text-brand-charcoal/80 prose-img:rounded-xl prose-img:shadow-sm prose-img:w-auto prose-img:max-w-full prose-img:h-auto prose-img:mx-auto prose-img:object-contain"
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(linkedHtml) }}
           />
+
+          {/* Buyable Ingredients Shop Grid */}
+          {matchedIngredients.length > 0 && (
+            <section
+              aria-labelledby="buy-ingredients-heading"
+              className="mt-12 p-5 sm:p-6 bg-white border border-brand-linen rounded-2xl shadow-xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-brand-linen">
+                <div className="flex items-center gap-2">
+                  <ShoppingBag className="w-5 h-5 text-brand-orange shrink-0" />
+                  <h2
+                    id="buy-ingredients-heading"
+                    className="text-xl sm:text-2xl font-serif font-bold text-brand-charcoal m-0"
+                  >
+                    Shop Ingredients in This Formula
+                  </h2>
+                </div>
+                <span className="text-xs text-stone-500 font-medium">
+                  {matchedIngredients.length} buyable {matchedIngredients.length === 1 ? "item" : "items"} in stock
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                {matchedIngredients.map((item) => (
+                  <div
+                    key={item.id}
+                    className="group flex flex-col rounded-xl border border-stone-200 bg-[#FAF8F5]/70 p-2.5 hover:border-brand-orange/50 transition-colors"
+                  >
+                    <Link href={`/products/${item.id}`} className="flex flex-col flex-1">
+                      <div className="relative aspect-square w-full rounded-lg bg-white border border-stone-100 overflow-hidden mb-2 flex items-center justify-center">
+                        <ProductImageClient
+                          src={item.image}
+                          alt={item.name}
+                          sizes="(max-width: 640px) 45vw, 180px"
+                          ambientFrame
+                          className=""
+                          fallbackSrc="/og-image.jpg"
+                        />
+                      </div>
+                      <span className="text-[10px] uppercase tracking-wider text-brand-orange font-bold line-clamp-1 mb-0.5">
+                        {item.matchedLabel}
+                      </span>
+                      <h3 className="text-xs font-bold text-stone-900 leading-snug line-clamp-2 min-h-[2rem] mb-1 group-hover:text-brand-orange transition-colors">
+                        {item.name}
+                      </h3>
+                      <div className="mt-auto text-xs font-bold text-stone-950">
+                        {item.variants.length > 1 ? `From ₹${item.price.toLocaleString("en-IN")}` : `₹${item.price.toLocaleString("en-IN")}`}
+                        {item.variants.length <= 1 && item.packagingUnit ? (
+                          <span className="text-[10px] font-normal text-stone-500"> / {item.packagingUnit}</span>
+                        ) : null}
+                      </div>
+                    </Link>
+                    <QuickAddButton
+                      productId={item.id}
+                      productName={item.name}
+                      basePrice={item.price}
+                      category={item.category}
+                      inStock={item.inStock}
+                      variantLabel={item.variants[0]?.size || item.packagingUnit || undefined}
+                      alwaysVisible
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Formulator Q&A & Troubleshooting Section */}
           <div className="mt-14 pt-8 border-t border-brand-linen">

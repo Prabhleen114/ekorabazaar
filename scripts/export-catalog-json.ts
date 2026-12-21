@@ -76,24 +76,19 @@ export async function exportCatalogJson(): Promise<number> {
     const departmentName = getDepartmentForCategory(categoryName) || 'Precision Studio Moulds';
     const priceRupees = Math.round(normalizeProductBasePriceToINR(p));
 
-    // Wholesale discount tiers normalized to Rupees from authoritative DB storage
+    // Wholesale tiers normalized to Rupees from authoritative DB storage — never fabricate fake 5%/10% discounts
     const resolvedTiers = resolveDbProductTiersToINR(p);
     const hasExplicitEmptyTiers = Array.isArray(p.wholesaleTiers) && (p.wholesaleTiers as any[]).length === 0;
-    const defaultTiers = resolvedTiers.length > 0
-      ? resolvedTiers
-      : [
-          { minQty: 1, maxQty: 9, price: priceRupees, discountPct: 0 },
-          { minQty: 10, maxQty: 49, price: Math.round(priceRupees * 0.95), discountPct: 5 },
-          { minQty: 50, maxQty: null, price: Math.round(priceRupees * 0.90), discountPct: 10 },
-        ];
-
     const tiers = hasExplicitEmptyTiers
       ? []
-      : (Array.isArray(p.wholesaleTiers) && (p.wholesaleTiers as any[]).length > 0
-          ? (p.wholesaleTiers as any[])
-          : defaultTiers);
+      : Array.isArray(p.wholesaleTiers) && (p.wholesaleTiers as any[]).length > 0
+        ? (p.wholesaleTiers as any[])
+        : resolvedTiers;
 
     const bulkDiscountAvailable = !isOutOfStock && tiers.length > 1;
+    const maxDiscountPct = bulkDiscountAvailable
+      ? Math.max(0, ...tiers.map((t: any) => Number(t?.discountPct) || 0))
+      : 0;
 
     // Photo Protection: Preserve user-added placeholders, studio photos, and locked media
     const locked = Array.isArray((p as any).lockedFields) ? ((p as any).lockedFields as string[]) : [];
@@ -152,14 +147,16 @@ export async function exportCatalogJson(): Promise<number> {
       }),
       price: priceRupees,
       bulkDiscountAvailable,
-      maxDiscount: bulkDiscountAvailable ? 10 : 0,
+      maxDiscount: maxDiscountPct,
       image: finalImage,
       ...(finalImages.length > 1 ? { images: finalImages } : {}),
       tiers,
       ...(variants && variants.length > 0 ? { variants } : {}),
       tags: resolvedTags,
       department: departmentName,
-      disciplines: ['candle-studio', 'resin-lab', 'soap-atelier'],
+      disciplines: Array.isArray(existing?.disciplines) && existing.disciplines.length > 0
+        ? existing.disciplines
+        : [],
       isQuoteOnly: isOutOfStock,
       inStock: !isOutOfStock,
     };
