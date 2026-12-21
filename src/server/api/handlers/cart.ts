@@ -15,11 +15,12 @@ import {
 } from '@/lib/cart-variants-cookie';
 import { ProductStatus, SellerAccountStatus } from '@prisma/client';
 import { findCatalogJsonProductById } from '@/lib/catalog-json';
+import { findVirtualOfferingCatalogItem } from '@/lib/studio-offerings';
 import { resolveItemUnitWeightKg } from '@/lib/shipping';
 import { RouteContext } from '../types';
 
 function findCatalogItem(productId: string): Record<string, unknown> | null {
-  return findCatalogJsonProductById(productId);
+  return findCatalogJsonProductById(productId) || findVirtualOfferingCatalogItem(productId);
 }
 
 async function loadCatalogVariantDbMap(

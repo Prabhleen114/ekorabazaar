@@ -462,6 +462,13 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
     hasMegaMenu: false,
   },
   {
+    id: "fragrance-samples",
+    label: "5 Samples ₹444",
+    href: "/samples",
+    isAccentText: true,
+    hasMegaMenu: false,
+  },
+  {
     id: "new-arrivals",
     label: "New arrivals",
     href: "/shop?sort=new",

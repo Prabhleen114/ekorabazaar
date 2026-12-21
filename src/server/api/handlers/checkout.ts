@@ -20,6 +20,7 @@ import {
   SellerAccountStatus,
 } from '@prisma/client';
 import { findCatalogJsonProductById } from '@/lib/catalog-json';
+import { findVirtualOfferingCatalogItem, isDigitalOfferingId, isVirtualOfferingId } from '@/lib/studio-offerings';
 import { validateBody, CreateOrderSchema, InternationalQuoteSchema } from '@/lib/validation';
 import { isIndiaCountry } from '@/lib/checkout-countries';
 import { resolveItemUnitWeightKg, resolveShippingMethod } from '@/lib/shipping';
@@ -57,7 +58,7 @@ class CheckoutValidationError extends Error {
 }
 
 function findCheckoutCatalogItem(productId: string): Record<string, unknown> | null {
-  return findCatalogJsonProductById(productId);
+  return findCatalogJsonProductById(productId) || findVirtualOfferingCatalogItem(productId);
 }
 
 async function loadCheckoutVariantDbMap(
@@ -176,12 +177,16 @@ export async function handleQuote(req: Request) {
         });
         resolvedItems.push({
           productId: pId,
-          title: pricing.displayTitle || product.title || product.name || 'Item',
+          title:
+            isVirtualOfferingId(pId) && variantLabel
+              ? `${pricing.displayTitle || product.title || product.name || 'Item'} — ${String(variantLabel).slice(0, 220)}`
+              : pricing.displayTitle || product.title || product.name || 'Item',
           price: pricing.unitPriceINR,
           quantity: qty,
-          weightKg: unitWeightKg,
+          weightKg: isDigitalOfferingId(pId) ? 0 : unitWeightKg,
           image: product.imageUrl || product.image,
           isGift,
+          isDigital: isDigitalOfferingId(pId),
           excludedFromTiers: Boolean(product.excludedFromTiers),
         });
       } else if (catalogItem) {
@@ -202,12 +207,16 @@ export async function handleQuote(req: Request) {
           });
           resolvedItems.push({
             productId: pId,
-            title: pricing.displayTitle || String(catalogItem.name || catalogItem.title || 'Item'),
+            title:
+              isVirtualOfferingId(pId) && variantLabel
+                ? `${pricing.displayTitle || String(catalogItem.name || catalogItem.title || 'Item')} — ${String(variantLabel).slice(0, 220)}`
+                : pricing.displayTitle || String(catalogItem.name || catalogItem.title || 'Item'),
             price: pricing.unitPriceINR,
             quantity: qty,
-            weightKg: unitWeightKg,
+            weightKg: isDigitalOfferingId(pId) ? 0 : unitWeightKg,
             image: String(catalogItem.image || catalogItem.imageUrl || ''),
             isGift,
+            isDigital: isDigitalOfferingId(pId),
             excludedFromTiers: false,
           });
         }
@@ -770,7 +779,11 @@ export async function handleCreateOrder(req: Request) {
       }
 
       const unitPriceINR = pricing.unitPriceINR;
-      const snapshotTitle = pricing.displayTitle || normalizeProductTitle(product.title);
+      const baseSnapshotTitle = pricing.displayTitle || normalizeProductTitle(product.title);
+      const snapshotTitle =
+        isVirtualOfferingId(product.id) && item.variantLabel
+          ? `${baseSnapshotTitle} — ${String(item.variantLabel).slice(0, 220)}`
+          : baseSnapshotTitle;
       if (unitPriceINR <= 0) {
         throw new CheckoutValidationError(400, `Product "${product.title}" is quotation only.`);
       }
@@ -794,7 +807,7 @@ export async function handleCreateOrder(req: Request) {
         priceSnapshot: unitPricePaise,
         quantity: item.quantity,
         subtotal: itemSubtotalPaise,
-        weightKg: unitWeightKg,
+        weightKg: isDigitalOfferingId(product.id) ? 0 : unitWeightKg,
       });
     }
 
@@ -880,6 +893,7 @@ export async function handleCreateOrder(req: Request) {
       price: vi.priceSnapshot / 100,
       quantity: vi.quantity,
       weightKg: vi.weightKg,
+      isDigital: isDigitalOfferingId(vi.productId),
     }));
 
     const pricingQuote = computePricingQuote({

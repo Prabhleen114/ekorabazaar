@@ -21,7 +21,7 @@ export function readCartVariantsCookie(req: Request): Record<string, string> {
       for (const [k, v] of Object.entries(parsed)) {
         if (count >= 50) break;
         if (typeof k === 'string' && typeof v === 'string' && k.trim() && v.trim()) {
-          clean[k.trim().slice(0, 100)] = v.trim().slice(0, 120);
+          clean[k.trim().slice(0, 100)] = v.trim().slice(0, 480);
           count++;
         }
       }
@@ -39,7 +39,7 @@ export function serializeCartVariantsCookie(map: Record<string, string>): string
     ([k, v]) => typeof k === 'string' && typeof v === 'string' && k.trim() && v.trim()
   );
   for (const [k, v] of entries.slice(-50)) {
-    trimmed[k.trim().slice(0, 100)] = v.trim().slice(0, 120);
+    trimmed[k.trim().slice(0, 100)] = v.trim().slice(0, 480);
   }
   return JSON.stringify(trimmed);
 }

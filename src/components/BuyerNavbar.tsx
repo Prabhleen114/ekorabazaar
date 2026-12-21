@@ -345,8 +345,16 @@ export default function BuyerNavbar() {
                         onClick={() => setMobileMenuOpen(false)}
                         className="text-sm font-semibold text-stone-800 hover:text-[#A8520F] transition-colors py-1 flex items-center justify-between"
                       >
-                        <span>Makers Starter Kits</span>
-                        <span className="text-xs text-stone-400 font-normal">Complete Bundles &rarr;</span>
+                        <span>Classes, Supply &amp; Business Kits</span>
+                        <span className="text-xs text-stone-400 font-normal">Book &amp; Build &rarr;</span>
+                      </Link>
+                      <Link
+                        href="/samples"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="text-sm font-bold text-[#A8520F] hover:text-[#8f440b] transition-colors py-1 flex items-center justify-between"
+                      >
+                        <span>Buy 5 Fragrance Samples</span>
+                        <span className="text-xs bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-semibold">₹444 · 10 for ₹840</span>
                       </Link>
                       <Link
                         href="/shop?sort=new"

@@ -68,6 +68,8 @@ const HSN_RULES: Array<{ match: RegExp; hsn: string; gstRatePct: number; label: 
     gstRatePct: 18,
     label: 'Cosmetic preservative',
   },
+  { match: /\b(live\s+studio\s+class(?:es)?|candle[- ]making\s+class(?:es)?|workshop|masterclass)\b/i, hsn: '999293', gstRatePct: 18, label: 'Training / workshop service (SAC)' },
+  { match: /\b(sample\s+set|fragrance\s+sample)\b/i, hsn: '3302', gstRatePct: 18, label: 'Fragrance sample set' },
   { match: /\b(scented\s+candle|jar\s+candle|pillar\s+candle)\b/i, hsn: '3406', gstRatePct: 5, label: 'Finished candle' },
 ];
 

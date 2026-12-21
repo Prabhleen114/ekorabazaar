@@ -13,6 +13,7 @@ export interface CartLineItem {
   weightKg?: number;
   image?: string;
   isGift?: boolean;
+  isDigital?: boolean;
   excludedFromTiers?: boolean;
 }
 

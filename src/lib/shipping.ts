@@ -42,6 +42,7 @@ export interface ShippingLineItem {
   weightKg?: number | null;
   quantity: number;
   isGift?: boolean;
+  isDigital?: boolean;
   isGlass?: boolean;
   /** Set true when weightKg already came from resolveItemUnitWeightKg() so +50g glass padding is never double-counted. */
   weightIncludesGlass?: boolean;
@@ -467,7 +468,7 @@ export function calculateWeightBasedShipping(params: {
 
   let rawWeight = 0;
   for (const item of params.items || []) {
-    if (item.isGift) continue;
+    if (item.isGift || item.isDigital) continue;
     const qty = Math.max(1, Number(item.quantity) || 1);
     const hasExplicitWeight =
       item.weightKg !== null &&
