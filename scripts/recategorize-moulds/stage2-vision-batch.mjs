@@ -60,7 +60,12 @@ const CONCURRENCY = Math.max(1, Math.min(8, Number(getArg("concurrency", "4")) |
 const FETCH_TIMEOUT_MS = 10_000;
 
 const GEMINI_KEY = process.env.GEMINI_API_KEY || "";
-const GEMINI_MODEL = getArg("model", process.env.GEMINI_MODEL || "gemini-3-flash-preview");
+const GEMINI_MODEL = getArg("model", process.env.GEMINI_MODEL || "gemini-3.5-flash-lite");
+const GEMINI_MODELS = getArg("models", `${GEMINI_MODEL},gemini-3.1-flash-lite,gemini-3-flash-preview`)
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+const DELAY_MS = Math.max(0, Number(getArg("delay", "1500")) || 0);
 const GEMINI_ENDPOINT = getArg(
   "endpoint",
   process.env.GEMINI_ENDPOINT || "generateContent"
@@ -84,7 +89,8 @@ if (!PROVIDER || (PROVIDER === "gemini" && !GEMINI_KEY) || (PROVIDER === "openai
 }
 
 const SYSTEM_PROMPT = `You are a specialist product cataloguer for Ekora Bazaar (Indian maker-supply wholesaler).
-Inspect the product title AND attached photo(s) carefully. Photos often show finished casts (lit candle, chocolate bar, glossy resin keychain, concrete planter, matte soap bar) which are the STRONGEST ground-truth clue!
+Inspect the product title AND attached photo(s) carefully. Photos showing a clearly identifiable finished cast (lit candle with wick, tempered shiny chocolate, translucent cured resin keychain, concrete/terrazzo planter, or stamped rectangular soap bar) are the strongest ground-truth clue!
+MULTI-USE TIE-BREAKER RULE: When a mold works for multiple crafts (e.g. candle, soap, and cake/fondant) AND the photo does NOT show a definitive single-medium cast (like a lit wick, tempered chocolate, or concrete planter), preserve the PRIMARY craft explicitly stated in the title (e.g. "Fondant Mold for Cake Decoration" -> "Culinary & Fondant Moulds") and list all other compatible crafts in secondaryDomains!
 
 Choose EXACTLY ONE primaryCategory from:
 - "Candle & Pillar Moulds": lit wick, melted wax, pillar height > width, wick hole in base, rubber-band slit, bubble/ribbed/torso/sculptural wax candle
@@ -145,7 +151,10 @@ async function fetchAndResizeImage(url, attempt = 1) {
   }
 }
 
-async function callGemini(item, images, attempt = 1) {
+let activeModelIdx = 0;
+
+async function callGemini(item, images, attempt = 1, modelIdx = activeModelIdx) {
+  const modelName = GEMINI_MODELS[modelIdx % GEMINI_MODELS.length];
   const useInteractions = GEMINI_ENDPOINT.includes("/interactions");
   const promptText = `${SYSTEM_PROMPT}\n\nProduct ID: ${item.id}\nCurrent Category: ${item.currentCategory}\nTitle: ${item.name}\nPrice: INR ${item.price}\nImages attached: ${images.length}\nReturn ONLY raw valid JSON (no markdown fences).`;
 
@@ -157,7 +166,7 @@ async function callGemini(item, images, attempt = 1) {
           "x-goog-api-key": GEMINI_KEY,
         },
         body: JSON.stringify({
-          model: GEMINI_MODEL,
+          model: modelName,
           input: [
             { type: "text", text: promptText },
             ...images.map((img) => ({
@@ -169,7 +178,7 @@ async function callGemini(item, images, attempt = 1) {
         }),
       })
     : await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`,
         {
           method: "POST",
           headers: {
@@ -192,12 +201,20 @@ async function callGemini(item, images, attempt = 1) {
         }
       );
 
-  if ((res.status === 429 || res.status === 503) && attempt < 4) {
-    const waitMs = 1500 * Math.pow(2, attempt - 1);
-    await new Promise((r) => setTimeout(r, waitMs));
-    return callGemini(item, images, attempt + 1);
+  if (res.status === 429 || res.status === 503 || res.status === 404) {
+    const nextModelIdx = (modelIdx + 1) % GEMINI_MODELS.length;
+    if (GEMINI_MODELS.length > 1 && attempt <= GEMINI_MODELS.length * 2) {
+      activeModelIdx = nextModelIdx;
+      const waitMs = res.status === 404 ? 200 : 2500 * Math.min(4, attempt);
+      await new Promise((r) => setTimeout(r, waitMs));
+      return callGemini(item, images, attempt + 1, nextModelIdx);
+    }
+    if (attempt < 4) {
+      await new Promise((r) => setTimeout(r, 3000 * attempt));
+      return callGemini(item, images, attempt + 1, modelIdx);
+    }
   }
-  if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) throw new Error(`Gemini (${modelName}) HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
 
   const data = await res.json();
   const txt =
@@ -206,7 +223,10 @@ async function callGemini(item, images, attempt = 1) {
     data?.candidates?.[0]?.content?.parts?.[0]?.text ||
     "";
   const cleaned = txt.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-  return JSON.parse(cleaned);
+  const parsed = JSON.parse(cleaned);
+  parsed._modelUsed = modelName;
+  if (DELAY_MS > 0) await new Promise((r) => setTimeout(r, DELAY_MS));
+  return parsed;
 }
 
 async function callOpenAI(item, images) {
