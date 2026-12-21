@@ -23,7 +23,7 @@ import {
   type ClassSlotOption,
   type StudioClassOffering,
   type StudioSupplyKitOffering,
-} from "@/lib/studio-offerings";
+} from "@/lib/studio-offerings-shared";
 import { ClassLineArt } from "@/components/StudioLineArt";
 import { addItemsToCart } from "@/lib/cart-actions";
 

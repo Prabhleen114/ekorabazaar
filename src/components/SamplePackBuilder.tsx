@@ -9,7 +9,7 @@ import {
   formatSampleSelectionLabel,
   type EligibleSampleOil,
   type SampleScentFamily,
-} from "@/lib/studio-offerings";
+} from "@/lib/studio-offerings-shared";
 import { addItemsToCart } from "@/lib/cart-actions";
 
 const FAMILY_META: Record<

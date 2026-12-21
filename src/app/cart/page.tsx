@@ -467,7 +467,15 @@ export default function CartPage() {
                     {/* Product Details */}
                     <div className="flex-1 min-w-0">
                       <Link
-                        href={`/products/${item.productId}`}
+                        href={
+                          String(item.productId || '').startsWith('class-')
+                            ? '/classes#courses'
+                            : String(item.productId || '').startsWith('kit-')
+                              ? '/classes#supply-kits'
+                              : String(item.productId || '').startsWith('sample-pack-')
+                                ? '/samples'
+                                : `/products/${item.productId}`
+                        }
                         className="font-medium hover:text-red-900 transition-colors text-xs sm:text-sm line-clamp-1 sm:line-clamp-2 text-stone-900 leading-snug"
                       >
                         {normalizeProductTitle(item.product?.title || item.title)}

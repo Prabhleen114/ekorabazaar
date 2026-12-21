@@ -324,6 +324,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductDetailsPage({ params }: Props) {
   const { id } = await params;
+  if (id.startsWith("class-")) {
+    permanentRedirect("/classes#courses");
+  }
+  if (id.startsWith("kit-")) {
+    permanentRedirect("/classes#supply-kits");
+  }
+  if (id.startsWith("sample-pack-")) {
+    permanentRedirect("/samples");
+  }
   if (isDeprecatedProductId(id)) {
     permanentRedirect(`/products/${getCanonicalProductId(id)}`);
   }
