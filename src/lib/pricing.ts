@@ -118,6 +118,31 @@ export function convertINRToProductStorageUnit(amountINR: number, source?: strin
 }
 
 /**
+ * Converts a staged PRICE_CHANGED payload into the target Product.price storage unit
+ * (paise for CATALOG/EKORA_OFFICIAL, integer rupees for SELLER/SCRAPER/ADMIN).
+ */
+export function resolveAppliedProductPrice(
+  afterData: { price?: unknown; priceINR?: unknown; priceUnit?: unknown },
+  targetSource?: string | null
+): number {
+  const priceINR = Number(afterData?.priceINR);
+  if (Number.isFinite(priceINR) && priceINR > 0) {
+    return convertINRToProductStorageUnit(priceINR, targetSource);
+  }
+  const rawPrice = Number(afterData?.price);
+  if (!Number.isFinite(rawPrice) || rawPrice <= 0) {
+    return 0;
+  }
+  if (afterData?.priceUnit === "paise") {
+    return isPaiseProductSource(targetSource)
+      ? Math.round(rawPrice)
+      : Math.round(rawPrice / 100);
+  }
+  // Legacy staging rows stored after.price in rupees
+  return convertINRToProductStorageUnit(rawPrice, targetSource);
+}
+
+/**
  * Bulk quantity pricing has been removed platform-wide.
  * Preserves object-shaped pack-size variants/unit (clearing any `tiers` arrays)
  * and strips legacy array-shaped bulk tier lists to `null`.

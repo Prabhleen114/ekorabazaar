@@ -111,6 +111,10 @@ export async function sendAdminOrderNotification(order: any, payment: any) {
   const customerName = escapeHtml(customerNameRaw);
   const customerEmail = escapeHtml(snapshotEmail || accountEmail || order.customer?.email || 'N/A');
   const customerPhone = escapeHtml(customerPhoneRaw);
+  const gstinRaw = typeof order.addressSnapshot?.gstin === 'string' ? order.addressSnapshot.gstin.trim() : '';
+  const businessNameRaw = typeof order.addressSnapshot?.businessName === 'string' ? order.addressSnapshot.businessName.trim() : '';
+  const billingGstinHtml = gstinRaw ? `<p><strong>GSTIN:</strong> ${escapeHtml(gstinRaw)}</p>` : '';
+  const billingBusinessHtml = businessNameRaw ? `<p><strong>Business Name:</strong> ${escapeHtml(businessNameRaw)}</p>` : '';
 
   const address = order.addressSnapshot ? `
     <p>
@@ -141,6 +145,8 @@ export async function sendAdminOrderNotification(order: any, payment: any) {
       <p><strong>Name:</strong> ${customerName}</p>
       <p><strong>Email:</strong> ${customerEmail}</p>
       <p><strong>Phone:</strong> ${customerPhone}</p>
+      ${billingBusinessHtml}
+      ${billingGstinHtml}
 
       <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;" />
 

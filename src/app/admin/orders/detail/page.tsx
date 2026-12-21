@@ -262,6 +262,8 @@ function AdminOrderDetailContent() {
                 { label: 'Name',  value: customerName  },
                 { label: 'Email', value: customerEmail },
                 { label: 'Phone', value: customerPhone },
+                ...(snap?.businessName ? [{ label: 'Business Name', value: snap.businessName }] : []),
+                ...(snap?.gstin ? [{ label: 'GSTIN', value: snap.gstin }] : []),
               ].map(({ label, value }) => (
                 <div key={label}>
                   <div className="text-gray-400 text-xs uppercase tracking-wider mb-0.5">{label}</div>

@@ -122,7 +122,9 @@ export function generateProductMetadata(product: any): Metadata {
   const productTags = Array.isArray(product.tags)
     ? product.tags.map((t: unknown) => String(t).trim()).filter(Boolean).slice(0, 30)
     : [];
-  const isUnpriced = basePrice <= 0 || product.isQuoteOnly === true;
+  // Keep valid priced/RFQ/temporarily out-of-stock SKUs indexable (index, follow) with accurate Offer availability.
+  // Only mark truly unpriced placeholder records (basePrice <= 0) as noindex so refactors passing isQuoteOnly cannot deindex the catalog.
+  const isUnpriced = basePrice <= 0;
 
   return {
     ...baseMeta,

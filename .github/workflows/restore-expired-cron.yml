@@ -16,6 +16,19 @@ jobs:
             echo "CRON_SECRET secret is not configured"
             exit 1
           fi
-          curl -fsS -X POST "https://www.ekorabazaar.in/api/cron/restore-expired" \
+          RESPONSE=$(curl -sS -X POST "https://ekorabazaar.in/api/cron/restore-expired" \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-            -H "Content-Type: application/json"
+            -H "Content-Type: application/json" \
+            -w "\n%{http_code}")
+          HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+          BODY=$(echo "$RESPONSE" | sed '$d')
+          echo "HTTP_CODE=$HTTP_CODE"
+          echo "$BODY"
+          if [ "$HTTP_CODE" -ne 200 ]; then
+            echo "Cron endpoint failed with HTTP $HTTP_CODE"
+            exit 1
+          fi
+          echo "$BODY" | grep -q '"success":true' || {
+            echo "Cron response did not confirm success:true"
+            exit 1
+          }
