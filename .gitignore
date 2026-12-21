@@ -62,3 +62,6 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.log
+
+# local catalogues
+EKORA BAZAAR CATALOGUES/gro catalog fragrance.pdf
