@@ -366914,7 +366914,7 @@
         "color": "White (Silver)",
         "hex": "#DDE1E7",
         "price": 140,
-        "inStock": false,
+        "inStock": true,
         "image": "https://jindeal.com/wp-content/uploads/2021/12/WhatsApp-Image-2021-12-29-at-12.37.23-PM.jpeg-4-247x296.jpeg",
         "tiers": []
       },
@@ -366924,7 +366924,7 @@
         "color": "White (Silver)",
         "hex": "#DDE1E7",
         "price": 252,
-        "inStock": false,
+        "inStock": true,
         "image": "https://jindeal.com/wp-content/uploads/2021/12/WhatsApp-Image-2021-12-29-at-12.37.23-PM.jpeg-4-247x296.jpeg",
         "tiers": []
       },
@@ -366934,7 +366934,7 @@
         "color": "White (Silver)",
         "hex": "#DDE1E7",
         "price": 476,
-        "inStock": false,
+        "inStock": true,
         "image": "https://jindeal.com/wp-content/uploads/2021/12/WhatsApp-Image-2021-12-29-at-12.37.23-PM.jpeg-4-247x296.jpeg",
         "tiers": []
       },
@@ -366944,7 +366944,7 @@
         "color": "White (Silver)",
         "hex": "#DDE1E7",
         "price": 1050,
-        "inStock": false,
+        "inStock": true,
         "image": "https://jindeal.com/wp-content/uploads/2021/12/WhatsApp-Image-2021-12-29-at-12.37.23-PM.jpeg-4-247x296.jpeg",
         "tiers": []
       },
@@ -366954,7 +366954,7 @@
         "color": "White (Silver)",
         "hex": "#DDE1E7",
         "price": 1960,
-        "inStock": false,
+        "inStock": true,
         "image": "https://jindeal.com/wp-content/uploads/2021/12/WhatsApp-Image-2021-12-29-at-12.37.23-PM.jpeg-4-247x296.jpeg",
         "tiers": []
       },
@@ -366964,7 +366964,7 @@
         "color": "White (Silver)",
         "hex": "#DDE1E7",
         "price": 3500,
-        "inStock": false,
+        "inStock": true,
         "image": "https://jindeal.com/wp-content/uploads/2021/12/WhatsApp-Image-2021-12-29-at-12.37.23-PM.jpeg-4-247x296.jpeg",
         "tiers": []
       },
