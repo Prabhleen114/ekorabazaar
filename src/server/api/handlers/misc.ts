@@ -779,7 +779,7 @@ Timestamp: ${leadData.timestamp}
 
         await transporter.sendMail({
           from: `"Ekora Forms" <${smtpUser}>`,
-          to: 'ekoratech@gmail.com',
+          to: process.env.CONTACT_INQUIRY_EMAIL || process.env.ORDERS_SUPPORT_EMAIL || 'orders@ekorabazaar.in',
           subject: subject,
           text: textContent,
         });

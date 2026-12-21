@@ -247,9 +247,12 @@ export function computePricingQuote(input: PricingEngineInput): PricingQuote {
   const paidMerchandise = Math.max(0, eligibleSubtotal - tierDiscount - couponDiscount - pointsDiscount);
   const pointsEarned = config.points_earn_enabled ? Math.floor(paidMerchandise * config.points_earn_rate) : 0;
 
-  // 6. Tax & Grand Total (18% inclusive GST on discounted merchandise total)
+  // 6. Tax & Grand Total (0% zero-rated IGST for international exports under IGST Act Sec 16; 18% inclusive GST domestic pending per-HSN migration)
   const taxableTotal = Math.max(0, eligibleSubtotal - tierDiscount - couponDiscount - pointsDiscount);
-  const tax = roundHalfUp(taxableTotal - taxableTotal / 1.18);
+  const tax =
+    computedShipping.method === 'INTERNATIONAL'
+      ? 0
+      : roundHalfUp(taxableTotal - taxableTotal / 1.18);
   const grandTotal = roundHalfUp(Math.max(0, taxableTotal + shippingCharge));
   const totalSavings = roundHalfUp(tierDiscount + couponDiscount + pointsDiscount);
 

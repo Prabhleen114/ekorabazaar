@@ -69,7 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 
   const title = `${brandName} Wholesale Storefront`;
-  const description = `Shop verified wholesale craft raw materials directly from ${brandName} on Ekora Bazaar. Tiered B2B pricing, fast dispatch across India.`;
+  const description = `Shop verified wholesale craft raw materials directly from ${brandName} on Ekora Bazaar. Transparent wholesale INR pricing, fast dispatch across India.`;
 
   return {
     title,
@@ -109,15 +109,11 @@ export default async function SellerStorePage({ params }: Props) {
     name: brandName,
     url: `${BASE_URL}/store/${sellerId}`,
     description: `Official verified raw material supplier store on Ekora Bazaar India.`,
-    ...(seller.businessDetails?.address
-      ? {
-          address: {
-            "@type": "PostalAddress",
-            streetAddress: seller.businessDetails.address,
-            addressCountry: "IN",
-          },
-        }
-      : {}),
+    // Omit raw street/residential addresses from public JSON-LD for seller privacy (SEC-13)
+    address: {
+      "@type": "PostalAddress",
+      addressCountry: "IN",
+    },
   };
 
   const breadcrumbSchema = {

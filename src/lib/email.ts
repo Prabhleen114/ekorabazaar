@@ -164,10 +164,28 @@ export async function sendAdminOrderNotification(order: any, payment: any) {
           ${itemsHtml}
         </tbody>
         <tfoot>
+          ${order.subtotal > 0 ? `
+          <tr>
+            <td colspan="3" style="text-align: right; padding: 8px;">Subtotal:</td>
+            <td style="padding: 8px;">₹${(order.subtotal / 100).toFixed(2)}</td>
+          </tr>
+          ` : ''}
           ${order.discount > 0 ? `
           <tr>
-            <td colspan="3" style="text-align: right; padding: 8px; color: green; font-weight: bold;">Coupon Discount ${safeCouponCode ? `(${safeCouponCode})` : ''}:</td>
+            <td colspan="3" style="text-align: right; padding: 8px; color: green; font-weight: bold;">${safeCouponCode ? `Total Discount (incl. ${safeCouponCode})` : 'Total Discount'}:</td>
             <td style="padding: 8px; color: green; font-weight: bold;">-₹${(order.discount / 100).toFixed(2)}</td>
+          </tr>
+          ` : ''}
+          ${Number(order.shipping || 0) > 0 ? `
+          <tr>
+            <td colspan="3" style="text-align: right; padding: 8px;">Shipping:</td>
+            <td style="padding: 8px;">₹${(Number(order.shipping) / 100).toFixed(2)}</td>
+          </tr>
+          ` : ''}
+          ${order.tax != null ? `
+          <tr>
+            <td colspan="3" style="text-align: right; padding: 8px; color: #555;">GST (incl.):</td>
+            <td style="padding: 8px; color: #555;">₹${(Number(order.tax) / 100).toFixed(2)}</td>
           </tr>
           ` : ''}
           <tr>

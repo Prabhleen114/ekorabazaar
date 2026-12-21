@@ -25,9 +25,7 @@ export async function logAudit(
       })
     }
   } catch (err) {
-    // Non-blocking fallback if AuditLog table has not been migrated yet
-    if (process.env.NODE_ENV !== 'production') {
-      console.warn('[AUDIT] DB persistence skipped:', (err as Error)?.message || err)
-    }
+    // Non-blocking fallback, but always surface audit write failures in server logs
+    console.error('[AUDIT] DB persistence failed:', (err as Error)?.message || err)
   }
 }
