@@ -8,6 +8,8 @@ import OrderTrackingManager from './OrderTrackingManager'
 import OrderAdminNotes from './OrderAdminNotes'
 import OrderItemReviewShare from './OrderItemReviewShare'
 import { getCustomerFacingOrderStatus } from '@/lib/orders'
+import { computeInvoiceTaxBreakdown } from '@/lib/hsn-gst'
+import { buildOrderInvoicePdf, downloadPdfBytes } from '@/lib/pdf-export'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -94,6 +96,70 @@ function AdminOrderDetailContent() {
     ? order.payments[0]
     : null
 
+  const handleExportBill = () => {
+    const items = (order.items ?? []).map((item: any) => ({
+      name: String(item.productNameSnapshot || 'Product'),
+      productId: String(item.productId || ''),
+      quantity: Number(item.quantity || 1),
+      unitPricePaise: Number(item.priceSnapshot || 0),
+      subtotalPaise: Number(item.subtotal || 0),
+    }))
+    const taxSummary = computeInvoiceTaxBreakdown({
+      items,
+      discountPaise: Number(order.discount || 0),
+      shippingPaise: Number(order.shipping || 0),
+      state: snap?.state || '',
+      country: snap?.country || 'India',
+    })
+    const shippingAddress = snap
+      ? [
+          snap.line1,
+          snap.line2,
+          [snap.city, snap.state, snap.pincode].filter(Boolean).join(', '),
+          snap.country || 'India',
+        ]
+          .filter(Boolean)
+          .join(', ')
+      : 'No delivery address captured.'
+
+    const bytes = buildOrderInvoicePdf({
+      orderId: String(order.id),
+      invoiceDate: new Date(order.createdAt).toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      }),
+      status: String(order.status),
+      paymentId: payment?.razorpayPaymentId || null,
+      razorpayOrderId: payment?.razorpayOrderId || order.razorpayOrderId || null,
+      sellerGstin: process.env.NEXT_PUBLIC_SELLER_GSTIN || undefined,
+      buyerName: customerName,
+      buyerBusinessName: snap?.businessName || null,
+      buyerGstin: snap?.gstin || null,
+      buyerEmail: snap?.email || customerEmail,
+      buyerPhone: customerPhone,
+      shippingAddress,
+      placeOfSupply: taxSummary.placeOfSupply,
+      isExport: taxSummary.isExport,
+      isIntraState: taxSummary.isIntraState,
+      principalGstRatePct: taxSummary.principalGstRatePct,
+      items: taxSummary.lines,
+      subtotalPaise: Number(order.subtotal || 0),
+      discountPaise: Number(order.discount || 0),
+      shippingPaise: Number(order.shipping || 0),
+      shippingTaxablePaise: taxSummary.shippingTaxablePaise,
+      shippingTaxPaise: taxSummary.shippingTaxPaise,
+      totalTaxablePaise: taxSummary.totalTaxablePaise,
+      cgstPaise: taxSummary.cgstPaise,
+      sgstPaise: taxSummary.sgstPaise,
+      igstPaise: taxSummary.igstPaise,
+      totalTaxPaise: taxSummary.totalTaxPaise,
+      totalPaise: Number(order.total || 0),
+    })
+
+    downloadPdfBytes(bytes, `Ekora-Bill-${String(order.id).slice(0, 8).toUpperCase()}.pdf`)
+  }
+
   return (
     <div className="p-8 max-w-5xl mx-auto">
 
@@ -106,14 +172,23 @@ function AdminOrderDetailContent() {
           Back to Orders
         </button>
 
-        <div className="flex justify-between items-start">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
           <div>
             <h1 className="text-xl font-bold text-gray-900 break-all">Order {order.id}</h1>
             <p className="text-sm text-gray-500 mt-1">
               {new Date(order.createdAt).toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'medium' })}
             </p>
           </div>
-          <OrderStatusSelector orderId={order.id} currentStatus={order.status} />
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportBill}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer"
+            >
+              Export Bill (PDF)
+            </button>
+            <OrderStatusSelector orderId={order.id} currentStatus={order.status} />
+          </div>
         </div>
       </div>
 

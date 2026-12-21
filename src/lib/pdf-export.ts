@@ -565,6 +565,140 @@ export function buildAllLeadsSummaryPdf(params: {
   return doc.toPdfBytes();
 }
 
+export interface PdfOrderInvoiceData {
+  orderId: string;
+  invoiceDate: string;
+  status: string;
+  paymentId?: string | null;
+  razorpayOrderId?: string | null;
+  sellerName?: string;
+  sellerAddress?: string;
+  sellerGstin?: string;
+  buyerName: string;
+  buyerBusinessName?: string | null;
+  buyerGstin?: string | null;
+  buyerEmail?: string | null;
+  buyerPhone?: string | null;
+  shippingAddress: string;
+  placeOfSupply: string;
+  isExport: boolean;
+  isIntraState: boolean;
+  principalGstRatePct: number;
+  items: Array<{
+    name: string;
+    hsn: string;
+    gstRatePct: number;
+    quantity: number;
+    unitPricePaise: number;
+    taxablePaise: number;
+    taxPaise: number;
+    grossPaise: number;
+  }>;
+  subtotalPaise: number;
+  discountPaise: number;
+  shippingPaise: number;
+  shippingTaxablePaise: number;
+  shippingTaxPaise: number;
+  totalTaxablePaise: number;
+  cgstPaise: number;
+  sgstPaise: number;
+  igstPaise: number;
+  totalTaxPaise: number;
+  totalPaise: number;
+}
+
+function fmtInrPdf(paise: number): string {
+  const num = Number(paise || 0) / 100;
+  return `Rs. ${num.toFixed(2)}`;
+}
+
+/**
+ * Generates a dependency-free A4 Tax Invoice / Bill PDF for an admin order.
+ */
+export function buildOrderInvoicePdf(inv: PdfOrderInvoiceData): Uint8Array {
+  const doc = new PdfDocBuilder();
+  const shortId = inv.orderId.slice(0, 8).toUpperCase();
+  doc.drawHeaderBanner(
+    inv.isExport ? 'EXPORT INVOICE (ZERO-RATED)' : 'TAX INVOICE / BILL OF SUPPLY',
+    `Invoice Ref: INV-${shortId} | Order: ${inv.orderId}`,
+    inv.invoiceDate
+  );
+
+  doc.drawSectionTitle('Seller & Buyer Details');
+  doc.drawKeyValueGrid([
+    { label: 'Supplier', value: inv.sellerName || 'Ekora Technologies (Ekora Bazaar)' },
+    { label: 'Buyer Name', value: inv.buyerName },
+    {
+      label: 'Supplier Address',
+      value: inv.sellerAddress || 'Near Shyam Mandir Marg, Sutapatti, Muzaffarpur, Bihar - 842001',
+    },
+    { label: 'Business Name', value: inv.buyerBusinessName || '-' },
+    { label: 'Supplier GSTIN', value: inv.sellerGstin || 'Verify / Configure NEXT_PUBLIC_SELLER_GSTIN' },
+    { label: 'Buyer GSTIN', value: inv.buyerGstin || 'Unregistered / B2C' },
+    { label: 'Place of Supply', value: inv.placeOfSupply },
+    { label: 'Contact', value: [inv.buyerPhone, inv.buyerEmail].filter(Boolean).join(' | ') || '-' },
+  ]);
+
+  doc.drawParagraph(`Ship To: ${inv.shippingAddress}`, { color: [0.22, 0.24, 0.27] });
+
+  doc.drawSectionTitle('Line Items (HSN & GST Inclusive Breakdown)');
+  doc.drawTable(
+    [
+      { header: 'Item Description', width: 175 },
+      { header: 'HSN', width: 42 },
+      { header: 'Qty', width: 30, align: 'right' },
+      { header: 'Unit Rate', width: 58, align: 'right' },
+      { header: 'Taxable', width: 62, align: 'right' },
+      { header: 'GST %', width: 36, align: 'right' },
+      { header: 'GST Amt', width: 54, align: 'right' },
+      { header: 'Gross', width: 58, align: 'right' },
+    ],
+    inv.items.map((it) => [
+      it.name,
+      it.hsn,
+      String(it.quantity),
+      fmtInrPdf(it.unitPricePaise),
+      fmtInrPdf(it.taxablePaise),
+      `${it.gstRatePct}%`,
+      fmtInrPdf(it.taxPaise),
+      fmtInrPdf(it.grossPaise),
+    ]),
+    'No order items found.'
+  );
+
+  doc.drawSectionTitle('Composite Supply Tax & Total Summary');
+  const summaryRows: PdfKeyValue[] = [
+    { label: 'Items Subtotal (incl. GST)', value: fmtInrPdf(inv.subtotalPaise) },
+    { label: 'Total Discount', value: inv.discountPaise > 0 ? `-${fmtInrPdf(inv.discountPaise)}` : 'Rs. 0.00' },
+    {
+      label: `Shipping (Sec 8 @ ${inv.principalGstRatePct}%)`,
+      value: `${fmtInrPdf(inv.shippingPaise)} (Tax: ${fmtInrPdf(inv.shippingTaxPaise)})`,
+    },
+    { label: 'Total Taxable Value', value: fmtInrPdf(inv.totalTaxablePaise) },
+  ];
+  if (inv.isExport) {
+    summaryRows.push({ label: 'IGST (Zero-Rated Export)', value: 'Rs. 0.00 (LUT - Verify)' });
+  } else if (inv.isIntraState) {
+    summaryRows.push({ label: 'CGST', value: fmtInrPdf(inv.cgstPaise) });
+    summaryRows.push({ label: 'SGST', value: fmtInrPdf(inv.sgstPaise) });
+  } else {
+    summaryRows.push({ label: 'IGST', value: fmtInrPdf(inv.igstPaise) });
+  }
+  summaryRows.push({ label: 'Total GST Included', value: fmtInrPdf(inv.totalTaxPaise) });
+  summaryRows.push({ label: 'Grand Total Paid', value: fmtInrPdf(inv.totalPaise) });
+  summaryRows.push({ label: 'Order Status', value: inv.status });
+  summaryRows.push({ label: 'Razorpay Payment ID', value: inv.paymentId || 'N/A' });
+
+  doc.drawKeyValueGrid(summaryRows);
+
+  doc.drawParagraph(
+    'Note: Auto-generated bill using reference HSN codes & CGST Act Sec 8/15(2)(c) composite supply rules (shipping follows principal supply GST rate). Confirm final HSN, GSTIN, LUT & filing details with your CA.',
+    { size: 8, color: [0.45, 0.45, 0.48] }
+  );
+
+  return doc.toPdfBytes();
+}
+
 export function downloadPdfBytes(bytes: Uint8Array, filename: string) {
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
