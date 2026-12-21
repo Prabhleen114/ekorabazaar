@@ -84,7 +84,7 @@ export const FORMULATION_INGREDIENT_RULES: FormulationIngredientRule[] = [
   // Botanical Oils, Butters, Hydrosols & Clays
   { label: "Shea Butter (Refined)", productId: "7005", patterns: ["shea butter"] },
   { label: "Cocoa Butter", productId: "2402", patterns: ["cocoa butter"] },
-  { label: "Mango Butter", productId: "399", patterns: ["mango butter"] },
+  { label: "Mango Butter", productId: "375", patterns: ["mango butter"] },
   { label: "Jojoba Carrier Oil", productId: "5557", patterns: ["jojoba oil", "jojoba"] },
   { label: "Sweet Almond Oil", productId: "7367", patterns: ["sweet almond oil", "almond oil"] },
   { label: "Extra Virgin Coconut Oil", productId: "3042", patterns: ["coconut oil"] },

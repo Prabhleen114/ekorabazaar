@@ -1,6 +1,8 @@
 import serialize from "serialize-javascript";
 import BuyerNavbar from "@/components/BuyerNavbar";
 import Footer from "@/components/Footer";
+import ScentQuest from "@/components/ScentQuest";
+import { buildScentQuestPool } from "@/lib/scent-quest";
 import Image from "next/image";
 import Link from "next/link";
 import { CheckCircle2, Package, Sparkles } from "lucide-react";
@@ -176,6 +178,7 @@ const kitsData = [
 ];
 
 export default function ClassesPage() {
+  const scentQuestPool = buildScentQuestPool();
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -206,7 +209,7 @@ export default function ClassesPage() {
       <BuyerNavbar />
 
       {/* HERO SECTION (Attention) */}
-      <section className="relative pt-24 pb-16 md:pt-24 md:pt-28 md:pb-20 overflow-hidden">
+      <section className="relative pt-10 pb-12 md:pt-14 md:pb-16 overflow-hidden">
         <div className="absolute inset-0 z-0">
           <div className="absolute inset-0 bg-gradient-to-r from-brand-bg via-brand-bg/95 to-brand-bg/50 z-10" />
           <Image 
@@ -221,22 +224,33 @@ export default function ClassesPage() {
             <h4 className="text-brand-orange font-bold uppercase tracking-[0.2em] mb-4 text-sm flex items-center gap-2">
               <Sparkles className="w-4 h-4" /> The Ekora Studio
             </h4>
-            <h1 className="text-5xl md:text-7xl font-serif font-bold text-brand-charcoal leading-[1.1] mb-6">
-              Luxury Candles & <br />
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif font-bold text-brand-charcoal leading-[1.1] mb-5">
+              Starter Kits, Scent Quest &amp; <br />
               <span className="text-brand-charcoal/70">Making Classes</span>
             </h1>
-            <p className="text-lg text-brand-charcoal/70 mb-10 leading-relaxed max-w-xl">
-              Immerse yourself in the art of candle making. Discover thoughtfully crafted courses designed to resonate with your personal vibe, from beginner foundations to exquisite thematic designs.
+            <p className="text-base sm:text-lg text-brand-charcoal/70 mb-8 leading-relaxed max-w-xl">
+              Take our 4-step Scent Quest to match your fragrance vibe with real raw materials and the right starter kit — or join our hands-on masterclasses.
             </p>
-            <Link 
-              href="#courses"
-              className="inline-flex items-center justify-center bg-brand-charcoal hover:bg-brand-orange text-white rounded-full px-8 py-4 text-base font-bold transition-all shadow-xl hover:shadow-brand-orange/20"
-            >
-              Explore Our Classes
-            </Link>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="#scent-quest"
+                className="inline-flex items-center justify-center bg-brand-orange hover:bg-brand-terracotta text-white rounded-full px-7 py-3.5 text-sm sm:text-base font-bold transition-all shadow-lg"
+              >
+                Start the Scent Quest &rarr;
+              </Link>
+              <Link
+                href="#courses"
+                className="inline-flex items-center justify-center bg-brand-charcoal hover:bg-black text-white rounded-full px-7 py-3.5 text-sm sm:text-base font-bold transition-all shadow-lg"
+              >
+                Explore Our Classes
+              </Link>
+            </div>
           </div>
         </div>
       </section>
+
+      {/* INTERACTIVE SCENT QUEST */}
+      <ScentQuest catalogPool={scentQuestPool} />
 
       {/* ABOUT SECTION (Interest) */}
       <section className="py-16 md:py-20 bg-white border-y border-brand-linen">
