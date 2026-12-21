@@ -2,7 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  htmlLimitedBots: /.*/,
+  // Only block streaming metadata for link-preview/legacy crawlers; allow Googlebot/modern crawlers to stream SSR.
+  htmlLimitedBots: /(?:facebookexternalhit|Twitterbot|WhatsApp|LinkedInBot|Slackbot|Discordbot|TelegramBot|Applebot|Pinterest)/i,
   cacheMaxMemorySize: 10 * 1024 * 1024, // 10 MB cap for in-memory ISR/fetch cache (default 50 MB)
   experimental: {
     // Limit Sharp/libvips threads & disable its internal C++ operation cache to keep native RSS flat

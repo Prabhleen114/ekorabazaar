@@ -12,6 +12,9 @@ export default function CookieConsent() {
       // eslint-disable-next-line
       setShowConsent(true);
     }
+    const handleOpen = () => setShowConsent(true);
+    window.addEventListener("ekora:open-consent", handleOpen);
+    return () => window.removeEventListener("ekora:open-consent", handleOpen);
   }, []);
 
   const acceptConsent = () => {

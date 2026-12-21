@@ -7,9 +7,9 @@ Disallow: /admin/
 Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password
-Disallow: /account/
-Disallow: /checkout/
-Disallow: /cart/
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
 
 # Traditional & AI Search Discovery Crawlers (explicitly permitted on public pages & product feeds)
 User-agent: Googlebot
@@ -21,9 +21,9 @@ Disallow: /start-selling
 Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password
-Disallow: /account/
-Disallow: /checkout/
-Disallow: /cart/
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
 
 User-agent: Bingbot
 Allow: /
@@ -34,9 +34,9 @@ Disallow: /start-selling
 Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password
-Disallow: /account/
-Disallow: /checkout/
-Disallow: /cart/
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
 
 User-agent: OAI-SearchBot
 Allow: /
@@ -47,9 +47,9 @@ Disallow: /start-selling
 Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password
-Disallow: /account/
-Disallow: /checkout/
-Disallow: /cart/
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
 
 User-agent: ChatGPT-User
 Allow: /
@@ -60,9 +60,9 @@ Disallow: /start-selling
 Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password
-Disallow: /account/
-Disallow: /checkout/
-Disallow: /cart/
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
 
 User-agent: GPTBot
 Allow: /
@@ -73,9 +73,9 @@ Disallow: /start-selling
 Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password
-Disallow: /account/
-Disallow: /checkout/
-Disallow: /cart/
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
 
 User-agent: Google-Extended
 Allow: /
@@ -86,9 +86,9 @@ Disallow: /start-selling
 Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password
-Disallow: /account/
-Disallow: /checkout/
-Disallow: /cart/
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
 
 User-agent: PerplexityBot
 Allow: /
@@ -99,9 +99,9 @@ Disallow: /start-selling
 Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password
-Disallow: /account/
-Disallow: /checkout/
-Disallow: /cart/
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
 
 User-agent: ClaudeBot
 Allow: /
@@ -112,9 +112,9 @@ Disallow: /start-selling
 Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password
-Disallow: /account/
-Disallow: /checkout/
-Disallow: /cart/
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
 
 User-agent: Applebot-Extended
 Allow: /
@@ -125,8 +125,8 @@ Disallow: /start-selling
 Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password
-Disallow: /account/
-Disallow: /checkout/
-Disallow: /cart/
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
 
 Sitemap: https://ekorabazaar.in/sitemap_index.xml

@@ -199,7 +199,7 @@ export default function ClassesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-brand-bg text-brand-charcoal selection:bg-brand-orange/20">
+    <main className="min-h-screen bg-brand-bg text-brand-charcoal selection:bg-brand-orange/20">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -412,6 +412,6 @@ export default function ClassesPage() {
       </section>
 
       <Footer />
-    </div>
+    </main>
   );
 }

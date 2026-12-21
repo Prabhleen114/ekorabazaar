@@ -112,6 +112,15 @@ export default function BuyerFooter() {
             <li><Link href="/privacy" className="hover:text-brand-charcoal transition-colors">Privacy Policy</Link></li>
             <li><Link href="/refund-policy" className="hover:text-brand-charcoal transition-colors">Refund Policy</Link></li>
             <li><Link href="/shipping-policy" className="hover:text-brand-charcoal transition-colors">Shipping Policy</Link></li>
+            <li>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent("ekora:open-consent"))}
+                className="hover:text-brand-charcoal transition-colors cursor-pointer"
+              >
+                Cookie Preferences
+              </button>
+            </li>
             <li><Link href="/contact" className="hover:text-brand-charcoal transition-colors text-brand-orange">Contact Us</Link></li>
           </ul>
           <div className="text-xs text-brand-charcoal/40 mt-2">

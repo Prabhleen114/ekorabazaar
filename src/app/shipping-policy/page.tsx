@@ -21,7 +21,7 @@ export default function ShippingPolicyPage() {
   return (
     <main className="min-h-screen bg-brand-bg text-brand-charcoal flex flex-col">
       <BuyerNavbar />
-      <div className="flex-1 pt-32 pb-24">
+      <div className="flex-1 pt-28 pb-24">
       <div className="max-w-4xl mx-auto px-4 md:px-8">
         <h1 className="text-4xl md:text-5xl font-bold font-serif mb-8 text-brand-charcoal">Shipping Policy</h1>
         

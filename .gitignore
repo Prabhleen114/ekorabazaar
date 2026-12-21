@@ -50,6 +50,7 @@ scratch/
 stock-verification/
 stock--verify-2/
 image-prompts/
+mcp/shiprocket_config.json
 
 *_backup*
 *products_backup*
