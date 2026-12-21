@@ -213,6 +213,7 @@ export async function handlePostSellerProduct(req: NextRequest) {
 
 export async function handlePatchSellerProductById(req: NextRequest, { params }: RouteContext) {
   try {
+    await requireSeller();
     const { productId } = await params;
     if (!productId) {
       return NextResponse.json({ error: 'Missing productId' }, { status: 400 });
@@ -226,8 +227,11 @@ export async function handlePatchSellerProductById(req: NextRequest, { params }:
     if (!product) {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
+    if (!product.sellerId) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
 
-    await requireSellerOwnership(product.sellerId!);
+    await requireSellerOwnership(product.sellerId);
 
     const seller = await prisma.seller.findUnique({ where: { id: product.sellerId! } });
     if (!seller || seller.accountStatus !== 'ACTIVE') {
@@ -319,6 +323,7 @@ export async function handlePatchSellerProductById(req: NextRequest, { params }:
 
 export async function handlePostSellerProductSubmit(_req: NextRequest, { params }: RouteContext) {
   try {
+    await requireSeller();
     const { productId } = await params;
     if (!productId) {
       return NextResponse.json({ error: 'Missing productId' }, { status: 400 });
@@ -329,8 +334,11 @@ export async function handlePostSellerProductSubmit(_req: NextRequest, { params 
     if (!product) {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
+    if (!product.sellerId) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
 
-    await requireSellerOwnership(product.sellerId!);
+    await requireSellerOwnership(product.sellerId);
 
     const seller = await prisma.seller.findUnique({ where: { id: product.sellerId! } });
     if (!seller || seller.accountStatus !== 'ACTIVE') {

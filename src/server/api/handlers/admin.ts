@@ -1794,15 +1794,15 @@ export async function handleGetAdminOverview(_req: NextRequest) {
               for (const row of ordersByStatus) {
                 const cnt = row._count._all;
                 totalOrders += cnt;
-                if (row.status === 'PAID') paidOrders = cnt;
-                else if (row.status === 'PAYMENT_PENDING') pendingOrders = cnt;
-                else if (row.status === 'CANCELLED') failedOrders = cnt;
+                if ((CONFIRMED_ORDER_STATUSES as readonly string[]).includes(row.status)) paidOrders += cnt;
+                else if (row.status === 'PAYMENT_PENDING') pendingOrders += cnt;
+                else if (row.status === 'CANCELLED') failedOrders += cnt;
               }
               return { totalOrders, paidOrders, pendingOrders, failedOrders };
             })
         : Promise.all([
             prisma.order.count(),
-            prisma.order.count({ where: { status: 'PAID' as any } }),
+            prisma.order.count({ where: CONFIRMED_ORDER_WHERE }),
             prisma.order.count({ where: { status: 'PAYMENT_PENDING' as any } }),
             prisma.order.count({ where: { status: { in: ['CANCELLED' as any] } } }),
           ]).then(([totalOrders, paidOrders, pendingOrders, failedOrders]) => ({
@@ -1836,7 +1836,7 @@ export async function handleGetAdminOverview(_req: NextRequest) {
       orderSummaryPromise,
       prisma.order.aggregate({
         _sum: { total: true },
-        where: { status: 'PAID' as any },
+        where: CONFIRMED_ORDER_WHERE,
       }),
     ]);
 

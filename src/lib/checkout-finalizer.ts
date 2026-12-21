@@ -282,12 +282,22 @@ export async function finalizeRazorpayPaymentTx(
       // If order was previously cancelled (which restored stock), re-reserve available stock once safely
       if (wasCancelled && Array.isArray(order.items)) {
         for (const item of order.items) {
-          await tx.product
-            .updateMany({
+          try {
+            const reReserved = await tx.product.updateMany({
               where: { id: item.productId, stock: { gte: item.quantity } },
               data: { stock: { decrement: item.quantity } },
-            })
-            .catch(() => {});
+            });
+            if (reReserved.count === 0) {
+              console.error(
+                `[CHECKOUT_FINALIZER] Delayed capture stock shortfall: order=${order.id} product=${item.productId} qty=${item.quantity}`
+              );
+            }
+          } catch (stockErr) {
+            console.error(
+              `[CHECKOUT_FINALIZER] Delayed capture stock re-decrement failed: order=${order.id} product=${item.productId}`,
+              stockErr
+            );
+          }
         }
       }
     }

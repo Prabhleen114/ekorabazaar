@@ -244,12 +244,19 @@ export async function handleQuote(req: Request) {
 
     let couponInput: CouponInput | null = null;
     const now = new Date();
+    const customerCouponUsageCount =
+      userId && couponRow && couponRow.perCustomerLimit
+        ? await prisma.couponUsage
+            .count({ where: { couponId: couponRow.id, userId } })
+            .catch(() => 0)
+        : 0;
     const couponWindowValid =
       Boolean(couponRow) &&
       couponRow!.status === 'ACTIVE' &&
       (!couponRow!.startDate || couponRow!.startDate <= now) &&
       (!couponRow!.expiryDate || couponRow!.expiryDate >= now) &&
-      (!couponRow!.maxUsageLimit || couponRow!.usageCount < couponRow!.maxUsageLimit);
+      (!couponRow!.maxUsageLimit || couponRow!.usageCount < couponRow!.maxUsageLimit) &&
+      (!userId || !couponRow!.perCustomerLimit || customerCouponUsageCount < couponRow!.perCustomerLimit);
     if (couponRow && couponWindowValid) {
       couponInput = {
         code: couponRow.code,
@@ -1393,23 +1400,47 @@ export async function handleCheckoutAbandon(req: Request) {
       });
     }
 
+    // Resolve authoritative unit prices from DB / catalog JSON instead of trusting client-supplied prices
+    const abandonIds: string[] = Array.from(
+      new Set<string>(
+        items
+          .slice(0, 50)
+          .map((it: any) => String(it?.productId || it?.id || '').trim())
+          .filter(Boolean)
+      )
+    );
+    const abandonDbRows =
+      abandonIds.length > 0
+        ? await prisma.product
+            .findMany({
+              where: { id: { in: abandonIds } },
+              select: { id: true, title: true, price: true, customerPrice: true, source: true, wholesaleTiers: true },
+            })
+            .catch(() => [])
+        : [];
+    const abandonDbMap = new Map(abandonDbRows.map((p) => [p.id, p]));
+
     const resolvedItems = items.slice(0, 50).map((it: any) => {
+      const pid = String(it.productId || it.id || '').slice(0, 100);
       const qty = Math.max(1, Math.min(500, Math.floor(Number(it.quantity) || 1)));
-      const unitINR = Math.max(0, Number(it.price ?? it.effectivePrice ?? 0));
+      const dbProd = abandonDbMap.get(pid);
+      const catProd = findCatalogJsonProductById(pid);
+      const unitINR = dbProd
+        ? normalizeProductBasePriceToINR(dbProd)
+        : catProd
+          ? Math.max(0, Number(catProd.price ?? 0))
+          : Math.max(0, Number(it.price ?? it.effectivePrice ?? 0));
       const unitPaise = Math.round(unitINR * 100);
       return {
-        productId: String(it.productId || it.id || '').slice(0, 100),
-        productName: String(it.title || it.productName || 'Product').slice(0, 200),
+        productId: pid,
+        productName: String(dbProd?.title || catProd?.name || it.title || it.productName || 'Product').slice(0, 200),
         quantity: qty,
         unitPricePaise: unitPaise,
         subtotalPaise: unitPaise * qty,
       };
     });
 
-    const computedTotalPaise =
-      totalINR > 0 && Number.isFinite(totalINR)
-        ? Math.round(totalINR * 100)
-        : resolvedItems.reduce((sum: number, i: any) => sum + i.subtotalPaise, 0);
+    const computedTotalPaise = resolvedItems.reduce((sum: number, i: any) => sum + i.subtotalPaise, 0);
 
     await captureAbandonedCheckoutLead({
       sessionKey: safeSessionKey,
@@ -1465,22 +1496,39 @@ export async function handleInternationalQuote(req: Request) {
       );
     }
 
+    // Resolve authoritative unit prices from DB / catalog JSON instead of trusting client-supplied prices
+    const intlIds = Array.from(new Set(items.slice(0, 50).map((it) => String(it.productId || '').trim()).filter(Boolean)));
+    const intlDbRows =
+      intlIds.length > 0
+        ? await prisma.product
+            .findMany({
+              where: { id: { in: intlIds } },
+              select: { id: true, title: true, price: true, customerPrice: true, source: true, wholesaleTiers: true },
+            })
+            .catch(() => [])
+        : [];
+    const intlDbMap = new Map(intlDbRows.map((p) => [p.id, p]));
+
     const resolvedItems = items.slice(0, 50).map((it) => {
-      const unitINR = Math.max(0, Number(it.price ?? 0));
+      const pid = it.productId.slice(0, 100);
+      const dbProd = intlDbMap.get(pid);
+      const catProd = findCatalogJsonProductById(pid);
+      const unitINR = dbProd
+        ? normalizeProductBasePriceToINR(dbProd)
+        : catProd
+          ? Math.max(0, Number(catProd.price ?? 0))
+          : Math.max(0, Number(it.price ?? 0));
       const unitPaise = Math.round(unitINR * 100);
       return {
-        productId: it.productId.slice(0, 100),
-        productName: `${String(it.title || 'Product')}${it.variantLabel ? ` (${it.variantLabel})` : ''}`.slice(0, 200),
+        productId: pid,
+        productName: `${String(dbProd?.title || catProd?.name || it.title || 'Product')}${it.variantLabel ? ` (${it.variantLabel})` : ''}`.slice(0, 200),
         quantity: it.quantity,
         unitPricePaise: unitPaise,
         subtotalPaise: unitPaise * it.quantity,
       };
     });
 
-    const computedTotalPaise =
-      totalINR && totalINR > 0 && Number.isFinite(totalINR)
-        ? Math.round(totalINR * 100)
-        : resolvedItems.reduce((sum, i) => sum + i.subtotalPaise, 0);
+    const computedTotalPaise = resolvedItems.reduce((sum, i) => sum + i.subtotalPaise, 0);
 
     const safeSessionKey = `intl_${sessionKey || crypto.randomUUID()}`;
     const addressSummary = `${address.line1}${address.line2 ? `, ${address.line2}` : ''}, ${address.city}, ${address.state} ${address.pincode}, ${address.country}`;
@@ -1494,7 +1542,7 @@ export async function handleInternationalQuote(req: Request) {
       customerPhone,
       items: resolvedItems,
       orderValuePaise: computedTotalPaise,
-      reason: reason.slice(0, 250),
+      reason: reason.slice(0, 600),
     });
 
     return NextResponse.json({
