@@ -161,6 +161,7 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
           { label: "Candle & Pillar Moulds", href: "/shop?category=Candle%20%26%20Pillar%20Moulds&sort=price_asc" },
           { label: "Soap & Bar Moulds", href: "/shop?category=Soap%20%26%20Bar%20Moulds&sort=price_asc" },
           { label: "Eco-Resin & Stone Moulds", href: "/shop?category=Eco-Resin%20%26%20Stone%20Moulds&sort=price_asc" },
+          { label: "Resin Art & Casting Moulds", href: "/shop?category=Resin%20Art%20%26%20Casting%20Moulds&sort=price_asc" },
           { label: "Culinary & Fondant Moulds", href: "/shop?category=Culinary%20%26%20Fondant%20Moulds&sort=price_asc" },
           { label: "Cake & Chocolate Decorating", href: "/shop?category=Cake%20%26%20Chocolate%20Decorating&sort=price_asc" },
           { label: "Silicone & Baking Molds", href: "/shop?category=Silicone%20%26%20Baking%20Molds&sort=price_asc" },
@@ -377,6 +378,7 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
           { label: "Candle & Pillar Moulds", href: "/shop?category=Candle%20%26%20Pillar%20Moulds&sort=price_asc" },
           { label: "Soap & Bar Moulds", href: "/shop?category=Soap%20%26%20Bar%20Moulds&sort=price_asc" },
           { label: "Eco-Resin & Stone Moulds", href: "/shop?category=Eco-Resin%20%26%20Stone%20Moulds&sort=price_asc" },
+          { label: "Resin Art & Casting Moulds", href: "/shop?category=Resin%20Art%20%26%20Casting%20Moulds&sort=price_asc" },
           {
             label: "Culinary & Baking Moulds",
             href: "/shop?category=Culinary%20%26%20Fondant%20Moulds&sort=price_asc",

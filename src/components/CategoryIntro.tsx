@@ -740,6 +740,31 @@ const INTROS: Record<string, React.ReactNode> = {
     </>
   ),
 
+  "Resin Art & Casting Moulds": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Resin Art &amp; Casting Moulds for Glossy Epoxy Projects
+      </h2>
+      <p className="mb-4">
+        Mirror-finish silicone moulds engineered for clear and pigmented epoxy resin casting.
+        Ideal for coasters, keychains, bookmarks, chess and domino sets, pyramids, jewellery
+        bezels, phone stands, combs, and shaker charms where a glass-like release matters.
+      </p>
+      <p className="mb-4">
+        Unlike thick matte moulds built for concrete, gypsum, or Jesmonite planters, epoxy resin
+        art moulds feature high-gloss interior cavities so cured pieces demould with minimal
+        sanding or polishing. Keep moulds flat, dust-free, and out of direct UV light between pours
+        to prolong cavity clarity and tear resistance.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/eco-resin-stone-moulds" className="underline hover:text-brand-orange">Eco-Resin &amp; Stone Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/micas-pigments" className="underline hover:text-brand-orange">Micas &amp; Pigments</Link>
+      </p>
+    </>
+  ),
+
   "Culinary & Fondant Moulds": (
     <>
       <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">

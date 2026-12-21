@@ -277,6 +277,7 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
         { label: "Candle & Pillar Moulds", href: "/shop?category=Candle%20%26%20Pillar%20Moulds" },
         { label: "Soap & Bar Moulds", href: "/shop?category=Soap%20%26%20Bar%20Moulds" },
         { label: "Eco-Resin & Stone Moulds", href: "/shop?category=Eco-Resin%20%26%20Stone%20Moulds" },
+        { label: "Resin Art & Casting Moulds", href: "/shop?category=Resin%20Art%20%26%20Casting%20Moulds" },
         { label: "Culinary & Fondant Moulds", href: "/shop?category=Culinary%20%26%20Fondant%20Moulds" },
         { label: "General Silicone Moulds", href: "/shop?category=General%20Silicone%20Moulds" },
       ],

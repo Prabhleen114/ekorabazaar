@@ -68,6 +68,7 @@ export const DEPARTMENTS: DepartmentConfig[] = [
       "Festive & Holiday Molds",
       "Storage & Trays",
       "Eco-Resin & Stone Moulds",
+      "Resin Art & Casting Moulds",
       "Culinary & Fondant Moulds",
       "Cake & Chocolate Decorating",
       "Silicone & Baking Molds",

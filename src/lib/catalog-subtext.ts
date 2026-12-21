@@ -19,7 +19,8 @@ export const CATEGORY_APPLICATION_SUBTEXT: Record<string, string> = {
   // 2. Precision Moulds
   "Candle & Pillar Moulds": "High-tear-strength platinum silicone for pillar candles, taper sticks & sculptural wax",
   "Soap & Bar Moulds": "Flexible food/cosmetic-grade silicone for precision bar soaps & solid shampoos",
-  "Eco-Resin & Stone Moulds": "Heavy-duty silicone engineered for Jesmonite, gypsum, acrylic composite & concrete casting",
+  "Eco-Resin & Stone Moulds": "Heavy-duty matte silicone engineered for Jesmonite, gypsum, acrylic composite & concrete casting",
+  "Resin Art & Casting Moulds": "Mirror-gloss tear-resistant silicone moulds for epoxy resin coasters, keychains, bookmarks & jewelry",
   "Culinary & Fondant Moulds": "Heat-resistant, food-grade silicone for confections, chocolates & artisanal baking",
   "Silicone & Baking Molds": "Flexible food-grade silicone molds for artisanal baking, confectionery & studio crafts",
   "Festive & Holiday Molds": "Themed silicone molds for seasonal candles, festive soaps & celebratory gifting",
