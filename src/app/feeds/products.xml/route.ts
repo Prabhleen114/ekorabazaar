@@ -149,7 +149,7 @@ export async function GET() {
         product: p as unknown as Record<string, unknown>,
       });
       const shippingInr = calculateWeightBasedShipping({
-        items: [{ weightKg: unitWeightKg, quantity: 1 }],
+        items: [{ weightKg: unitWeightKg, quantity: 1, weightIncludesGlass: true }],
         shippingMethod: "STANDARD",
         country: "India",
       }).shippingChargeINR;
@@ -209,7 +209,7 @@ export async function GET() {
       catalogItem: item as unknown as Record<string, unknown>,
     });
     const shippingInr = calculateWeightBasedShipping({
-      items: [{ weightKg: unitWeightKg, quantity: 1 }],
+      items: [{ weightKg: unitWeightKg, quantity: 1, weightIncludesGlass: true }],
       shippingMethod: "STANDARD",
       country: "India",
     }).shippingChargeINR;

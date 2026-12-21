@@ -37,6 +37,11 @@ export async function exportCatalogJson(): Promise<number> {
       lockedFields: true,
       description: true,
       wholesaleTiers: true,
+      weightKg: true,
+      lengthCm: true,
+      breadthCm: true,
+      heightCm: true,
+      mrp: true,
     },
     orderBy: {
       createdAt: 'desc',
@@ -135,6 +140,16 @@ export async function exportCatalogJson(): Promise<number> {
         : (existingTags.length > 0 ? existingTags : [categoryName.toLowerCase()]);
 
     const normalizedName = normalizeProductTitle(p.title);
+    const positiveNum = (val: unknown): number | undefined => {
+      const n = Number(val);
+      return Number.isFinite(n) && n > 0 ? n : undefined;
+    };
+    const resolvedWeightKg = positiveNum(p.weightKg) ?? positiveNum(existing?.weightKg);
+    const resolvedLengthCm = positiveNum(p.lengthCm) ?? positiveNum(existing?.lengthCm);
+    const resolvedBreadthCm = positiveNum(p.breadthCm) ?? positiveNum(existing?.breadthCm);
+    const resolvedHeightCm = positiveNum(p.heightCm) ?? positiveNum(existing?.heightCm);
+    const resolvedMrp = positiveNum(p.mrp) ?? positiveNum(existing?.mrp);
+
     return {
       id: p.id,
       name: normalizedName,
@@ -146,6 +161,11 @@ export async function exportCatalogJson(): Promise<number> {
         description: p.description || existing?.description || '',
       }),
       price: priceRupees,
+      ...(resolvedMrp !== undefined ? { mrp: resolvedMrp } : {}),
+      ...(resolvedWeightKg !== undefined ? { weightKg: resolvedWeightKg } : {}),
+      ...(resolvedLengthCm !== undefined ? { lengthCm: resolvedLengthCm } : {}),
+      ...(resolvedBreadthCm !== undefined ? { breadthCm: resolvedBreadthCm } : {}),
+      ...(resolvedHeightCm !== undefined ? { heightCm: resolvedHeightCm } : {}),
       bulkDiscountAvailable,
       maxDiscount: maxDiscountPct,
       image: finalImage,

@@ -31,7 +31,7 @@ export default function TermsPage() {
   return (
     <main className="min-h-screen bg-brand-bg flex flex-col">
       <BuyerNavbar />
-      <div className="pt-12 md:pt-16 pb-16 px-4 md:px-6 max-w-4xl mx-auto w-full flex-1">
+      <div className="pt-28 pb-16 px-4 md:px-6 max-w-4xl mx-auto w-full flex-1">
         <h1 className="text-4xl md:text-5xl font-bold font-serif text-brand-charcoal mb-4">
           Terms &amp; Conditions
         </h1>
@@ -136,7 +136,7 @@ export default function TermsPage() {
               5. Pricing, Wholesale Tiers &amp; GST Invoicing
             </h2>
             <p>
-              All listed product prices on Ekora Bazaar are denominated in Indian Rupees (&inr; /
+              All listed product prices on Ekora Bazaar are denominated in Indian Rupees (&#8377; /
               INR). Volume-based wholesale discount tiers, where applicable, are automatically
               calculated in your cart and checkout summary based on order quantities. Prices are
               subject to change prior to order placement.

@@ -40,7 +40,15 @@ import {
   ShippingStatus,
 } from '@prisma/client';
 import { restoreExpiredOrders } from '@/lib/orders-server';
-import { createShiprocketOrder, generateAWB, requestPickup, generateLabel } from '@/lib/shiprocket';
+import {
+  createShiprocketOrder,
+  generateAWB,
+  requestPickup,
+  generateLabel,
+  computeShiprocketParcelDimensions,
+  resolveShiprocketBillingEmail,
+  ShiprocketApiError,
+} from '@/lib/shiprocket';
 import { resolveItemUnitWeightKg } from '@/lib/shipping';
 import { findCatalogJsonProductById } from '@/lib/catalog-json';
 import { logAudit } from '@/lib/audit';
@@ -1076,23 +1084,20 @@ export async function handlePostAdminOrderShip(req: NextRequest, { params }: Rou
         totalVolumeCm3 += itemLengthCm * itemBreadthCm * itemHeightCm * item.quantity;
       }
 
-      // Compute realistic stacked height from total parcel volume instead of linear N * height
-      const footprint = Math.max(1, maxLength * maxBreadth);
-      const totalHeight = Math.max(maxHeight, Math.ceil(totalVolumeCm3 / footprint));
+      const parcelDims = computeShiprocketParcelDimensions({
+        maxLength,
+        maxBreadth,
+        maxHeight,
+        totalVolumeCm3,
+      });
 
       if (totalWeightKg < 0.05) totalWeightKg = 0.05;
-      if (maxLength < 0.5) maxLength = 0.5;
-      if (maxBreadth < 0.5) maxBreadth = 0.5;
-      const finalHeight = Math.max(0.5, totalHeight);
 
       const nameParts = snap.name.trim().split(' ');
       const firstName = nameParts[0] || 'Customer';
       const lastName = nameParts.slice(1).join(' ') || '';
 
-      const customerEmail =
-        typeof snap.email === 'string' && snap.email.includes('@') && !snap.email.endsWith('.local')
-          ? snap.email.trim()
-          : order.customer.email;
+      const customerEmail = resolveShiprocketBillingEmail(snap.email, order.customer.email);
 
       const payload = {
         order_id: order.id,
@@ -1119,9 +1124,9 @@ export async function handlePostAdminOrderShip(req: NextRequest, { params }: Rou
         sub_total: order.subtotal / 100,
         total_discount: (order.discount || 0) / 100,
         shipping_charges: (order.shipping || 0) / 100,
-        length: parseFloat(maxLength.toFixed(2)),
-        breadth: parseFloat(maxBreadth.toFixed(2)),
-        height: parseFloat(finalHeight.toFixed(2)),
+        length: parcelDims.length,
+        breadth: parcelDims.breadth,
+        height: parcelDims.height,
         weight: parseFloat(totalWeightKg.toFixed(3)),
       };
 
@@ -1141,11 +1146,22 @@ export async function handlePostAdminOrderShip(req: NextRequest, { params }: Rou
       try {
         srRes = await createShiprocketOrder(payload);
       } catch (err: any) {
-        await prisma.order.update({
-          where: { id: order.id },
-          data: { shippingStatus: ShippingStatus.NOT_CREATED },
-        });
-        throw err;
+        const isAmbiguous = err instanceof ShiprocketApiError ? err.ambiguous : true;
+        if (!isAmbiguous) {
+          await prisma.order.update({
+            where: { id: order.id },
+            data: { shippingStatus: ShippingStatus.NOT_CREATED },
+          });
+          throw err;
+        }
+        console.error('CRITICAL: Ambiguous Shiprocket order creation failure — lock preserved!', order.id, err);
+        return NextResponse.json(
+          {
+            error:
+              'Shiprocket request timed out or failed ambiguously. Order lock was kept to prevent duplicates — verify in Shiprocket dashboard before retrying.',
+          },
+          { status: 502 }
+        );
       }
 
       try {
