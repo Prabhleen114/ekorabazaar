@@ -11,6 +11,8 @@ export interface CartLineItem {
   price: number; // in Rupees
   quantity: number;
   weightKg?: number;
+  selectedSize?: string | null;
+  selectedVariantId?: string | null;
   image?: string;
   isGift?: boolean;
   isDigital?: boolean;

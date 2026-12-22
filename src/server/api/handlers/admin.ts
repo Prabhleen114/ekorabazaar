@@ -49,6 +49,7 @@ import {
   resolveShiprocketBillingEmail,
   ShiprocketApiError,
 } from '@/lib/shiprocket';
+import { compareQuotedMass } from '@/lib/quote-mass';
 import { resolveItemUnitWeightKg } from '@/lib/shipping';
 import { findCatalogJsonProductById } from '@/lib/catalog-json';
 import { logAudit } from '@/lib/audit';
@@ -1067,7 +1068,18 @@ export async function handlePostAdminOrderShip(req: NextRequest, { params }: Rou
         const catalogItem = findCatalogJsonProductById(item.productId);
         const snapName = typeof item.productNameSnapshot === 'string' ? item.productNameSnapshot : '';
         const snapDashIdx = snapName.lastIndexOf(' — ');
-        const inferredVariant = snapDashIdx >= 0 ? snapName.slice(snapDashIdx + 3).trim() : null;
+        const snapshotObj =
+          order.pricingSnapshot && typeof order.pricingSnapshot === 'object'
+            ? (order.pricingSnapshot as Record<string, unknown>)
+            : null;
+        const snapshotItems = Array.isArray(snapshotObj?.items)
+          ? (snapshotObj.items as Array<{ productId?: string; selectedSize?: string | null }>)
+          : [];
+        const matchedSnapshotItem = snapshotItems.find((si) => si?.productId === item.productId && si?.selectedSize);
+        const inferredVariant =
+          (snapDashIdx >= 0 ? snapName.slice(snapDashIdx + 3).trim() : null) ||
+          matchedSnapshotItem?.selectedSize ||
+          null;
         const itemWeightKg = resolveItemUnitWeightKg({
           product: prod as unknown as Record<string, unknown> | null,
           catalogItem,
@@ -1082,6 +1094,12 @@ export async function handlePostAdminOrderShip(req: NextRequest, { params }: Rou
         maxBreadth = Math.max(maxBreadth, itemBreadthCm);
         maxHeight = Math.max(maxHeight, itemHeightCm);
         totalVolumeCm3 += itemLengthCm * itemBreadthCm * itemHeightCm * item.quantity;
+      }
+
+      // Diagnostic only. A billed estimate is not a measured parcel weight.
+      const comparison = compareQuotedMass(order.pricingSnapshot, order.items, totalWeightKg);
+      if (comparison !== 'match') {
+        console.warn('shipping.quote_dispatch', comparison);
       }
 
       const parcelDims = computeShiprocketParcelDimensions({

@@ -82,6 +82,75 @@ export function normalizePackagingUnitLabel(raw?: string | null): string {
   return `${numStr} ${normUnit}${suffix}`;
 }
 
+/**
+ * Normalizes spacing and unit formatting across single or compound (" / "-separated) variant labels.
+ * E.g. "Wine Red / 10gram" -> "Wine Red / 10 g", "100 pcs / 10*3mm(small)" -> "100 pcs / 10*3mm (small)".
+ */
+export function normalizeVariantOptionLabel(raw?: string | null): string {
+  if (!raw || typeof raw !== 'string') return '';
+  const collapsed = raw.trim().replace(/\s+/g, ' ');
+  if (!collapsed) return '';
+  if (!collapsed.includes('/')) {
+    return normalizePackagingUnitLabel(collapsed.replace(/(\S)\(/g, '$1 (')) || collapsed;
+  }
+  return collapsed
+    .split('/')
+    .map((seg) => {
+      const cleanSeg = seg.trim().replace(/\s+/g, ' ').replace(/(\S)\(/g, '$1 (');
+      return normalizePackagingUnitLabel(cleanSeg) || cleanSeg;
+    })
+    .filter(Boolean)
+    .join(' / ');
+}
+
+function canonicalVariantKey(v: { size?: string; color?: string }): string {
+  const normSegs = normalizeVariantOptionLabel(v.size || '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+  const normColor = String(v.color || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  return `${normSegs}||${normColor}`;
+}
+
+function preferDisplayLabel(current: string, candidate: string): string {
+  const isAllCaps = (s: string) => s === s.toUpperCase() && s !== s.toLowerCase();
+  const isAllLower = (s: string) => s === s.toLowerCase() && s !== s.toUpperCase();
+  if (isAllCaps(current) && !isAllCaps(candidate)) return candidate;
+  if (isAllLower(current) && !isAllLower(candidate) && !isAllCaps(candidate)) return candidate;
+  return current;
+}
+
+function dedupeResolvedVariants(variants: ProductVariantNormalized[]): ProductVariantNormalized[] {
+  if (variants.length <= 1) return variants;
+  const byKey = new Map<string, ProductVariantNormalized>();
+  for (const v of variants) {
+    const key = canonicalVariantKey(v);
+    const existing = byKey.get(key);
+    if (!existing) {
+      byKey.set(key, v);
+      continue;
+    }
+    const existingInStock = existing.inStock !== false;
+    const candidateInStock = v.inStock !== false;
+    const preferCandidate =
+      (!existingInStock && candidateInStock) ||
+      (existingInStock === candidateInStock &&
+        Math.abs(existing.price - v.price) <= 1 &&
+        preferDisplayLabel(existing.size, v.size) !== existing.size);
+
+    const kept = preferCandidate ? { ...v } : { ...existing };
+    const other = preferCandidate ? existing : v;
+    if (!kept.weightKg && other.weightKg) kept.weightKg = other.weightKg;
+    if (!kept.image && other.image) kept.image = other.image;
+    if (!kept.color && other.color) kept.color = other.color;
+    if (!kept.hex && other.hex) kept.hex = other.hex;
+    if (kept.tiers.length === 0 && other.tiers.length > 0) kept.tiers = other.tiers;
+    kept.size = preferDisplayLabel(kept.size, other.size);
+    byKey.set(key, kept);
+  }
+  return Array.from(byKey.values());
+}
+
 function isMeasurementUnitLabel(label?: string | null): boolean {
   if (!label) return false;
   const trimmed = label.trim();
@@ -304,7 +373,7 @@ export function resolveProductVariantsAndUnit(params: {
     }
     resolvedVariants = dbObjVariants
       .map((v, idx) => {
-        const size = normalizePackagingUnitLabel(String(v?.size || '')) || String(v?.size || `Option ${idx + 1}`);
+        const size = normalizeVariantOptionLabel(String(v?.size || '')) || String(v?.size || `Option ${idx + 1}`);
         const rawPrice = Number(v?.price || 0);
         const price = roundVariantPriceINR(
           rawPrice > 0 ? (objVariantsInPaise ? rawPrice / 100 : rawPrice) : dbBaseInr
@@ -335,7 +404,7 @@ export function resolveProductVariantsAndUnit(params: {
 
     resolvedVariants = rawVariants
       .map((v, idx): ProductVariantNormalized | null => {
-        const size = normalizePackagingUnitLabel(String(v?.size || '')) || String(v?.size || '');
+        const size = normalizeVariantOptionLabel(String(v?.size || '')) || String(v?.size || '');
         const vid = v?.id ? String(v.id) : undefined;
         const dbVariantRow =
           vid && vid === productIdStr
@@ -412,6 +481,8 @@ export function resolveProductVariantsAndUnit(params: {
     resolvedVariants = [{ ...resolvedVariants[0], size: explicitDbUnit }];
   }
 
+  resolvedVariants = dedupeResolvedVariants(resolvedVariants);
+
   const effectiveBaseTiers =
     dbTiers.length > 0
       ? dbTiers
@@ -438,13 +509,13 @@ export function findMatchingVariant(
 ): ProductVariantNormalized | null {
   if (!variantLabel || !Array.isArray(variants) || variants.length === 0) return null;
   const rawTarget = variantLabel.trim().toLowerCase();
-  const normTarget = normalizePackagingUnitLabel(variantLabel).toLowerCase();
+  const normTarget = normalizeVariantOptionLabel(variantLabel).toLowerCase();
 
   return (
     variants.find((v) => {
       const sRaw = (v.size || '').trim().toLowerCase();
       const cRaw = (v.color || '').trim().toLowerCase();
-      const sNorm = normalizePackagingUnitLabel(v.size).toLowerCase();
+      const sNorm = normalizeVariantOptionLabel(v.size).toLowerCase();
       return (
         sRaw === rawTarget ||
         sNorm === normTarget ||

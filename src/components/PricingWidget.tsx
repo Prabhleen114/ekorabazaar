@@ -173,14 +173,45 @@ export default function PricingWidget({
   }, [productName, category, variants]);
 
   // Detect compound 2-dimensional variant matrix (e.g. "Size / Color", "10 GRAM / PEACH")
+  const normalizeCompoundPartKey = (raw: string) =>
+    raw
+      .trim()
+      .replace(/\s+/g, " ")
+      .replace(/(\S)\(/g, "$1 (")
+      .replace(/\b(\d+(?:\.\d+)?)\s*(grams?|gms?|gm|g)\b/gi, "$1 g")
+      .replace(/\b(\d+(?:\.\d+)?)\s*(kilograms?|kgs?|kg)\b/gi, "$1 kg")
+      .replace(/\b(\d+(?:\.\d+)?)\s*(ml)\b/gi, "$1 ml")
+      .replace(/\b(\d+(?:\.\d+)?)\s*(litres?|liters?|ltrs?|ltr|l)\b/gi, "$1 l")
+      .replace(/\b(\d+(?:\.\d+)?)\s*(pieces?|pcs?|pc)\b/gi, "$1 pcs")
+      .toLowerCase();
+
+  const pickBetterCompoundLabel = (existing: string | undefined, candidate: string) => {
+    const clean = candidate.trim().replace(/\s+/g, " ").replace(/(\S)\(/g, "$1 (");
+    if (!existing) return clean;
+    const isAllCaps = (s: string) => s === s.toUpperCase() && s !== s.toLowerCase();
+    const isAllLower = (s: string) => s === s.toLowerCase() && s !== s.toUpperCase();
+    if (isAllCaps(existing) && !isAllCaps(clean)) return clean;
+    if (isAllLower(existing) && !isAllLower(clean) && !isAllCaps(clean)) return clean;
+    return existing;
+  };
+
   const compoundVariantData = useMemo(() => {
     if (!variants || variants.length < 2) return null;
 
     const partsList = variants.map(v => (v.size || "").split(" / ").map(s => s.trim()));
     if (!partsList.every(p => p.length === 2 && p[0] && p[1])) return null;
 
-    const rawDim1 = Array.from(new Set(partsList.map(p => p[0])));
-    const rawDim2 = Array.from(new Set(partsList.map(p => p[1])));
+    const dim1Map = new Map<string, string>();
+    const dim2Map = new Map<string, string>();
+    for (const p of partsList) {
+      const k1 = normalizeCompoundPartKey(p[0]);
+      const k2 = normalizeCompoundPartKey(p[1]);
+      dim1Map.set(k1, pickBetterCompoundLabel(dim1Map.get(k1), p[0]));
+      dim2Map.set(k2, pickBetterCompoundLabel(dim2Map.get(k2), p[1]));
+    }
+
+    const rawDim1 = Array.from(dim1Map.values());
+    const rawDim2 = Array.from(dim2Map.values());
 
     if (rawDim1.length < 2 && rawDim2.length < 2) return null;
 
@@ -227,13 +258,22 @@ export default function PricingWidget({
       ? `Select Weight / Size (${sizeVals.length} Options)`
       : `Select Specification`;
 
+    const sizeDisplayByKey = new Map<string, string>();
+    for (const sv of sizeVals) sizeDisplayByKey.set(normalizeCompoundPartKey(sv), sv);
+    const colorDisplayByKey = new Map<string, string>();
+    for (const cv of colorVals) colorDisplayByKey.set(normalizeCompoundPartKey(cv), cv);
+
     const matrixMap = new Map<string, ProductVariant>();
     for (let i = 0; i < variants.length; i++) {
       const v = variants[i];
       const p = partsList[i];
-      const sVal = p[sizeIndex];
-      const cVal = p[colorIndex];
-      matrixMap.set(`${sVal}:::${cVal}`, v);
+      const sKey = normalizeCompoundPartKey(p[sizeIndex]);
+      const cKey = normalizeCompoundPartKey(p[colorIndex]);
+      const cellKey = `${sKey}:::${cKey}`;
+      const prev = matrixMap.get(cellKey);
+      if (!prev || (prev.inStock === false && v.inStock !== false)) {
+        matrixMap.set(cellKey, v);
+      }
     }
 
     return {
@@ -243,6 +283,8 @@ export default function PricingWidget({
       colorIndex,
       sizeLabel,
       colorLabel,
+      sizeDisplayByKey,
+      colorDisplayByKey,
       matrixMap,
       isColor: isColorLike(colorVals)
     };
@@ -251,20 +293,27 @@ export default function PricingWidget({
   const currentCompoundSelection = useMemo(() => {
     if (!compoundVariantData || !selectedVariant) return null;
     const parts = (selectedVariant.size || "").split(" / ").map(s => s.trim());
+    const rawS = parts[compoundVariantData.sizeIndex] || compoundVariantData.sizeVals[0];
+    const rawC = parts[compoundVariantData.colorIndex] || compoundVariantData.colorVals[0];
+    const sKey = normalizeCompoundPartKey(rawS);
+    const cKey = normalizeCompoundPartKey(rawC);
     return {
-      activeSize: parts[compoundVariantData.sizeIndex] || compoundVariantData.sizeVals[0],
-      activeColor: parts[compoundVariantData.colorIndex] || compoundVariantData.colorVals[0]
+      activeSize: compoundVariantData.sizeDisplayByKey.get(sKey) || rawS,
+      activeColor: compoundVariantData.colorDisplayByKey.get(cKey) || rawC,
+      activeSizeKey: sKey,
+      activeColorKey: cKey,
     };
   }, [compoundVariantData, selectedVariant]);
 
   const handleCompoundSizeSelect = (s: string) => {
     if (!compoundVariantData) return;
-    const activeColor = currentCompoundSelection?.activeColor || compoundVariantData.colorVals[0];
-    let match = compoundVariantData.matrixMap.get(`${s}:::${activeColor}`);
+    const sKey = normalizeCompoundPartKey(s);
+    const cKey = currentCompoundSelection?.activeColorKey || normalizeCompoundPartKey(compoundVariantData.colorVals[0]);
+    let match = compoundVariantData.matrixMap.get(`${sKey}:::${cKey}`);
     if (!match) {
       match = variants.find(v => {
         const parts = v.size.split(" / ").map(p => p.trim());
-        return parts[compoundVariantData.sizeIndex] === s;
+        return normalizeCompoundPartKey(parts[compoundVariantData.sizeIndex] || "") === sKey;
       });
     }
     if (match) {
@@ -279,12 +328,13 @@ export default function PricingWidget({
 
   const handleCompoundColorSelect = (c: string) => {
     if (!compoundVariantData) return;
-    const activeSize = currentCompoundSelection?.activeSize || compoundVariantData.sizeVals[0];
-    let match = compoundVariantData.matrixMap.get(`${activeSize}:::${c}`);
+    const cKey = normalizeCompoundPartKey(c);
+    const sKey = currentCompoundSelection?.activeSizeKey || normalizeCompoundPartKey(compoundVariantData.sizeVals[0]);
+    let match = compoundVariantData.matrixMap.get(`${sKey}:::${cKey}`);
     if (!match) {
       match = variants.find(v => {
         const parts = v.size.split(" / ").map(p => p.trim());
-        return parts[compoundVariantData.colorIndex] === c;
+        return normalizeCompoundPartKey(parts[compoundVariantData.colorIndex] || "") === cKey;
       });
     }
     if (match) {
@@ -595,9 +645,13 @@ export default function PricingWidget({
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {compoundVariantData.sizeVals.map((s, idx) => {
-                      const isSelected = currentCompoundSelection?.activeSize === s;
-                      const matchVariant = compoundVariantData.matrixMap.get(`${s}:::${currentCompoundSelection?.activeColor}`) ||
-                        variants.find(v => v.size.split(" / ").map(p => p.trim())[compoundVariantData.sizeIndex] === s);
+                      const sKey = normalizeCompoundPartKey(s);
+                      const isSelected = currentCompoundSelection?.activeSizeKey === sKey;
+                      const matchVariant =
+                        compoundVariantData.matrixMap.get(`${sKey}:::${currentCompoundSelection?.activeColorKey}`) ||
+                        variants.find(
+                          v => normalizeCompoundPartKey(v.size.split(" / ").map(p => p.trim())[compoundVariantData.sizeIndex] || "") === sKey
+                        );
                       const priceLabel = matchVariant && matchVariant.price > 0 ? `₹${matchVariant.price}` : "";
                       return (
                         <button
@@ -634,9 +688,12 @@ export default function PricingWidget({
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {compoundVariantData.colorVals.map((c, idx) => {
-                      const isSelected = currentCompoundSelection?.activeColor === c;
+                      const cKey = normalizeCompoundPartKey(c);
+                      const isSelected = currentCompoundSelection?.activeColorKey === cKey;
                       const colorHex = getColorHex(c);
-                      const existsForSize = Boolean(compoundVariantData.matrixMap.get(`${currentCompoundSelection?.activeSize}:::${c}`));
+                      const existsForSize = Boolean(
+                        compoundVariantData.matrixMap.get(`${currentCompoundSelection?.activeSizeKey}:::${cKey}`)
+                      );
                       return (
                         <button
                           key={idx}

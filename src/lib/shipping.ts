@@ -1,5 +1,5 @@
 import { isIndiaCountry } from '@/lib/checkout-countries';
-import { normalizePackagingUnitLabel } from '@/lib/variants';
+import { normalizeVariantOptionLabel } from '@/lib/variants';
 
 export type ShippingMethod = 'STANDARD' | 'EXPRESS' | 'INTERNATIONAL';
 
@@ -104,7 +104,11 @@ export function resolveShippingMethod(
 }
 
 const MOULD_TITLE_RE = /\b(mould|mold|cavity|cavities|cutter|stamp)\b/i;
-const VESSEL_OR_SCALE_TITLE_RE = /\b(melter|double\s*boiler|boiler\s*pot|weighing\s*scale|kitchen\s*scale|measuring\s*(?:jug|cup)|pouring\s*(?:measuring\s*)?jug|funnel\s*pitcher|beaker)\b/i;
+const VESSEL_OR_SCALE_TITLE_RE = /\b(melter|double\s*boiler|boiler\s*pot|weighing\s*scale|kitchen\s*scale|measuring\s*(?:jug|cup)|pouring\s*(?:measuring\s*)?jug|pouring\s*funnel|funnel\s*pitcher|funnel|beaker)\b/i;
+const NON_GLASS_EMPTY_PACKAGING_RE =
+  /\b(?:acrylic\b.*\bjar|diamond\s+jars?|zip\s*lock|kraft\s*paper|plastic\s+bags?|spray\s*mist|empty\s+paint\s+pots?|tin\s+box|candle\s+tin|pvc\s+box|clear\s+bottle\s+empty)\b/i;
+const CONSUMABLE_OVERRIDE_RE =
+  /\b(?:jar\s+wax|for\s+(?:candle\s+)?jars?|soap\s*base|wax|oil|butter|fragrance|hydrosol|extract|scrub|gel|cream|powder|glycerin|solvent|pigment|colour|color)\b/i;
 const GLASS_ITEM_RE = /\b(glass|borosil|borosilicate)\b/i;
 const GLASS_VESSEL_NO_WORD_RE = /\b(crystal\s+(?:candle\s+)?jar|classic\s+(?:diamond|crown\s+crystal)\s+jar|short\s+(?:green|orange|blue)\s+jar)\b/i;
 const NON_GLASS_MATERIAL_RE = /\b(silicone|polycarbonate|acrylic|plastic|bpa\s*free|hdpe|pet\b|aluminium|aluminum|tin\b|metal|paper|kraft|jute|organza|potli|ceramic|terracotta|rattan|reed\s*stick|fibre\s*reed|walnut|making\s*kit|string\s*ball\s*light|led\b|fairy\s*light|granual|granuals|granule|granules)\b/i;
@@ -294,6 +298,11 @@ export function parseWeightKgFromText(raw?: string | null, isMouldTitle = false)
     return null;
   }
 
+  if (NON_GLASS_EMPTY_PACKAGING_RE.test(text) && !CONSUMABLE_OVERRIDE_RE.test(text)) {
+    // Empty non-glass containers/pouches/acrylic jars state fill capacity (e.g. "100g Acrylic Jar", "1 kg Zip Lock"), not tare weight
+    return null;
+  }
+
   // Strip capacity clauses and scale ranges (e.g. "Max 1000 ml Capacity", "0 to 10 kg")
   text = text
     .replace(/\b(?:max\s+)?\d+(?:\.\d+)?\s*(?:ml|l|ltr|litre|litres|liter|liters|kg|kgs|g|gm|gms)\s+capacity\b/gi, ' ')
@@ -342,7 +351,7 @@ function resolvePackBaseWeightKg(params: {
 
   const normalizedLabel = typeof variantLabel === 'string' ? variantLabel.trim().toLowerCase() : '';
   const normalizedUnitLabel = typeof variantLabel === 'string'
-    ? normalizePackagingUnitLabel(variantLabel).trim().toLowerCase()
+    ? normalizeVariantOptionLabel(variantLabel).trim().toLowerCase()
     : '';
   const candidateVariants = Array.isArray(catalogItem?.variants)
     ? (catalogItem.variants as Array<Record<string, unknown>>)
@@ -362,7 +371,7 @@ function resolvePackBaseWeightKg(params: {
     const matched = candidateVariants.find((v) => {
       if (typeof v?.size !== 'string') return false;
       const raw = v.size.trim().toLowerCase();
-      const norm = normalizePackagingUnitLabel(v.size).trim().toLowerCase();
+      const norm = normalizeVariantOptionLabel(v.size).trim().toLowerCase();
       return raw === normalizedLabel || (normalizedUnitLabel !== '' && norm === normalizedUnitLabel);
     });
     if (matched) {
@@ -432,7 +441,29 @@ function resolvePackBaseWeightKg(params: {
     return roundWeightKg(titleParsed * packCount);
   }
 
+  if (packCount > 4) {
+    // Prevent unweighed bulk multipacks (e.g. 100/1000 wicks or stickers) from multiplying 250g * count
+    return roundWeightKg(1 + (packCount - 4) * 0.02);
+  }
+
   return roundWeightKg(DEFAULT_ITEM_WEIGHT_KG * packCount);
+}
+
+function findMatchedVariantRecord(
+  catalogItem?: Record<string, unknown> | null,
+  variantLabel?: string | null
+): Record<string, unknown> | null {
+  if (!variantLabel || !Array.isArray(catalogItem?.variants)) return null;
+  const normalizedLabel = variantLabel.trim().toLowerCase();
+  const normalizedUnitLabel = normalizeVariantOptionLabel(variantLabel).trim().toLowerCase();
+  return (
+    (catalogItem.variants as Array<Record<string, unknown>>).find((v) => {
+      if (typeof v?.size !== 'string') return false;
+      const raw = v.size.trim().toLowerCase();
+      const norm = normalizeVariantOptionLabel(v.size).trim().toLowerCase();
+      return raw === normalizedLabel || (normalizedUnitLabel !== '' && norm === normalizedUnitLabel);
+    }) || null
+  );
 }
 
 /**
@@ -453,7 +484,12 @@ export function resolveItemUnitWeightKg(params: {
     packCount,
     fromVariant,
   });
-  const glassExtraKg = isGlassItem(params) ? GLASS_PACKAGING_WEIGHT_KG * packCount : 0;
+  const matchedVariant = findMatchedVariantRecord(params.catalogItem, params.variantLabel);
+  const alreadyIncludesGlass =
+    params.product?.weightIncludesGlass === true ||
+    params.catalogItem?.weightIncludesGlass === true ||
+    matchedVariant?.weightIncludesGlass === true;
+  const glassExtraKg = !alreadyIncludesGlass && isGlassItem(params) ? GLASS_PACKAGING_WEIGHT_KG * packCount : 0;
   return roundWeightKg(basePackWeightKg + glassExtraKg);
 }
 

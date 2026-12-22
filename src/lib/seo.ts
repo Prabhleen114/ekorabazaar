@@ -327,6 +327,7 @@ export function generateProductSchema(
  * Generate ProductGroup Structured Data when a product has multiple pack-size variants.
  */
 export interface ProductGroupVariantInput {
+  inStock?: boolean;
   size?: string;
   price?: number | string;
   image?: string | null;
@@ -368,7 +369,7 @@ export function generateProductGroupSchema(
           "price": rawPrice,
           "priceValidUntil": "2027-12-31",
           "itemCondition": "https://schema.org/NewCondition",
-          "availability": isAvailable ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          "availability": isAvailable && v.inStock !== false ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
           "seller": { "@type": "Organization", "name": computedSeller }
         }
       };

@@ -673,6 +673,8 @@ export async function handleCreateOrder(req: Request) {
       quantity: number;
       subtotal: number;
       weightKg: number;
+      selectedSize: string | null;
+      selectedVariantId: string | null;
     }> = [];
     let materializedFromCatalog = false;
 
@@ -804,6 +806,8 @@ export async function handleCreateOrder(req: Request) {
         productId: product.id,
         sellerId: product.sellerId || null,
         productNameSnapshot: snapshotTitle,
+        selectedSize: pricing.matchedVariant?.size ?? null,
+        selectedVariantId: pricing.matchedVariant?.id ?? null,
         priceSnapshot: unitPricePaise,
         quantity: item.quantity,
         subtotal: itemSubtotalPaise,
@@ -893,6 +897,8 @@ export async function handleCreateOrder(req: Request) {
       price: vi.priceSnapshot / 100,
       quantity: vi.quantity,
       weightKg: vi.weightKg,
+      selectedSize: vi.selectedSize,
+      selectedVariantId: vi.selectedVariantId,
       isDigital: isDigitalOfferingId(vi.productId),
     }));
 
@@ -907,7 +913,7 @@ export async function handleCreateOrder(req: Request) {
       country: destinationCountry,
     });
 
-    const dbOrderItems = validOrderItems.map(({ weightKg: _w, ...rest }) => rest);
+    const dbOrderItems = validOrderItems.map(({ weightKg: _w, selectedSize: _s, selectedVariantId: _v, ...rest }) => rest);
 
     const finalAmountPaise = Math.round(pricingQuote.grandTotal * 100);
     const subtotalPaise = Math.round(pricingQuote.eligibleSubtotal * 100);
