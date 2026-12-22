@@ -294956,7 +294956,7 @@
     "price": 1399,
     "bulkDiscountAvailable": false,
     "maxDiscount": 0,
-    "image": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/Acrylic_Colour_-_1.1_583f6d6d-f088-4f34-92b8-5dd2473747ac.png?v=1779253728",
+    "image": "/images/products/premium-acrylic-colour-set-12.jpg",
     "tiers": [],
     "variants": [
       {
@@ -294964,7 +294964,7 @@
         "size": "100ML",
         "price": 1399,
         "inStock": false,
-        "image": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/Acrylic_Colour_-_1.1_583f6d6d-f088-4f34-92b8-5dd2473747ac.png?v=1779253728",
+        "image": "/images/products/premium-acrylic-colour-set-12.jpg",
         "tiers": [],
         "weightKg": 0.1
       },
@@ -294973,7 +294973,7 @@
         "size": "250ML",
         "price": 2940,
         "inStock": true,
-        "image": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/Acrylic_Colour_-_1.1_583f6d6d-f088-4f34-92b8-5dd2473747ac.png?v=1779253728",
+        "image": "/images/products/premium-acrylic-colour-set-12.jpg",
         "tiers": [],
         "weightKg": 0.25
       },
@@ -294982,7 +294982,7 @@
         "size": "500ML",
         "price": 5320,
         "inStock": true,
-        "image": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/Acrylic_Colour_-_1.1_583f6d6d-f088-4f34-92b8-5dd2473747ac.png?v=1779253728",
+        "image": "/images/products/premium-acrylic-colour-set-12.jpg",
         "tiers": [],
         "weightKg": 0.5
       }

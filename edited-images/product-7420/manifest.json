@@ -1,0 +1,149 @@
+{
+  "product_id": "7420",
+  "product_name": "Tempera Paint (500 ml Each Color) - Pink",
+  "images": [
+    {
+      "variant_id": "7420",
+      "color": "Pink",
+      "output_file": "7420-pink.jpg",
+      "original_filename": "WhatsAppImage2026-04-06at5.07.23PM_1.jpg",
+      "original_url": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/WhatsAppImage2026-04-06at5.07.23PM_1.jpg?v=1775480426",
+      "resolution": "1600x1600",
+      "format": "JPEG",
+      "mode": "RGB",
+      "bytes": 429009
+    },
+    {
+      "variant_id": "7421",
+      "color": "Red",
+      "output_file": "7421-red.jpg",
+      "original_filename": "WhatsAppImage2026-04-06at5.24.37PM_1.jpg",
+      "original_url": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/WhatsAppImage2026-04-06at5.24.37PM_1.jpg?v=1775480426",
+      "resolution": "1600x1600",
+      "format": "JPEG",
+      "mode": "RGB",
+      "bytes": 466317
+    },
+    {
+      "variant_id": "7422",
+      "color": "Black",
+      "output_file": "7422-black.jpg",
+      "original_filename": "WhatsAppImage2026-04-06at5.24.37PM_2.jpg",
+      "original_url": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/WhatsAppImage2026-04-06at5.24.37PM_2.jpg?v=1775480426",
+      "resolution": "1600x1600",
+      "format": "JPEG",
+      "mode": "RGB",
+      "bytes": 452201
+    },
+    {
+      "variant_id": "7423",
+      "color": "Yellow",
+      "output_file": "7423-yellow.jpg",
+      "original_filename": "WhatsAppImage2026-04-06at5.24.37PM.jpg",
+      "original_url": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/WhatsAppImage2026-04-06at5.24.37PM.jpg?v=1775480426",
+      "resolution": "1600x1600",
+      "format": "JPEG",
+      "mode": "RGB",
+      "bytes": 454317
+    },
+    {
+      "variant_id": "7424",
+      "color": "Brown",
+      "output_file": "7424-brown.jpg",
+      "original_filename": "WhatsApp_Image_2026-04-06_at_6.07.38_PM.jpg",
+      "original_url": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/WhatsApp_Image_2026-04-06_at_6.07.38_PM.jpg?v=1775480426",
+      "resolution": "1600x1600",
+      "format": "JPEG",
+      "mode": "RGB",
+      "bytes": 460787
+    },
+    {
+      "variant_id": "7425",
+      "color": "White",
+      "output_file": "7425-white.jpg",
+      "original_filename": "WhatsAppImage2026-04-06at5.07.23PM.jpg",
+      "original_url": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/WhatsAppImage2026-04-06at5.07.23PM.jpg?v=1775480426",
+      "resolution": "1600x1600",
+      "format": "JPEG",
+      "mode": "RGB",
+      "bytes": 442938
+    },
+    {
+      "variant_id": "7426",
+      "color": "Teal Green",
+      "output_file": "7426-teal-green.jpg",
+      "original_filename": "WhatsAppImage2026-04-06at5.24.38PM.jpg",
+      "original_url": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/WhatsAppImage2026-04-06at5.24.38PM.jpg?v=1775480426",
+      "resolution": "1600x1600",
+      "format": "JPEG",
+      "mode": "RGB",
+      "bytes": 463384
+    },
+    {
+      "variant_id": "7427",
+      "color": "Orange",
+      "output_file": "7427-orange.jpg",
+      "original_filename": "WhatsAppImage2026-04-06at5.24.36PM.jpg",
+      "original_url": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/WhatsAppImage2026-04-06at5.24.36PM.jpg?v=1775480426",
+      "resolution": "1600x1600",
+      "format": "JPEG",
+      "mode": "RGB",
+      "bytes": 467515
+    },
+    {
+      "variant_id": "7428",
+      "color": "Peach / Skin",
+      "output_file": "7428-peach-skin.jpg",
+      "original_filename": "WhatsApp_Image_2026-04-06_at_6.07.38_PM_1.jpg",
+      "original_url": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/WhatsApp_Image_2026-04-06_at_6.07.38_PM_1.jpg?v=1775480426",
+      "resolution": "1600x1600",
+      "format": "JPEG",
+      "mode": "RGB",
+      "bytes": 462764
+    },
+    {
+      "variant_id": "7429",
+      "color": "Blue",
+      "output_file": "7429-blue.jpg",
+      "original_filename": "WhatsApp_Image_2026-04-06_at_6.07.37_PM.jpg",
+      "original_url": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/WhatsApp_Image_2026-04-06_at_6.07.37_PM.jpg?v=1775480426",
+      "resolution": "1600x1600",
+      "format": "JPEG",
+      "mode": "RGB",
+      "bytes": 471156
+    },
+    {
+      "variant_id": "7430",
+      "color": "Parrot Green",
+      "output_file": "7430-parrot-green.jpg",
+      "original_filename": "WhatsApp_Image_2026-04-06_at_6.07.38_PM_2.jpg",
+      "original_url": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/WhatsApp_Image_2026-04-06_at_6.07.38_PM_2.jpg?v=1775480426",
+      "resolution": "1600x1600",
+      "format": "JPEG",
+      "mode": "RGB",
+      "bytes": 461063
+    },
+    {
+      "variant_id": "7431",
+      "color": "Purple / Violet",
+      "output_file": "7431-purple-violet.jpg",
+      "original_filename": "WhatsApp_Image_2026-04-06_at_6.07.39_PM.jpg",
+      "original_url": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/WhatsApp_Image_2026-04-06_at_6.07.39_PM.jpg?v=1775480426",
+      "resolution": "1600x1600",
+      "format": "JPEG",
+      "mode": "RGB",
+      "bytes": 459444
+    },
+    {
+      "variant_id": "7432",
+      "color": "Set of 12",
+      "output_file": "7432-set-of-12.jpg",
+      "original_filename": "WhatsApp_Image_2026-04-06_at_6.07.39_PM_1.jpg",
+      "original_url": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/WhatsApp_Image_2026-04-06_at_6.07.39_PM_1.jpg?v=1775480426",
+      "resolution": "1600x1600",
+      "format": "JPEG",
+      "mode": "RGB",
+      "bytes": 314369
+    }
+  ]
+}
