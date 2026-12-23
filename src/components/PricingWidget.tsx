@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useId } from "react";
 import { Minus, Plus, ShoppingCart, Loader2, Check, Truck, ShieldCheck, Lock, CreditCard, ChevronDown, MessageCircle, Globe, Star, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { sendGAEvent } from "@next/third-parties/google";
@@ -147,6 +147,7 @@ export default function PricingWidget({
   const ctaRef = useRef<HTMLDivElement>(null);
 
   const router = useRouter();
+  const variantGroupBaseId = useId();
 
   const isColorVariant = useMemo(() => {
     return (
@@ -250,9 +251,17 @@ export default function PricingWidget({
     };
     sizeVals.sort((a, b) => parseWeight(a) - parseWeight(b));
 
-    const colorLabel = isColorLike(colorVals)
+    const isContainerLike = (vals: string[]) =>
+      vals.some(v => /\b(bottle|can|canister|tin|container|jar|pouch|drum|pump)\b/i.test(v));
+
+    const isColor = isColorLike(colorVals);
+    const isContainer = !isColor && isContainerLike(colorVals);
+
+    const colorLabel = isColor
       ? `Choose Shade / Color (${colorVals.length} Shades Available)`
-      : `Choose Option (${colorVals.length} Available)`;
+      : isContainer
+        ? `Select Container (${colorVals.length} Options)`
+        : `Choose Option (${colorVals.length} Available)`;
 
     const sizeLabel = isSizeLike(sizeVals)
       ? `Select Weight / Size (${sizeVals.length} Options)`
@@ -286,7 +295,8 @@ export default function PricingWidget({
       sizeDisplayByKey,
       colorDisplayByKey,
       matrixMap,
-      isColor: isColorLike(colorVals)
+      isColor,
+      isContainer,
     };
   }, [variants]);
 
@@ -635,15 +645,22 @@ export default function PricingWidget({
               <div className="space-y-4">
                 {/* DIMENSION 1: Size / Weight / Quantity */}
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-sans font-semibold">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      id={`${variantGroupBaseId}-size-label`}
+                      className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-sans font-semibold"
+                    >
                       {compoundVariantData.sizeLabel}
-                    </label>
+                    </span>
                     <span className="text-xs font-sans font-semibold text-stone-900 bg-stone-100 border border-stone-200 px-2.5 py-0.5 rounded-xs">
                       {currentCompoundSelection?.activeSize}
                     </span>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div
+                    role="group"
+                    aria-labelledby={`${variantGroupBaseId}-size-label`}
+                    className="flex flex-wrap gap-2"
+                  >
                     {compoundVariantData.sizeVals.map((s, idx) => {
                       const sKey = normalizeCompoundPartKey(s);
                       const isSelected = currentCompoundSelection?.activeSizeKey === sKey;
@@ -652,13 +669,14 @@ export default function PricingWidget({
                         variants.find(
                           v => normalizeCompoundPartKey(v.size.split(" / ").map(p => p.trim())[compoundVariantData.sizeIndex] || "") === sKey
                         );
-                      const priceLabel = matchVariant && matchVariant.price > 0 ? `₹${matchVariant.price}` : "";
+                      const priceLabel = matchVariant && matchVariant.price > 0 ? `₹${matchVariant.price.toLocaleString("en-IN")}` : "";
                       return (
                         <button
                           key={idx}
                           type="button"
+                          aria-pressed={isSelected}
                           onClick={() => handleCompoundSizeSelect(s)}
-                          className={`min-h-[40px] px-3.5 py-1.5 text-xs sm:text-sm font-sans font-medium transition-all border rounded-xs flex items-center gap-2 ${
+                          className={`min-h-[44px] px-3.5 py-1.5 text-xs sm:text-sm font-sans font-medium transition-all border rounded-xs flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 ${
                             isSelected
                               ? "bg-stone-900 text-stone-50 border-stone-900 shadow-xs font-semibold"
                               : "bg-white text-stone-800 border-stone-200 hover:border-stone-400"
@@ -676,48 +694,80 @@ export default function PricingWidget({
                   </div>
                 </div>
 
-                {/* DIMENSION 2: Color / Shade Swatches */}
+                {/* DIMENSION 2: Color / Container / Option */}
                 <div className="space-y-2 pt-2 border-t border-stone-100">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-sans font-semibold">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      id={`${variantGroupBaseId}-option-label`}
+                      className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-sans font-semibold"
+                    >
                       {compoundVariantData.colorLabel}
-                    </label>
+                    </span>
                     <span className="text-xs font-sans font-semibold text-stone-900 bg-stone-100 border border-stone-200 px-2.5 py-0.5 rounded-xs">
-                      {currentCompoundSelection?.activeColor} &bull; {displayPrice > 0 ? `₹${displayPrice.toLocaleString()}` : "Price on Request"}
+                      {currentCompoundSelection?.activeColor} &bull; {displayPrice > 0 ? `₹${displayPrice.toLocaleString("en-IN")}` : "Price on Request"}
                     </span>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    {compoundVariantData.colorVals.map((c, idx) => {
-                      const cKey = normalizeCompoundPartKey(c);
-                      const isSelected = currentCompoundSelection?.activeColorKey === cKey;
-                      const colorHex = getColorHex(c);
-                      const existsForSize = Boolean(
-                        compoundVariantData.matrixMap.get(`${currentCompoundSelection?.activeSizeKey}:::${cKey}`)
-                      );
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          disabled={!existsForSize}
-                          onClick={() => handleCompoundColorSelect(c)}
-                          className={`min-h-[38px] px-3 py-1.5 text-xs font-sans font-medium transition-all border rounded-xs flex items-center gap-2 ${
-                            isSelected
-                              ? "bg-stone-900 text-stone-50 border-stone-900 shadow-xs font-semibold"
-                              : existsForSize
-                                ? "bg-white text-stone-800 border-stone-200 hover:border-stone-400"
-                                : "bg-stone-50 text-stone-400 border-stone-200 opacity-40 cursor-not-allowed"
-                          }`}
-                        >
-                          {compoundVariantData.isColor && (
-                            <span
-                              className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/15 shadow-2xs"
-                              style={{ backgroundColor: colorHex }}
-                            />
-                          )}
-                          <span>{c}</span>
-                        </button>
-                      );
-                    })}
+                  <div
+                    role="group"
+                    aria-labelledby={`${variantGroupBaseId}-option-label`}
+                    className="flex flex-wrap gap-2"
+                  >
+                    {(() => {
+                      const activeSizeKey = currentCompoundSelection?.activeSizeKey || "";
+                      const activeSizePrices = compoundVariantData.colorVals
+                        .map((opt) => compoundVariantData.matrixMap.get(`${activeSizeKey}:::${normalizeCompoundPartKey(opt)}`)?.price)
+                        .filter((p): p is number => typeof p === "number" && p > 0);
+                      const minOptionPrice = activeSizePrices.length > 0 ? Math.min(...activeSizePrices) : 0;
+                      const maxOptionPrice = activeSizePrices.length > 0 ? Math.max(...activeSizePrices) : 0;
+                      const hasOptionPriceDiff = minOptionPrice > 0 && maxOptionPrice > minOptionPrice;
+
+                      return compoundVariantData.colorVals.map((c, idx) => {
+                        const cKey = normalizeCompoundPartKey(c);
+                        const isSelected = currentCompoundSelection?.activeColorKey === cKey;
+                        const colorHex = getColorHex(c);
+                        const optionVariant = compoundVariantData.matrixMap.get(`${activeSizeKey}:::${cKey}`);
+                        const existsForSize = Boolean(optionVariant);
+                        const priceDelta =
+                          hasOptionPriceDiff && optionVariant && optionVariant.price > 0
+                            ? optionVariant.price - minOptionPrice
+                            : 0;
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            disabled={!existsForSize}
+                            aria-pressed={isSelected}
+                            onClick={() => handleCompoundColorSelect(c)}
+                            className={`min-h-[44px] px-3 py-1.5 text-xs font-sans font-medium transition-all border rounded-xs flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 ${
+                              isSelected
+                                ? "bg-stone-900 text-stone-50 border-stone-900 shadow-xs font-semibold"
+                                : existsForSize
+                                  ? "bg-white text-stone-800 border-stone-200 hover:border-stone-400"
+                                  : "bg-stone-50 text-stone-400 border-stone-200 opacity-40 cursor-not-allowed"
+                            }`}
+                          >
+                            {compoundVariantData.isColor && (
+                              <span
+                                className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/15 shadow-2xs"
+                                style={{ backgroundColor: colorHex }}
+                              />
+                            )}
+                            <span>{c}</span>
+                            {hasOptionPriceDiff && optionVariant && (
+                              priceDelta > 0 ? (
+                                <span className={isSelected ? "text-amber-200 font-bold ml-0.5" : "text-stone-600 font-semibold ml-0.5"}>
+                                  +₹{priceDelta.toLocaleString("en-IN")}
+                                </span>
+                              ) : compoundVariantData.isContainer ? (
+                                <span className={isSelected ? "text-stone-300 font-normal ml-0.5" : "text-stone-400 font-normal ml-0.5"}>
+                                  Included
+                                </span>
+                              ) : null
+                            )}
+                          </button>
+                        );
+                      });
+                    })()}
                   </div>
                 </div>
               </div>

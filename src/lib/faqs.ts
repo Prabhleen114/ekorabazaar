@@ -340,8 +340,8 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
         answer: `Every fragrance in our Fine Fragrances catalog carries one primary profile (Masculine, Feminine, or Unisex), overlapping seasonal tags (Spring, Summer, Autumn, Winter), and collection tags (Designer or Oriental) so you can quickly narrow down scents in the shop.`
       },
       {
-        question: `What pack sizes are available for Fine Fragrances?`,
-        answer: `All 404 Fine Fragrance Oils are available in 100 g trial packs and 1 Kg bulk studio containers with transparent INR pricing and GST invoicing.`
+        question: `What pack sizes and containers are available for Fine Fragrances?`,
+        answer: `All 404 Fine Fragrance Oils are available in 100 g trial packs and 1 Kg bulk packs in either Standard Bottle or Aluminum Can (+₹100) packaging with transparent INR pricing and GST invoicing.`
       },
       {
         question: `What does "(Inspired)" mean on designer-style fragrance oils?`,

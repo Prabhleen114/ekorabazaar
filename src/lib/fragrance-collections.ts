@@ -122,10 +122,10 @@ export const CORE_CATEGORY_SEO_OVERRIDES: Record<string, Partial<WholesaleCatego
   "fine-fragrances": {
     seoTitle: "Fine Fragrances Wholesale India | 400+ Designer & Oriental Oils",
     seoDescription:
-      "Shop 404 wholesale Fine Fragrance Oils in India — Masculine, Feminine, Unisex, Designer-inspired, Oriental, Oud & seasonal collections in 100 g and 1 Kg packs with GST invoicing on Ekora Bazaar.",
+      "Shop 404 wholesale Fine Fragrance Oils in India — Masculine, Feminine, Unisex, Designer-inspired, Oriental, Oud & seasonal collections in 100 g and 1 Kg packs (Standard Bottle or Aluminum Can) with GST invoicing on Ekora Bazaar.",
     h1: "Fine Fragrances — Designer-Inspired & Oriental Oils",
     heroIntro:
-      "Explore 404 concentrated Fine Fragrance Oils organized by Masculine, Feminine, and Unisex profiles, seasons (Spring, Summer, Autumn, Winter), and Designer or Oriental collections in 100 g and 1 Kg studio packs.",
+      "Explore 404 concentrated Fine Fragrance Oils organized by Masculine, Feminine, and Unisex profiles, seasons (Spring, Summer, Autumn, Winter), and Designer or Oriental collections in 100 g and 1 Kg studio packs (Standard Bottle or Aluminum Can).",
     isFragranceRelated: true,
   },
   "fragrance-oils": {
