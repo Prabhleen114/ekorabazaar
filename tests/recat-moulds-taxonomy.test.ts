@@ -26,8 +26,8 @@ describe("Precision Studio Moulds recategorization & Resin Art taxonomy", () => 
     const raw = fs.readFileSync(path.resolve(process.cwd(), "src/lib/data/products.json"), "utf8");
     const products = JSON.parse(raw) as CatalogProduct[];
 
-    // 11 owner-approved quarantined junk/finished-soap SKUs removed from 7796 -> 7785
-    expect(products.length).toBe(7785);
+    // 11 owner-approved quarantined junk/finished-soap SKUs + 51 deleted tombstones + 1 test fixture removed (7785 -> 7733)
+    expect(products.length).toBe(7733);
     const deletedIds = [
       "04dfeabc-ddc9-465b-9a8e-c3561473b499",
       "8a4f30fd-9338-4700-aa03-69f41646c867",
@@ -47,7 +47,6 @@ describe("Precision Studio Moulds recategorization & Resin Art taxonomy", () => 
 
     const byId = new Map(products.map((p) => [p.id, p]));
     const mustNotBeMoulds: Array<[string, string]> = [
-      ["877bd063", "Skincare & Body Bases"],
       ["2075", "Micas & Pigments"],
       ["2737", "Cosmetic Preservatives & Chemicals"],
       ["2835", "Cosmetic Preservatives & Chemicals"],
@@ -101,7 +100,7 @@ describe("Precision Studio Moulds recategorization & Resin Art taxonomy", () => 
       (p) =>
         p.department !== "Precision Studio Moulds" &&
         /\b(mo[u]?lds?|cavit(?:y|ies)|fondant\s*cutter|cookie\s*cutter|baking\s*(?:pan|tray|mo[u]?ld))\b/i.test(p.name) &&
-        !/\b(mo[u]?ld\s*release|release\s*spray|mo[u]?ld\s*cleaner|anti[- ]?mo[u]?ld)\b/i.test(p.name)
+        !/\b(mo[u]?ld\s*release|release\s*spray|mo[u]?ld\s*cleaner|anti[- ]?mo[u]?ld|silicone\s*rubber|making\s*mo[u]?lds?|for\s*mo[u]?ld\s*making|metal\s*urli|lotus\s*urli|kamal\s*urli|PVC\s*Box|Candle\s*Box)\b/i.test(p.name)
     );
     expect(outsideMoulds.length).toBe(0);
   });

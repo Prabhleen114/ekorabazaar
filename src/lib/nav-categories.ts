@@ -182,6 +182,7 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
           { label: "Cosmetic Jars & Bottles", href: "/shop?category=Cosmetic%20Jars%20%26%20Bottles" },
           { label: "Packaging Boxes & Mailers", href: "/shop?category=Packaging%20Boxes%20%26%20Mailers" },
           { label: "Packaging & Containers", href: "/shop?category=Packaging%20%26%20Containers" },
+          { label: "Lids, Caps & Closures", href: "/shop?category=Lids%2C%20Caps%20%26%20Closures" },
           { label: "Gift Bags & Pouches", href: "/shop?category=Gift%20Bags%20%26%20Pouches" },
           { label: "Stickers & Labels", href: "/shop?category=Stickers%20%26%20Labels" },
           { label: "Wick Systems & Hardware", href: "/shop?category=Wick%20Systems%20%26%20Hardware" },
@@ -448,6 +449,7 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
         heading: "Boxes, Bags & Labels",
         links: [
           { label: "Packaging Boxes & Mailers", href: "/shop?category=Packaging%20Boxes%20%26%20Mailers" },
+          { label: "Lids, Caps & Closures", href: "/shop?category=Lids%2C%20Caps%20%26%20Closures" },
           { label: "Gift Bags & Pouches", href: "/shop?category=Gift%20Bags%20%26%20Pouches" },
           { label: "Stickers & Labels", href: "/shop?category=Stickers%20%26%20Labels" },
         ],

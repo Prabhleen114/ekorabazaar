@@ -368,15 +368,14 @@ export default function PricingWidget({
     }
   }, []);
 
-  // Calculate estimated delivery date: 6 calendar days from now (added 2 days per dispatch schedule)
-  const estimatedDeliveryDate = useMemo(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 6);
-    return d.toLocaleDateString("en-IN", {
-      weekday: "short",
-      day: "numeric",
-      month: "short"
-    });
+  // Calculate policy-aligned estimated delivery window: 24-48h dispatch + 4-7 business days transit (5-9 calendar days)
+  const estimatedDeliveryWindow = useMemo(() => {
+    const fmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
+    const minD = new Date();
+    minD.setDate(minD.getDate() + 5);
+    const maxD = new Date();
+    maxD.setDate(maxD.getDate() + 9);
+    return `${fmt.format(minD)} – ${fmt.format(maxD)} (Dispatches within 24–48 hrs · 4–7 business days delivery)`;
   }, []);
 
   // Active tiers and price derived from selectedVariant if present
@@ -1114,7 +1113,7 @@ export default function PricingWidget({
                 <div className="text-xs font-sans text-stone-700 pt-1 space-y-0.5">
                   <p className="font-semibold text-emerald-800 flex items-center gap-1.5">
                     <Check className="w-3.5 h-3.5" />
-                    <span>Estimated Delivery: {estimatedDeliveryDate}</span>
+                    <span>Estimated Delivery ({pincode}): {estimatedDeliveryWindow}</span>
                   </p>
                   <p className="text-[11px] text-stone-600">
                     Est. Shipping ({domesticStandardEst.totalWeightKg} kg &rarr; {domesticStandardEst.billableWeightKg} kg slab): <strong className="text-stone-900">₹{domesticStandardEst.shippingChargeINR.toLocaleString("en-IN")}</strong> Standard &bull; <strong className="text-stone-900">₹{domesticExpressEst.shippingChargeINR.toLocaleString("en-IN")}</strong> Express (₹{EXPRESS_SHIPPING_RATE_PER_KG}/kg)

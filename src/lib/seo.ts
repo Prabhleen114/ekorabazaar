@@ -54,16 +54,27 @@ import { resolveCleanProductDescription, isWrongMoldBoilerplate } from '@/lib/pr
 import { normalizeImageSrc } from '@/lib/image-optimization';
 
 let _duplicateProductTitleKeys: Set<string> | null = null;
+function truncateSeoTitleKey(raw: string): string {
+  const truncated = raw.length > 60 ? `${raw.slice(0, 57).trimEnd()}...` : raw;
+  return truncated.toLowerCase();
+}
 function getDuplicateProductTitleKeys(): Set<string> {
   if (_duplicateProductTitleKeys) return _duplicateProductTitleKeys;
   const counts = new Map<string, number>();
+  const truncatedCounts = new Map<string, number>();
   for (const item of getCatalogJsonProducts() as Array<{ name?: string; title?: string }>) {
-    const key = normalizeProductTitle(String(item.title || item.name || ''), 'Wholesale Supply').toLowerCase();
+    const normalized = normalizeProductTitle(String(item.title || item.name || ''), 'Wholesale Supply');
+    const key = normalized.toLowerCase();
+    const truncKey = truncateSeoTitleKey(normalized);
     counts.set(key, (counts.get(key) ?? 0) + 1);
+    truncatedCounts.set(truncKey, (truncatedCounts.get(truncKey) ?? 0) + 1);
   }
   const dups = new Set<string>();
   for (const [key, count] of counts) {
     if (count > 1) dups.add(key);
+  }
+  for (const [truncKey, count] of truncatedCounts) {
+    if (count > 1) dups.add(truncKey);
   }
   _duplicateProductTitleKeys = dups;
   return dups;
@@ -76,7 +87,8 @@ export function generateProductMetadata(product: any): Metadata {
   const canonicalId = getCanonicalProductId(String(product.id));
   const rawTitle = normalizeProductTitle(String(product.title || product.name || 'Wholesale Supply'), 'Wholesale Supply');
   const category = product.category ? String(product.category).trim() : '';
-  const isDuplicateTitle = getDuplicateProductTitleKeys().has(rawTitle.toLowerCase());
+  const dupKeys = getDuplicateProductTitleKeys();
+  const isDuplicateTitle = dupKeys.has(rawTitle.toLowerCase()) || dupKeys.has(truncateSeoTitleKey(rawTitle));
   const shortRef = /^[0-9]+$/.test(canonicalId) ? canonicalId : canonicalId.slice(0, 6);
 
   let qualifiedTitle = rawTitle;
@@ -216,8 +228,8 @@ export function generateProductSchema(
       },
       "transitTime": {
         "@type": "QuantitativeValue",
-        "minValue": 2,
-        "maxValue": 5,
+        "minValue": 4,
+        "maxValue": 7,
         "unitCode": "DAY"
       }
     }

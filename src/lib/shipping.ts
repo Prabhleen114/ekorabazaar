@@ -60,7 +60,8 @@ export interface ShippingBreakdown {
 
 export function roundWeightKg(value: number): number {
   if (!Number.isFinite(value) || value <= 0) return 0;
-  return Math.round(value * 10000) / 10000;
+  const rounded = Math.round(value * 1_000_000) / 1_000_000;
+  return rounded > 0 ? rounded : 0.000001;
 }
 
 /**
@@ -356,11 +357,22 @@ function resolvePackBaseWeightKg(params: {
   const candidateVariants = Array.isArray(catalogItem?.variants)
     ? (catalogItem.variants as Array<Record<string, unknown>>)
     : [];
-  const parsedVariantWeight = variantLabel ? parseWeightKgFromText(variantLabel, false) : null;
-
   const title = String(product?.title || product?.name || catalogItem?.name || catalogItem?.title || '');
   const isMould = MOULD_TITLE_RE.test(title);
-  const unitParsed = parseWeightKgFromText(packagingUnit, false);
+  // Protect vessel capacity tokens ("16 Litres", "10 Litres", "0.6 Litres") and non-glass empty container
+  // fill capacities ("100 g Acrylic Jar") even when extracted into packagingUnit/variantLabel without the vessel noun.
+  const isCapacityOnlyContext =
+    isMould ||
+    VESSEL_OR_SCALE_TITLE_RE.test(title) ||
+    (NON_GLASS_EMPTY_PACKAGING_RE.test(title) && !CONSUMABLE_OVERRIDE_RE.test(title));
+
+  const parsedVariantWeight = variantLabel
+    ? parseWeightKgFromText(variantLabel, isCapacityOnlyContext && !CONSUMABLE_OVERRIDE_RE.test(variantLabel))
+    : null;
+  const unitParsed = parseWeightKgFromText(
+    packagingUnit,
+    isCapacityOnlyContext && !CONSUMABLE_OVERRIDE_RE.test(String(packagingUnit || ''))
+  );
   const titleParsed = parseWeightKgFromText(title, isMould);
   const perPieceNetWeight =
     parsedVariantWeight ??

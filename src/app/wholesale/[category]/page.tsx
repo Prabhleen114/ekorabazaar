@@ -12,15 +12,18 @@ import {
   PERFUME_BASE_CATEGORY_SLUGS,
   WholesaleCategoryDefinition,
 } from "@/lib/fragrance-collections";
-import { normalizeProductBasePriceToINR, normalizeProductMrpToINR } from "@/lib/pricing";
-import { extractPackagingUnitFromProduct, resolveProductVariantsAndUnit } from "@/lib/variants";
-import { normalizeProductTitle } from "@/lib/product-title";
+import { normalizeProductBasePriceToINR } from "@/lib/pricing";
+import {
+  normalizeWholesaleCategoryKey,
+  reconcileWholesaleCategoryProducts,
+  type ReconciledWholesaleProduct,
+} from "@/lib/wholesale-catalog";
 import BuyerNavbar from "@/components/BuyerNavbar";
 import BuyerFooter from "@/components/BuyerFooter";
 import ProductCard from "@/components/ProductCard";
 import CategoryIntro from "@/components/CategoryIntro";
 import NoResults from "@/components/NoResults";
-import { findCatalogJsonProductById, getCatalogJsonProducts } from "@/lib/catalog-json";
+import { getCatalogJsonProducts } from "@/lib/catalog-json";
 import { getDeletedProductIds } from "@/lib/deleted-products";
 import { isDeprecatedProductId } from "@/lib/product-redirects";
 import { getGuideContentBySlug } from "@/lib/guides";
@@ -38,27 +41,7 @@ type Props = {
 
 const WHOLESALE_PAGE_SIZE = 36;
 
-type ProductType = {
-  id: string;
-  title: string;
-  category: string | null;
-  price: number;
-  customerPrice?: number | null;
-  mrp?: number | null;
-  source?: string | null;
-  imageUrl?: string | null;
-  wholesaleTiers?: any;
-  variants?: any[];
-  packagingUnit?: string | null;
-  isQuoteOnly?: boolean;
-  _isINR?: boolean;
-  currency?: string;
-};
-
-function normalizeCategoryName(cat: string | null | undefined): string {
-  if (!cat) return "";
-  return cat.trim().toLowerCase();
-}
+type ProductType = ReconciledWholesaleProduct;
 
 function slugToCategoryLabel(slug: string): WholesaleCategoryDefinition | undefined {
   return resolveWholesaleCategoryBySlug(slug);
@@ -68,16 +51,28 @@ async function getWholesaleProducts(
   categoryObj: WholesaleCategoryDefinition,
   searchParamsObj?: { page?: number; q?: string }
 ): Promise<{ items: ProductType[]; total: number; page: number; totalPages: number }> {
-  const canonicalCategory = normalizeCategoryName(categoryObj.id);
+  const canonicalCategory = normalizeWholesaleCategoryKey(categoryObj.id);
   const categoryList = categoryObj.includeCategories && categoryObj.includeCategories.length > 0
     ? categoryObj.includeCategories
     : [categoryObj.id];
   const categorySetLower = new Set(categoryList.map((c) => c.toLowerCase()));
-  const patterns = (categoryObj.titleMatchPatterns || []).map((p) => p.toLowerCase());
   const requestedPage = Math.max(1, Number(searchParamsObj?.page) || 1);
 
-  let products: any[] = [];
-  let totalDbCount = 0;
+  const catalogJsonProducts = getCatalogJsonProducts() as any[];
+  const catalogJsonById = new Map<string, any>();
+  const candidateJsonIds: string[] = [];
+  for (const p of catalogJsonProducts) {
+    const pid = String(p?.id ?? "");
+    if (!pid) continue;
+    catalogJsonById.set(pid, p);
+    const pCat = normalizeWholesaleCategoryKey(p.category);
+    if (categorySetLower.has(pCat) || pCat === canonicalCategory || p.category === categoryObj.label) {
+      candidateJsonIds.push(pid);
+    }
+  }
+
+  let eligibleDbRows: any[] = [];
+  const suppressedOrMovedDbIds = new Set<string>();
   try {
     const whereClause = {
       OR: categoryList.map((c) => ({ category: { equals: c, mode: "insensitive" as const } })),
@@ -96,8 +91,8 @@ async function getWholesaleProducts(
       ],
     };
 
-    if (patterns.length > 0) {
-      products = await prisma.product.findMany({
+    const [rows, overrideRows] = await Promise.all([
+      prisma.product.findMany({
         where: whereClause,
         select: {
           id: true,
@@ -116,148 +111,52 @@ async function getWholesaleProducts(
           seller: { select: { id: true, brandName: true, accountStatus: true } },
         },
         orderBy: [{ stock: "desc" }, { createdAt: "desc" }],
-      });
-    } else {
-      const [rows, count] = await Promise.all([
-        prisma.product.findMany({
-          where: whereClause,
-          select: {
-            id: true,
-            title: true,
-            category: true,
-            price: true,
-            customerPrice: true,
-            mrp: true,
-            source: true,
-            imageUrl: true,
-            images: true,
-            moq: true,
-            stock: true,
-            wholesaleTiers: true,
-            sellerId: true,
-            seller: { select: { id: true, brandName: true, accountStatus: true } },
-          },
-          skip: (requestedPage - 1) * WHOLESALE_PAGE_SIZE,
-          take: WHOLESALE_PAGE_SIZE,
-          orderBy: [{ stock: "desc" }, { createdAt: "desc" }],
-        }),
-        prisma.product.count({ where: whereClause }),
-      ]);
-      products = rows;
-      totalDbCount = count;
+      }),
+      candidateJsonIds.length > 0
+        ? prisma.product.findMany({
+            where: { id: { in: candidateJsonIds } },
+            select: {
+              id: true,
+              status: true,
+              isActive: true,
+              category: true,
+              sellerId: true,
+              seller: { select: { accountStatus: true } },
+            },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    eligibleDbRows = rows;
+    for (const row of overrideRows) {
+      const dbCat = normalizeWholesaleCategoryKey(row.category);
+      const isSuppressed =
+        row.status !== ProductStatus.PUBLISHED ||
+        row.isActive === false ||
+        Boolean(row.sellerId && row.seller?.accountStatus !== SellerAccountStatus.ACTIVE) ||
+        (dbCat !== "" && !categorySetLower.has(dbCat) && dbCat !== canonicalCategory);
+      if (isSuppressed) {
+        suppressedOrMovedDbIds.add(String(row.id));
+      }
     }
   } catch (err) {
     console.warn(`Could not load products for wholesale category ${categoryObj.label} at build time:`, err);
   }
 
   const deletedIds = await getDeletedProductIds();
-  products = products.filter((p) => {
-    const pid = String(p.id);
-    return !isDeprecatedProductId(pid) && !deletedIds.has(pid);
+
+  return reconcileWholesaleCategoryProducts({
+    categoryObj,
+    eligibleDbRows,
+    suppressedOrMovedDbIds,
+    catalogJsonProducts,
+    catalogJsonById,
+    deletedIds,
+    isDeprecatedId: isDeprecatedProductId,
+    searchQuery: searchParamsObj?.q,
+    page: requestedPage,
+    pageSize: WHOLESALE_PAGE_SIZE,
   });
-
-  let total = totalDbCount;
-  if (patterns.length > 0 && products.length > 0) {
-    const scored = products
-      .map((p) => {
-        const hay = `${p.title || ""} ${p.category || ""}`.toLowerCase();
-        const matchScore = patterns.reduce((acc, pat) => (hay.includes(pat) ? acc + 1 : acc), 0);
-        const primaryBoost = p.category && categoryList[0] && p.category.toLowerCase() === categoryList[0].toLowerCase() ? 2 : 0;
-        const stockBoost = p.stock > 0 && (p.customerPrice ?? p.price) > 0 ? 5 : 0;
-        return { p, score: matchScore + primaryBoost + stockBoost };
-      })
-      .filter((x) => x.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .map((x) => x.p);
-    total = scored.length;
-    const start = (requestedPage - 1) * WHOLESALE_PAGE_SIZE;
-    products = scored.slice(start, start + WHOLESALE_PAGE_SIZE);
-  } else {
-    products = products
-      .sort((a, b) => ((b.stock > 0 && (b.customerPrice ?? b.price) > 0 ? 1 : 0) - (a.stock > 0 && (a.customerPrice ?? a.price) > 0 ? 1 : 0)));
-    if (total === 0) total = products.length;
-  }
-
-  const totalPages = Math.max(1, Math.ceil(total / WHOLESALE_PAGE_SIZE));
-  const safePage = Math.min(requestedPage, totalPages);
-
-  // Fallback to static catalog if DB returned 0 products and there are no search queries applied
-  if (products.length === 0 && total === 0 && !searchParamsObj?.q) {
-    const allMatching = (getCatalogJsonProducts() as any[])
-      .filter((p) => {
-        const pid = String(p.id);
-        if (isDeprecatedProductId(pid) || deletedIds.has(pid)) return false;
-        const pCat = normalizeCategoryName(p.category);
-        if (!categorySetLower.has(pCat) && pCat !== canonicalCategory && p.category !== categoryObj.label) {
-          return false;
-        }
-        if (patterns.length > 0) {
-          const hay = `${p.name || p.title || ""} ${p.category || ""}`.toLowerCase();
-          return patterns.some((pat) => hay.includes(pat));
-        }
-        return true;
-      });
-    const fallbackTotal = allMatching.length;
-    const fallbackTotalPages = Math.max(1, Math.ceil(fallbackTotal / WHOLESALE_PAGE_SIZE));
-    const fallbackPage = Math.min(requestedPage, fallbackTotalPages);
-    const matching = allMatching.slice(
-      (fallbackPage - 1) * WHOLESALE_PAGE_SIZE,
-      fallbackPage * WHOLESALE_PAGE_SIZE
-    );
-
-    const items = matching.map((p) => {
-      const rawPrice = typeof p.price === "number" ? p.price : parseFloat(p.price || "0");
-      const isQuoteOnly = p.isQuoteOnly === true || isNaN(rawPrice) || rawPrice <= 0 || p.inStock === false;
-      const validTiers = (Array.isArray(p.tiers) ? p.tiers : [])
-        .filter((t: any) => t && Number(t.price) > 0)
-        .map((t: any) => ({
-          ...t,
-          price: Math.round(Number(t.price) * 100), // normalize to paise to match ProductCard expectations
-        }));
-
-      return {
-        id: String(p.id),
-        title: normalizeProductTitle(p.name || p.title),
-        category: p.category,
-        price: isQuoteOnly ? 0 : Math.round(rawPrice * 100),
-        source: "CATALOG",
-        imageUrl: p.image || p.imageUrl || "/og-image.jpg",
-        wholesaleTiers: validTiers,
-        variants: p.variants || [],
-        packagingUnit: extractPackagingUnitFromProduct(null, p, Array.isArray(p.variants) ? p.variants : []),
-        isQuoteOnly,
-      };
-    });
-    return { items, total: fallbackTotal, page: fallbackPage, totalPages: fallbackTotalPages };
-  }
-
-  const items = products.map((p) => {
-    const effectivePrice = p.customerPrice ?? p.price;
-    const isQuoteOnly = p.stock <= 0 || effectivePrice <= 0;
-    const catItem = findCatalogJsonProductById(p.id);
-    const { tiers, variants, packagingUnit } = resolveProductVariantsAndUnit({
-      product: p as unknown as Record<string, unknown>,
-      catalogItem: catItem as unknown as Record<string, unknown> | null,
-    });
-
-    return {
-      id: String(p.id),
-      title: normalizeProductTitle(p.title),
-      category: p.category,
-      price: normalizeProductBasePriceToINR(p),
-      customerPrice: null,
-      mrp: normalizeProductMrpToINR(p),
-      source: p.source,
-      imageUrl: p.imageUrl,
-      wholesaleTiers: tiers,
-      variants,
-      packagingUnit,
-      isQuoteOnly,
-      _isINR: true,
-      currency: "INR",
-    };
-  });
-  return { items, total, page: safePage, totalPages };
 }
 
 const getCachedWholesaleProductsBySlug = cache(async (slug: string, page: number = 1) => {
