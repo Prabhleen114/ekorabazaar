@@ -3,7 +3,9 @@
 import { useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { motion, type Variants } from 'framer-motion'
+import { Eye, EyeOff } from 'lucide-react'
 import { sanitizeRedirectPath } from '@/lib/redirect'
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -33,6 +35,7 @@ function SignupForm() {
   const [businessName, setBusinessName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const searchParams = useSearchParams()
@@ -126,13 +129,13 @@ function SignupForm() {
   }
 
   return (
-    <div className="flex min-h-screen lg:h-screen lg:max-h-screen w-full bg-white font-sans text-neutral-950 antialiased selection:bg-neutral-900 selection:text-white relative overflow-y-auto lg:overflow-hidden">
+    <div className="flex min-h-dvh lg:h-dvh w-full bg-white text-neutral-950 antialiased selection:bg-neutral-900 selection:text-white overflow-x-clip lg:overflow-hidden">
       {/* Left Form Section */}
-      <div className="flex w-full flex-col justify-between lg:w-1/2 h-full p-6 sm:p-8 lg:p-10 relative overflow-y-auto">
+      <div className="flex w-full flex-col justify-between lg:w-1/2 min-h-dvh lg:h-full p-6 sm:p-8 lg:p-10 overflow-y-auto">
         {/* Header Branding */}
-        <div className="w-full flex items-center justify-start shrink-0">
-          <Link href="/" className="inline-block group">
-            <span className="text-base sm:text-lg lg:text-xl font-bold tracking-tight text-neutral-900 hover:text-neutral-600 transition-colors">
+        <div className="w-full flex items-center justify-start shrink-0 pb-4">
+          <Link href="/" className="inline-flex items-center min-h-[44px] group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 rounded-md">
+            <span className="text-base sm:text-lg lg:text-xl font-bold tracking-tight text-neutral-900 group-hover:text-neutral-600 transition-colors">
               EKORA BAZAAR
             </span>
           </Link>
@@ -151,7 +154,7 @@ function SignupForm() {
               <h1 className="mb-1 text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">
                 Create Account
               </h1>
-              <p className="text-xs sm:text-sm text-neutral-500">
+              <p className="text-xs sm:text-sm text-neutral-600">
                 Join the artisan &amp; studio creator network
               </p>
             </motion.div>
@@ -160,6 +163,8 @@ function SignupForm() {
             {error && (
               <motion.div
                 variants={itemVariants}
+                role="alert"
+                aria-live="polite"
                 className="mb-3 p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs leading-relaxed"
               >
                 {error}
@@ -170,7 +175,7 @@ function SignupForm() {
             <motion.div variants={itemVariants} className="mb-3">
               <a
                 href={googleAuthUrl}
-                className="flex w-full items-center justify-center gap-2.5 rounded-full border border-neutral-200 bg-white px-5 py-2.5 text-xs sm:text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 active:bg-neutral-100 shadow-2xs"
+                className="flex w-full min-h-[46px] items-center justify-center gap-2.5 rounded-full border border-neutral-300 bg-white px-5 py-2.5 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-50 active:bg-neutral-100 shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
               >
                 <GoogleIcon className="text-base sm:text-lg" />
                 Sign Up with Google
@@ -183,7 +188,7 @@ function SignupForm() {
               className="relative my-3 flex items-center"
             >
               <div className="grow border-t border-neutral-200"></div>
-              <span className="px-3 text-xs text-neutral-400">or</span>
+              <span className="px-3 text-xs text-neutral-500">or</span>
               <div className="grow border-t border-neutral-200"></div>
             </motion.div>
 
@@ -191,37 +196,44 @@ function SignupForm() {
             <form className="flex flex-col gap-3.5" onSubmit={handleSubmit}>
               {/* Full Name */}
               <motion.div variants={itemVariants} className="flex flex-col gap-1.5">
-                <label htmlFor="name" className="text-sm font-medium text-neutral-800">
+                <label htmlFor="name" className="text-xs sm:text-sm font-medium text-neutral-800">
                   Full Name
                 </label>
                 <input
                   id="name"
+                  name="name"
                   type="text"
                   required
+                  autoComplete="name"
+                  enterKeyHint="next"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Enter your name"
-                  className="w-full rounded-full border border-neutral-200 bg-white px-5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-300 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900 transition-all"
+                  className="w-full min-h-[46px] rounded-full border border-neutral-300 bg-white px-5 py-2.5 text-base sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 transition-all"
                 />
               </motion.div>
 
               {/* Mobile Phone */}
               <motion.div variants={itemVariants} className="flex flex-col gap-1.5">
-                <label htmlFor="phone" className="text-sm font-medium text-neutral-800">
+                <label htmlFor="phone" className="text-xs sm:text-sm font-medium text-neutral-800">
                   Phone Number
                 </label>
                 <div className="relative flex">
-                  <span className="inline-flex items-center px-4 rounded-l-full border border-r-0 border-neutral-200 bg-neutral-50 text-neutral-600 text-xs font-mono">
+                  <span className="inline-flex items-center px-4 rounded-l-full border border-r-0 border-neutral-300 bg-neutral-50 text-neutral-700 text-xs font-medium">
                     +91
                   </span>
                   <input
                     id="phone"
+                    name="phone"
                     type="tel"
+                    inputMode="tel"
                     required
+                    autoComplete="tel-national"
+                    enterKeyHint="next"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="98765 43210"
-                    className="w-full rounded-r-full border border-neutral-200 bg-white px-5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-300 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900 transition-all"
+                    className="w-full min-h-[46px] rounded-r-full border border-neutral-300 bg-white px-5 py-2.5 text-base sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 transition-all"
                   />
                 </div>
               </motion.div>
@@ -229,54 +241,75 @@ function SignupForm() {
               {/* Studio / Brand Name */}
               <motion.div variants={itemVariants} className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between">
-                  <label htmlFor="businessName" className="text-sm font-medium text-neutral-800">
+                  <label htmlFor="businessName" className="text-xs sm:text-sm font-medium text-neutral-800">
                     Studio / Brand Name
                   </label>
-                  <span className="text-[11px] text-neutral-400">optional</span>
+                  <span className="text-xs text-neutral-500">optional</span>
                 </div>
                 <input
                   id="businessName"
+                  name="businessName"
                   type="text"
+                  autoComplete="organization"
+                  enterKeyHint="next"
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
                   placeholder="e.g. Aura Studio"
-                  className="w-full rounded-full border border-neutral-200 bg-white px-5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-300 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900 transition-all"
+                  className="w-full min-h-[46px] rounded-full border border-neutral-300 bg-white px-5 py-2.5 text-base sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 transition-all"
                 />
               </motion.div>
 
               {/* Email */}
               <motion.div variants={itemVariants} className="flex flex-col gap-1.5">
-                <label htmlFor="email" className="text-sm font-medium text-neutral-800">
+                <label htmlFor="email" className="text-xs sm:text-sm font-medium text-neutral-800">
                   Email
                 </label>
                 <input
                   id="email"
+                  name="email"
                   type="email"
                   required
                   autoComplete="email"
+                  autoCorrect="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  enterKeyHint="next"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email"
-                  className="w-full rounded-full border border-neutral-200 bg-white px-5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-300 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900 transition-all"
+                  className="w-full min-h-[46px] rounded-full border border-neutral-300 bg-white px-5 py-2.5 text-base sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 transition-all"
                 />
               </motion.div>
 
               {/* Password */}
               <motion.div variants={itemVariants} className="flex flex-col gap-1.5">
-                <label htmlFor="password" className="text-sm font-medium text-neutral-800">
+                <label htmlFor="password" className="text-xs sm:text-sm font-medium text-neutral-800">
                   Password
                 </label>
-                <input
-                  id="password"
-                  type="password"
-                  required
-                  minLength={8}
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 8 characters"
-                  className="w-full rounded-full border border-neutral-200 bg-white px-5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-300 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900 transition-all"
-                />
+                <div className="relative">
+                  <input
+                    id="password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={8}
+                    autoComplete="new-password"
+                    enterKeyHint="done"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="At least 8 characters"
+                    className="w-full min-h-[46px] rounded-full border border-neutral-300 bg-white pl-5 pr-11 py-2.5 text-base sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 transition-all"
+                  />
+                  <button
+                    type="button"
+                    aria-pressed={showPassword}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute inset-y-0 right-1.5 my-auto flex h-9 w-9 items-center justify-center rounded-full text-neutral-500 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-neutral-900 cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                  </button>
+                </div>
               </motion.div>
 
               {/* Sign Up Button */}
@@ -284,7 +317,7 @@ function SignupForm() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full rounded-full bg-gradient-to-b from-[#3a3a3a] to-[#121212] px-4 md:px-6 py-3.5 text-sm font-medium text-white shadow-sm transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed"
+                  className="w-full min-h-[48px] rounded-full bg-gradient-to-b from-[#3a3a3a] to-[#121212] px-4 md:px-6 py-3.5 text-sm font-medium text-white shadow-sm transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
                 >
                   {loading ? 'Creating Account...' : 'Sign Up'}
                 </button>
@@ -294,13 +327,13 @@ function SignupForm() {
             {/* Footer Links */}
             <motion.div
               variants={itemVariants}
-              className="mt-6 text-sm text-neutral-500 text-center flex flex-col gap-2"
+              className="mt-6 text-sm text-neutral-600 text-center flex flex-col gap-2"
             >
               <div>
                 Already have an account?{' '}
                 <Link
                   href={`/login${redirectTo ? `?redirect=${encodeURIComponent(redirectTo)}` : ''}`}
-                  className="font-semibold text-neutral-900 hover:underline"
+                  className="font-semibold text-neutral-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 rounded"
                 >
                   Log in
                 </Link>
@@ -308,7 +341,7 @@ function SignupForm() {
               <div>
                 <Link
                   href="/start-selling"
-                  className="text-xs text-neutral-400 hover:text-neutral-700 underline transition-colors"
+                  className="text-xs text-neutral-600 hover:text-neutral-900 underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 rounded"
                 >
                   Raw Material Manufacturer? Apply as Seller
                 </Link>
@@ -316,15 +349,21 @@ function SignupForm() {
             </motion.div>
           </motion.div>
         </div>
+
+        {/* Bottom spacer to mirror header on desktop */}
+        <div className="hidden lg:block shrink-0 h-4" aria-hidden="true"></div>
       </div>
 
       {/* Right Image Section */}
-      <div className="hidden lg:block lg:w-1/2 p-4">
-        <div className="relative h-full w-full overflow-hidden rounded-[2rem]">
-          <img
-            src="https://assets.watermelon.sh/auth-7.avif"
-            alt="Ekora Studio background"
-            className="h-full w-full object-cover"
+      <div className="hidden lg:block lg:w-1/2 p-3 lg:p-4 h-full">
+        <div className="relative h-full w-full overflow-hidden rounded-[2rem] bg-[#EFEAE2]">
+          <Image
+            src="/images/auth-studio-bg.webp"
+            alt="Ekora Studio botanical fragrance oils, soy candle, and craft raw materials"
+            fill
+            priority
+            sizes="(min-width: 1024px) 50vw, 1px"
+            className="block object-cover"
           />
         </div>
       </div>
@@ -336,7 +375,7 @@ export default function SignupPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-white flex items-center justify-center text-sm font-medium text-neutral-400">
+        <div className="min-h-dvh bg-white flex items-center justify-center text-sm font-medium text-neutral-500">
           Loading...
         </div>
       }

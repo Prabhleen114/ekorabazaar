@@ -21,6 +21,7 @@ import ProductCard from "@/components/ProductCard";
 import CategoryIntro from "@/components/CategoryIntro";
 import NoResults from "@/components/NoResults";
 import { findCatalogJsonProductById, getCatalogJsonProducts } from "@/lib/catalog-json";
+import { getDeletedProductIds } from "@/lib/deleted-products";
 import { isDeprecatedProductId } from "@/lib/product-redirects";
 import { getGuideContentBySlug } from "@/lib/guides";
 import Link from "next/link";
@@ -149,7 +150,11 @@ async function getWholesaleProducts(
     console.warn(`Could not load products for wholesale category ${categoryObj.label} at build time:`, err);
   }
 
-  products = products.filter((p) => !isDeprecatedProductId(String(p.id)));
+  const deletedIds = await getDeletedProductIds();
+  products = products.filter((p) => {
+    const pid = String(p.id);
+    return !isDeprecatedProductId(pid) && !deletedIds.has(pid);
+  });
 
   let total = totalDbCount;
   if (patterns.length > 0 && products.length > 0) {
@@ -180,7 +185,8 @@ async function getWholesaleProducts(
   if (products.length === 0 && total === 0 && !searchParamsObj?.q) {
     const allMatching = (getCatalogJsonProducts() as any[])
       .filter((p) => {
-        if (isDeprecatedProductId(String(p.id))) return false;
+        const pid = String(p.id);
+        if (isDeprecatedProductId(pid) || deletedIds.has(pid)) return false;
         const pCat = normalizeCategoryName(p.category);
         if (!categorySetLower.has(pCat) && pCat !== canonicalCategory && p.category !== categoryObj.label) {
           return false;

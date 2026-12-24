@@ -23,7 +23,7 @@ import ProductReviewsSection from "@/components/ProductReviewsSection";
 import ProductCard, { type ProductCardItem } from "@/components/ProductCard";
 import { getPublicProductReviews } from "@/lib/reviews-server";
 import { findCatalogJsonProductById, getCatalogJsonProducts } from "@/lib/catalog-json";
-import { isProductDeleted } from "@/lib/deleted-products";
+import { isProductDeleted, getDeletedProductIds } from "@/lib/deleted-products";
 import { normalizeCategoryName } from "@/lib/categories";
 import { getPostsByCategory } from "@/lib/blog";
 import { isDeprecatedProductId, getCanonicalProductId } from "@/lib/product-redirects";
@@ -400,27 +400,31 @@ export default async function ProductDetailsPage({ params }: Props) {
   const relatedGuides = getPostsByCategory(displayProduct.category).slice(0, 3);
 
   const normalizedCat = normalizeCategoryName(displayProduct.category).toLowerCase();
-  let unpublishedDbIds = new Set<string>();
-  try {
-    const unpubRows = await prisma.product.findMany({
-      where: {
-        OR: [
-          { status: { not: ProductStatus.PUBLISHED } },
-          { isActive: false },
-          { seller: { accountStatus: { not: "ACTIVE" } } },
-        ],
-      },
-      select: { id: true },
-    });
-    unpublishedDbIds = new Set(unpubRows.map((r) => String(r.id)));
-  } catch {
-    // Fallback to static catalog if DB unavailable
-  }
+  const [deletedIds, unpublishedDbIds] = await Promise.all([
+    getDeletedProductIds(),
+    (async () => {
+      try {
+        const unpubRows = await prisma.product.findMany({
+          where: {
+            OR: [
+              { status: { not: ProductStatus.PUBLISHED } },
+              { isActive: false },
+              { seller: { accountStatus: { not: "ACTIVE" } } },
+            ],
+          },
+          select: { id: true },
+        });
+        return new Set(unpubRows.map((r) => String(r.id)));
+      } catch {
+        return new Set<string>();
+      }
+    })(),
+  ]);
 
   const seenRelatedTitles = new Set<string>([displayProduct.name.toLowerCase()]);
   const categoryPool = (getCatalogJsonProducts() as any[]).filter((item) => {
     const pid = String(item?.id || "");
-    if (!pid || pid === displayProduct.id || isDeprecatedProductId(pid) || unpublishedDbIds.has(pid)) return false;
+    if (!pid || pid === displayProduct.id || isDeprecatedProductId(pid) || deletedIds.has(pid) || unpublishedDbIds.has(pid)) return false;
     const rawPrice = typeof item.price === "number" ? item.price : parseFloat(item.price || "0");
     if (item.isQuoteOnly === true || item.inStock === false || isNaN(rawPrice) || rawPrice <= 0) return false;
     if (normalizeCategoryName(item.category).toLowerCase() !== normalizedCat) return false;

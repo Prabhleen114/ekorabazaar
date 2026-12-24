@@ -6,6 +6,8 @@ import nodemailer from 'nodemailer';
 import prisma from '@/lib/db';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 import { findCatalogJsonProductById, getCatalogJsonProducts } from '@/lib/catalog-json';
+import { getDeletedProductIds } from '@/lib/deleted-products';
+import { isDeprecatedProductId } from '@/lib/product-redirects';
 import { DEPARTMENTS } from '@/lib/taxonomy';
 import {
   sanitizeSearchQuery,
@@ -145,10 +147,16 @@ export async function handleTrending() {
           .map((p: any) => p?.replace('/products/', '').split('?')[0])
           .filter(Boolean);
 
+        const deletedIds = await getDeletedProductIds();
+        const isLiveCatalogItem = (p: any) => {
+          const pid = String(p?.id ?? '');
+          return Boolean(pid && !deletedIds.has(pid) && !isDeprecatedProductId(pid));
+        };
+
         if (trendingIds.length > 0) {
           const matched = trendingIds
             .map((id: string) => findCatalogJsonProductById(id))
-            .filter((p: any): p is NonNullable<typeof p> => Boolean(p));
+            .filter((p: any): p is NonNullable<typeof p> => Boolean(p) && isLiveCatalogItem(p));
           if (matched.length >= 4) {
             return NextResponse.json(
               { trending: matched.slice(0, 6) },
@@ -168,12 +176,18 @@ export async function handleTrending() {
       }
     }
 
+    const deletedIds = await getDeletedProductIds();
+    const isLiveFallbackItem = (p: any) => {
+      const pid = String(p?.id ?? '');
+      return Boolean(pid && !deletedIds.has(pid) && !isDeprecatedProductId(pid));
+    };
+
     const fallbackIds = ['790', '904', '907', '905', '909', '910'];
     let curated = fallbackIds
       .map((id) => findCatalogJsonProductById(id))
-      .filter((p): p is NonNullable<typeof p> => Boolean(p));
+      .filter((p): p is NonNullable<typeof p> => Boolean(p) && isLiveFallbackItem(p));
     if (curated.length < 4) {
-      curated = getCatalogJsonProducts().slice(0, 6);
+      curated = getCatalogJsonProducts().filter(isLiveFallbackItem).slice(0, 6);
     }
 
     return NextResponse.json(
@@ -220,33 +234,51 @@ const TRENDING_B2B_SEARCHES: SuggestionItem[] = [
 ];
 
 const globalForSuggestions = globalThis as unknown as {
-  __ekoraSearchSuggestionIndex?: SuggestionItem[];
+  __ekoraSearchSuggestionCache?: WeakMap<object, SuggestionItem[]>;
 };
 
-function buildSuggestionIndex(): SuggestionItem[] {
-  if (globalForSuggestions.__ekoraSearchSuggestionIndex) {
-    return globalForSuggestions.__ekoraSearchSuggestionIndex;
+function getSuggestionCacheMap(): WeakMap<object, SuggestionItem[]> {
+  if (!globalForSuggestions.__ekoraSearchSuggestionCache) {
+    globalForSuggestions.__ekoraSearchSuggestionCache = new WeakMap();
+  }
+  return globalForSuggestions.__ekoraSearchSuggestionCache;
+}
+
+export function invalidateSearchSuggestionCache(): void {
+  globalForSuggestions.__ekoraSearchSuggestionCache = new WeakMap();
+}
+
+const CATEGORY_SUGGESTIONS: SuggestionItem[] = DEPARTMENTS.flatMap((dept) =>
+  dept.subcategories.map((sub) => ({
+    type: 'category' as const,
+    label: sub,
+    href: '/shop?category=' + encodeURIComponent(sub),
+    category: dept.name,
+    score: 12,
+  }))
+);
+
+/**
+ * Builds the autocomplete suggestion index from the unified, deletion-filtered
+ * catalog and memoizes by catalog array reference so admin deletions/rejections
+ * are excluded immediately upon cache invalidation.
+ */
+async function buildSuggestionIndex(): Promise<SuggestionItem[]> {
+  const { catalog } = await getUnifiedCatalog();
+  const cacheMap = getSuggestionCacheMap();
+  const cached = cacheMap.get(catalog);
+  if (cached) {
+    return cached;
   }
 
-  const entries: SuggestionItem[] = [];
-
-  for (const dept of DEPARTMENTS) {
-    for (const sub of dept.subcategories) {
-      entries.push({
-        type: 'category',
-        label: sub,
-        href: '/shop?category=' + encodeURIComponent(sub),
-        category: dept.name,
-        score: 12,
-      });
-    }
-  }
-
+  const entries: SuggestionItem[] = [...CATEGORY_SUGGESTIONS];
   const seen = new Set<string>();
-  for (const p of getCatalogJsonProducts() as any[]) {
-    const rawName = (p.name || p.title || '').trim();
-    const name = rawName ? normalizeProductTitle(rawName) : '';
+
+  for (const p of catalog) {
     const id = String(p.id);
+    if (isDeprecatedProductId(id)) continue;
+    const rawName = (p.name || '').trim();
+    const name = rawName ? normalizeProductTitle(rawName) : '';
     if (!name || seen.has(name.toLowerCase())) continue;
     seen.add(name.toLowerCase());
 
@@ -261,7 +293,7 @@ function buildSuggestionIndex(): SuggestionItem[] {
     });
   }
 
-  globalForSuggestions.__ekoraSearchSuggestionIndex = entries;
+  cacheMap.set(catalog, entries);
   return entries;
 }
 
@@ -292,11 +324,18 @@ export async function handleSearchSuggestions(req: NextRequest) {
     const tokenGroups = expandQueryTokenGroups(query);
     const tokens = expandQueryTokens(query);
 
-    const index = buildSuggestionIndex();
+    const [index, deletedIds] = await Promise.all([
+      buildSuggestionIndex(),
+      getDeletedProductIds(),
+    ]);
 
     const scored: Array<{ entry: SuggestionItem; score: number }> = [];
 
     for (const entry of index) {
+      if (entry.type === 'product') {
+        const pid = entry.href.replace('/products/', '');
+        if (deletedIds.has(pid) || isDeprecatedProductId(pid)) continue;
+      }
       const label = entry.label.toLowerCase();
       const cat = (entry.category || '').toLowerCase();
 
@@ -331,7 +370,11 @@ export async function handleSearchSuggestions(req: NextRequest) {
     const topSuggestions = scored.slice(0, 8).map((s) => s.entry);
 
     try {
-      const conditions: any[] = [Prisma.sql`p.status = 'PUBLISHED'`, Prisma.sql`p."isActive" = true`];
+      const conditions: any[] = [
+        Prisma.sql`p.status = 'PUBLISHED'`,
+        Prisma.sql`p."isActive" = true`,
+        Prisma.sql`(p."sellerId" IS NULL OR s."accountStatus" = 'ACTIVE')`,
+      ];
 
       for (const group of tokenGroups) {
         const groupConds: any[] = [];
@@ -348,14 +391,20 @@ export async function handleSearchSuggestions(req: NextRequest) {
       }
 
       const whereClause = Prisma.join(conditions, ' AND ');
-      const dbMatches = await prisma.$queryRaw<any[]>`
+      const dbMatchesRaw = await prisma.$queryRaw<any[]>`
         SELECT p.id, p.title, p.category, p.price, p."customerPrice", p."imageUrl", LEFT(p.description, 200) as description,
                strict_word_similarity(${normalized}, p.title) as db_score
         FROM "Product" p
+        LEFT JOIN "Seller" s ON p."sellerId" = s.id
         WHERE ${whereClause}
         ORDER BY strict_word_similarity(${normalized}, p.title) DESC
-        LIMIT 15
+        LIMIT 25
       `;
+
+      const dbMatches = dbMatchesRaw.filter((row) => {
+        const pid = String(row?.id ?? '');
+        return Boolean(pid && !deletedIds.has(pid) && !isDeprecatedProductId(pid));
+      });
 
       const dbTitles = dbMatches.map((p) => p.title || '');
       const correctedTokenGroups =

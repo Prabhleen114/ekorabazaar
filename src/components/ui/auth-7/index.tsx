@@ -200,11 +200,11 @@ export default function Auth7() {
 
       {/* Right Image Section */}
       <div className="hidden lg:block lg:w-1/2 p-4">
-        <div className="relative h-full w-full overflow-hidden rounded-[2rem]">
+        <div className="relative h-full w-full overflow-hidden rounded-[2rem] bg-[#EFEAE2]">
           <img
-            src="https://assets.watermelon.sh/auth-7.avif"
-            alt="Cloudscape background"
-            className="h-full w-full object-cover"
+            src="/images/auth-studio-bg.webp"
+            alt="Ekora Studio botanical fragrance oils and soy candle craft collection"
+            className="block h-full w-full object-cover"
           />
         </div>
       </div>

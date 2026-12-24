@@ -7,6 +7,7 @@ import { getDeletedProductIds, getDeletedProductCount } from "@/lib/deleted-prod
 import { isDeprecatedProductId } from "@/lib/product-redirects";
 import { NormalizedProduct } from "@/lib/product-filters";
 import { normalizeProductTitle } from "@/lib/product-title";
+import { invalidateSearchVocabCache } from "@/lib/search";
 import {
   normalizeProductBasePriceToINR,
   normalizeProductMrpToINR,
@@ -81,6 +82,7 @@ export function invalidateCatalogCache() {
   state.epoch += 1;
   state.inflight = null;
   state.swrPromise = null;
+  invalidateSearchVocabCache();
 }
 
 /**
@@ -561,7 +563,7 @@ function buildMergedCatalogSnapshot(
   const extraDbProducts: NormalizedProduct[] = [];
   for (const p of sortedExtraCandidates) {
     const idStr = String(p.id);
-    if (baseIds.has(idStr) || isDeprecatedProductId(idStr)) continue;
+    if (baseIds.has(idStr) || unpublishedIds.has(idStr) || isDeprecatedProductId(idStr)) continue;
     const isPublishedAndActive =
       p.status === ProductStatus.PUBLISHED &&
       p.isActive !== false &&

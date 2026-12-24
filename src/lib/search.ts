@@ -12,6 +12,7 @@
  */
 
 import { getCatalogJsonProducts } from "@/lib/catalog-json";
+import { isDeprecatedProductId } from "@/lib/product-redirects";
 
 export const SYNONYM_GROUPS: string[][] = [
   // Fragrance / Scent
@@ -115,24 +116,56 @@ for (const group of SYNONYM_GROUPS) {
  */
 const globalForSearchVocab = globalThis as unknown as {
   __ekoraSearchVocabCache?: {
+    sourceRef: unknown;
     vocab: Set<string>;
     trigrams: Map<string, Set<string>>;
     inverted: Map<string, Set<string>>;
   };
 };
 
+export function invalidateSearchVocabCache(): void {
+  globalForSearchVocab.__ekoraSearchVocabCache = undefined;
+}
+
 function ensureSearchVocabulary(): {
   vocab: Set<string>;
   trigrams: Map<string, Set<string>>;
   inverted: Map<string, Set<string>>;
 } {
-  if (globalForSearchVocab.__ekoraSearchVocabCache) {
+  const mergedCatalog = (
+    globalThis as unknown as {
+      __ekoraCatalogDbCache?: { mergedCatalog?: unknown[] | null };
+    }
+  ).__ekoraCatalogDbCache?.mergedCatalog;
+  const deletedIdsCache = (
+    globalThis as unknown as {
+      __ekoraDeletedIdsCache?: Set<string> | null;
+    }
+  ).__ekoraDeletedIdsCache;
+
+  const sourceList = Array.isArray(mergedCatalog) && mergedCatalog.length > 0
+    ? mergedCatalog
+    : (getCatalogJsonProducts() as any[]);
+  const sourceRef = Array.isArray(mergedCatalog) && mergedCatalog.length > 0
+    ? mergedCatalog
+    : deletedIdsCache?.size
+    ? `json:${deletedIdsCache.size}`
+    : 'json:base';
+
+  if (
+    globalForSearchVocab.__ekoraSearchVocabCache &&
+    globalForSearchVocab.__ekoraSearchVocabCache.sourceRef === sourceRef
+  ) {
     return globalForSearchVocab.__ekoraSearchVocabCache;
   }
 
   const vocab = new Set<string>();
-  for (const p of (getCatalogJsonProducts() as any[])) {
-    const text = `${p.name || ''} ${p.category || ''} ${p.department || ''} ${Array.isArray(p.tags) ? p.tags.join(' ') : ''}`.toLowerCase();
+  for (const p of sourceList) {
+    const pid = p?.id !== undefined && p?.id !== null ? String(p.id) : '';
+    if (pid && (isDeprecatedProductId(pid) || deletedIdsCache?.has(pid))) {
+      continue;
+    }
+    const text = `${p.name || p.title || ''} ${p.category || ''} ${p.department || ''} ${Array.isArray(p.tags) ? p.tags.join(' ') : ''}`.toLowerCase();
     for (const w of text.split(/[^a-z0-9]+/)) {
       if (w.length >= 2) vocab.add(w);
     }
@@ -153,7 +186,7 @@ function ensureSearchVocabulary(): {
     }
   }
 
-  globalForSearchVocab.__ekoraSearchVocabCache = { vocab, trigrams, inverted };
+  globalForSearchVocab.__ekoraSearchVocabCache = { sourceRef, vocab, trigrams, inverted };
   return globalForSearchVocab.__ekoraSearchVocabCache;
 }
 

@@ -78,16 +78,16 @@ function ForgotPasswordForm() {
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-neutral-900">
+    <div className="min-h-dvh bg-white flex flex-col items-center justify-center p-6 text-neutral-900">
       <div className="w-full max-w-[400px] border border-neutral-200 rounded-3xl p-6 sm:p-8 shadow-sm">
         <div className="mb-6 text-center">
-          <Link href="/" className="text-sm font-bold tracking-tight text-neutral-900">
+          <Link href="/" className="text-base font-bold tracking-tight text-neutral-900 hover:text-neutral-600 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 rounded">
             EKORA BAZAAR
           </Link>
           <h1 className="mt-3 text-2xl font-semibold tracking-tight">
             {token ? 'Set New Password' : 'Reset Password'}
           </h1>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs sm:text-sm text-neutral-600">
             {token
               ? 'Choose a strong password with at least 8 characters.'
               : 'Enter your registered email address to receive a password reset link.'}
@@ -96,6 +96,8 @@ function ForgotPasswordForm() {
 
         {status && (
           <div
+            role={status.type === 'error' ? 'alert' : 'status'}
+            aria-live="polite"
             className={`mb-4 rounded-2xl p-3 text-xs border ${
               status.type === 'success'
                 ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
@@ -109,39 +111,43 @@ function ForgotPasswordForm() {
         {token ? (
           <form onSubmit={handleConfirmReset} className="flex flex-col gap-3">
             <div>
-              <label htmlFor="new-password" className="block text-xs font-medium text-neutral-700 mb-1">
+              <label htmlFor="new-password" className="block text-xs sm:text-sm font-medium text-neutral-800 mb-1">
                 New Password
               </label>
               <input
                 id="new-password"
+                name="newPassword"
                 type="password"
                 required
                 minLength={8}
+                autoComplete="new-password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="At least 8 characters"
-                className="w-full rounded-full border border-neutral-200 px-4 py-2 text-sm focus:border-neutral-900 focus:outline-none"
+                className="w-full min-h-[46px] rounded-full border border-neutral-300 px-4 py-2.5 text-base sm:text-sm focus:border-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20"
               />
             </div>
             <div>
-              <label htmlFor="confirm-password" className="block text-xs font-medium text-neutral-700 mb-1">
+              <label htmlFor="confirm-password" className="block text-xs sm:text-sm font-medium text-neutral-800 mb-1">
                 Confirm New Password
               </label>
               <input
                 id="confirm-password"
+                name="confirmPassword"
                 type="password"
                 required
                 minLength={8}
+                autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter password"
-                className="w-full rounded-full border border-neutral-200 px-4 py-2 text-sm focus:border-neutral-900 focus:outline-none"
+                className="w-full min-h-[46px] rounded-full border border-neutral-300 px-4 py-2.5 text-base sm:text-sm focus:border-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 w-full rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
+              className="mt-2 w-full min-h-[46px] rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
             >
               {loading ? 'Updating Password...' : 'Update Password'}
             </button>
@@ -149,30 +155,35 @@ function ForgotPasswordForm() {
         ) : (
           <form onSubmit={handleRequestReset} className="flex flex-col gap-3">
             <div>
-              <label htmlFor="reset-email" className="block text-xs font-medium text-neutral-700 mb-1">
+              <label htmlFor="reset-email" className="block text-xs sm:text-sm font-medium text-neutral-800 mb-1">
                 Email Address
               </label>
               <input
                 id="reset-email"
+                name="email"
                 type="email"
                 required
+                autoComplete="email"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@studio.com"
-                className="w-full rounded-full border border-neutral-200 px-4 py-2 text-sm focus:border-neutral-900 focus:outline-none"
+                className="w-full min-h-[46px] rounded-full border border-neutral-300 px-4 py-2.5 text-base sm:text-sm focus:border-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 w-full rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
+              className="mt-2 w-full min-h-[46px] rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
             >
               {loading ? 'Sending Reset Link...' : 'Send Reset Link'}
             </button>
           </form>
         )}
 
-        <div className="mt-5 text-center text-xs text-neutral-500">
+        <div className="mt-5 text-center text-xs sm:text-sm text-neutral-600">
           <Link href="/login" className="font-semibold text-neutral-900 hover:underline">
             Back to Sign In
           </Link>
@@ -184,7 +195,7 @@ function ForgotPasswordForm() {
 
 export default function ForgotPasswordPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-white flex items-center justify-center text-sm text-neutral-400">Loading...</div>}>
+    <Suspense fallback={<div className="min-h-dvh bg-white flex items-center justify-center text-sm text-neutral-500">Loading...</div>}>
       <ForgotPasswordForm />
     </Suspense>
   )

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { ProductStatus } from "@prisma/client";
 import { getCatalogJsonProducts } from "@/lib/catalog-json";
+import { getDeletedProductIds } from "@/lib/deleted-products";
 import { isDeprecatedProductId, getCanonicalProductId } from "@/lib/product-redirects";
 import { normalizeProductBasePriceToINR } from "@/lib/pricing";
 import { normalizeProductTitle } from "@/lib/product-title";
@@ -53,6 +54,7 @@ function resolveFeedImageUrl(rawImg: string | null | undefined): string {
 export async function GET() {
   const seenIds = new Set<string>();
   const excludedDbIds = new Set<string>();
+  const deletedIds = await getDeletedProductIds();
   const feedItems: Array<{
     id: string;
     title: string;
@@ -112,7 +114,7 @@ export async function GET() {
     }
 
     for (const p of dbProducts) {
-      if (isDeprecatedProductId(p.id)) {
+      if (isDeprecatedProductId(p.id) || deletedIds.has(String(p.id))) {
         excludedDbIds.add(String(p.id));
         continue;
       }
@@ -186,9 +188,16 @@ export async function GET() {
   };
   for (const item of getCatalogJsonProducts() as FeedCatalogItem[]) {
     const pid = String(item.id);
-    if (isDeprecatedProductId(pid)) continue;
+    if (isDeprecatedProductId(pid) || deletedIds.has(pid)) continue;
     const canonicalId = getCanonicalProductId(pid);
-    if (seenIds.has(canonicalId) || excludedDbIds.has(pid) || excludedDbIds.has(canonicalId)) continue;
+    if (
+      seenIds.has(canonicalId) ||
+      excludedDbIds.has(pid) ||
+      excludedDbIds.has(canonicalId) ||
+      deletedIds.has(canonicalId)
+    ) {
+      continue;
+    }
 
     const rawPrice = typeof item.price === "number" ? item.price : parseFloat(item.price || "0");
     if (isNaN(rawPrice) || rawPrice <= 0 || item.isQuoteOnly === true) continue;

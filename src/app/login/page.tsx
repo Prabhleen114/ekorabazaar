@@ -3,7 +3,9 @@
 import { useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { motion, type Variants } from 'framer-motion'
+import { Eye, EyeOff } from 'lucide-react'
 import { sanitizeRedirectPath } from '@/lib/redirect'
 
 // Simple Google SVG Icon
@@ -31,6 +33,7 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const searchParams = useSearchParams()
@@ -150,32 +153,32 @@ function LoginForm() {
   }
 
   return (
-    <div className="flex h-screen max-h-screen w-full bg-white font-sans text-neutral-950 antialiased selection:bg-neutral-900 selection:text-white relative overflow-hidden">
+    <div className="flex min-h-dvh lg:h-dvh w-full bg-white text-neutral-950 antialiased selection:bg-neutral-900 selection:text-white overflow-x-clip lg:overflow-hidden">
       {/* Left Form Section */}
-      <div className="flex w-full flex-col lg:w-1/2 h-full p-4 sm:p-6 lg:p-10 relative overflow-y-auto lg:overflow-hidden items-center justify-center">
-        {/* Header Branding */}
-        <div className="absolute top-6 left-6 sm:top-8 sm:left-8 lg:top-10 lg:left-10 z-10">
-          <Link href="/" className="inline-block group">
-            <span className="text-base sm:text-lg lg:text-xl font-bold tracking-tight text-neutral-900 hover:text-neutral-600 transition-colors">
+      <div className="flex w-full flex-col justify-between lg:w-1/2 min-h-dvh lg:h-full p-6 sm:p-8 lg:p-10 overflow-y-auto">
+        {/* Header Branding (kept in flex flow so it never overlaps the form heading) */}
+        <div className="w-full flex items-center justify-start shrink-0 pb-4">
+          <Link href="/" className="inline-flex items-center min-h-[44px] group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 rounded-md">
+            <span className="text-base sm:text-lg lg:text-xl font-bold tracking-tight text-neutral-900 group-hover:text-neutral-600 transition-colors">
               EKORA BAZAAR
             </span>
           </Link>
         </div>
 
         {/* Form Container */}
-        <div className="flex w-full justify-center">
+        <div className="flex flex-1 items-center justify-center w-full my-auto py-4">
           <motion.div
             variants={containerVariants}
             initial="hidden"
             animate="visible"
-            className="w-full max-w-[380px] sm:max-w-[400px] mt-10 lg:mt-0"
+            className="w-full max-w-[380px] sm:max-w-[400px]"
           >
             {/* Titles */}
-            <motion.div variants={itemVariants} className="mb-4 text-center">
-              <h1 className="mb-1 text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">
+            <motion.div variants={itemVariants} className="mb-5 text-center">
+              <h1 className="mb-1.5 text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">
                 Sign In to Account
               </h1>
-              <p className="text-xs sm:text-sm text-neutral-500">
+              <p className="text-xs sm:text-sm text-neutral-600">
                 Access your studio orders, pricing &amp; wholesale catalog
               </p>
             </motion.div>
@@ -184,7 +187,9 @@ function LoginForm() {
             {displayedError && (
               <motion.div
                 variants={itemVariants}
-                className="mb-3 p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs leading-relaxed"
+                role="alert"
+                aria-live="polite"
+                className="mb-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs leading-relaxed"
               >
                 {displayedError}
               </motion.div>
@@ -194,7 +199,7 @@ function LoginForm() {
             <motion.div variants={itemVariants} className="mb-3">
               <a
                 href={googleAuthUrl}
-                className="flex w-full items-center justify-center gap-2.5 rounded-full border border-neutral-200 bg-white px-5 py-2.5 text-xs sm:text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 active:bg-neutral-100 shadow-2xs"
+                className="flex w-full min-h-[46px] items-center justify-center gap-2.5 rounded-full border border-neutral-300 bg-white px-5 py-2.5 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-50 active:bg-neutral-100 shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
               >
                 <GoogleIcon className="text-base sm:text-lg" />
                 Login with Google
@@ -204,65 +209,83 @@ function LoginForm() {
             {/* Divider */}
             <motion.div
               variants={itemVariants}
-              className="relative my-3 flex items-center"
+              className="relative my-3.5 flex items-center"
             >
               <div className="grow border-t border-neutral-200"></div>
-              <span className="px-3 text-xs text-neutral-400">or</span>
+              <span className="px-3 text-xs text-neutral-500">or</span>
               <div className="grow border-t border-neutral-200"></div>
             </motion.div>
 
             {/* Form */}
-            <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
+            <form className="flex flex-col gap-3.5" onSubmit={handleSubmit}>
               <motion.div
                 variants={itemVariants}
-                className="flex flex-col gap-1"
+                className="flex flex-col gap-1.5"
               >
                 <label
                   htmlFor="email"
-                  className="text-xs font-medium text-neutral-700"
+                  className="text-xs sm:text-sm font-medium text-neutral-800"
                 >
                   Email
                 </label>
                 <input
                   id="email"
+                  name="email"
                   type="email"
                   required
                   autoComplete="email"
+                  autoCorrect="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  enterKeyHint="next"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email"
-                  className="w-full rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm text-neutral-900 placeholder:text-neutral-300 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900 transition-all"
+                  className="w-full min-h-[46px] rounded-full border border-neutral-300 bg-white px-4 py-2.5 text-base sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 transition-all"
                 />
               </motion.div>
 
               <motion.div
                 variants={itemVariants}
-                className="flex flex-col gap-1"
+                className="flex flex-col gap-1.5"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor="password"
-                    className="text-xs font-medium text-neutral-700"
+                    className="text-xs sm:text-sm font-medium text-neutral-800"
                   >
                     Password
                   </label>
                   <Link
                     href="/forgot-password"
-                    className="text-[11px] font-medium text-neutral-500 hover:text-neutral-900 underline"
+                    className="text-xs font-medium text-neutral-600 hover:text-neutral-900 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 rounded"
                   >
                     Forgot password?
                   </Link>
                 </div>
-                <input
-                  id="password"
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  className="w-full rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm text-neutral-900 placeholder:text-neutral-300 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900 transition-all"
-                />
+                <div className="relative">
+                  <input
+                    id="password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    enterKeyHint="done"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    className="w-full min-h-[46px] rounded-full border border-neutral-300 bg-white pl-4 pr-11 py-2.5 text-base sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 transition-all"
+                  />
+                  <button
+                    type="button"
+                    aria-pressed={showPassword}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute inset-y-0 right-1.5 my-auto flex h-9 w-9 items-center justify-center rounded-full text-neutral-500 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-neutral-900 cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                  </button>
+                </div>
               </motion.div>
 
               {/* Submit Button */}
@@ -270,7 +293,7 @@ function LoginForm() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full rounded-full bg-gradient-to-b from-[#3a3a3a] to-[#121212] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed"
+                  className="w-full min-h-[48px] rounded-full bg-gradient-to-b from-[#3a3a3a] to-[#121212] px-5 py-3 text-sm font-medium text-white shadow-sm transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
                 >
                   {loading ? 'Signing In...' : 'Sign In'}
                 </button>
@@ -280,13 +303,13 @@ function LoginForm() {
             {/* Footer Links */}
             <motion.div
               variants={itemVariants}
-              className="mt-4 text-xs text-neutral-500 text-center flex flex-col gap-1.5"
+              className="mt-5 text-xs sm:text-sm text-neutral-600 text-center flex flex-col gap-2"
             >
               <div>
                 Don&apos;t have an account?{' '}
                 <Link
                   href={`/signup${redirectTo ? `?redirect=${encodeURIComponent(redirectTo)}` : ''}`}
-                  className="font-semibold text-neutral-900 hover:underline"
+                  className="font-semibold text-neutral-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 rounded"
                 >
                   Sign up
                 </Link>
@@ -294,7 +317,7 @@ function LoginForm() {
               <div>
                 <Link
                   href="/start-selling"
-                  className="text-[11px] text-neutral-400 hover:text-neutral-700 underline transition-colors"
+                  className="text-xs text-neutral-600 hover:text-neutral-900 underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 rounded"
                 >
                   Raw Material Manufacturer? Apply as Seller
                 </Link>
@@ -302,15 +325,21 @@ function LoginForm() {
             </motion.div>
           </motion.div>
         </div>
+
+        {/* Bottom spacer to mirror header on desktop */}
+        <div className="hidden lg:block shrink-0 h-4" aria-hidden="true"></div>
       </div>
 
       {/* Right Image Section */}
       <div className="hidden lg:block lg:w-1/2 p-3 lg:p-4 h-full">
-        <div className="relative h-full w-full overflow-hidden rounded-[2rem]">
-          <img
-            src="https://assets.watermelon.sh/auth-7.avif"
-            alt="Ekora Studio background"
-            className="h-full w-full object-cover"
+        <div className="relative h-full w-full overflow-hidden rounded-[2rem] bg-[#EFEAE2]">
+          <Image
+            src="/images/auth-studio-bg.webp"
+            alt="Ekora Studio botanical fragrance oils, soy candle, and craft raw materials"
+            fill
+            priority
+            sizes="(min-width: 1024px) 50vw, 1px"
+            className="block object-cover"
           />
         </div>
       </div>
@@ -322,7 +351,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-white flex items-center justify-center text-sm font-medium text-neutral-400">
+        <div className="min-h-dvh bg-white flex items-center justify-center text-sm font-medium text-neutral-500">
           Loading...
         </div>
       }
