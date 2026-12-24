@@ -232563,12 +232563,9 @@
     "price": 559,
     "bulkDiscountAvailable": false,
     "maxDiscount": 0,
-    "image": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/61XTZOru6IS._SL1200.jpg?v=1734451329",
+    "image": "/images/products/mini-craft-heat-gun.webp",
     "images": [
-      "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/61XTZOru6IS._SL1200.jpg?v=1734451329",
-      "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/71g2z-nWCNL._SL1500.jpg?v=1734451329",
-      "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/51QbJJbav1L.jpg?v=1734451329",
-      "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/61Q6mNeGTQS._SL1200.jpg?v=1734451329"
+      "/images/products/mini-craft-heat-gun.webp"
     ],
     "tiers": [],
     "tags": [
@@ -315704,7 +315701,7 @@
     "price": 559,
     "bulkDiscountAvailable": false,
     "maxDiscount": 0,
-    "image": "https://cdn.shopify.com/s/files/1/0643/7722/5270/files/61XTZOru6IS._SL1200.jpg?v=1734451329",
+    "image": "/images/products/mini-craft-heat-gun.webp",
     "tiers": [],
     "tags": [
       "studio equipment"
@@ -315716,7 +315713,10 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true
+    "inStock": true,
+    "images": [
+      "/images/products/mini-craft-heat-gun.webp"
+    ]
   },
   {
     "id": "5447",
@@ -356207,7 +356207,7 @@
     "price": 140,
     "bulkDiscountAvailable": false,
     "maxDiscount": 0,
-    "image": "/images/products/essential oils/ekora-bazaar-lavender-essential-oil.webp",
+    "image": "/images/products/dry-lavender-buds.webp",
     "tiers": [],
     "tags": [
       "dry",
@@ -356230,7 +356230,10 @@
     "weightKg": 0.5,
     "lengthCm": 5,
     "breadthCm": 5,
-    "heightCm": 5
+    "heightCm": 5,
+    "images": [
+      "/images/products/dry-lavender-buds.webp"
+    ]
   },
   {
     "id": "932",
@@ -404972,9 +404975,7 @@
     "maxDiscount": 0,
     "image": "/images/products/car-hanging-kitty-bow-diffuser-13ml.webp",
     "images": [
-      "/images/products/car-hanging-kitty-bow-diffuser-13ml.webp",
-      "https://jindeal.com/wp-content/uploads/2026/09/O1CN01Li0MrazbS6J1chua_2222391665761-0-cib-1.jpg",
-      "https://jindeal.com/wp-content/uploads/2026/09/99d4bc6f-656b-4ba0-a00f-2a62e0bcb99c.png"
+      "/images/products/car-hanging-kitty-bow-diffuser-13ml.webp"
     ],
     "tiers": [],
     "tags": [
