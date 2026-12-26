@@ -51,7 +51,10 @@ export default function AdminDashboardLayout({ children }: { children: ReactNode
 
         <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
           <Link href="/admin" className="block px-4 py-2 text-sm font-medium text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white">
-            Dashboard
+            Dashboard &amp; CEO KPIs
+          </Link>
+          <Link href="/admin/operations" className="block px-4 py-2 text-sm font-medium text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white">
+            Operations &amp; Ledger
           </Link>
           <Link href="/admin/orders" className="block px-4 py-2 text-sm font-medium text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white">
             Orders

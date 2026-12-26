@@ -1105,3 +1105,232 @@ model AuditLog {
   @@index([targetId, createdAt(sort: Desc)])
   @@index([action, createdAt(sort: Desc)])
 }
+
+// ─── Ekora Operations: Physical Stock, Formulations, Dynamic Capacity & Ledger ───
+
+model InventoryMaterial {
+  id               String   @id
+  name             String   @unique
+  materialType     String   @default("RAW_OIL")
+  stockUnit        String   @default("g")
+  isRunning        Boolean  @default(false)
+  costPerUnitINR   Float?
+  supplierRef      String?
+  identityStatus   String   @default("VERIFY")
+  freeQuantity     Float    @default(0)
+  reservedQuantity Float    @default(0)
+  safetyBuffer     Float    @default(0)
+  notes            String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  lots       PhysicalLot[]
+  components FormulationComponent[]
+}
+
+model PhysicalLot {
+  id            String   @id @default(uuid())
+  lotCode       String   @unique
+  lotClass      String
+  recordedItem  String
+  formulaCode   String?
+  materialId    String?
+  loggedMl      Float?
+  recountMl     Float?
+  reservedMl    Float    @default(0)
+  crossDemandMl Float    @default(0)
+  freeMl        Float    @default(0)
+  precision     String   @default("Exact")
+  releaseStatus String   @default("HOLD")
+  isSellable    Boolean  @default(false)
+  actionNote    String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  material InventoryMaterial? @relation(fields: [materialId], references: [id], onDelete: SetNull)
+
+  @@index([lotClass, releaseStatus])
+  @@index([formulaCode])
+}
+
+model Formulation {
+  id                String   @id @default(uuid())
+  code              String   @unique
+  series            String
+  commercialName    String
+  originalName      String?
+  applicationFormat String
+  carrierName       String?
+  activeLoadPct     Float?
+  batchSizeG        Float?
+  status            String   @default("ACTIVE")
+  collectionGroup   String?
+  topNote           String?
+  heartNote         String?
+  baseNote          String?
+  vibeNotes         String?
+  devNotes          String?
+  benchmarkScore    Float?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  components   FormulationComponent[]
+  variantLinks VariantFormulaLink[]
+
+  @@index([series, status])
+  @@index([applicationFormat])
+}
+
+model FormulationComponent {
+  id                String   @id @default(uuid())
+  formulationCode   String
+  materialName      String
+  materialId        String?
+  sourceFormulaCode String?
+  routeCode         String   @default("DEFAULT")
+  fraction          Float
+  gramsPerBatch     Float
+  createdAt         DateTime @default(now())
+
+  formulation Formulation        @relation(fields: [formulationCode], references: [code], onDelete: Cascade)
+  material    InventoryMaterial? @relation(fields: [materialId], references: [id], onDelete: SetNull)
+
+  @@unique([formulationCode, routeCode, materialName])
+  @@index([materialId])
+  @@index([formulationCode])
+}
+
+model PackagingSpec {
+  id                  String   @id @default(uuid())
+  code                String   @unique
+  name                String
+  format              String
+  packMl              Float
+  compatibleProductId String?
+  completeSetsCount   Int      @default(0)
+  lossMlPerRun        Float    @default(0)
+  notes               String?
+  updatedAt           DateTime @updatedAt
+}
+
+model VariantFormulaLink {
+  id                   String   @id @default(uuid())
+  productId            String
+  variantSize          String
+  lotCode              String?
+  formulationCode      String?
+  conversionSourceCode String?
+  conversionMultiplier Float    @default(1)
+  packagingCode        String?
+  requiredMlPerUnit    Float
+  bazaarPriceINR       Float
+  houseTransferINR     Float?
+  isSellable           Boolean  @default(true)
+  updatedAt            DateTime @updatedAt
+
+  formulation Formulation? @relation(fields: [formulationCode], references: [code], onDelete: SetNull)
+
+  @@unique([productId, variantSize])
+  @@index([formulationCode])
+  @@index([lotCode])
+}
+
+model InventoryReservation {
+  id             String    @id @default(uuid())
+  orderId        String?
+  productId      String
+  variantSize    String?
+  quantity       Int
+  materialId     String?
+  lotCode        String?
+  amountReserved Float
+  unit           String    @default("ml")
+  status         String    @default("ACTIVE")
+  expiresAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([orderId, status])
+  @@index([lotCode, status])
+  @@index([materialId, status])
+}
+
+model StockLedgerEntry {
+  id          String   @id @default(uuid())
+  targetType  String
+  targetCode  String
+  delta       Float
+  unit        String
+  reason      String
+  referenceId String?
+  actorId     String?
+  createdAt   DateTime @default(now())
+
+  @@index([targetType, targetCode, createdAt(sort: Desc)])
+  @@index([referenceId])
+}
+
+model ProductionBatch {
+  id              String    @id @default(uuid())
+  batchCode       String    @unique
+  formulationCode String
+  routeCode       String    @default("A")
+  orderId         String?
+  plannedGrams    Float
+  status          String    @default("PLANNED")
+  notes           String?
+  createdAt       DateTime  @default(now())
+  completedAt     DateTime?
+}
+
+model DailySiteMetric {
+  id                  String   @id @default(uuid())
+  dateKey             String   @unique
+  bannerImpressions   Int      @default(0)
+  consentAccepted     Int      @default(0)
+  consentEssential    Int      @default(0)
+  mobileAccepted      Int      @default(0)
+  desktopAccepted     Int      @default(0)
+  totalPageViews      Int      @default(0)
+  consentedPageViews  Int      @default(0)
+  essentialPageViews  Int      @default(0)
+  unansweredPageViews Int      @default(0)
+  mobilePageViews     Int      @default(0)
+  desktopPageViews    Int      @default(0)
+  pdpPageViews        Int      @default(0)
+  checkoutPageViews   Int      @default(0)
+  addToCartCount      Int      @default(0)
+  updatedAt           DateTime @updatedAt
+}
+
+model GscDailySnapshot {
+  id          String   @id @default(uuid())
+  periodLabel String
+  metricScope String
+  slugOrUrl   String
+  clicks      Int
+  impressions Int
+  ctr         Float?
+  position    Float?
+  changeNote  String?
+  createdAt   DateTime @default(now())
+
+  @@unique([periodLabel, slugOrUrl])
+}
+
+model WholesaleEnquiry {
+  id              String   @id @default(uuid())
+  channel         String   @default("WHATSAPP")
+  customerName    String?
+  phone           String?
+  email           String?
+  categorySlug    String?
+  quotedAmountINR Float?
+  status          String   @default("QUALIFIED")
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status, createdAt(sort: Desc)])
+}
+

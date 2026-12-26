@@ -114,6 +114,17 @@ import {
   handleCouponsValidate,
 } from './handlers/misc';
 import {
+  handlePostTelemetryConsent,
+  handlePostTelemetryVisit,
+} from './handlers/telemetry';
+import {
+  handleGetAdminCeoDashboard,
+  handleGetAdminOperations,
+  handlePostAdminOperationsLotRelease,
+  handlePostAdminOperationsBatchSimulate,
+  handlePostAdminWholesaleEnquiry,
+} from './handlers/admin-operations';
+import {
   handleGetProductReviews,
   handlePostProductReview,
   handleVerifyReviewToken,
@@ -234,6 +245,8 @@ export const allRoutes: RouteDefinition[] = [
 
   // Misc
   { method: 'POST', pattern: '/events', handler: handleEvents },
+  { method: 'POST', pattern: '/telemetry/consent', handler: handlePostTelemetryConsent },
+  { method: 'POST', pattern: '/telemetry/visit', handler: handlePostTelemetryVisit },
   { method: 'GET', pattern: '/trending', handler: handleTrending },
   { method: 'GET', pattern: '/search/suggestions', handler: handleSearchSuggestions },
   { method: 'GET', pattern: '/docs/:slug/:type', handler: handleDocs },
@@ -243,4 +256,9 @@ export const allRoutes: RouteDefinition[] = [
   { method: 'POST', pattern: '/products/:id/reviews', handler: handlePostProductReview },
   { method: 'GET', pattern: '/reviews/verify-token', handler: handleVerifyReviewToken },
   { method: 'POST', pattern: '/coupons/validate', handler: handleCouponsValidate },
+  { method: 'GET', pattern: '/admin/ceo-dashboard', handler: handleGetAdminCeoDashboard },
+  { method: 'GET', pattern: '/admin/operations', handler: handleGetAdminOperations },
+  { method: 'POST', pattern: '/admin/operations/lot-release', handler: handlePostAdminOperationsLotRelease },
+  { method: 'POST', pattern: '/admin/operations/batch-simulate', handler: handlePostAdminOperationsBatchSimulate },
+  { method: 'POST', pattern: '/admin/wholesale-enquiries', handler: handlePostAdminWholesaleEnquiry },
 ];

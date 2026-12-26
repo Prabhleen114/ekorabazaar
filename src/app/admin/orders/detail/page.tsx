@@ -174,7 +174,36 @@ function AdminOrderDetailContent() {
 
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
           <div>
-            <h1 className="text-xl font-bold text-gray-900 break-all">Order {order.id}</h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-xl font-bold text-gray-900 break-all">Order {order.id}</h1>
+              {(() => {
+                const sm = String(
+                  order.shippingMethod ||
+                  order.pricingSnapshot?.shippingBreakdown?.method ||
+                  snap?.shippingMethod ||
+                  (snap?.country && snap.country.trim().toLowerCase() !== 'india' ? 'INTERNATIONAL' : 'STANDARD')
+                ).toUpperCase();
+                if (sm === 'EXPRESS') {
+                  return (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-950 border border-amber-400">
+                      EXPRESS PRIORITY SHIPPING
+                    </span>
+                  );
+                }
+                if (sm === 'INTERNATIONAL') {
+                  return (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-900 border border-purple-300">
+                      INTERNATIONAL AIR EXPRESS
+                    </span>
+                  );
+                }
+                return (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                    STANDARD SHIPPING
+                  </span>
+                );
+              })()}
+            </div>
             <p className="text-sm text-gray-500 mt-1">
               {new Date(order.createdAt).toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'medium' })}
             </p>
@@ -295,7 +324,19 @@ function AdminOrderDetailContent() {
                 )
               })()}
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Shipping</span>
+                <span className="text-gray-500">
+                  Shipping (
+                  {String(
+                    order.shippingMethod ||
+                    order.pricingSnapshot?.shippingBreakdown?.method ||
+                    snap?.shippingMethod ||
+                    'STANDARD'
+                  ).toUpperCase()}
+                  {typeof order.pricingSnapshot?.shippingBreakdown?.billableWeightKg === 'number'
+                    ? ` · ${order.pricingSnapshot.shippingBreakdown.billableWeightKg} kg slab`
+                    : ''}
+                  )
+                </span>
                 <span className="font-medium">{formatPaise(order.shipping)}</span>
               </div>
               <div className="flex justify-between text-sm">

@@ -40,6 +40,7 @@ import {
   ShippingStatus,
 } from '@prisma/client';
 import { restoreExpiredOrders } from '@/lib/orders-server';
+import { releaseInventoryForOrderInTx } from '@/lib/inventory-ledger';
 import {
   createShiprocketOrder,
   generateAWB,
@@ -640,6 +641,30 @@ export async function handleGetAdminLeads(req: NextRequest) {
   }
 }
 
+function resolveOrderShippingDetails(order: {
+  shipping?: number | null;
+  addressSnapshot?: unknown;
+  pricingSnapshot?: unknown;
+}) {
+  const pricing = (order.pricingSnapshot ?? null) as Record<string, any> | null;
+  const address = (order.addressSnapshot ?? null) as Record<string, any> | null;
+  const breakdown = pricing?.shippingBreakdown as Record<string, any> | undefined;
+  const rawMethod =
+    breakdown?.method ||
+    pricing?.shippingMethod ||
+    address?.shippingMethod ||
+    (address?.country && String(address.country).trim().toLowerCase() !== 'india'
+      ? 'INTERNATIONAL'
+      : 'STANDARD');
+  const method = String(rawMethod).toUpperCase();
+  const billableWeightKg =
+    typeof breakdown?.billableWeightKg === 'number' ? breakdown.billableWeightKg : null;
+  return {
+    shippingMethod: method,
+    billableWeightKg,
+  };
+}
+
 export async function handleGetAdminOrders(req: NextRequest) {
   try {
     await requireAdmin();
@@ -649,14 +674,31 @@ export async function handleGetAdminOrders(req: NextRequest) {
     const limit = Math.min(1000, Math.max(1, parseInt(searchParams.get('limit') || '20', 10)));
     const skip = (page - 1) * limit;
     const status = searchParams.get('status') || null;
+    const shippingFilter = (searchParams.get('shippingMethod') || '').trim().toUpperCase() || null;
 
     const VALID_CONFIRMED_STATUSES = CONFIRMED_ORDER_STATUSES.map(String);
-    const where: any =
+    const baseWhere: any =
       status && VALID_CONFIRMED_STATUSES.includes(status)
         ? { AND: [CONFIRMED_ORDER_WHERE, { status: status as any }] }
         : CONFIRMED_ORDER_WHERE;
 
-    const [orders, total, groupedCounts] = await Promise.all([
+    const VALID_SHIPPING_METHODS = ['EXPRESS', 'STANDARD', 'INTERNATIONAL'];
+    const where: any =
+      shippingFilter && VALID_SHIPPING_METHODS.includes(shippingFilter)
+        ? {
+            AND: [
+              baseWhere,
+              {
+                pricingSnapshot: {
+                  path: ['shippingBreakdown', 'method'],
+                  equals: shippingFilter,
+                },
+              },
+            ],
+          }
+        : baseWhere;
+
+    const [orders, total, groupedCounts, expressCount] = await Promise.all([
       prisma.order.findMany({
         skip,
         take: limit,
@@ -667,10 +709,12 @@ export async function handleGetAdminOrders(req: NextRequest) {
           status: true,
           paymentStatus: true,
           shippingStatus: true,
+          shipping: true,
           total: true,
           currency: true,
           createdAt: true,
           addressSnapshot: true,
+          pricingSnapshot: true,
           customer: { select: { email: true } },
           _count: {
             select: { shipments: true, adminNotes: true },
@@ -694,6 +738,19 @@ export async function handleGetAdminOrders(req: NextRequest) {
         where: CONFIRMED_ORDER_WHERE,
         _count: { _all: true },
       }),
+      prisma.order.count({
+        where: {
+          AND: [
+            CONFIRMED_ORDER_WHERE,
+            {
+              pricingSnapshot: {
+                path: ['shippingBreakdown', 'method'],
+                equals: 'EXPRESS',
+              },
+            },
+          ],
+        },
+      }),
     ]);
 
     const statusCounts: Record<string, number> = { ALL: 0 };
@@ -702,9 +759,19 @@ export async function handleGetAdminOrders(req: NextRequest) {
       statusCounts.ALL += grp._count._all;
     }
 
+    const enrichedOrders = orders.map((order) => {
+      const shippingDetails = resolveOrderShippingDetails(order);
+      return {
+        ...order,
+        shippingMethod: shippingDetails.shippingMethod,
+        billableWeightKg: shippingDetails.billableWeightKg,
+      };
+    });
+
     return NextResponse.json({
-      orders,
+      orders: enrichedOrders,
       statusCounts,
+      expressCount,
       pagination: {
         page,
         limit,
@@ -825,7 +892,15 @@ export async function handleGetAdminOrderById(_req: NextRequest, { params }: Rou
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
-    return NextResponse.json({ order });
+    const shippingDetails = resolveOrderShippingDetails(order);
+
+    return NextResponse.json({
+      order: {
+        ...order,
+        shippingMethod: shippingDetails.shippingMethod,
+        billableWeightKg: shippingDetails.billableWeightKg,
+      },
+    });
   } catch (error: any) {
     console.error('Admin order detail fetch error:', error);
     const authRes = handleAuthError(error);
@@ -913,6 +988,11 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
               data: { stock: { increment: item.quantity } },
             }).catch(() => {});
           }
+          await releaseInventoryForOrderInTx(tx, {
+            orderId: id,
+            reason: 'ADMIN_ORDER_CANCELLED',
+            actorId: admin.userId,
+          });
         }
         updatedOrder = (await tx.order.findUnique({ where: { id } })) || { ...order, ...orderUpdateData };
       } else {
@@ -920,6 +1000,13 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
           where: { id },
           data: orderUpdateData,
         });
+        if (status === 'REFUNDED' && order.status !== 'CANCELLED') {
+          await releaseInventoryForOrderInTx(tx, {
+            orderId: id,
+            reason: 'ADMIN_ORDER_REFUNDED',
+            actorId: admin.userId,
+          });
+        }
       }
 
       await tx.orderStatusHistory.create({

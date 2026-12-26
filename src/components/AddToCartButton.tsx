@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { sendGAEvent } from '@next/third-parties/google'
+import { safeSendGAEvent } from '@/lib/tracking'
 import { openMiniCart } from '@/components/MiniCartDrawer'
 
 export default function AddToCartButton({ productId, inStock }: { productId: string, inStock: boolean }) {
@@ -27,7 +27,7 @@ export default function AddToCartButton({ productId, inStock }: { productId: str
           productId,
           quantity: 1
         })
-        sendGAEvent('event', 'add_to_cart', {
+        safeSendGAEvent('add_to_cart', {
           currency: 'INR',
           items: [{ item_id: productId, quantity: 1 }],
         })
@@ -43,7 +43,7 @@ export default function AddToCartButton({ productId, inStock }: { productId: str
       // Success
       const { notifyCartUpdated } = await import('@/lib/guest-cart')
       notifyCartUpdated()
-      sendGAEvent('event', 'add_to_cart', {
+      safeSendGAEvent('add_to_cart', {
         currency: 'INR',
         items: [{ item_id: productId, quantity: 1 }],
       })

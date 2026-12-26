@@ -96,6 +96,7 @@ export const metadata: Metadata = {
 import WhatsAppButton from "@/components/WhatsAppButton";
 import MiniCartDrawer from "@/components/MiniCartDrawer";
 import CookieConsent from "@/components/CookieConsent";
+import SiteTelemetryBeacon from "@/components/SiteTelemetryBeacon";
 import { HesitationTracker } from "@/components/HesitationTracker";
 import CITracker from "@/components/CITracker";
 import ProductionAnalytics from "@/components/ProductionAnalytics";
@@ -190,6 +191,7 @@ export default function RootLayout({
         <MiniCartDrawer />
         <WhatsAppButton />
         <CookieConsent />
+        <SiteTelemetryBeacon />
         {process.env.NODE_ENV === "production" && <ProductionAnalytics />}
       </body>
     </html>

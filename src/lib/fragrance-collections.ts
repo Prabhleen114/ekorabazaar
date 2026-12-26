@@ -165,30 +165,30 @@ export const CORE_CATEGORY_SEO_OVERRIDES: Record<string, Partial<WholesaleCatego
     isFragranceRelated: true,
   },
   "scented-reed-diffuser-bases": {
-    seoTitle: "Scented Reed Diffuser Bases Ready to Use India | 21 Luxury Blends",
+    seoTitle: "Scented Reed Diffuser Bases by House of Ekora | Ready to Pour",
     seoDescription:
-      "Shop 21 ready-to-use scented reed diffuser bases in 100 ml, 500 ml, and 1 Litre studio packs. No mixing required — simply pour into diffuser bottles and insert reed sticks.",
-    h1: "Ready-to-Use Scented Reed Diffuser Bases",
+      "Shop verified House of Ekora R&D ready-to-use scented reed diffuser bases in 100 ml (₹385) and 250 ml (₹950) studio packs. Just pour and insert reed sticks.",
+    h1: "House of Ekora — Ready-to-Use Scented Reed Diffuser Bases",
     heroIntro:
-      "21 pre-formulated luxury reed diffuser blends ready for immediate bottling in 100 ml, 500 ml, and 1 Litre packs. Just pour and diffuse — custom formulations available on WhatsApp.",
+      "Pre-formulated in-house R&D reed diffuser blends from House of Ekora, ready for immediate bottling in verified 100 ml and 250 ml studio packs. Complete olfactory notes listed per scent.",
     isFragranceRelated: true,
   },
   "car-diffuser-bases": {
-    seoTitle: "Car Diffuser Bases Ready to Use India | 21 Luxury Car Perfume Blends",
+    seoTitle: "Car Diffuser Bases by House of Ekora | Ready-to-Fill Refills",
     seoDescription:
-      "Shop 21 ready-to-use car hanging diffuser bases in 50 ml, 100 ml, 500 ml, and 1 Litre packs. Designed for refillable wooden-cap glass car perfume bottles across India.",
-    h1: "Ready-to-Use Car Diffuser Bases",
+      "Shop verified House of Ekora R&D ready-to-use car hanging diffuser bases in 100 ml (₹450) studio packs. Engineered for refillable wooden-cap glass car perfume bottles across India.",
+    h1: "House of Ekora — Ready-to-Use Car Diffuser Bases",
     heroIntro:
-      "21 pre-formulated luxury car perfume blends ready to fill directly into hanging wooden-cap diffuser bottles in 50 ml, 100 ml, 500 ml, and 1 Litre packs. Custom formulations available on WhatsApp.",
+      "Pre-formulated in-house R&D car perfume blends from House of Ekora, ready to fill directly into hanging wooden-cap diffuser bottles with strict lot inventory tracking.",
     isFragranceRelated: true,
   },
   "ready-to-use-attars": {
-    seoTitle: "Ready-to-Use Attars Wholesale India | 21 Non-Alcoholic Fine Blends",
+    seoTitle: "Ready-to-Use Attars by House of Ekora | Non-Alcoholic R&D Blends",
     seoDescription:
-      "Buy 21 ready-to-use non-alcoholic fine attars in 50 ml, 100 ml, 500 ml, and 1 Litre wholesale packs. Fill straight into roll-on vials for boutique perfume brands in India.",
-    h1: "Ready-to-Use Fine Attars (Wholesale & Studio Packs)",
+      "Buy verified House of Ekora R&D ready-to-use non-alcoholic fine attars in 50 ml (₹300), 30 ml & 10 ml verified studio lots. Fill into roll-ons & bottle immediately.",
+    h1: "House of Ekora — Ready-to-Use Fine Attars",
     heroIntro:
-      "21 pre-formulated non-alcoholic attar blends in 50 ml, 100 ml, 500 ml, and 1 Litre packs, ready to bottle directly into roll-ons or apply neat. Custom formulations available on WhatsApp.",
+      "Small-batch R&D non-alcoholic attar formulations by House of Ekora across Traditional & Modern cohorts. Live inventory strictly matched to physical studio lots.",
     isFragranceRelated: true,
   },
   "hydrosols-floral-waters": {
@@ -203,22 +203,33 @@ export const CORE_CATEGORY_SEO_OVERRIDES: Record<string, Partial<WholesaleCatego
       "Buy food-grade flavor oils in India for DIY lip balms, lip glosses, candy, baking, and confectionery applications on Ekora Bazaar.",
     isFragranceRelated: true,
   },
+  "cosmetic-jars-bottles": {
+    seoTitle: "Cosmetic Jars & Bottles Wholesale India | Cream, Serum & Body Butter Jars",
+    seoDescription:
+      "Source wholesale frosted glass cream jars, dropper serum bottles, mist pumps, and body butter tubs with compatible seals and labels across India on Ekora Bazaar.",
+    h1: "Cosmetic Jars, Dropper Bottles & Skincare Packaging Wholesale",
+    heroIntro:
+      "Bulk apothecary dropper bottles, matte frosted cream jars, body butter tubs, and mist atomizers engineered for skincare studios, balm makers, and personal care brands across India.",
+  },
   "attar-perfume-bottles": {
     seoTitle: "Attar & Glass Perfume Bottles Wholesale India | Roll-Ons & Atomizers",
     seoDescription:
-      "Source wholesale glass perfume bottles, roll-on attar vials, EDP fine-mist atomizers, and perfumery carrier bases across India on Ekora Bazaar.",
+      "Source wholesale glass perfume bottles, 6 ml–12 ml roll-on attar vials, EDP fine-mist atomizers, and House of Ekora carrier bases across India on Ekora Bazaar.",
+    h1: "Attar Bottles, Roll-On Vials & Fine Perfume Glassware Wholesale",
     isFragranceRelated: true,
   },
   "diffuser-bottles-reed-sticks": {
     seoTitle: "Diffuser Bottles & Reed Sticks Wholesale India | Ekora Bazaar",
     seoDescription:
-      "Buy heavy-base glass reed diffuser bottles, high-absorbency rattan & fibre diffuser sticks, and ceramic aroma diffusers in bulk on Ekora Bazaar.",
+      "Buy heavy-base glass reed diffuser bottles, high-absorbency rattan & fibre diffuser sticks, and ready-to-pour House of Ekora reed bases in bulk on Ekora Bazaar.",
+    h1: "Reed Diffuser Bottles, Rattan & Fibre Sticks Wholesale",
     isFragranceRelated: true,
   },
   "car-hanging-diffusers": {
     seoTitle: "Car Hanging Diffusers & Perfume Bottles Wholesale India | Ekora Bazaar",
     seoDescription:
-      "Source refillable glass car hanging diffuser bottles, wooden-cap air freshener pendants, and car vent diffuser clips in bulk across India on Ekora Bazaar.",
+      "Source refillable glass car hanging diffuser bottles, beechwood dome-lid air freshener pendants, and House of Ekora car fragrance refills in bulk across India.",
+    h1: "Car Hanging Diffuser Bottles, Wooden Lids & Refills Wholesale",
     isFragranceRelated: true,
   },
 };

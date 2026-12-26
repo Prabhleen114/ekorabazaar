@@ -69,25 +69,53 @@ const PERFUME_BASE_COMBINED_LINKS: NavLeafLink[] = [
 ];
 
 const REED_BASE_SUBLINKS: NavLeafLink[] = [
-  { label: "Unscented Reed Base", href: "/products/8048", badge: "YK Naturals" },
-  { label: "Scented Reed Diffuser Bases", href: "/shop?category=Scented%20Reed%20Diffuser%20Bases" },
+  { label: "Unscented Reed Base", href: "/products/8048", badge: "House of Ekora" },
+  { label: "Scented Reed Diffuser Bases", href: "/shop?category=Scented%20Reed%20Diffuser%20Bases", badge: "House of Ekora" },
 ];
 
 const CAR_BASE_SUBLINKS: NavLeafLink[] = [
-  { label: "Unscented Car Freshener Base", href: "/products/8049", badge: "YK Naturals" },
-  { label: "Ready-to-Use Car Diffuser Bases", href: "/shop?category=Car%20Diffuser%20Bases" },
+  { label: "Unscented Car Freshener Base", href: "/products/8049", badge: "House of Ekora" },
+  { label: "Ready-to-Use Car Diffuser Bases", href: "/shop?category=Car%20Diffuser%20Bases", badge: "House of Ekora" },
 ];
 
 const ATTAR_BASE_SUBLINKS: NavLeafLink[] = [
-  { label: "Pure Natural Attar Base", href: "/products/8047", badge: "YK Naturals" },
-  { label: "Ready-to-Use Attars", href: "/shop?category=Ready-to-Use%20Attars" },
+  { label: "Pure Natural Attar Base", href: "/products/8047", badge: "House of Ekora" },
+  { label: "Ready-to-Use Attars", href: "/shop?category=Ready-to-Use%20Attars", badge: "House of Ekora" },
 ];
 
 const ALCOHOL_SOLVENT_SUBLINKS: NavLeafLink[] = [
   { label: "Premium Alcohol Base (Fixatives)", href: "/products/8050" },
-  { label: "DPG (Dipropylene Glycol)", href: "/products/617", badge: "YK Naturals" },
+  { label: "DPG (Dipropylene Glycol)", href: "/products/617", badge: "House of Ekora" },
   { label: "Perfumer's Base", href: "/products/6337" },
   { label: "Ethanol (Perfumer's Alcohol)", href: "/products/790" },
+];
+
+const EXPANSION_PRIORITY_LINKS: NavLeafLink[] = [
+  { label: "1. Attar making (Blends, carriers, rollers)", href: "/shop?category=Ready-to-Use%20Attars" },
+  { label: "2. Body butter making (Mango, kokum, shea, jars)", href: "/shop?category=Skincare%20%26%20Body%20Bases" },
+  { label: "3. Shampoo making (Bases, additives, pumps)", href: "/shop?category=Haircare%20%26%20Wash%20Bases" },
+  { label: "4. Conditioner making (Bases & actives)", href: "/shop?category=Haircare%20%26%20Wash%20Bases&q=conditioner" },
+  { label: "5. Body scrub making (Scrubs, exfoliants, tubs)", href: "/shop?category=Body%20%26%20Facial%20Scrubs" },
+  { label: "6. Hair mask making (Butters, treatment jars)", href: "/shop?category=Haircare%20%26%20Wash%20Bases&q=mask" },
+  { label: "7. Clay mask making (Clays, botanicals, jars)", href: "/shop?category=Dry%20Flowers%20and%20Clays" },
+  { label: "8. Shower gel making (Wash bases & fragrances)", href: "/shop?category=Haircare%20%26%20Wash%20Bases&q=shower" },
+  { label: "9. Room fragrance (Reeds, bases, vessels)", href: "/shop?category=Scented%20Reed%20Diffuser%20Bases" },
+  { label: "10. Bakhoor & incense supplies", href: "/shop?category=Essential%20Oils" },
+  { label: "11. Solid perfume (Waxes, carriers, tins)", href: "/shop?category=Candle%20Waxes%20%26%20Additives" },
+  { label: "12. Bath salts & foot soaks", href: "/shop?category=Dry%20Flowers%20and%20Clays" },
+  { label: "13. Perfumery chemicals & fixatives", href: "/shop?category=Perfume%20Bases" },
+  { label: "14. Cosmetic formulation (Emulsifiers & preservatives)", href: "/shop?category=Cosmetic%20Preservatives%20%26%20Chemicals" },
+  { label: "15. Lip care (Butters, waxes & tins)", href: "/shop?category=Raw%20Butters%20%26%20Carrier%20Oils" },
+];
+
+const PURPOSE_FRAGRANCE_LINKS: NavLeafLink[] = [
+  { label: "Fine fragrances — Start your perfume brand", href: "/shop?category=Fine%20Fragrances" },
+  { label: "Classic fragrance oils — Create signature scents", href: "/shop?category=Fragrance%20Oils" },
+  { label: "Candle fragrance oils — Make scented candles", href: "/shop?category=Fragrance%20Oils&department=Scent%20%26%20Flavor%20Lab" },
+  { label: "Soap fragrance oils — Make scented soaps", href: "/shop?category=Skin%20Safe%20Fragrances" },
+  { label: "Cosmetic fragrance oils — Customise body & hair", href: "/shop?category=Skin%20Safe%20Fragrances&q=cosmetic" },
+  { label: "Ready-made attars — Fill, label and sell", href: "/shop?category=Ready-to-Use%20Attars" },
+  { label: "Perfume bases — Blend your own perfume", href: "/shop?category=Perfume%20Bases" },
 ];
 
 const CUSTOM_FORMULATION_WHATSAPP: NavLeafLink = {
@@ -117,6 +145,7 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
           { label: "Raw Butters & Carrier Oils", href: "/shop?category=Raw%20Butters%20%26%20Carrier%20Oils" },
           { label: "Cosmetic Preservatives & Chemicals", href: "/shop?category=Cosmetic%20Preservatives%20%26%20Chemicals" },
           { label: "Dry Flowers and Clays", href: "/shop?category=Dry%20Flowers%20and%20Clays" },
+          { label: "Dried Botanicals & Additives", href: "/shop?category=Dried%20Botanicals%20%26%20Additives" },
           { label: "Micas & Pigments", href: "/shop?category=Micas%20%26%20Pigments" },
           { label: "Candle & Soap Making", href: "/shop?category=Candle%20%26%20Soap%20Making" },
         ],
@@ -134,6 +163,11 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
           { label: "Skin Safe Fragrances", href: "/shop?category=Skin%20Safe%20Fragrances" },
           { label: "Essential Oils", href: "/shop?category=Essential%20Oils" },
           { label: "Food-Grade Flavor Oils", href: "/shop?category=Food-Grade%20Flavor%20Oils" },
+          {
+            label: "Scent by Business Goal",
+            href: "/samples",
+            subgroups: [{ heading: "Choose Your Purpose", links: PURPOSE_FRAGRANCE_LINKS }],
+          },
           { label: "Hydrosols & Floral Waters", href: "/shop?category=Hydrosols%20%26%20Floral%20Waters" },
           {
             label: "Perfume & Diffuser Bases",
@@ -149,10 +183,21 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
               },
             ],
           },
-          { label: "Perfume Bases", href: "/shop?category=Perfume%20Bases" },
+          {
+            label: "Perfume Bases",
+            href: "/shop?category=Perfume%20Bases",
+            subgroups: [
+              { heading: "Scent Goals by Application", links: PURPOSE_FRAGRANCE_LINKS },
+            ],
+          },
           { label: "Scented Reed Diffuser Bases", href: "/shop?category=Scented%20Reed%20Diffuser%20Bases" },
           { label: "Car Diffuser Bases", href: "/shop?category=Car%20Diffuser%20Bases" },
           { label: "Ready-to-Use Attars", href: "/shop?category=Ready-to-Use%20Attars" },
+          {
+            label: "Start a Product Line (15 Goals)",
+            href: "/shop",
+            subgroups: [{ heading: "Expansion Priorities 1–15", links: EXPANSION_PRIORITY_LINKS }],
+          },
         ],
       },
       {
@@ -213,6 +258,7 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
           { label: "Essential Oils", href: "/shop?category=Essential%20Oils" },
           { label: "Micas & Pigments", href: "/shop?category=Micas%20%26%20Pigments" },
           { label: "Dry Flowers and Clays", href: "/shop?category=Dry%20Flowers%20and%20Clays" },
+          { label: "Dried Botanicals & Additives", href: "/shop?category=Dried%20Botanicals%20%26%20Additives" },
         ],
       },
       {
@@ -319,6 +365,11 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
           { label: "Essential Oils", href: "/shop?category=Essential%20Oils" },
           { label: "Hydrosols & Floral Waters", href: "/shop?category=Hydrosols%20%26%20Floral%20Waters" },
           { label: "Food-Grade Flavor Oils", href: "/shop?category=Food-Grade%20Flavor%20Oils" },
+          {
+            label: "Scent by Business Goal",
+            href: "/samples",
+            subgroups: [{ heading: "Choose Your Purpose", links: PURPOSE_FRAGRANCE_LINKS }],
+          },
         ],
       },
       {
@@ -465,7 +516,7 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
   },
   {
     id: "fragrance-samples",
-    label: "5 Samples ₹444",
+    label: "Sample Packs",
     href: "/samples",
     isAccentText: true,
     hasMegaMenu: false,

@@ -1,19 +1,20 @@
 "use client";
 
 import { useEffect, Suspense } from "react";
-import { sendGAEvent } from "@next/third-parties/google";
 import { usePathname, useSearchParams } from "next/navigation";
+import { getClientDeviceClass, safeSendGAEvent } from "@/lib/tracking";
 
 function GA4TrackerContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    const url = pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : "");
-    // The GA script inherently tracks page_view on history change, but we can explicitly log route changes if needed, 
-    // or log custom internal routing events.
-    sendGAEvent('event', 'page_view', {
+    const query = searchParams?.toString();
+    const url = pathname + (query ? `?${query}` : "");
+    safeSendGAEvent("page_view", {
       page_path: url,
+      page_location: typeof window !== "undefined" ? window.location.href : undefined,
+      device_category: getClientDeviceClass(),
     });
   }, [pathname, searchParams]);
 
@@ -31,8 +32,8 @@ export default function GA4Tracker() {
 export function TrackViewItem({ item }: { item: any }) {
   useEffect(() => {
     if (item) {
-      sendGAEvent('event', 'view_item', {
-        currency: 'INR',
+      safeSendGAEvent("view_item", {
+        currency: "INR",
         value: item.price,
         items: [
           {
@@ -40,55 +41,54 @@ export function TrackViewItem({ item }: { item: any }) {
             item_name: item.name || item.title,
             item_category: item.category,
             price: item.price,
-          }
-        ]
+          },
+        ],
       });
-      // also track product_view for custom reports
-      sendGAEvent('event', 'product_view', {
+      safeSendGAEvent("product_view", {
         item_id: item.id,
         item_name: item.name || item.title,
         item_category: item.category,
       });
     }
   }, [item]);
-  
+
   return null;
 }
 
-export function TrackViewCart({ items, value }: { items: any[], value: number }) {
+export function TrackViewCart({ items, value }: { items: any[]; value: number }) {
   useEffect(() => {
     if (items && items.length > 0) {
-      sendGAEvent('event', 'view_cart', {
-        currency: 'INR',
+      safeSendGAEvent("view_cart", {
+        currency: "INR",
         value: value,
-        items: items.map(item => ({
+        items: items.map((item) => ({
           item_id: item.productId || item.id,
           item_name: item.product?.title || item.title,
           price: item.effectivePrice ?? item.price,
-          quantity: item.quantity
-        }))
+          quantity: item.quantity,
+        })),
       });
     }
   }, [items, value]);
-  
+
   return null;
 }
 
-export function TrackBeginCheckout({ items, value }: { items: any[], value: number }) {
+export function TrackBeginCheckout({ items, value }: { items: any[]; value: number }) {
   useEffect(() => {
     if (items && items.length > 0) {
-      sendGAEvent('event', 'begin_checkout', {
-        currency: 'INR',
+      safeSendGAEvent("begin_checkout", {
+        currency: "INR",
         value: value,
-        items: items.map(item => ({
+        items: items.map((item) => ({
           item_id: item.productId || item.id,
           item_name: item.product?.title || item.title,
           price: item.effectivePrice ?? item.price,
-          quantity: item.quantity
-        }))
+          quantity: item.quantity,
+        })),
       });
     }
   }, [items, value]);
-  
+
   return null;
 }

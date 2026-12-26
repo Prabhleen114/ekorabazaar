@@ -55,6 +55,8 @@ export interface EligibleSampleOil {
   notes: string;
   cosmeticSafe: boolean;
   isBestSeller: boolean;
+  gradeType?: "Concentrate" | "Ready-to-Fill" | "Carrier";
+  scaleTiers?: Array<{ size: string; price: number }>;
 }
 
 export const SAMPLE_PACK_OFFERINGS: Record<5 | 10, SamplePackOffering> = {
@@ -321,7 +323,15 @@ export function isDigitalOfferingId(productId: string | number): boolean {
   return STUDIO_CLASSES.some((c) => c.id === id);
 }
 
-export function formatSampleSelectionLabel(count: 5 | 10, oils: Pick<EligibleSampleOil, "shortName">[]): string {
+export function formatSampleSelectionLabel(
+  count: 5 | 10,
+  oils: Pick<EligibleSampleOil, "shortName">[],
+  meta?: { application?: string; monthlyVolume?: string }
+): string {
   const names = oils.map((o) => o.shortName).join(", ");
-  return `${count}×15ml: ${names}`.slice(0, 460);
+  const suffix =
+    meta?.application || meta?.monthlyVolume
+      ? ` [${[meta?.application, meta?.monthlyVolume].filter(Boolean).join(" · ")}]`
+      : "";
+  return `${count}×15ml: ${names}${suffix}`.slice(0, 460);
 }

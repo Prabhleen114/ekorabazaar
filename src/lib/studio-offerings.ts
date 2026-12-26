@@ -132,7 +132,8 @@ export function getEligibleSampleOils(): EligibleSampleOil[] {
   const out: EligibleSampleOil[] = [];
 
   for (const raw of rawList) {
-    if (String(raw.category || "") !== "Fragrance Oils") continue;
+    const cat = String(raw.category || "");
+    if (cat !== "Fragrance Oils" && cat !== "Skin Safe Fragrances") continue;
     if (raw.inStock === false || raw.isQuoteOnly === true) continue;
     const price = Number(raw.price || 0);
     if (price !== 109) continue;
@@ -147,6 +148,15 @@ export function getEligibleSampleOils(): EligibleSampleOil[] {
 
     const cosmeticSafe = /skin|cosmetic|soap|cp\s*stable/i.test(fullName);
     const isBestSeller = BEST_SELLER_MATCH.test(fullName);
+    const rawVars = Array.isArray(raw.variants) ? (raw.variants as Array<Record<string, unknown>>) : [];
+    const scaleTiers = rawVars
+      .filter((v) => /15\s*ml|50\s*ml|100\s*ml/i.test(String(v.size || "")) && Number(v.price) > 0)
+      .map((v) => ({ size: String(v.size), price: Math.round(Number(v.price)) }));
+    const gradeType: EligibleSampleOil["gradeType"] = /base|attar/i.test(String(raw.category || ""))
+      ? "Ready-to-Fill"
+      : /dpg|carrier|solvent|alcohol/i.test(fullName)
+        ? "Carrier"
+        : "Concentrate";
     out.push({
       id,
       name: fullName,
@@ -157,6 +167,8 @@ export function getEligibleSampleOils(): EligibleSampleOil[] {
       notes: cosmeticSafe ? "Skin & Candle Safe · 15 ml" : "Candle & Diffuser Grade · 15 ml",
       cosmeticSafe,
       isBestSeller,
+      gradeType,
+      ...(scaleTiers.length > 0 ? { scaleTiers } : {}),
     });
   }
 

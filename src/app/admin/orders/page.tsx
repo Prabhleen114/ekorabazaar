@@ -5,6 +5,52 @@ import Link from 'next/link'
 import { getCustomerFacingOrderStatus } from '@/lib/orders'
 
 type TabStatus = 'ALL' | 'PAID' | 'PROCESSING' | 'SHIPPED' | 'IN_TRANSIT' | 'DELIVERED' | 'REFUND_INITIATED' | 'REFUNDED'
+type ShippingFilter = 'ALL' | 'EXPRESS' | 'STANDARD' | 'INTERNATIONAL'
+
+function resolveShippingMethodBadge(order: any): {
+  method: 'EXPRESS' | 'STANDARD' | 'INTERNATIONAL';
+  label: string;
+  cls: string;
+  weightKg: number | null;
+} {
+  const raw =
+    order?.shippingMethod ||
+    order?.pricingSnapshot?.shippingBreakdown?.method ||
+    order?.addressSnapshot?.shippingMethod ||
+    (order?.addressSnapshot?.country && String(order.addressSnapshot.country).trim().toLowerCase() !== 'india'
+      ? 'INTERNATIONAL'
+      : 'STANDARD');
+  const method = String(raw).toUpperCase();
+  const weightKg =
+    typeof order?.billableWeightKg === 'number'
+      ? order.billableWeightKg
+      : typeof order?.pricingSnapshot?.shippingBreakdown?.billableWeightKg === 'number'
+      ? order.pricingSnapshot.shippingBreakdown.billableWeightKg
+      : null;
+
+  if (method === 'EXPRESS') {
+    return {
+      method: 'EXPRESS',
+      label: 'Express Priority',
+      cls: 'bg-amber-100 text-amber-950 border border-amber-400 font-bold',
+      weightKg,
+    };
+  }
+  if (method === 'INTERNATIONAL') {
+    return {
+      method: 'INTERNATIONAL',
+      label: 'International Air',
+      cls: 'bg-purple-100 text-purple-900 border border-purple-300 font-semibold',
+      weightKg,
+    };
+  }
+  return {
+    method: 'STANDARD',
+    label: 'Standard',
+    cls: 'bg-slate-100 text-slate-700 border border-slate-200 font-medium',
+    weightKg,
+  };
+}
 
 const TABS: { key: TabStatus; label: string }[] = [
   { key: 'ALL',              label: 'Confirmed Total' },
@@ -45,14 +91,16 @@ export default function AdminOrdersPage() {
   const [reconcileNote, setReconcileNote] = useState('')
   const [errorMsg,   setErrorMsg]   = useState('')
   const [activeTab,  setActiveTab]  = useState<TabStatus>('ALL')
+  const [shippingFilter, setShippingFilter] = useState<ShippingFilter>('ALL')
+  const [expressCount, setExpressCount] = useState(0)
   const [page,       setPage]       = useState(1)
   const [totalPages, setTotalPages] = useState(1)
 
   // Fetch counts once on mount
   useEffect(() => { fetchCounts() }, [])
 
-  // Refetch orders whenever tab changes
-  useEffect(() => { setPage(1); fetchOrders(1, activeTab) }, [activeTab])
+  // Refetch orders whenever tab or shipping filter changes
+  useEffect(() => { setPage(1); fetchOrders(1, activeTab, shippingFilter) }, [activeTab, shippingFilter])
 
   async function fetchCounts() {
     try {
@@ -73,15 +121,19 @@ export default function AdminOrdersPage() {
         })
       }
       setCounts(c)
+      if (typeof data.expressCount === 'number') {
+        setExpressCount(data.expressCount)
+      }
     } catch (e) { console.error(e) }
   }
 
-  async function fetchOrders(pageNum: number, tab: TabStatus) {
+  async function fetchOrders(pageNum: number, tab: TabStatus, shipping: ShippingFilter = shippingFilter) {
     setLoading(true)
     setErrorMsg('')
     try {
       const statusParam = tab !== 'ALL' ? ('&status=' + tab) : ''
-      const res  = await fetch('/api/admin/orders?page=' + pageNum + '&limit=20' + statusParam)
+      const shippingParam = shipping !== 'ALL' ? ('&shippingMethod=' + shipping) : ''
+      const res  = await fetch('/api/admin/orders?page=' + pageNum + '&limit=20' + statusParam + shippingParam)
       if (!res.ok) {
         if (res.status === 401 || res.status === 403) {
           throw new Error('Admin session expired. Please log in again.')
@@ -90,6 +142,9 @@ export default function AdminOrdersPage() {
       }
       const data = await res.json()
       setOrders(data.orders || [])
+      if (typeof data.expressCount === 'number') {
+        setExpressCount(data.expressCount)
+      }
       setTotalPages(data.pagination?.totalPages || 1)
     } catch (err: any) { 
       console.error(err)
@@ -98,8 +153,8 @@ export default function AdminOrdersPage() {
     finally { setLoading(false) }
   }
 
-  function handleRefresh() { fetchCounts(); fetchOrders(page, activeTab) }
-  function goPage(p: number) { setPage(p); fetchOrders(p, activeTab) }
+  function handleRefresh() { fetchCounts(); fetchOrders(page, activeTab, shippingFilter) }
+  function goPage(p: number) { setPage(p); fetchOrders(p, activeTab, shippingFilter) }
 
   async function handleReconcilePayments() {
     setReconciling(true)
@@ -190,29 +245,63 @@ export default function AdminOrdersPage() {
         })}
       </div>
 
+      {/* Shipping Method Filter Bar */}
+      <div className="flex flex-wrap items-center gap-2 mb-5">
+        <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 mr-1">Shipping Tier:</span>
+        {(
+          [
+            { key: 'ALL', label: 'All Tiers' },
+            { key: 'EXPRESS', label: `Express Priority (${expressCount})` },
+            { key: 'STANDARD', label: 'Standard' },
+            { key: 'INTERNATIONAL', label: 'International' },
+          ] as { key: ShippingFilter; label: string }[]
+        ).map((item) => {
+          const isSelected = shippingFilter === item.key
+          const btnStyle = isSelected
+            ? item.key === 'EXPRESS'
+              ? 'bg-amber-500 text-white border-amber-600 shadow-sm'
+              : 'bg-gray-900 text-white border-gray-900'
+            : item.key === 'EXPRESS' && expressCount > 0
+              ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
+              : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+          return (
+            <button
+              key={item.key}
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => setShippingFilter(item.key)}
+              className={'px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ' + btnStyle}
+            >
+              {item.label}
+            </button>
+          )
+        })}
+      </div>
+
       {/* Table */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Confirmed orders table">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-100 text-sm font-medium text-gray-500">
-                <th className="p-4">Order ID</th>
-                <th className="p-4">Date</th>
-                <th className="p-4">Customer</th>
-                <th className="p-4">Amount</th>
-                <th className="p-4">Status</th>
-                <th className="p-4">Shipments</th>
-                <th className="p-4">Actions</th>
+                <th scope="col" className="p-4">Order ID</th>
+                <th scope="col" className="p-4">Date</th>
+                <th scope="col" className="p-4">Customer</th>
+                <th scope="col" className="p-4">Amount</th>
+                <th scope="col" className="p-4">Shipping Tier</th>
+                <th scope="col" className="p-4">Status</th>
+                <th scope="col" className="p-4">Shipments</th>
+                <th scope="col" className="p-4">Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-gray-500">Loading orders...</td>
+                  <td colSpan={8} className="p-8 text-center text-gray-500">Loading orders...</td>
                 </tr>
               ) : orders.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-gray-500">
+                  <td colSpan={8} className="p-8 text-center text-gray-500">
                     {activeTab === 'ALL'
                       ? 'No confirmed orders found.'
                       : 'No confirmed orders found with status "' + activeTab + '".'}
@@ -223,9 +312,17 @@ export default function AdminOrdersPage() {
                 const displayName = snap?.name || order.customer?.email || 'N/A'
                 const subEmail    = snap?.name ? (order.customer?.email || '') : ''
                 const totalINR    = (order.total / 100).toFixed(2)
+                const shipFeeINR  = typeof order.shipping === 'number' ? (order.shipping / 100).toFixed(0) : null
                 const shipCount   = order._count?.shipments || 0
+                const shipBadge   = resolveShippingMethodBadge(order)
                 return (
-                  <tr key={order.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                  <tr
+                    key={order.id}
+                    className={
+                      'border-b border-gray-50 hover:bg-gray-50 transition-colors ' +
+                      (shipBadge.method === 'EXPRESS' ? 'bg-amber-50/40' : '')
+                    }
+                  >
                     <td className="p-4 font-mono text-xs text-gray-500">
                       <span title={order.id}>{order.id.substring(0, 8)}...</span>
                     </td>
@@ -236,7 +333,20 @@ export default function AdminOrdersPage() {
                       <div className="text-sm font-medium text-gray-900">{displayName}</div>
                       {subEmail && <div className="text-xs text-gray-500">{subEmail}</div>}
                     </td>
-                    <td className="p-4 text-sm font-semibold text-gray-900">Rs. {totalINR}</td>
+                    <td className="p-4 text-sm font-semibold text-gray-900 whitespace-nowrap">Rs. {totalINR}</td>
+                    <td className="p-4 whitespace-nowrap">
+                      <span className={'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs ' + shipBadge.cls}>
+                        {shipBadge.method === 'EXPRESS' && <span aria-hidden="true">⚡</span>}
+                        {shipBadge.label}
+                      </span>
+                      {(shipFeeINR !== null || shipBadge.weightKg !== null) && (
+                        <div className="text-[11px] text-gray-500 mt-1">
+                          {shipFeeINR !== null ? `Rs. ${shipFeeINR}` : ''}
+                          {shipFeeINR !== null && shipBadge.weightKg !== null ? ' · ' : ''}
+                          {shipBadge.weightKg !== null ? `${shipBadge.weightKg} kg` : ''}
+                        </div>
+                      )}
+                    </td>
                     <td className="p-4">
                       <span className={'inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold ' + orderStatusClass(order.status)}>
                         {getCustomerFacingOrderStatus(order.status as any)}

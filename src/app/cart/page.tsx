@@ -22,6 +22,8 @@ import CouponSection, { AppliedCoupon } from "@/components/CouponSection"
 import TierProgressBar from "@/components/checkout/TierProgressBar"
 import RecommendationShelf from "@/components/checkout/RecommendationShelf"
 import EkoraPointsBanner from "@/components/checkout/EkoraPointsBanner"
+import ResellerCrossSellPanel from "@/components/ResellerCrossSellPanel"
+import { resolveResellerCrossSellKits } from "@/lib/cross-sell"
 import { PricingQuote } from "@/lib/pricing/pricing-engine"
 import { normalizeProductTitle } from "@/lib/product-title"
 
@@ -553,6 +555,17 @@ export default function CartPage() {
                 </div>
               )}
             </div>
+
+            {/* Contextual Reseller Cross-Sells (Attar Bottles / Cosmetic Jars / Car Diffusers) */}
+            <ResellerCrossSellPanel
+              kits={resolveResellerCrossSellKits(
+                items.map((it: any) => ({
+                  category: it.product?.category || it.category || "",
+                  title: it.product?.title || it.title || it.productNameSnapshot || "",
+                }))
+              )}
+              compact
+            />
 
             {/* Recommendations Shelf (Below Item List) */}
             <div className="pt-2">

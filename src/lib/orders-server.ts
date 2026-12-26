@@ -3,6 +3,7 @@ import { OrderStatus, PaymentStatus } from '@prisma/client'
 import { upsertOrderLead } from '@/lib/leads-server'
 import { invalidateCatalogCache, revalidateCatalogProductPaths } from '@/lib/catalog'
 import { reconcileRazorpayOrderById } from '@/lib/razorpay-reconcile'
+import { releaseInventoryForOrderInTx } from '@/lib/inventory-ledger'
 
 const globalForRestore = globalThis as unknown as {
   __ekoraRestoreExpiredInflight?: Promise<number> | null;
@@ -84,6 +85,11 @@ export async function restoreExpiredOrders(minutesThreshold = 30): Promise<numbe
               data: { stock: { increment: item.quantity } }
             }).catch(() => {})
           }
+
+          await releaseInventoryForOrderInTx(tx, {
+            orderId: order.id,
+            reason: 'ORDER_EXPIRED_AUTO_RELEASE',
+          })
 
           for (const payment of order.payments) {
             if (payment.status === PaymentStatus.PENDING) {

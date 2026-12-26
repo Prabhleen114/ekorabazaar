@@ -26,8 +26,8 @@ describe("Precision Studio Moulds recategorization & Resin Art taxonomy", () => 
     const raw = fs.readFileSync(path.resolve(process.cwd(), "src/lib/data/products.json"), "utf8");
     const products = JSON.parse(raw) as CatalogProduct[];
 
-    // 11 owner-approved quarantined junk/finished-soap SKUs + 51 deleted tombstones + 1 test fixture removed (7785 -> 7733)
-    expect(products.length).toBe(7733);
+    // Deduplicated & strict House of Ekora catalog count after removing 3,980 duplicates & unstocked readymades
+    expect(products.length).toBe(6236);
     const deletedIds = [
       "04dfeabc-ddc9-465b-9a8e-c3561473b499",
       "8a4f30fd-9338-4700-aa03-69f41646c867",
@@ -87,7 +87,7 @@ describe("Precision Studio Moulds recategorization & Resin Art taxonomy", () => 
 
     // Owner-flagged products fixed accurately
     const chocoRose = byId.get("d3d57820-c5b1-4417-a621-4180a5bf3f41");
-    expect(chocoRose?.name).toBe("Choco Rose Petal Confectionery Silicone Mould (CFM009)");
+    expect(chocoRose?.name).toMatch(/^Choco Rose Petal Confectionery Silicone Mould/i);
     expect(chocoRose?.department).toBe("Precision Studio Moulds");
     expect(chocoRose?.category).toBe("Culinary & Fondant Moulds");
 

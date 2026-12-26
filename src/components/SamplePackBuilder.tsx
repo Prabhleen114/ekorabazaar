@@ -28,6 +28,8 @@ export default function SamplePackBuilder({ oils }: { oils: EligibleSampleOil[] 
   const [tier, setTier] = useState<5 | 10>(5);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [familyFilter, setFamilyFilter] = useState<"all" | "best" | SampleScentFamily>("all");
+  const [targetApplication, setTargetApplication] = useState<string>("Fine Perfumes / Spray");
+  const [monthlyVolume, setMonthlyVolume] = useState<string>("Pilot (50–250 units/mo)");
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
@@ -85,7 +87,10 @@ export default function SamplePackBuilder({ oils }: { oils: EligibleSampleOil[] 
     if (selectedOils.length !== tier || adding) return;
     setAdding(true);
     setErrorMsg(null);
-    const label = formatSampleSelectionLabel(tier, selectedOils);
+    const label = formatSampleSelectionLabel(tier, selectedOils, {
+      application: targetApplication,
+      monthlyVolume,
+    });
     const result = await addItemsToCart([
       {
         productId: pack.id,
@@ -175,6 +180,42 @@ export default function SamplePackBuilder({ oils }: { oils: EligibleSampleOil[] 
                     `${selectedIds.length} of ${tier} · Pick ${remaining} more`
                   )}
                 </span>
+              </div>
+
+              {/* Project Application & Monthly Volume Capture */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 max-w-xl">
+                <div className="flex items-center gap-2">
+                  <label htmlFor="sample-app-select" className="text-[11px] font-semibold text-[#4A4742] whitespace-nowrap">
+                    Application:
+                  </label>
+                  <select
+                    id="sample-app-select"
+                    value={targetApplication}
+                    onChange={(e) => setTargetApplication(e.target.value)}
+                    className="w-full rounded-lg border border-[#E2DDD3] bg-[#FAF8F5] px-2.5 py-1 text-[11px] font-medium text-[#181715]"
+                  >
+                    <option value="Fine Perfumes / Spray">Fine Perfumes / Spray</option>
+                    <option value="Soy & Container Candles">Soy &amp; Container Candles</option>
+                    <option value="Soap, Lotion & Skincare">Soap, Lotion &amp; Skincare</option>
+                    <option value="Ready-to-Fill Attars">Ready-to-Fill Attars</option>
+                    <option value="Car & Reed Diffusers">Car &amp; Reed Diffusers</option>
+                  </select>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label htmlFor="sample-volume-select" className="text-[11px] font-semibold text-[#4A4742] whitespace-nowrap">
+                    Monthly Volume:
+                  </label>
+                  <select
+                    id="sample-volume-select"
+                    value={monthlyVolume}
+                    onChange={(e) => setMonthlyVolume(e.target.value)}
+                    className="w-full rounded-lg border border-[#E2DDD3] bg-[#FAF8F5] px-2.5 py-1 text-[11px] font-medium text-[#181715]"
+                  >
+                    <option value="Trial (< 50 units/mo)">Trial (&lt; 50 units/mo)</option>
+                    <option value="Pilot (50–250 units/mo)">Pilot (50–250 units/mo)</option>
+                    <option value="Scale (250–1,000+ units/mo)">Scale (250–1,000+ units/mo)</option>
+                  </select>
+                </div>
               </div>
 
               {/* Smooth Progress Bar */}
@@ -333,69 +374,98 @@ export default function SamplePackBuilder({ oils }: { oils: EligibleSampleOil[] 
             const isSelected = selectedIds.includes(oil.id);
             const dimmed = isFull && !isSelected;
             const tint = FAMILY_META[oil.family].tint;
+            const tier50 = oil.scaleTiers?.find((t) => /50\s*ml/i.test(t.size));
+            const tier100 = oil.scaleTiers?.find((t) => /100\s*ml/i.test(t.size));
 
             return (
-              <button
+              <div
                 key={oil.id}
-                type="button"
-                onClick={() => toggleSelect(oil.id)}
-                disabled={dimmed}
-                aria-pressed={isSelected}
-                className={`group text-left rounded-2xl border-2 bg-white overflow-hidden flex flex-col transition-all ${
+                className={`rounded-2xl border-2 bg-white overflow-hidden flex flex-col transition-all ${
                   isSelected
-                    ? "border-[#C46B2D] shadow-sm cursor-pointer"
+                    ? "border-[#C46B2D] shadow-sm"
                     : dimmed
-                      ? "border-[#EFEBE3] opacity-55 cursor-not-allowed"
-                      : "border-[#E8E2D9] hover:border-[#C46B2D]/70 cursor-pointer"
+                      ? "border-[#EFEBE3] opacity-55"
+                      : "border-[#E8E2D9] hover:border-[#C46B2D]/70"
                 }`}
               >
-                {/* Minimalist Human Line-Art Bottle Stage */}
-                <div className="relative w-full aspect-[4/3.6] bg-[#FAF7F2] flex items-center justify-center p-2">
-                  {oil.isBestSeller && !dimmed && (
-                    <span className="absolute top-2 left-2 rounded-full bg-white/90 border border-[#E2DDD3] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#A8520F]">
-                      Top
+                <button
+                  type="button"
+                  onClick={() => toggleSelect(oil.id)}
+                  disabled={dimmed}
+                  aria-pressed={isSelected}
+                  className={`group text-left flex flex-col flex-1 w-full ${
+                    dimmed ? "cursor-not-allowed" : "cursor-pointer"
+                  }`}
+                >
+                  {/* Minimalist Human Line-Art Bottle Stage */}
+                  <div className="relative w-full aspect-[4/3.6] bg-[#FAF7F2] flex items-center justify-center p-2">
+                    <span className="absolute top-2 left-2 rounded-full bg-white/95 border border-[#E2DDD3] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-stone-700">
+                      {oil.gradeType || "Concentrate"}
                     </span>
-                  )}
-                  <SampleBottleArt tint={tint} dimmed={dimmed} className="w-16 h-24 sm:w-[70px] sm:h-[100px]" />
-                </div>
+                    {oil.isBestSeller && !dimmed && (
+                      <span className="absolute top-2 right-2 rounded-full bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#A8520F]">
+                        Top
+                      </span>
+                    )}
+                    <SampleBottleArt tint={tint} dimmed={dimmed} className="w-16 h-24 sm:w-[70px] sm:h-[100px]" />
+                  </div>
 
-                {/* Card Copy + Select Indicator */}
-                <div className="p-2.5 flex flex-col flex-1 w-full bg-white">
-                  <span
-                    className={`text-xs font-medium leading-snug line-clamp-2 min-h-[2rem] mb-2 ${
-                      dimmed ? "text-stone-400" : "text-[#181715]"
-                    }`}
-                  >
-                    {oil.shortName}
-                  </span>
-                  <div className="mt-auto flex items-center justify-between pt-1 border-t border-[#F4F0E8]">
-                    <span className={`font-mono text-xs font-bold ${dimmed ? "text-stone-400" : "text-[#181715]"}`}>
-                      ₹{oil.priceINR}
-                    </span>
+                  {/* Card Copy + Select Indicator */}
+                  <div className="p-2.5 flex flex-col flex-1 w-full bg-white">
+                    <span className="text-[10px] font-mono text-stone-400 mb-0.5">ID: {oil.id}</span>
                     <span
-                      className={`inline-flex items-center gap-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                        isSelected
-                          ? "text-[#C46B2D]"
-                          : dimmed
-                            ? "text-stone-300"
-                            : "text-[#4A4742] group-hover:text-[#C46B2D]"
+                      className={`text-xs font-medium leading-snug line-clamp-2 min-h-[2rem] mb-2 ${
+                        dimmed ? "text-stone-400" : "text-[#181715]"
                       }`}
                     >
-                      {isSelected ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Selected</span>
-                        </>
-                      ) : (
-                        <>
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>Select</span>
-                        </>
-                      )}
+                      {oil.shortName}
                     </span>
+                    <div className="mt-auto flex items-center justify-between pt-1 border-t border-[#F4F0E8]">
+                      <span className={`font-mono text-xs font-bold ${dimmed ? "text-stone-400" : "text-[#181715]"}`}>
+                        15 ml ₹{oil.priceINR}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                          isSelected
+                            ? "text-[#C46B2D]"
+                            : dimmed
+                              ? "text-stone-300"
+                              : "text-[#4A4742] group-hover:text-[#C46B2D]"
+                        }`}
+                      >
+                        {isSelected ? (
+                          <>
+                            <Check className="w-3.5 h-3.5" />
+                            <span>Selected</span>
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Select</span>
+                          </>
+                        )}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </button>
+                </button>
+                {(tier50 || tier100) && (
+                  <div className="px-2.5 pb-2 pt-1 bg-[#FAF8F5] border-t border-[#F4F0E8] flex items-center justify-between gap-1 text-[10px]">
+                    <span className="text-stone-500">Scale:</span>
+                    <div className="flex items-center gap-1.5 font-mono font-semibold">
+                      {tier50 && (
+                        <Link href={`/products/${oil.id}`} className="text-[#A8520F] hover:underline">
+                          50ml ₹{tier50.price}
+                        </Link>
+                      )}
+                      {tier100 && (
+                        <Link href={`/products/${oil.id}`} className="text-stone-700 hover:underline">
+                          100ml ₹{tier100.price}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>

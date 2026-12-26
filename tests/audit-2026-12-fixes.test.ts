@@ -6,7 +6,7 @@ import { getDepartmentForCategory } from "@/lib/taxonomy";
 import { reconcileWholesaleCategoryProducts } from "@/lib/wholesale-catalog";
 import { resolveItemUnitWeightKg, roundWeightKg } from "@/lib/shipping";
 import { generateProductMetadata, generateProductSchema } from "@/lib/seo";
-import { isDeprecatedProductId } from "@/lib/product-redirects";
+import { getCanonicalProductId, isDeprecatedProductId } from "@/lib/product-redirects";
 
 const MOULD_CATEGORIES = new Set([
   "Candle & Pillar Moulds",
@@ -35,12 +35,12 @@ describe("Ekora December 2026 Audit & Mould Hygiene Fixes", () => {
     );
     expect(missingMouldWord).toHaveLength(0);
 
-    // Spot-check formerly misclassified stamps & unnamed moulds
-    const heartStamp = byId.get("c253bee9-1540-4be0-9564-d95ad1a48922");
+    // Spot-check formerly misclassified stamps & unnamed moulds (resolving consolidated duplicate IDs)
+    const heartStamp = byId.get(getCanonicalProductId("c253bee9-1540-4be0-9564-d95ad1a48922"));
     expect(heartStamp?.category).toBe("Culinary & Fondant Moulds");
     expect(heartStamp?.name).toMatch(/mould/i);
 
-    const leafStamp = byId.get("2aeaa087-9845-4d46-b91c-fd7b53ad23a7");
+    const leafStamp = byId.get(getCanonicalProductId("2aeaa087-9845-4d46-b91c-fd7b53ad23a7"));
     expect(leafStamp?.category).toBe("Culinary & Fondant Moulds");
     expect(leafStamp?.name).toMatch(/mould/i);
 

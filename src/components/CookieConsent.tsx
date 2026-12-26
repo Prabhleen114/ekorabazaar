@@ -2,6 +2,35 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import {
+  clearPendingGAEvents,
+  flushPendingGAEvents,
+  getClientDeviceClass,
+} from "@/lib/tracking";
+
+function sendConsentTelemetry(outcome: "banner_shown" | "accepted" | "essential_only") {
+  try {
+    const payload = JSON.stringify({
+      outcome,
+      deviceClass: getClientDeviceClass(),
+    });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(
+        "/api/telemetry/consent",
+        new Blob([payload], { type: "application/json" })
+      );
+    } else {
+      fetch("/api/telemetry/consent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        keepalive: true,
+      }).catch(() => {});
+    }
+  } catch {
+    // Non-blocking aggregate telemetry
+  }
+}
 
 export default function CookieConsent() {
   const [showConsent, setShowConsent] = useState(false);
@@ -11,6 +40,14 @@ export default function CookieConsent() {
     if (!consent) {
       // eslint-disable-next-line
       setShowConsent(true);
+      try {
+        if (!sessionStorage.getItem("ekora_consent_banner_shown")) {
+          sessionStorage.setItem("ekora_consent_banner_shown", "1");
+          sendConsentTelemetry("banner_shown");
+        }
+      } catch {
+        sendConsentTelemetry("banner_shown");
+      }
     }
     const handleOpen = () => setShowConsent(true);
     window.addEventListener("ekora:open-consent", handleOpen);
@@ -19,12 +56,16 @@ export default function CookieConsent() {
 
   const acceptConsent = () => {
     localStorage.setItem("cookieConsent", "true");
+    sendConsentTelemetry("accepted");
     window.dispatchEvent(new CustomEvent("ekora:consent-updated", { detail: { consent: "true" } }));
+    flushPendingGAEvents();
     setShowConsent(false);
   };
 
   const dismissConsent = () => {
     localStorage.setItem("cookieConsent", "essential");
+    sendConsentTelemetry("essential_only");
+    clearPendingGAEvents();
     window.dispatchEvent(new CustomEvent("ekora:consent-updated", { detail: { consent: "essential" } }));
     setShowConsent(false);
   };

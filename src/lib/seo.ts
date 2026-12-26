@@ -80,6 +80,48 @@ function getDuplicateProductTitleKeys(): Set<string> {
   return dups;
 }
 
+function extractOlfactoryNotesSummary(product: any): {
+  top?: string;
+  heart?: string;
+  base?: string;
+  summary: string;
+} {
+  const fn = product?.fragranceNotes && typeof product.fragranceNotes === 'object' ? product.fragranceNotes : null;
+  let top = fn?.top || fn?.topNote ? String(fn.top || fn.topNote).trim() : '';
+  let heart = fn?.heart || fn?.middle || fn?.heartNote ? String(fn.heart || fn.middle || fn.heartNote).trim() : '';
+  let base = fn?.base || fn?.baseNote ? String(fn.base || fn.baseNote).trim() : '';
+
+  const desc = String(product?.description || '');
+  if (!top) {
+    const m = desc.match(/Top Notes?:\s*([^\n.;|]+)/i);
+    if (m) top = m[1].trim();
+  }
+  if (!heart) {
+    const m = desc.match(/(?:Heart|Middle) Notes?:\s*([^\n.;|]+)/i);
+    if (m) heart = m[1].trim();
+  }
+  if (!base) {
+    const m = desc.match(/Base Notes?:\s*([^\n.;|]+)/i);
+    if (m) base = m[1].trim();
+  }
+
+  const parts: string[] = [];
+  if (top) parts.push(`Top: ${top}`);
+  if (heart) parts.push(`Heart: ${heart}`);
+  if (base) parts.push(`Base: ${base}`);
+  return {
+    ...(top ? { top } : {}),
+    ...(heart ? { heart } : {}),
+    ...(base ? { base } : {}),
+    summary: parts.join(' | '),
+  };
+}
+
+function isHouseOfEkoraProduct(product: any, title: string, desc: string): boolean {
+  const haystack = `${title} ${desc} ${(Array.isArray(product?.tags) ? product.tags.join(' ') : '')} ${product?.usageLevels?.Brand || ''}`.toLowerCase();
+  return haystack.includes('house of ekora');
+}
+
 /**
  * Generate dynamic Product Metadata targeting B2B & Wholesale commercial intent
  */
@@ -108,22 +150,35 @@ export function generateProductMetadata(product: any): Metadata {
   })
     .replace(/\s+/g, ' ')
     .trim();
+  const notes = extractOlfactoryNotesSummary(product);
+  const isHouseBrand = isHouseOfEkoraProduct(product, rawTitle, rawCleanDesc);
   const priceSnippet = basePrice > 0 ? `From ₹${basePrice % 1 === 0 ? basePrice : basePrice.toFixed(2)}. ` : '';
   const catSnippet = category ? `${category} — ` : '';
   const refSnippet = isDuplicateTitle ? `Item #${shortRef}. ` : '';
+  const brandSnippet = isHouseBrand ? 'House of Ekora R&D. ' : '';
+  const notesSnippet = notes.summary ? `Notes: ${notes.summary}. ` : '';
 
   const hasValidRawDesc =
     rawCleanDesc.length >= 40 && !isWrongMoldBoilerplate(rawCleanDesc, rawTitle, category);
   let description: string;
-  if (hasValidRawDesc) {
+  if (notesSnippet) {
+    const head = `${catSnippet}${brandSnippet}${refSnippet}${priceSnippet}`;
+    const remainingForNotes = Math.max(55, 165 - head.length);
+    const cleanNotes = notesSnippet.length > remainingForNotes
+      ? `${notesSnippet.slice(0, remainingForNotes - 4).trimEnd()}... `
+      : notesSnippet;
+    const leftover = 165 - head.length - cleanNotes.length;
+    const tail = leftover > 24 && hasValidRawDesc ? rawCleanDesc.slice(0, leftover - 3).trimEnd() + '...' : '';
+    description = `${head}${cleanNotes}${tail}`.trim();
+  } else if (hasValidRawDesc) {
     const titlePrefixCheck = rawTitle.toLowerCase().slice(0, Math.min(20, rawTitle.length));
     const titleAlreadyIncluded = rawCleanDesc.toLowerCase().includes(titlePrefixCheck);
     const titlePrefix = titleAlreadyIncluded ? '' : `${rawTitle}: `;
     const budget = Math.max(75, 158 - refSnippet.length - priceSnippet.length - catSnippet.length - titlePrefix.length);
     const body = rawCleanDesc.length > budget ? `${rawCleanDesc.slice(0, budget - 3).trimEnd()}...` : rawCleanDesc;
-    description = `${catSnippet}${titlePrefix}${refSnippet}${priceSnippet}${body}`;
+    description = `${catSnippet}${brandSnippet}${titlePrefix}${refSnippet}${priceSnippet}${body}`;
   } else {
-    description = `${catSnippet}Buy ${rawTitle} (${refSnippet ? `#${shortRef}, ` : ''}India wholesale). ${priceSnippet}Trial packs & bulk GST supply on Ekora Bazaar.`;
+    description = `${catSnippet}${brandSnippet}Buy ${rawTitle} (${refSnippet ? `#${shortRef}, ` : ''}India wholesale). ${priceSnippet}Trial packs & bulk GST supply on Ekora Bazaar.`;
   }
 
   const rawImg = normalizeImageSrc(product.imageUrl || product.image || DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE);
@@ -131,12 +186,31 @@ export function generateProductMetadata(product: any): Metadata {
   const path = `/products/${canonicalId}`;
 
   const baseMeta = generateStandardMetadata(title, description, path, imageUrl);
+  const hasOlfactoryMeta = Boolean(notes.top || notes.heart || notes.base || isHouseBrand);
+  const metaKeywords = hasOlfactoryMeta
+    ? Array.from(
+        new Set(
+          [
+            rawTitle,
+            category,
+            ...(isHouseBrand ? ['House of Ekora', 'House of Ekora R&D Formulation'] : []),
+            ...(notes.top ? [notes.top] : []),
+            ...(notes.heart ? [notes.heart] : []),
+            ...(notes.base ? [notes.base] : []),
+            ...(Array.isArray(product.tags) ? product.tags.slice(0, 8) : []),
+          ]
+            .map((k) => String(k || '').trim())
+            .filter(Boolean)
+        )
+      )
+    : undefined;
   // Keep valid priced/RFQ/temporarily out-of-stock SKUs indexable (index, follow) with accurate Offer availability.
   // Only mark truly unpriced placeholder records (basePrice <= 0) as noindex so refactors passing isQuoteOnly cannot deindex the catalog.
   const isUnpriced = basePrice <= 0;
 
   return {
     ...baseMeta,
+    ...(metaKeywords && metaKeywords.length > 0 ? { keywords: metaKeywords } : {}),
     ...(isUnpriced ? { robots: { index: false, follow: true } } : {}),
   };
 }
@@ -278,6 +352,15 @@ export function generateProductSchema(
       : `${BASE_URL}${normalized.startsWith("/") ? normalized : `/${normalized}`}`;
   });
 
+  const notes = extractOlfactoryNotesSummary(product);
+  const isHouseBrand = isHouseOfEkoraProduct(product, normalizedName, String(product.description || ''));
+  const additionalProperty = [
+    ...(notes.top ? [{ "@type": "PropertyValue", "name": "Top Notes", "value": notes.top }] : []),
+    ...(notes.heart ? [{ "@type": "PropertyValue", "name": "Heart Notes", "value": notes.heart }] : []),
+    ...(notes.base ? [{ "@type": "PropertyValue", "name": "Base Notes", "value": notes.base }] : []),
+    ...(isHouseBrand ? [{ "@type": "PropertyValue", "name": "Formulation Segment", "value": "House of Ekora (R&D)" }] : []),
+  ];
+
   const schema: any = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -293,9 +376,10 @@ export function generateProductSchema(
     ...(product.category ? { "category": product.category } : {}),
     "brand": {
         "@type": "Brand",
-        "name": "Ekora Bazaar",
+        "name": isHouseBrand ? "House of Ekora" : "Ekora Bazaar",
         "url": BASE_URL
       },
+    ...(additionalProperty.length > 0 ? { "additionalProperty": additionalProperty } : {}),
     "offers": offers
   };
 

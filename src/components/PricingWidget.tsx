@@ -2,8 +2,7 @@
 import { useState, useEffect, useRef, useMemo, useId } from "react";
 import { Minus, Plus, ShoppingCart, Loader2, Check, Truck, ShieldCheck, Lock, CreditCard, ChevronDown, MessageCircle, Globe, Star, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { sendGAEvent } from "@next/third-parties/google";
-import { trackWhatsAppClick, trackEvent } from "@/lib/tracking";
+import { safeSendGAEvent, trackWhatsAppClick, trackEvent } from "@/lib/tracking";
 import { openMiniCart } from "@/components/MiniCartDrawer";
 import {
   calculateWeightBasedShipping,
@@ -518,7 +517,7 @@ export default function PricingWidget({
           });
           setIsAddedSuccess(true);
 
-          sendGAEvent('event', 'add_to_cart', {
+          safeSendGAEvent('add_to_cart', {
             currency: 'INR',
             value: displayPrice * quantity,
             items: [
@@ -553,7 +552,7 @@ export default function PricingWidget({
         const { notifyCartUpdated } = await import('@/lib/guest-cart');
         notifyCartUpdated();
 
-        sendGAEvent('event', 'add_to_cart', {
+        safeSendGAEvent('add_to_cart', {
           currency: 'INR',
           value: displayPrice * quantity,
           items: [
@@ -612,7 +611,7 @@ export default function PricingWidget({
           notifyCartUpdated();
         }
 
-        sendGAEvent('event', 'add_to_cart', {
+        safeSendGAEvent('add_to_cart', {
           currency: 'INR',
           value: displayPrice * quantity,
           items: [
@@ -773,17 +772,18 @@ export default function PricingWidget({
             ) : (
               <>
                 <div className="flex items-center justify-between">
-                  <label className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-sans font-semibold">
+                  <label htmlFor={`variant-select-${productId}`} className="text-[10px] uppercase tracking-[0.2em] text-stone-500 font-sans font-semibold">
                     {isFlowerVariant ? "Choose Flower Design" : (isColorVariant ? "Choose Variant / Color" : "Select Variant / Size")}
                   </label>
                   <span className="text-xs font-sans font-semibold text-stone-900 bg-stone-100 border border-stone-200 px-2.5 py-0.5 rounded-xs">
-                    {selectedVariant?.size} &bull; {displayPrice > 0 ? `₹${displayPrice.toLocaleString()}` : "Price on Request"}
+                    {selectedVariant?.size} &bull; {!effectiveAvailable ? "Out of Stock" : (displayPrice > 0 ? `₹${displayPrice.toLocaleString()}` : "Price on Request")}
                   </span>
                 </div>
 
                 {/* Quick Option Dropdown specifying each variant/color available */}
                 <div className="relative">
                   <select
+                    id={`variant-select-${productId}`}
                     value={selectedVariant?.size || ""}
                     onChange={(e) => {
                       const found = variants.find(v => v.size === e.target.value);
@@ -807,9 +807,10 @@ export default function PricingWidget({
                       const vPriceText = v.price > 0 ? `₹${v.price}` : "Quote on Request";
                       const validTiers = v.tiers ? v.tiers.filter((t: any) => t && t.price > 0) : [];
                       const tierText = validTiers.length > 1 ? `(Tiers from ₹${validTiers[validTiers.length - 1].price})` : "";
+                      const isVarOutOfStock = v.inStock === false;
                       return (
                         <option key={idx} value={v.size}>
-                          {v.size} — {vPriceText} {tierText}
+                          {v.size} — {isVarOutOfStock ? `Out of Stock (${vPriceText})` : `${vPriceText} ${tierText}`}
                         </option>
                       );
                     })}
@@ -821,11 +822,13 @@ export default function PricingWidget({
                 <div className="flex flex-wrap gap-2 pt-0.5">
                   {variants.map((v, idx) => {
                     const isSelected = selectedVariant?.size === v.size;
+                    const isVarOutOfStock = v.inStock === false;
                     const colorHex = v.hex || (v.color ? getColorHex(v.color) : getColorHex(v.size));
                     return (
                       <button
                         key={idx}
                         type="button"
+                        aria-pressed={isSelected}
                         onClick={() => {
                           setSelectedVariant(v);
                           if (v.color) setSelectedColor(v.color);
@@ -841,8 +844,12 @@ export default function PricingWidget({
                         }}
                         className={`min-h-[40px] px-3 py-1.5 text-xs font-sans font-medium transition-all border rounded-xs flex items-center gap-2 ${
                           isSelected
-                            ? "bg-stone-900 text-stone-50 border-stone-900 shadow-xs font-semibold"
-                            : "bg-white text-stone-800 border-stone-200 hover:border-stone-400"
+                            ? isVarOutOfStock
+                              ? "bg-red-700 text-white border-red-700 shadow-xs font-semibold"
+                              : "bg-stone-900 text-stone-50 border-stone-900 shadow-xs font-semibold"
+                            : isVarOutOfStock
+                              ? "bg-stone-100 text-stone-500 border-stone-200 border-dashed hover:border-stone-400"
+                              : "bg-white text-stone-800 border-stone-200 hover:border-stone-400"
                         }`}
                       >
                         {isColorVariant && (
@@ -851,9 +858,13 @@ export default function PricingWidget({
                             style={{ backgroundColor: colorHex }}
                           />
                         )}
-                        <span>{v.color || v.size}</span>
-                        <span className={isSelected ? "text-amber-200 font-bold ml-0.5" : "text-stone-500 font-medium ml-0.5"}>
-                          {v.price > 0 ? `₹${v.price}` : "Quote"}
+                        <span className={isVarOutOfStock ? "line-through decoration-stone-400" : ""}>{v.color || v.size}</span>
+                        <span className={
+                          isSelected
+                            ? isVarOutOfStock ? "text-red-100 font-semibold ml-0.5" : "text-amber-200 font-bold ml-0.5"
+                            : isVarOutOfStock ? "text-red-600 font-semibold ml-0.5" : "text-stone-500 font-medium ml-0.5"
+                        }>
+                          {isVarOutOfStock ? "Out of Stock" : (v.price > 0 ? `₹${v.price}` : "Quote")}
                         </span>
                       </button>
                     );

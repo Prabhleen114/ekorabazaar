@@ -198,12 +198,28 @@ export default function OrdersPage() {
                   <h3 className="text-sm font-bold uppercase tracking-wider mb-4 text-brand-charcoal/70">Items</h3>
                   <div className="space-y-4">
                     {order.items.map((item: any) => (
-                      <div key={item.id} className="flex justify-between items-center border-b border-brand-linen/50 pb-4 last:border-0 last:pb-0">
+                      <div key={item.id} className="flex justify-between items-center border-b border-brand-linen/50 pb-4 last:border-0 last:pb-0 gap-4">
                         <div>
                           <Link href={`/products/${item.productId}`} className="font-semibold hover:text-brand-orange block">
                             {normalizeProductTitle(item.productNameSnapshot)}
                           </Link>
                           <p className="text-sm text-brand-charcoal/70 mt-1">Qty: {item.quantity}</p>
+                          {item.productId && !String(item.productId).startsWith("sample-pack-") && !String(item.productId).startsWith("class-") && (
+                            <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                              <Link
+                                href={`/products/${item.productId}`}
+                                className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded hover:bg-amber-100"
+                              >
+                                Reorder 50 ml &rarr;
+                              </Link>
+                              <Link
+                                href={`/products/${item.productId}`}
+                                className="text-[11px] font-semibold text-stone-800 bg-stone-100 border border-stone-200 px-2 py-0.5 rounded hover:bg-stone-200"
+                              >
+                                Upgrade 100 ml Bulk &rarr;
+                              </Link>
+                            </div>
+                          )}
                         </div>
                         <div className="font-medium">₹{(item.subtotal / 100).toLocaleString()}</div>
                       </div>

@@ -18,6 +18,8 @@ import { getDepartmentForCategory } from "@/lib/taxonomy";
 import { resolveCategoryBreadcrumbSlug, isPerfumeBaseCategoryName } from "@/lib/fragrance-collections";
 import { getProductApplicationSubtext } from "@/lib/catalog-subtext";
 import ProductKeySpecs from "@/components/ProductKeySpecs";
+import ResellerCrossSellPanel from "@/components/ResellerCrossSellPanel";
+import { resolveResellerCrossSellKits } from "@/lib/cross-sell";
 import ProductFaqSection from "@/components/ProductFaqSection";
 import ProductReviewsSection from "@/components/ProductReviewsSection";
 import ProductCard, { type ProductCardItem } from "@/components/ProductCard";
@@ -183,8 +185,17 @@ const getProductData = cache(async (id: string): Promise<ProductDetailView | nul
           ? dbTags
           : (Array.isArray(catalogItem?.tags) ? catalogItem.tags : []);
 
+      const resolvedFragranceNotes = (product as any).fragranceNotes || (catalogItem as any)?.fragranceNotes || null;
+      const resolvedUsageLevels = (product as any).usageLevels || (catalogItem as any)?.usageLevels || null;
+
       return {
-        rawProduct: { ...product, title: normalizedDbTitle, tags: resolvedTags },
+        rawProduct: {
+          ...product,
+          title: normalizedDbTitle,
+          tags: resolvedTags,
+          ...(resolvedFragranceNotes ? { fragranceNotes: resolvedFragranceNotes } : {}),
+          ...(resolvedUsageLevels ? { usageLevels: resolvedUsageLevels } : {}),
+        },
         id: product.id,
         name: normalizedDbTitle,
         image: imageUrl,
@@ -209,8 +220,8 @@ const getProductData = cache(async (id: string): Promise<ProductDetailView | nul
         sellerId: product.sellerId,
         inStock: product.stock > 0 && !isQuoteOnly && effectivePrice > 0,
         isQuoteOnly,
-        fragranceNotes: (!isAdminManaged && (catalogItem as any)?.fragranceNotes) || null,
-        usageLevels: (!isAdminManaged && (catalogItem as any)?.usageLevels) || null,
+        fragranceNotes: resolvedFragranceNotes,
+        usageLevels: resolvedUsageLevels,
         weightKg: typeof (product as any).weightKg === "number" ? (product as any).weightKg : null,
         isGlass: (catalogItem as any)?.isGlass === true,
       };
@@ -471,7 +482,8 @@ export default async function ProductDetailsPage({ params }: Props) {
   const isFragranceOrOil =
     displayProduct.category.toLowerCase().includes("fragrance") ||
     displayProduct.category.toLowerCase().includes("essential") ||
-    displayProduct.category.toLowerCase().includes("oil");
+    displayProduct.category.toLowerCase().includes("oil") ||
+    isPerfumeBaseCategoryName(displayProduct.category);
 
   const structuredSchemas = [jsonLd, ...(productGroupSchema ? [productGroupSchema] : []), breadcrumbSchema, faqSchema];
 
@@ -765,6 +777,13 @@ export default async function ProductDetailsPage({ params }: Props) {
           price={displayProduct.price}
         />
       </div>
+
+      {/* Contextual Reseller Cross-Sells (Attar Bottles, Cosmetic Jars, Car Diffusers) */}
+      <ResellerCrossSellPanel
+        kits={resolveResellerCrossSellKits([
+          { category: displayProduct.category, name: displayProduct.name },
+        ])}
+      />
 
       {/* Related Products in Category */}
       {relatedProducts.length > 0 && (

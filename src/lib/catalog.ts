@@ -481,6 +481,7 @@ function buildMergedCatalogSnapshot(
 
   const baseIds = new Set<string>();
   const seenCores = new Set<string>();
+  const mergedIdxByCore = new Map<string, number>();
   const mergedBaseCatalog: NormalizedProduct[] = [];
 
   for (const baseProd of baseCatalog) {
@@ -493,7 +494,22 @@ function buildMergedCatalogSnapshot(
 
     if (!dbRow) {
       const core = normalizeProductCore(baseProd.name);
-      if (core.length >= 8) seenCores.add(core);
+      if (core.length >= 8) {
+        const prevIdx = mergedIdxByCore.get(core);
+        if (prevIdx !== undefined) {
+          if (!baseProd.inStock || baseProd.isQuoteOnly) {
+            mergedBaseCatalog[prevIdx] = {
+              ...mergedBaseCatalog[prevIdx],
+              inStock: false,
+              isQuoteOnly: true,
+              tiers: [],
+            };
+          }
+          continue;
+        }
+        seenCores.add(core);
+        mergedIdxByCore.set(core, mergedBaseCatalog.length);
+      }
       mergedBaseCatalog.push(baseProd);
       continue;
     }
@@ -531,7 +547,22 @@ function buildMergedCatalogSnapshot(
     const searchText = `${title} ${cat} ${dept} ${tagsArr.join(" ")} ${desc} ${idStr}`.toLowerCase();
 
     const core = normalizeProductCore(title);
-    if (core.length >= 8) seenCores.add(core);
+    if (core.length >= 8) {
+      const prevIdx = mergedIdxByCore.get(core);
+      if (prevIdx !== undefined) {
+        if (dbRow.stock <= 0 || isQuoteOnly) {
+          mergedBaseCatalog[prevIdx] = {
+            ...mergedBaseCatalog[prevIdx],
+            inStock: false,
+            isQuoteOnly: true,
+            tiers: [],
+          };
+        }
+        continue;
+      }
+      seenCores.add(core);
+      mergedIdxByCore.set(core, mergedBaseCatalog.length);
+    }
 
     mergedBaseCatalog.push({
       ...baseProd,
@@ -553,10 +584,10 @@ function buildMergedCatalogSnapshot(
     } as any);
   }
 
-  // Sort extra DB products so adminManaged, numeric canonical IDs, and in-stock rows win deduplication
+  // Sort extra DB products so out-of-stock truth, adminManaged, and numeric canonical IDs win deduplication
   const sortedExtraCandidates = [...dbRows].sort((a, b) => {
-    const scoreA = (a.adminManaged ? 4 : 0) + (Number(a.stock) > 0 ? 2 : 0) + (/^\d+$/.test(String(a.id)) ? 1 : 0);
-    const scoreB = (b.adminManaged ? 4 : 0) + (Number(b.stock) > 0 ? 2 : 0) + (/^\d+$/.test(String(b.id)) ? 1 : 0);
+    const scoreA = (a.adminManaged ? 4 : 0) + (Number(a.stock) <= 0 ? 2 : 0) + (/^\d+$/.test(String(a.id)) ? 1 : 0);
+    const scoreB = (b.adminManaged ? 4 : 0) + (Number(b.stock) <= 0 ? 2 : 0) + (/^\d+$/.test(String(b.id)) ? 1 : 0);
     return scoreB - scoreA;
   });
 

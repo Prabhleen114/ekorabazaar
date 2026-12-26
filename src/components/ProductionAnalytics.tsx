@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import Script from "next/script";
+import GA4Tracker from "@/components/GA4Tracker";
+import { clearPendingGAEvents, flushPendingGAEvents } from "@/lib/tracking";
 
 const PRODUCTION_HOSTS = new Set(["ekorabazaar.in", "www.ekorabazaar.in"]);
 
@@ -20,9 +22,16 @@ export default function ProductionAnalytics() {
 
     const evaluate = () => {
       try {
-        setShouldLoad(localStorage.getItem("cookieConsent") === "true");
+        const accepted = localStorage.getItem("cookieConsent") === "true";
+        setShouldLoad(accepted);
+        if (accepted) {
+          flushPendingGAEvents();
+        } else {
+          clearPendingGAEvents();
+        }
       } catch {
         setShouldLoad(false);
+        clearPendingGAEvents();
       }
     };
 
@@ -40,6 +49,7 @@ export default function ProductionAnalytics() {
   return (
     <>
       <GoogleAnalytics gaId="G-YTRDDR6JBB" />
+      <GA4Tracker />
       <Script id="microsoft-clarity" strategy="lazyOnload">
         {`
           (function(c,l,a,r,i,t,y){

@@ -4,6 +4,131 @@ import { useEffect, useRef, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import { sendGAEvent } from "@next/third-parties/google";
 
+type PendingGAEvent = {
+  eventName: string;
+  params: Record<string, any>;
+};
+
+let pendingGAEvents: PendingGAEvent[] = [];
+let flushTimer: ReturnType<typeof setInterval> | null = null;
+let flushAttempts = 0;
+
+export function hasAnalyticsConsent(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem("cookieConsent") === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function getClientDeviceClass(): "mobile" | "desktop" {
+  if (typeof window === "undefined") return "desktop";
+  try {
+    if (window.matchMedia?.("(pointer: coarse)")?.matches) return "mobile";
+    return window.innerWidth < 768 ? "mobile" : "desktop";
+  } catch {
+    return "desktop";
+  }
+}
+
+function isGA4Ready(): boolean {
+  if (typeof window === "undefined") return false;
+  const w = window as unknown as {
+    dataLayer?: unknown[];
+    gtag?: (...args: any[]) => void;
+    google_tag_manager?: Record<string, unknown>;
+  };
+  return Array.isArray(w.dataLayer) && (typeof w.gtag === "function" || Boolean(w.google_tag_manager));
+}
+
+function dispatchGAEventNow(eventName: string, params: Record<string, any>) {
+  const enriched = {
+    device_category: getClientDeviceClass(),
+    ...params,
+  };
+  const w = window as unknown as { gtag?: (...args: any[]) => void };
+  try {
+    if (typeof w.gtag === "function") {
+      w.gtag("event", eventName, enriched);
+    } else {
+      sendGAEvent("event", eventName, enriched);
+    }
+  } catch {
+    // Non-blocking telemetry safeguard
+  }
+}
+
+export function clearPendingGAEvents(): void {
+  pendingGAEvents = [];
+  flushAttempts = 0;
+  if (flushTimer) {
+    clearInterval(flushTimer);
+    flushTimer = null;
+  }
+}
+
+export function flushPendingGAEvents(): number {
+  if (typeof window === "undefined" || !hasAnalyticsConsent()) return 0;
+  if (!isGA4Ready()) return 0;
+  const queued = pendingGAEvents.splice(0, pendingGAEvents.length);
+  for (const item of queued) {
+    dispatchGAEventNow(item.eventName, item.params);
+  }
+  if (flushTimer) {
+    clearInterval(flushTimer);
+    flushTimer = null;
+  }
+  flushAttempts = 0;
+  return queued.length;
+}
+
+function scheduleFlush(): void {
+  if (flushTimer || typeof window === "undefined") return;
+  flushAttempts = 0;
+  flushTimer = setInterval(() => {
+    flushAttempts += 1;
+    if (!hasAnalyticsConsent()) {
+      clearPendingGAEvents();
+      return;
+    }
+    if (isGA4Ready()) {
+      flushPendingGAEvents();
+      return;
+    }
+    if (flushAttempts >= 25) {
+      clearPendingGAEvents();
+    }
+  }, 150);
+}
+
+/**
+ * Consent-safe GA4 event dispatcher.
+ * - Never sends or queues GA4 events when analytics consent has not been granted.
+ * - Buffers events fired during initial script hydration until window.dataLayer/gtag
+ *   initializes, preventing silent drops from @next/third-parties before mount completes.
+ */
+export function safeSendGAEvent(eventName: string, params: Record<string, any> = {}): boolean {
+  if (typeof window === "undefined") return false;
+  if (!hasAnalyticsConsent()) return false;
+
+  if (isGA4Ready()) {
+    dispatchGAEventNow(eventName, params);
+    return true;
+  }
+
+  pendingGAEvents.push({ eventName, params });
+  if (pendingGAEvents.length > 50) {
+    pendingGAEvents = pendingGAEvents.slice(-50);
+  }
+  scheduleFlush();
+  return false;
+}
+
+export function _resetGAQueueForTest(): void {
+  clearPendingGAEvents();
+}
+
 export interface EngagementMetrics {
   timeOnPageSeconds: number;
   maxScrollDepthPct: number;
@@ -82,16 +207,12 @@ export function trackEvent(
     },
   };
 
-  // 1. Dispatch to GA4 (sendGAEvent pushes onto window.dataLayer, which gtag consumes)
-  try {
-    sendGAEvent("event", eventName, {
-      session_id: sessionId,
-      product_id: productId,
-      ...params,
-    });
-  } catch (err) {
-    // ignore
-  }
+  // 1. Dispatch to GA4 cleanly via consent-gated buffer
+  safeSendGAEvent(eventName, {
+    session_id: sessionId,
+    product_id: productId,
+    ...params,
+  });
 
   // 3. Internal /api/events ingestion
   try {
@@ -267,12 +388,8 @@ export function trackWhatsAppClick(params: WhatsAppClickPayload) {
     ...(params.extra || {}),
   };
 
-  // 1. Dispatch to GA4 via next/third-parties (pushes onto window.dataLayer once)
-  try {
-    sendGAEvent("event", "whatsapp_click", eventPayload);
-  } catch (err) {
-    console.warn("GA4 event dispatch error:", err);
-  }
+  // 1. Dispatch to GA4 cleanly via consent-gated buffer
+  safeSendGAEvent("whatsapp_click", eventPayload);
 
   // 3. Prepare for internal database events ingestion
   try {

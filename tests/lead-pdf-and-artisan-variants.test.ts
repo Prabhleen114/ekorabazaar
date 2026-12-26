@@ -187,8 +187,8 @@ describe('Lead PDF Export, Artisan Soap Bases Variant Grouping & Oil Deduplicati
       expect(ids.has(mapping.canonicalId)).toBe(true);
       expect(isDeprecatedProductId(mapping.deprecatedId)).toBe(true);
     }
-    // Non-oil and unique items remain preserved
-    expect(ids.has('2721')).toBe(true);
+    // Hard-deleted admin tombstones stay excluded while non-oil unique items remain preserved
+    expect(ids.has('2721')).toBe(false);
     expect(ids.has('2990')).toBe(true);
     expect(ids.has('e7132da1-8252-4cd1-9b08-c10cb035dc12')).toBe(true);
   });

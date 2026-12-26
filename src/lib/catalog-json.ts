@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { getCanonicalProductId } from '@/lib/product-redirects';
 
 export type CatalogJsonItem = Record<string, unknown>;
 
@@ -78,7 +79,9 @@ export function getCatalogJsonProducts(): CatalogJsonItem[] {
  */
 export function findCatalogJsonProductById(id: string | number): CatalogJsonItem | null {
   if (id === undefined || id === null) return null;
-  return loadCatalogJsonCache().byId.get(String(id)) || null;
+  const rawId = String(id);
+  const cache = loadCatalogJsonCache();
+  return cache.byId.get(rawId) || cache.byId.get(getCanonicalProductId(rawId)) || null;
 }
 
 /**

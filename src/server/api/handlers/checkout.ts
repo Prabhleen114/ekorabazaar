@@ -29,6 +29,7 @@ import { IS_CHECKOUT_PAUSED, CHECKOUT_PAUSED_MESSAGE } from '@/config/checkout-p
 import { computePricingQuote, CartLineItem, CouponInput } from '@/lib/pricing/pricing-engine';
 import { getActiveCheckoutTiers, getCheckoutConfig } from '@/lib/checkout-config';
 import { logCheckoutEvent } from '@/lib/checkout-events';
+import { InsufficientInventoryError, reserveInventoryForOrderInTx } from '@/lib/inventory-ledger';
 import { logPaymentAttempt, logApiError, logPaymentFail } from '@/lib/server-ci';
 import { upsertOrderLead, captureAbandonedCheckoutLead } from '@/lib/leads-server';
 import { invalidateCatalogCache, revalidateCatalogProductPaths } from '@/lib/catalog';
@@ -984,7 +985,9 @@ export async function handleCreateOrder(req: Request) {
             id: guestId,
             email: `${guestId}@guest.ekorabazaar.local`,
             name: customerName,
-            phone: customerPhone || null,
+            // Preserve the User.phone unique index for verified accounts; guest order
+            // phone numbers are stored on the order addressSnapshot.
+            phone: null,
             role: 'CUSTOMER',
           },
         });
@@ -1012,7 +1015,9 @@ export async function handleCreateOrder(req: Request) {
           status: OrderStatus.PAYMENT_PENDING,
           razorpayOrderId: rzpOrderId,
           addressId: addressId && userId ? addressId : null,
-          addressSnapshot: addressSnapshot ? JSON.parse(JSON.stringify(addressSnapshot)) : null,
+          addressSnapshot: addressSnapshot
+            ? { ...JSON.parse(JSON.stringify(addressSnapshot)), shippingMethod: resolvedShippingMethod }
+            : { shippingMethod: resolvedShippingMethod },
           items: {
             create: dbOrderItems,
           },
@@ -1022,6 +1027,16 @@ export async function handleCreateOrder(req: Request) {
             },
           },
         },
+      });
+
+      await reserveInventoryForOrderInTx(tx, {
+        orderId: order.id,
+        items: validOrderItems.map((vi) => ({
+          productId: vi.productId,
+          quantity: vi.quantity,
+          variantSize: vi.selectedSize ?? null,
+        })),
+        actorId: finalUserId,
       });
 
       if (pricingQuote.tierDiscount > 0) {
@@ -1078,6 +1093,18 @@ export async function handleCreateOrder(req: Request) {
       customerId: finalUserId,
     }).catch(() => {});
 
+    logCheckoutEvent({
+      event: 'checkout_order_created',
+      orderId: createdOrder.id,
+      userId: finalUserId,
+      sessionId: checkoutSessionKey || null,
+      payload: {
+        amountPaise: finalAmountPaise,
+        shippingMethod: resolvedShippingMethod,
+        isGuest: Boolean(guestId),
+      },
+    }).catch(() => {});
+
     upsertOrderLead(createdOrder.id, { checkoutSessionKey: checkoutSessionKey || undefined }).catch(() => {});
 
     return NextResponse.json({
@@ -1097,7 +1124,7 @@ export async function handleCreateOrder(req: Request) {
     });
   } catch (error: any) {
     console.error('Create Checkout Order Error:', error);
-    if (error instanceof InsufficientStockError) {
+    if (error instanceof InsufficientStockError || error instanceof InsufficientInventoryError) {
       return NextResponse.json({ error: error.message }, { status: 409 });
     }
     if (error instanceof CheckoutValidationError) {
@@ -1106,6 +1133,16 @@ export async function handleCreateOrder(req: Request) {
     if (error?.message === 'UNAUTHORIZED') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+
+    logCheckoutEvent({
+      event: 'checkout_server_error',
+      userId,
+      payload: {
+        route: '/api/checkout/create-order',
+        code: error?.code || 'ERR_500',
+        message: error?.error?.description || error?.message || 'Internal Server Error',
+      },
+    }).catch(() => {});
 
     logApiError({
       route: '/api/checkout/create-order',

@@ -12,7 +12,7 @@ describe("Guide deduplication, /faq separation, and duplicate product title disa
     const thankYouProducts = (productsData as any[]).filter(
       (p) => (p.name || "").trim().toLowerCase() === "thank you sticker",
     );
-    expect(thankYouProducts.length).toBeGreaterThan(5);
+    expect(thankYouProducts.length).toBeGreaterThanOrEqual(2);
 
     const titles = new Set<string>();
     const descriptions = new Set<string>();

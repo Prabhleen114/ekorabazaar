@@ -6,6 +6,8 @@ import { getDepartmentForCategory } from '../src/lib/taxonomy';
 import { normalizeProductBasePriceToINR, resolveDbProductTiersToINR } from '../src/lib/pricing';
 import { normalizeProductTitle } from '../src/lib/product-title';
 import { resolveCleanProductDescription } from '../src/lib/product-description';
+import { isDeprecatedProductId } from '../src/lib/product-redirects';
+import { getDeletedProductIds } from '../src/lib/deleted-products';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -48,7 +50,13 @@ export async function exportCatalogJson(): Promise<number> {
     },
   });
 
-  console.log(`[Export] Fetched ${dbProducts.length} published products. Formatting JSON...`);
+  console.log(`[Export] Fetched ${dbProducts.length} published products. Filtering deprecated/deleted & formatting JSON...`);
+  const deletedIds = await getDeletedProductIds();
+  const eligibleProducts = dbProducts.filter((p) => {
+    const pid = String(p.id);
+    return !isDeprecatedProductId(pid) && !deletedIds.has(pid);
+  });
+  console.log(`[Export] Keeping ${eligibleProducts.length} non-deprecated active products.`);
 
   // Load existing products.json to preserve curated studio photos and custom variants
   const existingMap = new Map<string, any>();
@@ -74,7 +82,7 @@ export async function exportCatalogJson(): Promise<number> {
         url.includes('supabase.co/storage'))
     );
 
-  const formatted = dbProducts.map((p) => {
+  const formatted = eligibleProducts.map((p) => {
     const existing = existingMap.get(String(p.id));
     const isOutOfStock = p.supplierAvailable === false || p.stock <= 0;
     const categoryName = p.category || 'General Silicone Moulds';
@@ -127,9 +135,11 @@ export async function exportCatalogJson(): Promise<number> {
         ? (p.wholesaleTiers as any).variants
         : undefined;
     const variants =
-      Array.isArray(existing?.variants) && existing.variants.length > 0
-        ? existing.variants
-        : dbObjVariants;
+      p.adminManaged && dbObjVariants
+        ? dbObjVariants
+        : Array.isArray(existing?.variants) && existing.variants.length > 0
+          ? existing.variants
+          : dbObjVariants;
 
     // Preserve DB 30 hyper-specific tags or existing curated tags
     const dbTags = Array.isArray((p as any).tags) ? ((p as any).tags as string[]).filter(Boolean) : [];
@@ -177,6 +187,9 @@ export async function exportCatalogJson(): Promise<number> {
       disciplines: Array.isArray(existing?.disciplines) && existing.disciplines.length > 0
         ? existing.disciplines
         : [],
+      ...(existing?.fragranceNotes ? { fragranceNotes: existing.fragranceNotes } : {}),
+      ...(existing?.usageLevels ? { usageLevels: existing.usageLevels } : {}),
+      ...(existing?.weightIncludesGlass ? { weightIncludesGlass: existing.weightIncludesGlass } : {}),
       isQuoteOnly: isOutOfStock,
       inStock: !isOutOfStock,
     };

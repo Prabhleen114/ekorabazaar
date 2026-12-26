@@ -2,9 +2,8 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { sendGAEvent } from '@next/third-parties/google'
 import { openMiniCart } from '@/components/MiniCartDrawer'
-import { trackWhatsAppClick } from '@/lib/tracking'
+import { safeSendGAEvent, trackWhatsAppClick } from '@/lib/tracking'
 
 const CHOOSE_COLOURS_PRODUCT_IDS = new Set([
   'ed8b1494-0be9-40f4-8f8d-13de1ddfac1b',
@@ -67,7 +66,7 @@ export default function QuickAddButton({ productId, productName, basePrice, cate
         })
         const { notifyCartUpdated } = await import('@/lib/guest-cart')
         notifyCartUpdated()
-        sendGAEvent('event', 'add_to_cart', {
+        safeSendGAEvent('add_to_cart', {
           currency: 'INR',
           value: basePrice || 0,
           items: [{ item_id: productId, item_name: productName, item_category: category, price: basePrice || 0, quantity: 1 }],
@@ -85,7 +84,7 @@ export default function QuickAddButton({ productId, productName, basePrice, cate
 
       const { notifyCartUpdated } = await import('@/lib/guest-cart')
       notifyCartUpdated()
-      sendGAEvent('event', 'add_to_cart', {
+      safeSendGAEvent('add_to_cart', {
         currency: 'INR',
         value: basePrice || 0,
         items: [{ item_id: productId, item_name: productName, item_category: category, price: basePrice || 0, quantity: 1 }],

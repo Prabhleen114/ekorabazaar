@@ -2,6 +2,8 @@
  * Authoritative Canonical Redirects for Confirmed Duplicate Products
  */
 
+import duplicateProductRedirects from "./data/duplicate-product-redirects.json";
+
 export interface ProductRedirect {
   deprecatedId: string;
   canonicalId: string;
@@ -1419,12 +1421,32 @@ export const ALL_DUPLICATE_MAPPINGS: ProductRedirect[] = [
   ...MICAS_PIGMENTS_DUPLICATE_MAPPINGS,
 ];
 
+const RAW_DUPLICATE_REDIRECT_MAP: Record<string, string> = {
+  ...(duplicateProductRedirects as Record<string, string>),
+  ...Object.fromEntries(
+    ALL_DUPLICATE_MAPPINGS.map((m) => [m.deprecatedId, m.canonicalId])
+  ),
+};
+
 export const DEPRECATED_TO_CANONICAL_ID_MAP: Record<string, string> = Object.fromEntries(
-  ALL_DUPLICATE_MAPPINGS.map((m) => [m.deprecatedId, m.canonicalId])
+  Object.entries(RAW_DUPLICATE_REDIRECT_MAP)
+    .map(([deprecatedId, rawCanonicalId]) => {
+      let canonicalId = rawCanonicalId;
+      const seen = new Set<string>([deprecatedId]);
+      while (
+        RAW_DUPLICATE_REDIRECT_MAP[canonicalId] &&
+        !seen.has(RAW_DUPLICATE_REDIRECT_MAP[canonicalId])
+      ) {
+        seen.add(canonicalId);
+        canonicalId = RAW_DUPLICATE_REDIRECT_MAP[canonicalId];
+      }
+      return [deprecatedId, canonicalId] as const;
+    })
+    .filter(([deprecatedId, canonicalId]) => Boolean(canonicalId) && deprecatedId !== canonicalId)
 );
 
 export const DEPRECATED_PRODUCT_IDS = new Set(
-  ALL_DUPLICATE_MAPPINGS.map((m) => m.deprecatedId)
+  Object.keys(DEPRECATED_TO_CANONICAL_ID_MAP)
 );
 
 export function getCanonicalProductId(id: string): string {
