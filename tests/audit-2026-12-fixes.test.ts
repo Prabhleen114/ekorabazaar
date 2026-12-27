@@ -51,7 +51,7 @@ describe("Ekora December 2026 Audit & Mould Hygiene Fixes", () => {
 
     // Non-moulds removed from Precision Studio Moulds and placed in their real departments/categories
     const expectedNonMouldMoves: Array<[string, string]> = [
-      ["24c6f2de-15e5-4fa6-ac88-a0f82cd12728", "Skincare & Body Bases"],
+      ["24c6f2de-15e5-4fa6-ac88-a0f82cd12728", "Dry Flowers and Clays"],
       ["0ade3423-7c25-4adc-808a-3ae1c6162f76", "Fragrance Oils"],
       ["2685", "Haircare & Wash Bases"],
       ["6545", "Resin & Concrete Craft"],
@@ -64,8 +64,8 @@ describe("Ekora December 2026 Audit & Mould Hygiene Fixes", () => {
       ["7254", "Studio Equipment"],
       ["4909", "Studio Equipment"],
       ["2746", "Skincare & Body Bases"],
-      ["6f59da08-a32e-42e8-bd15-46c7565db6c9", "Resin & Concrete Craft"],
-      ["2668", "Resin & Concrete Craft"],
+      ["6f59da08-a32e-42e8-bd15-46c7565db6c9", "Decor & Accessories"],
+      ["2668", "Decor & Accessories"],
     ];
 
     for (const [id, expectedCat] of expectedNonMouldMoves) {

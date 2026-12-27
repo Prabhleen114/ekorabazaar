@@ -5,21 +5,28 @@
     "dbCategory": "Car Diffuser Bases",
     "brand": "House of Ekora",
     "template": 1,
-    "name": "Canopy Emerald",
-    "productTitle": "Canopy Emerald — Car Diffuser Base by House of Ekora (Ready to Use)",
-    "subtitle": "EVERGREEN • CAR-01",
+    "name": "Evergreen",
+    "productTitle": "Evergreen — Car Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "BOTANICAL FOREST",
     "badge": "HOUSE OF EKORA • CAR DIFFUSER",
-    "slug": "canopy-emerald-car-diffuser-base",
+    "slug": "evergreen-car-diffuser-base",
     "originalFamily": "Evergreen",
-    "formulaCode": "CAR-01",
+    "formulaCode": "HOE-CAR-EVERGREEN",
     "loggedMl": 200,
-    "stockUnits": 2,
-    "basePriceINR": 450,
+    "stockUnits": 20,
+    "basePriceINR": 135,
     "topNote": "Sparkling Citrus & Crushed Green Leaves",
     "heartNote": "Wild Rainforest Flora",
     "baseNote": "Cooling Forest Earth",
     "vibe": "House of Ekora R&D Formulation — A lush, humid botanical canopy. Sharp, deeply green, and cooling.",
     "variants": [
+      {
+        "size": "10 ml",
+        "price": 135,
+        "stock": 20,
+        "inStock": true,
+        "weightKg": 0.01
+      },
       {
         "size": "100 ml",
         "price": 450,
@@ -35,11 +42,76 @@
         "weightKg": 0.5
       },
       {
+        "size": "500 ml (5 × 100 ml Bundle)",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
         "size": "1 Litre",
         "price": 3500,
         "stock": 0,
         "inStock": false,
-        "weightKg": 1.0
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8059",
+    "category": "reed",
+    "dbCategory": "Scented Reed Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Evergreen",
+    "productTitle": "Evergreen — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "BOTANICAL FOREST",
+    "badge": "HOUSE OF EKORA • REED BASE",
+    "slug": "evergreen-reed-diffuser-base",
+    "originalFamily": "Evergreen",
+    "formulaCode": "HOE-REED-EVERGREEN",
+    "loggedMl": 200,
+    "stockUnits": 4,
+    "basePriceINR": 250,
+    "topNote": "Sparkling Citrus & Crushed Green Leaves",
+    "heartNote": "Wild Rainforest Flora",
+    "baseNote": "Cooling Forest Earth",
+    "vibe": "House of Ekora R&D Formulation — A lush, humid botanical canopy. Sharp, deeply green, and cooling.",
+    "variants": [
+      {
+        "size": "50 ml",
+        "price": 250,
+        "stock": 4,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 2,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
       }
     ]
   },
@@ -49,21 +121,28 @@
     "dbCategory": "Car Diffuser Bases",
     "brand": "House of Ekora",
     "template": 1,
-    "name": "Monsoon Petrichor",
-    "productTitle": "Monsoon Petrichor — Car Diffuser Base by House of Ekora (Ready to Use)",
-    "subtitle": "RAIN-SOAKED EARTH • CAR-06",
+    "name": "Rain-Soaked Earth",
+    "productTitle": "Rain-Soaked Earth — Car Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "MONSOON PETRICHOR",
     "badge": "HOUSE OF EKORA • CAR DIFFUSER",
-    "slug": "monsoon-petrichor-car-diffuser-base",
+    "slug": "rain-soaked-earth-car-diffuser-base",
     "originalFamily": "Rain-Soaked Earth",
-    "formulaCode": "CAR-06",
+    "formulaCode": "HOE-CAR-RAIN-SOAKED-EARTH",
     "loggedMl": 200,
-    "stockUnits": 2,
-    "basePriceINR": 450,
+    "stockUnits": 20,
+    "basePriceINR": 135,
     "topNote": "Wet Botanical Hyacinth",
     "heartNote": "Warm Calendula Earth",
     "baseNote": "Deep Rich Petrichor & Damp Woods",
     "vibe": "House of Ekora R&D Formulation — Captures the grounding scent of first rain hitting warm summer soil.",
     "variants": [
+      {
+        "size": "10 ml",
+        "price": 135,
+        "stock": 20,
+        "inStock": true,
+        "weightKg": 0.01
+      },
       {
         "size": "100 ml",
         "price": 450,
@@ -79,11 +158,76 @@
         "weightKg": 0.5
       },
       {
+        "size": "500 ml (5 × 100 ml Bundle)",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
         "size": "1 Litre",
         "price": 3500,
         "stock": 0,
         "inStock": false,
-        "weightKg": 1.0
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8067",
+    "category": "reed",
+    "dbCategory": "Scented Reed Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Rain-Soaked Earth",
+    "productTitle": "Rain-Soaked Earth — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "MONSOON PETRICHOR",
+    "badge": "HOUSE OF EKORA • REED BASE",
+    "slug": "rain-soaked-earth-reed-diffuser-base",
+    "originalFamily": "Rain-Soaked Earth",
+    "formulaCode": "HOE-REED-RAIN-SOAKED-EARTH",
+    "loggedMl": 200,
+    "stockUnits": 4,
+    "basePriceINR": 250,
+    "topNote": "Wet Botanical Hyacinth",
+    "heartNote": "Warm Calendula Earth",
+    "baseNote": "Deep Rich Petrichor & Damp Woods",
+    "vibe": "House of Ekora R&D Formulation — Captures the grounding scent of first rain hitting warm summer soil.",
+    "variants": [
+      {
+        "size": "50 ml",
+        "price": 250,
+        "stock": 4,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 2,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
       }
     ]
   },
@@ -93,21 +237,28 @@
     "dbCategory": "Car Diffuser Bases",
     "brand": "House of Ekora",
     "template": 1,
-    "name": "The Gilded Conservatory",
-    "productTitle": "The Gilded Conservatory — Car Diffuser Base by House of Ekora (Ready to Use)",
-    "subtitle": "OVERGROWN CONSERVATORY • CAR-03",
+    "name": "Overgrown Conservatory",
+    "productTitle": "Overgrown Conservatory — Car Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "BOTANICAL GLASSHOUSE",
     "badge": "HOUSE OF EKORA • CAR DIFFUSER",
-    "slug": "the-gilded-conservatory-car-diffuser-base",
+    "slug": "overgrown-conservatory-car-diffuser-base",
     "originalFamily": "Overgrown Conservatory",
-    "formulaCode": "CAR-03",
+    "formulaCode": "HOE-CAR-OVERGROWN-CONSERVATORY",
     "loggedMl": 150,
-    "stockUnits": 1,
-    "basePriceINR": 450,
+    "stockUnits": 15,
+    "basePriceINR": 135,
     "topNote": "Sunlit Citrus Burst",
     "heartNote": "Wild Blooming Honeysuckle",
     "baseNote": "Hypnotic Vanilla Tonka",
     "vibe": "House of Ekora R&D Formulation — A luminous botanical floral gourmand crafted in small R&D batches.",
     "variants": [
+      {
+        "size": "10 ml",
+        "price": 135,
+        "stock": 15,
+        "inStock": true,
+        "weightKg": 0.01
+      },
       {
         "size": "100 ml",
         "price": 450,
@@ -123,11 +274,76 @@
         "weightKg": 0.5
       },
       {
+        "size": "500 ml (5 × 100 ml Bundle)",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
         "size": "1 Litre",
         "price": 3500,
         "stock": 0,
         "inStock": false,
-        "weightKg": 1.0
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8065",
+    "category": "reed",
+    "dbCategory": "Scented Reed Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Overgrown Conservatory",
+    "productTitle": "Overgrown Conservatory — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "BOTANICAL GLASSHOUSE",
+    "badge": "HOUSE OF EKORA • REED BASE",
+    "slug": "overgrown-conservatory-reed-diffuser-base",
+    "originalFamily": "Overgrown Conservatory",
+    "formulaCode": "HOE-REED-OVERGROWN-CONSERVATORY",
+    "loggedMl": 150,
+    "stockUnits": 3,
+    "basePriceINR": 250,
+    "topNote": "Sunlit Citrus Burst",
+    "heartNote": "Wild Blooming Honeysuckle",
+    "baseNote": "Hypnotic Vanilla Tonka",
+    "vibe": "House of Ekora R&D Formulation — A luminous botanical floral gourmand crafted in small R&D batches.",
+    "variants": [
+      {
+        "size": "50 ml",
+        "price": 250,
+        "stock": 3,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
       }
     ]
   },
@@ -137,21 +353,28 @@
     "dbCategory": "Car Diffuser Bases",
     "brand": "House of Ekora",
     "template": 1,
-    "name": "Urban Downpour",
-    "productTitle": "Urban Downpour — Car Diffuser Base by House of Ekora (Ready to Use)",
-    "subtitle": "SECTOR 17 DOWNPOUR • CAR-07",
+    "name": "Sector 17 Downpour",
+    "productTitle": "Sector 17 Downpour — Car Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "AQUATIC ESPRESSO",
     "badge": "HOUSE OF EKORA • CAR DIFFUSER",
-    "slug": "urban-downpour-car-diffuser-base",
+    "slug": "sector-17-downpour-car-diffuser-base",
     "originalFamily": "Sector 17 Downpour",
-    "formulaCode": "CAR-07",
+    "formulaCode": "HOE-CAR-SECTOR-17-DOWNPOUR",
     "loggedMl": 150,
-    "stockUnits": 1,
-    "basePriceINR": 450,
+    "stockUnits": 15,
+    "basePriceINR": 135,
     "topNote": "Crisp Aquatic Lotus",
     "heartNote": "Freshly Ground Espresso",
     "baseNote": "Wet Concrete & Dark Woods",
     "vibe": "House of Ekora R&D Formulation — Hyper-modern atmospheric blend where aquatic lotus meets dark roasted espresso.",
     "variants": [
+      {
+        "size": "10 ml",
+        "price": 135,
+        "stock": 15,
+        "inStock": true,
+        "weightKg": 0.01
+      },
       {
         "size": "100 ml",
         "price": 450,
@@ -167,11 +390,76 @@
         "weightKg": 0.5
       },
       {
+        "size": "500 ml (5 × 100 ml Bundle)",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
         "size": "1 Litre",
         "price": 3500,
         "stock": 0,
         "inStock": false,
-        "weightKg": 1.0
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8069",
+    "category": "reed",
+    "dbCategory": "Scented Reed Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Sector 17 Downpour",
+    "productTitle": "Sector 17 Downpour — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "AQUATIC ESPRESSO",
+    "badge": "HOUSE OF EKORA • REED BASE",
+    "slug": "sector-17-downpour-reed-diffuser-base",
+    "originalFamily": "Sector 17 Downpour",
+    "formulaCode": "HOE-REED-SECTOR-17-DOWNPOUR",
+    "loggedMl": 150,
+    "stockUnits": 3,
+    "basePriceINR": 250,
+    "topNote": "Crisp Aquatic Lotus",
+    "heartNote": "Freshly Ground Espresso",
+    "baseNote": "Wet Concrete & Dark Woods",
+    "vibe": "House of Ekora R&D Formulation — Hyper-modern atmospheric blend where aquatic lotus meets dark roasted espresso.",
+    "variants": [
+      {
+        "size": "50 ml",
+        "price": 250,
+        "stock": 3,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
       }
     ]
   },
@@ -181,21 +469,28 @@
     "dbCategory": "Car Diffuser Bases",
     "brand": "House of Ekora",
     "template": 1,
-    "name": "Santal Sanctuary",
-    "productTitle": "Santal Sanctuary — Car Diffuser Base by House of Ekora (Ready to Use)",
-    "subtitle": "GROUNDED JOURNEY • CAR-05",
+    "name": "Grounded Journey",
+    "productTitle": "Grounded Journey — Car Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "MEDITATIVE WOODS",
     "badge": "HOUSE OF EKORA • CAR DIFFUSER",
-    "slug": "santal-sanctuary-car-diffuser-base",
+    "slug": "grounded-journey-car-diffuser-base",
     "originalFamily": "Grounded Journey",
-    "formulaCode": "CAR-05",
+    "formulaCode": "HOE-CAR-GROUNDED-JOURNEY",
     "loggedMl": 100,
-    "stockUnits": 1,
-    "basePriceINR": 450,
+    "stockUnits": 10,
+    "basePriceINR": 135,
     "topNote": "Calming Citrus Zest",
     "heartNote": "Soothing Earthy Calendula",
     "baseNote": "Deep Meditative Woods",
-    "vibe": "House of Ekora R&D Formulation — A calm, grounding woody sanctuary crafted for serene daily drives.",
+    "vibe": "House of Ekora R&D Formulation — A calm, grounding woody sanctuary crafted for serene living spaces and daily drives.",
     "variants": [
+      {
+        "size": "10 ml",
+        "price": 135,
+        "stock": 10,
+        "inStock": true,
+        "weightKg": 0.01
+      },
       {
         "size": "100 ml",
         "price": 450,
@@ -211,62 +506,540 @@
         "weightKg": 0.5
       },
       {
-        "size": "1 Litre",
-        "price": 3500,
-        "stock": 0,
-        "inStock": false,
-        "weightKg": 1.0
-      }
-    ]
-  },
-  {
-    "id": "8102",
-    "category": "attar",
-    "dbCategory": "Ready-to-Use Attars",
-    "brand": "House of Ekora",
-    "template": 1,
-    "name": "Gilded Amber & Zest",
-    "productTitle": "Gilded Amber & Zest — Ready-to-Use Attar by House of Ekora",
-    "subtitle": "GOLDEN WOODS • ATT-08",
-    "badge": "HOUSE OF EKORA • R&D ATTAR",
-    "slug": "gilded-amber-and-zest-ready-to-use-attar",
-    "originalFamily": "Golden Woods",
-    "formulaCode": "ATT-08",
-    "loggedMl": 77,
-    "stockUnits": 1,
-    "basePriceINR": 300,
-    "topNote": "Sharp Bitter Orange Peel",
-    "heartNote": "Uplifting Sunlit Citrus",
-    "baseNote": "Warm Amber Woods",
-    "vibe": "House of Ekora R&D Formulation — Sophisticated bitter orange peel layered over warm amber and boutique woods.",
-    "variants": [
-      {
-        "size": "50 ml",
-        "price": 300,
-        "stock": 1,
-        "inStock": true,
-        "weightKg": 0.05
-      },
-      {
-        "size": "100 ml",
-        "price": 520,
-        "stock": 0,
-        "inStock": false,
-        "weightKg": 0.1
-      },
-      {
-        "size": "500 ml",
-        "price": 2270,
+        "size": "500 ml (5 × 100 ml Bundle)",
+        "price": 1850,
         "stock": 0,
         "inStock": false,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
-        "price": 4200,
+        "price": 3500,
         "stock": 0,
         "inStock": false,
-        "weightKg": 1.0
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8061",
+    "category": "reed",
+    "dbCategory": "Scented Reed Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Grounded Journey",
+    "productTitle": "Grounded Journey — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "MEDITATIVE WOODS",
+    "badge": "HOUSE OF EKORA • REED BASE",
+    "slug": "grounded-journey-reed-diffuser-base",
+    "originalFamily": "Grounded Journey",
+    "formulaCode": "HOE-REED-GROUNDED-JOURNEY",
+    "loggedMl": 100,
+    "stockUnits": 2,
+    "basePriceINR": 250,
+    "topNote": "Calming Citrus Zest",
+    "heartNote": "Soothing Earthy Calendula",
+    "baseNote": "Deep Meditative Woods",
+    "vibe": "House of Ekora R&D Formulation — A calm, grounding woody sanctuary crafted for serene living spaces and daily drives.",
+    "variants": [
+      {
+        "size": "50 ml",
+        "price": 250,
+        "stock": 2,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8075",
+    "category": "car",
+    "dbCategory": "Car Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Autumn Clarity",
+    "productTitle": "Autumn Clarity — Car Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "SUNLIT CITRUS & NECTAR",
+    "badge": "HOUSE OF EKORA • CAR DIFFUSER",
+    "slug": "autumn-clarity-car-diffuser-base",
+    "originalFamily": "Autumn Clarity",
+    "formulaCode": "HOE-CAR-AUTUMN-CLARITY",
+    "loggedMl": 80,
+    "stockUnits": 8,
+    "basePriceINR": 135,
+    "topNote": "Sparkling Sunlit Citrus",
+    "heartNote": "Sweet Wild Honeysuckle",
+    "baseNote": "Warm Floral Nectar",
+    "vibe": "House of Ekora R&D Formulation — Uplifting sunlit citrus opening leading into lingering sweet wild honeysuckle nectar.",
+    "variants": [
+      {
+        "size": "10 ml",
+        "price": 135,
+        "stock": 8,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "100 ml",
+        "price": 450,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml (5 × 100 ml Bundle)",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3500,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8054",
+    "category": "reed",
+    "dbCategory": "Scented Reed Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Autumn Clarity",
+    "productTitle": "Autumn Clarity — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "SUNLIT CITRUS & NECTAR",
+    "badge": "HOUSE OF EKORA • REED BASE",
+    "slug": "autumn-clarity-reed-diffuser-base",
+    "originalFamily": "Autumn Clarity",
+    "formulaCode": "HOE-REED-AUTUMN-CLARITY",
+    "loggedMl": 80,
+    "stockUnits": 1,
+    "basePriceINR": 250,
+    "topNote": "Sparkling Sunlit Citrus",
+    "heartNote": "Sweet Wild Honeysuckle",
+    "baseNote": "Warm Floral Nectar",
+    "vibe": "House of Ekora R&D Formulation — Uplifting sunlit citrus opening leading into lingering sweet wild honeysuckle nectar.",
+    "variants": [
+      {
+        "size": "50 ml",
+        "price": 250,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8601",
+    "category": "car",
+    "dbCategory": "Car Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Alchemist Oven",
+    "productTitle": "Alchemist Oven — Car Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "WARM APOTHECARY",
+    "badge": "HOUSE OF EKORA • CAR DIFFUSER",
+    "slug": "alchemist-oven-car-diffuser-base",
+    "originalFamily": "Alchemist Oven",
+    "formulaCode": "HOE-CAR-ALCHEMIST-OVEN",
+    "loggedMl": 100,
+    "stockUnits": 10,
+    "basePriceINR": 135,
+    "topNote": "Warm Bergamot & Toasted Amber",
+    "heartNote": "Spiced Botanical Resin & White Blossom",
+    "baseNote": "Rich Hearth Woods & Creamy Tonka",
+    "vibe": "House of Ekora R&D Formulation — Warm apothecary hearth blend layering resinous amber woods with soft toasted tonka.",
+    "variants": [
+      {
+        "size": "10 ml",
+        "price": 135,
+        "stock": 10,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "100 ml",
+        "price": 450,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml (5 × 100 ml Bundle)",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3500,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8602",
+    "category": "reed",
+    "dbCategory": "Scented Reed Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Alchemist Oven",
+    "productTitle": "Alchemist Oven — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "WARM APOTHECARY",
+    "badge": "HOUSE OF EKORA • REED BASE",
+    "slug": "alchemist-oven-reed-diffuser-base",
+    "originalFamily": "Alchemist Oven",
+    "formulaCode": "HOE-REED-ALCHEMIST-OVEN",
+    "loggedMl": 100,
+    "stockUnits": 2,
+    "basePriceINR": 250,
+    "topNote": "Warm Bergamot & Toasted Amber",
+    "heartNote": "Spiced Botanical Resin & White Blossom",
+    "baseNote": "Rich Hearth Woods & Creamy Tonka",
+    "vibe": "House of Ekora R&D Formulation — Warm apothecary hearth blend layering resinous amber woods with soft toasted tonka.",
+    "variants": [
+      {
+        "size": "50 ml",
+        "price": 250,
+        "stock": 2,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8603",
+    "category": "car",
+    "dbCategory": "Car Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Crisp Water",
+    "productTitle": "Crisp Water — Car Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "AQUATIC MINERAL",
+    "badge": "HOUSE OF EKORA • CAR DIFFUSER",
+    "slug": "crisp-water-car-diffuser-base",
+    "originalFamily": "Crisp Water",
+    "formulaCode": "HOE-CAR-CRISP-WATER",
+    "loggedMl": 100,
+    "stockUnits": 10,
+    "basePriceINR": 135,
+    "topNote": "Crisp Aquatic Mist & Bergamot",
+    "heartNote": "Cool White Lotus & Mineral Rain",
+    "baseNote": "Clean Driftwood & Sheer Musk",
+    "vibe": "House of Ekora R&D Formulation — Clean, brisk watery freshness evoking clear mountain air and coastal rain.",
+    "variants": [
+      {
+        "size": "10 ml",
+        "price": 135,
+        "stock": 10,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "100 ml",
+        "price": 450,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml (5 × 100 ml Bundle)",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3500,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8604",
+    "category": "reed",
+    "dbCategory": "Scented Reed Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Crisp Water",
+    "productTitle": "Crisp Water — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "AQUATIC MINERAL",
+    "badge": "HOUSE OF EKORA • REED BASE",
+    "slug": "crisp-water-reed-diffuser-base",
+    "originalFamily": "Crisp Water",
+    "formulaCode": "HOE-REED-CRISP-WATER",
+    "loggedMl": 100,
+    "stockUnits": 2,
+    "basePriceINR": 250,
+    "topNote": "Crisp Aquatic Mist & Bergamot",
+    "heartNote": "Cool White Lotus & Mineral Rain",
+    "baseNote": "Clean Driftwood & Sheer Musk",
+    "vibe": "House of Ekora R&D Formulation — Clean, brisk watery freshness evoking clear mountain air and coastal rain.",
+    "variants": [
+      {
+        "size": "50 ml",
+        "price": 250,
+        "stock": 2,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8605",
+    "category": "car",
+    "dbCategory": "Car Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Café Noir",
+    "productTitle": "Café Noir — Car Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "ROASTED COFFEE & TONKA",
+    "badge": "HOUSE OF EKORA • CAR DIFFUSER",
+    "slug": "cafe-noir-car-diffuser-base",
+    "originalFamily": "Café Noir",
+    "formulaCode": "HOE-CAR-CAFE-NOIR",
+    "loggedMl": 50,
+    "stockUnits": 5,
+    "basePriceINR": 135,
+    "topNote": "Candied Bitter Orange Peel",
+    "heartNote": "Rich Dark Roasted Coffee",
+    "baseNote": "Chic Vanilla Tonka",
+    "vibe": "House of Ekora R&D Formulation — Dark roasted coffee and candied bitter orange peel grounded in smooth vanilla tonka.",
+    "variants": [
+      {
+        "size": "10 ml",
+        "price": 135,
+        "stock": 5,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "100 ml",
+        "price": 450,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml (5 × 100 ml Bundle)",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3500,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8606",
+    "category": "reed",
+    "dbCategory": "Scented Reed Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Café Noir",
+    "productTitle": "Café Noir — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "ROASTED COFFEE & TONKA",
+    "badge": "HOUSE OF EKORA • REED BASE",
+    "slug": "cafe-noir-reed-diffuser-base",
+    "originalFamily": "Café Noir",
+    "formulaCode": "HOE-REED-CAFE-NOIR",
+    "loggedMl": 50,
+    "stockUnits": 1,
+    "basePriceINR": 250,
+    "topNote": "Candied Bitter Orange Peel",
+    "heartNote": "Rich Dark Roasted Coffee",
+    "baseNote": "Chic Vanilla Tonka",
+    "vibe": "House of Ekora R&D Formulation — Dark roasted coffee and candied bitter orange peel grounded in smooth vanilla tonka.",
+    "variants": [
+      {
+        "size": "50 ml",
+        "price": 250,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
       }
     ]
   },
@@ -278,46 +1051,181 @@
     "template": 1,
     "name": "Café Noir",
     "productTitle": "Café Noir — Ready-to-Use Attar by House of Ekora",
-    "subtitle": "ROASTED COFFEE & TONKA • ATT-10",
+    "subtitle": "ROASTED COFFEE & TONKA",
     "badge": "HOUSE OF EKORA • R&D ATTAR",
     "slug": "cafe-noir-ready-to-use-attar",
-    "originalFamily": "Cafe Noir",
-    "formulaCode": "ATT-10",
-    "loggedMl": 77,
-    "stockUnits": 1,
-    "basePriceINR": 300,
+    "originalFamily": "Café Noir",
+    "formulaCode": "HOE-ATTAR-CAFE-NOIR",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
     "topNote": "Candied Bitter Orange Peel",
     "heartNote": "Rich Dark Roasted Coffee",
     "baseNote": "Chic Vanilla Tonka",
     "vibe": "House of Ekora R&D Formulation — Dark roasted coffee and candied bitter orange peel grounded in smooth vanilla tonka.",
     "variants": [
       {
-        "size": "50 ml",
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
         "price": 300,
-        "stock": 1,
+        "stock": 500,
         "inStock": true,
         "weightKg": 0.05
       },
       {
-        "size": "100 ml",
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
         "price": 520,
-        "stock": 0,
-        "inStock": false,
+        "stock": 500,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
-        "size": "500 ml",
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
         "price": 2270,
-        "stock": 0,
-        "inStock": false,
+        "stock": 500,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
-        "size": "1 Litre",
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
         "price": 4200,
         "stock": 0,
         "inStock": false,
-        "weightKg": 1.0
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8102",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Golden Woods",
+    "productTitle": "Golden Woods — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "AMBER & BITTER ORANGE",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "golden-woods-ready-to-use-attar",
+    "originalFamily": "Golden Woods",
+    "formulaCode": "HOE-ATTAR-GOLDEN-WOODS",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Sharp Bitter Orange Peel",
+    "heartNote": "Uplifting Sunlit Citrus",
+    "baseNote": "Warm Amber Woods",
+    "vibe": "House of Ekora R&D Formulation — Sophisticated bitter orange peel layered over warm amber and boutique woods.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
       }
     ]
   },
@@ -329,46 +1237,88 @@
     "template": 1,
     "name": "Chandigarh Downpour",
     "productTitle": "Chandigarh Downpour — Ready-to-Use Attar by House of Ekora",
-    "subtitle": "SECTOR 17 DOWNPOUR • INV-012",
+    "subtitle": "LOTUS & ESPRESSO",
     "badge": "HOUSE OF EKORA • R&D ATTAR",
     "slug": "chandigarh-downpour-ready-to-use-attar",
-    "originalFamily": "Sector 17 Downpour",
-    "formulaCode": "INV-012",
-    "loggedMl": 56,
-    "stockUnits": 1,
-    "basePriceINR": 300,
+    "originalFamily": "Chandigarh Downpour",
+    "formulaCode": "HOE-ATTAR-CHANDIGARH-DOWNPOUR",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
     "topNote": "Crisp Aquatic Lotus",
     "heartNote": "Freshly Ground Espresso",
     "baseNote": "Wet Concrete & Dark Woods",
     "vibe": "House of Ekora R&D Formulation — Atmospheric aquatic lotus meets warm espresso on rain-washed stone.",
     "variants": [
       {
-        "size": "50 ml",
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
         "price": 300,
-        "stock": 1,
+        "stock": 500,
         "inStock": true,
         "weightKg": 0.05
       },
       {
-        "size": "100 ml",
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
         "price": 520,
-        "stock": 0,
-        "inStock": false,
+        "stock": 500,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
-        "size": "500 ml",
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
         "price": 2270,
-        "stock": 0,
-        "inStock": false,
+        "stock": 500,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
-        "size": "1 Litre",
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
         "price": 4200,
         "stock": 0,
         "inStock": false,
-        "weightKg": 1.0
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
       }
     ]
   },
@@ -380,53 +1330,88 @@
     "template": 1,
     "name": "Alchemist of One",
     "productTitle": "Alchemist of One — Ready-to-Use Attar by House of Ekora",
-    "subtitle": "SMALL-BATCH ATTAR • INV-013",
+    "subtitle": "APOTHECARY ATTAR",
     "badge": "HOUSE OF EKORA • R&D ATTAR",
     "slug": "alchemist-of-one-ready-to-use-attar",
     "originalFamily": "Alchemist of One",
-    "formulaCode": "INV-013",
-    "loggedMl": 30,
-    "stockUnits": 1,
-    "basePriceINR": 180,
+    "formulaCode": "HOE-ATTAR-ALCHEMIST-OF-ONE",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
     "topNote": "Bright Botanical Citrus Opening",
     "heartNote": "Artisan White Floral Heart",
     "baseNote": "Warm Resinous Woods & Amber",
-    "vibe": "House of Ekora R&D Formulation — Limited custom apothecary roll-on attar crafted in a single verified house lot.",
+    "vibe": "House of Ekora R&D Formulation — Signature custom apothecary non-alcoholic attar crafted with luminous white florals and resinous amber.",
     "variants": [
       {
-        "size": "30 ml",
-        "price": 180,
-        "stock": 1,
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
         "inStock": true,
-        "weightKg": 0.03
+        "weightKg": 0.01
       },
       {
-        "size": "50 ml",
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
         "price": 300,
-        "stock": 0,
-        "inStock": false,
+        "stock": 500,
+        "inStock": true,
         "weightKg": 0.05
       },
       {
-        "size": "100 ml",
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
         "price": 520,
-        "stock": 0,
-        "inStock": false,
+        "stock": 500,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
-        "size": "500 ml",
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
         "price": 2270,
-        "stock": 0,
-        "inStock": false,
+        "stock": 500,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
-        "size": "1 Litre",
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
         "price": 4200,
         "stock": 0,
         "inStock": false,
-        "weightKg": 1.0
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
       }
     ]
   },
@@ -436,288 +1421,1974 @@
     "dbCategory": "Ready-to-Use Attars",
     "brand": "House of Ekora",
     "template": 1,
-    "name": "Himalayan Nectar",
-    "productTitle": "Himalayan Nectar — Ready-to-Use Attar by House of Ekora",
-    "subtitle": "SHIVALIK WOODS • ATT-06",
+    "name": "Shivalik Woods",
+    "productTitle": "Shivalik Woods — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "HIMALAYAN HONEYSUCKLE",
     "badge": "HOUSE OF EKORA • R&D ATTAR",
-    "slug": "himalayan-nectar-ready-to-use-attar",
+    "slug": "shivalik-woods-ready-to-use-attar",
     "originalFamily": "Shivalik Woods",
-    "formulaCode": "ATT-06",
-    "loggedMl": 8,
-    "stockUnits": 0,
-    "basePriceINR": 60,
+    "formulaCode": "HOE-ATTAR-SHIVALIK-WOODS",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
     "topNote": "Bright Floral Nectar",
     "heartNote": "Wild Sweet Honeysuckle",
     "baseNote": "Deep Boutique Woods",
     "vibe": "House of Ekora R&D Formulation — Deep, sweet Himalayan honeysuckle nectar over warm boutique woods.",
     "variants": [
       {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8607",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Noor Gulab",
+    "productTitle": "Noor Gulab — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "DAMASK ROSE & OUDH",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "noor-gulab-ready-to-use-attar",
+    "originalFamily": "Noor Gulab",
+    "formulaCode": "HOE-ATTAR-NOOR-GULAB",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Fresh Green Citrus",
+    "heartNote": "Luminous Damask Rose Accord",
+    "baseNote": "Saffron Oudh & Sandalwood",
+    "vibe": "House of Ekora R&D Formulation — Radiant green rose opening into warm saffron oudh and creamy sandalwood.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8608",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Mogra Courtyard",
+    "productTitle": "Mogra Courtyard — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "JASMINE & SANDALWOOD",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "mogra-courtyard-ready-to-use-attar",
+    "originalFamily": "Mogra Courtyard",
+    "formulaCode": "HOE-ATTAR-MOGRA-COURTYARD",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Dewy Evening Floral",
+    "heartNote": "Fresh Mogra & Garden Rose",
+    "baseNote": "Creamy Heritage Sandalwood",
+    "vibe": "House of Ekora R&D Formulation — Pure blooming courtyard mogra softened with rose petals and creamy chandan.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8609",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Sandal Dusk",
+    "productTitle": "Sandal Dusk — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "CHANDAN & SMOKY OUDH",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "sandal-dusk-ready-to-use-attar",
+    "originalFamily": "Sandal Dusk",
+    "formulaCode": "HOE-ATTAR-SANDAL-DUSK",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Soft Rose Freshness",
+    "heartNote": "Velvet Rose & Smoky Oudh",
+    "baseNote": "Mysore-Style Sandalwood & Resinous Woods",
+    "vibe": "House of Ekora R&D Formulation — Serene twilight sandalwood enriched with gentle rose and smoldering oudh.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8610",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Bergamot Orchid",
+    "productTitle": "Bergamot Orchid — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "CITRUS & SPICED ORCHID",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "bergamot-orchid-ready-to-use-attar",
+    "originalFamily": "Bergamot Orchid",
+    "formulaCode": "HOE-ATTAR-BERGAMOT-ORCHID",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Sparkling Bergamot & Sweet Orange",
+    "heartNote": "Wild Orchid, Lavender & Honeysuckle",
+    "baseNote": "Warm Cinnamon Bark & Woods",
+    "vibe": "House of Ekora R&D Formulation — Bright Italian-style bergamot and velvet orchid balanced with warm spice.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8611",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Citrus Veranda",
+    "productTitle": "Citrus Veranda — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "BERGAMOT & BLOSSOM",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "citrus-veranda-ready-to-use-attar",
+    "originalFamily": "Citrus Veranda",
+    "formulaCode": "HOE-ATTAR-CITRUS-VERANDA",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Zesty Fresh Bergamot",
+    "heartNote": "Sweet Honeysuckle & Lavender",
+    "baseNote": "Soft Sunlit Floral Musk",
+    "vibe": "House of Ekora R&D Formulation — Airy citrus veranda mist blooming with sweet honeysuckle and fresh herbs.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8612",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Mogra Morning",
+    "productTitle": "Mogra Morning — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "DAWN WHITE FLORAL",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "mogra-morning-ready-to-use-attar",
+    "originalFamily": "Mogra Morning",
+    "formulaCode": "HOE-ATTAR-MOGRA-MORNING",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Morning Citrus Mist",
+    "heartNote": "Fresh Mogra, Lavender & Honeysuckle",
+    "baseNote": "Soft White Floral Nectar",
+    "vibe": "House of Ekora R&D Formulation — Freshly plucked dawn mogra lifted by crisp citrus and dew-kissed petals.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8613",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Rose Water Sky",
+    "productTitle": "Rose Water Sky — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "SHEER ROSE & CITRUS",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "rose-water-sky-ready-to-use-attar",
+    "originalFamily": "Rose Water Sky",
+    "formulaCode": "HOE-ATTAR-ROSE-WATER-SKY",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Bergamot & Orange Blossom",
+    "heartNote": "Translucent Rose Water & Honeysuckle",
+    "baseNote": "Gentle Clean Floral Musk",
+    "vibe": "House of Ekora R&D Formulation — Weightless rosewater veil brightened with crisp citrus and airy blossom.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8614",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Cafe Santal",
+    "productTitle": "Cafe Santal — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "ESPRESSO & SANDALWOOD",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "cafe-santal-ready-to-use-attar",
+    "originalFamily": "Cafe Santal",
+    "formulaCode": "HOE-ATTAR-CAFE-SANTAL",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Fresh Roasted Coffee Opening",
+    "heartNote": "Creamy Café Latte & Floral Nectar",
+    "baseNote": "Smooth Sandalwood & Warm Amber",
+    "vibe": "House of Ekora R&D Formulation — Creamy artisanal coffee poured over meditative sandalwood and warm amber.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8615",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Blackberry Gulab",
+    "productTitle": "Blackberry Gulab — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "DARK BERRY & ROSE",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "blackberry-gulab-ready-to-use-attar",
+    "originalFamily": "Blackberry Gulab",
+    "formulaCode": "HOE-ATTAR-BLACKBERRY-GULAB",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Juicy Wild Blackberry & Citrus",
+    "heartNote": "Velvet Crimson Gulab",
+    "baseNote": "Soft Fruity Musk & Woods",
+    "vibe": "House of Ekora R&D Formulation — Plump wild blackberry juice swirled with lush crimson rose petals.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8616",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Berry Espresso",
+    "productTitle": "Berry Espresso — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "BERRY & ROAST COFFEE",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "berry-espresso-ready-to-use-attar",
+    "originalFamily": "Berry Espresso",
+    "formulaCode": "HOE-ATTAR-BERRY-ESPRESSO",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Tart Forest Berry & Espresso",
+    "heartNote": "Creamy Cappuccino & Blackberry",
+    "baseNote": "Warm Sandalwood & Creamy Amber",
+    "vibe": "House of Ekora R&D Formulation — Bold dark-roast espresso lifted by tart wild berries and ambered woods.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8617",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Orchid Amber",
+    "productTitle": "Orchid Amber — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "ORCHID & GOLDEN AMBER",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "orchid-amber-ready-to-use-attar",
+    "originalFamily": "Orchid Amber",
+    "formulaCode": "HOE-ATTAR-ORCHID-AMBER",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Bitter Orange & Bergamot",
+    "heartNote": "Velvet Orchid, Lavender & Warm Spice",
+    "baseNote": "Resinous Golden Amber & Sandalwood",
+    "vibe": "House of Ekora R&D Formulation — Opulent nocturnal orchid draped in glowing golden amber and sandalwood.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8618",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Lavender",
+    "productTitle": "Lavender — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "HERBAL BOTANICAL",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "lavender-ready-to-use-attar",
+    "originalFamily": "Lavender",
+    "formulaCode": "HOE-ATTAR-LAVENDER",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Bergamot & Highland Lavender",
+    "heartNote": "Neroli, Rose Geranium & Honeysuckle",
+    "baseNote": "Soft Herbal Woods",
+    "vibe": "House of Ekora R&D Formulation — Calming botanical lavender harmonized with neroli, geranium, and soft woods.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8619",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Orange Silk",
+    "productTitle": "Orange Silk — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "CITRUS & YLANG SILK",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "orange-silk-ready-to-use-attar",
+    "originalFamily": "Orange Silk",
+    "formulaCode": "HOE-ATTAR-ORANGE-SILK",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Sweet Mandarin Orange & Lemon",
+    "heartNote": "Ylang Ylang, Mogra & Honeysuckle",
+    "baseNote": "Silky Floral Herbal Finish",
+    "vibe": "House of Ekora R&D Formulation — Silky golden citrus ribboned through creamy ylang-ylang and white petals.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8620",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Gulab Oudh",
+    "productTitle": "Gulab Oudh — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "ROYAL ROSE & OUDH",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "gulab-oudh-ready-to-use-attar",
+    "originalFamily": "Gulab Oudh",
+    "formulaCode": "HOE-ATTAR-GULAB-OUDH",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Fresh Damask Rose Petals",
+    "heartNote": "Velvet Gulab & Spiced Resin",
+    "baseNote": "Deep Aged Oudh & Sandalwood",
+    "vibe": "House of Ekora R&D Formulation — Classic royal pairing of opulent red gulab and deep, lingering agarwood.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8621",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Cashmere Rose",
+    "productTitle": "Cashmere Rose — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "VELVET GULAB",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "cashmere-rose-ready-to-use-attar",
+    "originalFamily": "Cashmere Rose",
+    "formulaCode": "HOE-ATTAR-CASHMERE-ROSE",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Golden Spice & Marigold",
+    "heartNote": "Royal Damask Rose",
+    "baseNote": "Creamy Vanilla Tonka",
+    "vibe": "House of Ekora R&D Formulation — Plush damask rose wrapped in warm marigold spice and cashmere-soft tonka.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8622",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Oudh Majestique",
+    "productTitle": "Oudh Majestique — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "CRIMSON OUDH",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "oudh-majestique-ready-to-use-attar",
+    "originalFamily": "Oudh Majestique",
+    "formulaCode": "HOE-ATTAR-OUDH-MAJESTIQUE",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Velvet Crimson Rose",
+    "heartNote": "Sweet Vanilla Tonka",
+    "baseNote": "Deep Smoldering Oudh",
+    "vibe": "House of Ekora R&D Formulation — Regal crimson rose and sweet tonka anchored by rich smoldering oudh.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8623",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Malabar Oudh",
+    "productTitle": "Malabar Oudh — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "COASTAL SPICE & OUDH",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "malabar-oudh-ready-to-use-attar",
+    "originalFamily": "Malabar Oudh",
+    "formulaCode": "HOE-ATTAR-MALABAR-OUDH",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Smooth Meditative Woods",
+    "heartNote": "Creamy Vanilla Tonka",
+    "baseNote": "Intoxicating Velvet Oudh",
+    "vibe": "House of Ekora R&D Formulation — Coastal Malabar spice warmth resting on smooth meditative woods and velvet oudh.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8624",
+    "category": "car",
+    "dbCategory": "Car Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Amalfi Coast",
+    "productTitle": "Amalfi Coast — Car Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "MEDITERRANEAN CITRUS",
+    "badge": "HOUSE OF EKORA • CAR DIFFUSER",
+    "slug": "amalfi-coast-car-diffuser-base",
+    "originalFamily": "Amalfi Coast",
+    "formulaCode": "HOE-CAR-AMALFI-COAST",
+    "loggedMl": 0,
+    "stockUnits": 0,
+    "basePriceINR": 135,
+    "topNote": "Sunlit Amalfi Lemon & Bergamot",
+    "heartNote": "Coastal Neroli & Sea Spray",
+    "baseNote": "White Cedar & Clean Musk",
+    "vibe": "House of Ekora R&D Formulation — Crisp Mediterranean citrus breeze with sparkling lemon peel and sunlit coastal woods.",
+    "variants": [
+      {
         "size": "10 ml",
-        "price": 60,
+        "price": 135,
         "stock": 0,
         "inStock": false,
         "weightKg": 0.01
       },
       {
+        "size": "100 ml",
+        "price": 450,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml (5 × 100 ml Bundle)",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3500,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8625",
+    "category": "reed",
+    "dbCategory": "Scented Reed Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Amalfi Coast",
+    "productTitle": "Amalfi Coast — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "MEDITERRANEAN CITRUS",
+    "badge": "HOUSE OF EKORA • REED BASE",
+    "slug": "amalfi-coast-reed-diffuser-base",
+    "originalFamily": "Amalfi Coast",
+    "formulaCode": "HOE-REED-AMALFI-COAST",
+    "loggedMl": 0,
+    "stockUnits": 0,
+    "basePriceINR": 250,
+    "topNote": "Sunlit Amalfi Lemon & Bergamot",
+    "heartNote": "Coastal Neroli & Sea Spray",
+    "baseNote": "White Cedar & Clean Musk",
+    "vibe": "House of Ekora R&D Formulation — Crisp Mediterranean citrus breeze with sparkling lemon peel and sunlit coastal woods.",
+    "variants": [
+      {
         "size": "50 ml",
-        "price": 300,
+        "price": 250,
         "stock": 0,
         "inStock": false,
         "weightKg": 0.05
       },
       {
         "size": "100 ml",
-        "price": 520,
+        "price": 385,
         "stock": 0,
         "inStock": false,
         "weightKg": 0.1
       },
       {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.25
+      },
+      {
         "size": "500 ml",
-        "price": 2270,
+        "price": 1730,
         "stock": 0,
         "inStock": false,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8626",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Amalfi Coast",
+    "productTitle": "Amalfi Coast — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "MEDITERRANEAN CITRUS",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "amalfi-coast-ready-to-use-attar",
+    "originalFamily": "Amalfi Coast",
+    "formulaCode": "HOE-ATTAR-AMALFI-COAST",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Sunlit Amalfi Lemon & Bergamot",
+    "heartNote": "Coastal Neroli & Sea Spray",
+    "baseNote": "White Cedar & Clean Musk",
+    "vibe": "House of Ekora R&D Formulation — Crisp Mediterranean citrus breeze with sparkling lemon peel and sunlit coastal woods.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
         "price": 4200,
         "stock": 0,
         "inStock": false,
-        "weightKg": 1.0
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
       }
     ]
   },
   {
-    "id": "8059",
-    "category": "reed",
-    "dbCategory": "Scented Reed Diffuser Bases",
+    "id": "8627",
+    "category": "car",
+    "dbCategory": "Car Diffuser Bases",
     "brand": "House of Ekora",
     "template": 1,
-    "name": "Canopy Emerald",
-    "productTitle": "Canopy Emerald — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
-    "subtitle": "EVERGREEN • 418 ML REED",
-    "badge": "HOUSE OF EKORA • REED BASE",
-    "slug": "canopy-emerald-reed-diffuser-base",
-    "originalFamily": "Evergreen",
-    "formulaCode": "CAR-01->REED",
-    "loggedMl": 418,
-    "stockUnits": 4,
-    "basePriceINR": 385,
-    "topNote": "Sparkling Citrus & Crushed Green Leaves",
-    "heartNote": "Wild Rainforest Flora",
-    "baseNote": "Cooling Forest Earth",
-    "vibe": "House of Ekora R&D Formulation — A lush, humid botanical canopy formulated at optimal 25% diffuser strength.",
+    "name": "Golden Garden",
+    "productTitle": "Golden Garden — Car Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "BOTANICAL FLORAL",
+    "badge": "HOUSE OF EKORA • CAR DIFFUSER",
+    "slug": "golden-garden-car-diffuser-base",
+    "originalFamily": "Golden Garden",
+    "formulaCode": "HOE-CAR-GOLDEN-GARDEN",
+    "loggedMl": 0,
+    "stockUnits": 0,
+    "basePriceINR": 135,
+    "topNote": "Dewy Green Blossom & Mandarin",
+    "heartNote": "Sunlit Honeysuckle & Jasmine",
+    "baseNote": "Warm Honeyed Woods",
+    "vibe": "House of Ekora R&D Formulation — Lush golden botanical garden alive with sweet nectar and sunlit florals.",
     "variants": [
       {
+        "size": "10 ml",
+        "price": 135,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.01
+      },
+      {
         "size": "100 ml",
-        "price": 385,
-        "stock": 4,
-        "inStock": true,
+        "price": 450,
+        "stock": 0,
+        "inStock": false,
         "weightKg": 0.1
       },
       {
-        "size": "250 ml",
-        "price": 950,
-        "stock": 1,
-        "inStock": true,
-        "weightKg": 0.25
+        "size": "500 ml",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
       },
       {
-        "size": "500 ml",
-        "price": 1730,
+        "size": "500 ml (5 × 100 ml Bundle)",
+        "price": 1850,
         "stock": 0,
         "inStock": false,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
-        "price": 3130,
+        "price": 3500,
         "stock": 0,
         "inStock": false,
-        "weightKg": 1.0
+        "weightKg": 1
       }
     ]
   },
   {
-    "id": "8067",
+    "id": "8628",
     "category": "reed",
     "dbCategory": "Scented Reed Diffuser Bases",
     "brand": "House of Ekora",
     "template": 1,
-    "name": "Monsoon Petrichor",
-    "productTitle": "Monsoon Petrichor — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
-    "subtitle": "RAIN-SOAKED EARTH • 407 ML REED",
+    "name": "Golden Garden",
+    "productTitle": "Golden Garden — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "BOTANICAL FLORAL",
     "badge": "HOUSE OF EKORA • REED BASE",
-    "slug": "monsoon-petrichor-reed-diffuser-base",
-    "originalFamily": "Rain-Soaked Earth",
-    "formulaCode": "CAR-06->REED",
-    "loggedMl": 407,
-    "stockUnits": 4,
-    "basePriceINR": 385,
-    "topNote": "Wet Botanical Hyacinth",
-    "heartNote": "Warm Calendula Earth",
-    "baseNote": "Deep Rich Petrichor & Damp Woods",
-    "vibe": "House of Ekora R&D Formulation — Captures the grounding scent of first rain hitting warm summer soil.",
+    "slug": "golden-garden-reed-diffuser-base",
+    "originalFamily": "Golden Garden",
+    "formulaCode": "HOE-REED-GOLDEN-GARDEN",
+    "loggedMl": 0,
+    "stockUnits": 0,
+    "basePriceINR": 250,
+    "topNote": "Dewy Green Blossom & Mandarin",
+    "heartNote": "Sunlit Honeysuckle & Jasmine",
+    "baseNote": "Warm Honeyed Woods",
+    "vibe": "House of Ekora R&D Formulation — Lush golden botanical garden alive with sweet nectar and sunlit florals.",
     "variants": [
+      {
+        "size": "50 ml",
+        "price": 250,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.05
+      },
       {
         "size": "100 ml",
         "price": 385,
-        "stock": 4,
-        "inStock": true,
-        "weightKg": 0.1
-      },
-      {
-        "size": "250 ml",
-        "price": 950,
-        "stock": 1,
-        "inStock": true,
-        "weightKg": 0.25
-      },
-      {
-        "size": "500 ml",
-        "price": 1730,
         "stock": 0,
         "inStock": false,
-        "weightKg": 0.5
-      },
-      {
-        "size": "1 Litre",
-        "price": 3130,
-        "stock": 0,
-        "inStock": false,
-        "weightKg": 1.0
-      }
-    ]
-  },
-  {
-    "id": "8065",
-    "category": "reed",
-    "dbCategory": "Scented Reed Diffuser Bases",
-    "brand": "House of Ekora",
-    "template": 1,
-    "name": "The Gilded Conservatory",
-    "productTitle": "The Gilded Conservatory — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
-    "subtitle": "OVERGROWN CONSERVATORY • 308 ML REED",
-    "badge": "HOUSE OF EKORA • REED BASE",
-    "slug": "the-gilded-conservatory-reed-diffuser-base",
-    "originalFamily": "Overgrown Conservatory",
-    "formulaCode": "CAR-03->REED",
-    "loggedMl": 308,
-    "stockUnits": 3,
-    "basePriceINR": 385,
-    "topNote": "Sunlit Citrus Burst",
-    "heartNote": "Wild Blooming Honeysuckle",
-    "baseNote": "Hypnotic Vanilla Tonka",
-    "vibe": "House of Ekora R&D Formulation — Vibrant blooming honeysuckle and sunlit citrus anchored in warm vanilla tonka.",
-    "variants": [
-      {
-        "size": "100 ml",
-        "price": 385,
-        "stock": 3,
-        "inStock": true,
-        "weightKg": 0.1
-      },
-      {
-        "size": "250 ml",
-        "price": 950,
-        "stock": 1,
-        "inStock": true,
-        "weightKg": 0.25
-      },
-      {
-        "size": "500 ml",
-        "price": 1730,
-        "stock": 0,
-        "inStock": false,
-        "weightKg": 0.5
-      },
-      {
-        "size": "1 Litre",
-        "price": 3130,
-        "stock": 0,
-        "inStock": false,
-        "weightKg": 1.0
-      }
-    ]
-  },
-  {
-    "id": "8069",
-    "category": "reed",
-    "dbCategory": "Scented Reed Diffuser Bases",
-    "brand": "House of Ekora",
-    "template": 1,
-    "name": "Urban Downpour",
-    "productTitle": "Urban Downpour — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
-    "subtitle": "SECTOR 17 DOWNPOUR • 314.6 ML REED",
-    "badge": "HOUSE OF EKORA • REED BASE",
-    "slug": "urban-downpour-reed-diffuser-base",
-    "originalFamily": "Sector 17 Downpour",
-    "formulaCode": "CAR-07->REED",
-    "loggedMl": 314.6,
-    "stockUnits": 3,
-    "basePriceINR": 385,
-    "topNote": "Crisp Aquatic Lotus",
-    "heartNote": "Freshly Ground Espresso",
-    "baseNote": "Wet Concrete & Dark Woods",
-    "vibe": "House of Ekora R&D Formulation — Aquatic lotus blooms balanced with rich roasted coffee for clean indoor diffusion.",
-    "variants": [
-      {
-        "size": "100 ml",
-        "price": 385,
-        "stock": 3,
-        "inStock": true,
-        "weightKg": 0.1
-      },
-      {
-        "size": "250 ml",
-        "price": 950,
-        "stock": 1,
-        "inStock": true,
-        "weightKg": 0.25
-      },
-      {
-        "size": "500 ml",
-        "price": 1730,
-        "stock": 0,
-        "inStock": false,
-        "weightKg": 0.5
-      },
-      {
-        "size": "1 Litre",
-        "price": 3130,
-        "stock": 0,
-        "inStock": false,
-        "weightKg": 1.0
-      }
-    ]
-  },
-  {
-    "id": "8061",
-    "category": "reed",
-    "dbCategory": "Scented Reed Diffuser Bases",
-    "brand": "House of Ekora",
-    "template": 1,
-    "name": "Santal Sanctuary",
-    "productTitle": "Santal Sanctuary — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
-    "subtitle": "GROUNDED JOURNEY • 202.4 ML REED",
-    "badge": "HOUSE OF EKORA • REED BASE",
-    "slug": "santal-sanctuary-reed-diffuser-base",
-    "originalFamily": "Grounded Journey",
-    "formulaCode": "CAR-05->REED",
-    "loggedMl": 202.4,
-    "stockUnits": 2,
-    "basePriceINR": 385,
-    "topNote": "Calming Citrus Zest",
-    "heartNote": "Soothing Earthy Calendula",
-    "baseNote": "Deep Meditative Woods",
-    "vibe": "House of Ekora R&D Formulation — A heavy, calming woody atmosphere crafted for serene living spaces.",
-    "variants": [
-      {
-        "size": "100 ml",
-        "price": 385,
-        "stock": 2,
-        "inStock": true,
         "weightKg": 0.1
       },
       {
@@ -739,36 +3410,194 @@
         "price": 3130,
         "stock": 0,
         "inStock": false,
-        "weightKg": 1.0
+        "weightKg": 1
       }
     ]
   },
   {
-    "id": "8054",
+    "id": "8629",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Golden Garden",
+    "productTitle": "Golden Garden — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "BOTANICAL FLORAL",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "golden-garden-ready-to-use-attar",
+    "originalFamily": "Golden Garden",
+    "formulaCode": "HOE-ATTAR-GOLDEN-GARDEN",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Dewy Green Blossom & Mandarin",
+    "heartNote": "Sunlit Honeysuckle & Jasmine",
+    "baseNote": "Warm Honeyed Woods",
+    "vibe": "House of Ekora R&D Formulation — Lush golden botanical garden alive with sweet nectar and sunlit florals.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8630",
+    "category": "car",
+    "dbCategory": "Car Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Wild Flower Nectar",
+    "productTitle": "Wild Flower Nectar — Car Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "MEADOW HONEY & FLORAL",
+    "badge": "HOUSE OF EKORA • CAR DIFFUSER",
+    "slug": "wild-flower-nectar-car-diffuser-base",
+    "originalFamily": "Wild Flower Nectar",
+    "formulaCode": "HOE-CAR-WILD-FLOWER-NECTAR",
+    "loggedMl": 0,
+    "stockUnits": 0,
+    "basePriceINR": 135,
+    "topNote": "Crushed Wild Meadow Greens",
+    "heartNote": "Golden Honeysuckle & Wildflower Honey",
+    "baseNote": "Soft Hay & Creamy Woods",
+    "vibe": "House of Ekora R&D Formulation — Sweet wildflower meadow nectar layered over warm sun-dried botanicals.",
+    "variants": [
+      {
+        "size": "10 ml",
+        "price": 135,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.01
+      },
+      {
+        "size": "100 ml",
+        "price": 450,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml (5 × 100 ml Bundle)",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3500,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8631",
     "category": "reed",
     "dbCategory": "Scented Reed Diffuser Bases",
     "brand": "House of Ekora",
     "template": 1,
-    "name": "Golden Hour Nectar",
-    "productTitle": "Golden Hour Nectar — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
-    "subtitle": "AUTUMN CLARITY • 154 ML REED",
+    "name": "Wild Flower Nectar",
+    "productTitle": "Wild Flower Nectar — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "MEADOW HONEY & FLORAL",
     "badge": "HOUSE OF EKORA • REED BASE",
-    "slug": "golden-hour-nectar-reed-diffuser-base",
-    "originalFamily": "Autumn Clarity",
-    "formulaCode": "CAR-09->REED",
-    "loggedMl": 154,
-    "stockUnits": 1,
-    "basePriceINR": 385,
-    "topNote": "Sparkling Sunlit Citrus",
-    "heartNote": "Sweet Wild Honeysuckle",
-    "baseNote": "Warm Floral Nectar",
-    "vibe": "House of Ekora R&D Formulation — Uplifting sunlit citrus opening leading into lingering sweet wild honeysuckle nectar.",
+    "slug": "wild-flower-nectar-reed-diffuser-base",
+    "originalFamily": "Wild Flower Nectar",
+    "formulaCode": "HOE-REED-WILD-FLOWER-NECTAR",
+    "loggedMl": 0,
+    "stockUnits": 0,
+    "basePriceINR": 250,
+    "topNote": "Crushed Wild Meadow Greens",
+    "heartNote": "Golden Honeysuckle & Wildflower Honey",
+    "baseNote": "Soft Hay & Creamy Woods",
+    "vibe": "House of Ekora R&D Formulation — Sweet wildflower meadow nectar layered over warm sun-dried botanicals.",
     "variants": [
+      {
+        "size": "50 ml",
+        "price": 250,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.05
+      },
       {
         "size": "100 ml",
         "price": 385,
-        "stock": 1,
-        "inStock": true,
+        "stock": 0,
+        "inStock": false,
         "weightKg": 0.1
       },
       {
@@ -790,7 +3619,936 @@
         "price": 3130,
         "stock": 0,
         "inStock": false,
-        "weightKg": 1.0
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8632",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Wild Flower Nectar",
+    "productTitle": "Wild Flower Nectar — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "MEADOW HONEY & FLORAL",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "wild-flower-nectar-ready-to-use-attar",
+    "originalFamily": "Wild Flower Nectar",
+    "formulaCode": "HOE-ATTAR-WILD-FLOWER-NECTAR",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Crushed Wild Meadow Greens",
+    "heartNote": "Golden Honeysuckle & Wildflower Honey",
+    "baseNote": "Soft Hay & Creamy Woods",
+    "vibe": "House of Ekora R&D Formulation — Sweet wildflower meadow nectar layered over warm sun-dried botanicals.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8633",
+    "category": "car",
+    "dbCategory": "Car Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Frosted Berry Cupcake",
+    "productTitle": "Frosted Berry Cupcake — Car Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "BERRY GOURMAND",
+    "badge": "HOUSE OF EKORA • CAR DIFFUSER",
+    "slug": "frosted-berry-cupcake-car-diffuser-base",
+    "originalFamily": "Frosted Berry Cupcake",
+    "formulaCode": "HOE-CAR-FROSTED-BERRY-CUPCAKE",
+    "loggedMl": 0,
+    "stockUnits": 0,
+    "basePriceINR": 135,
+    "topNote": "Sugared Blackberry & Red Berry",
+    "heartNote": "Whipped Vanilla Buttercream",
+    "baseNote": "Warm Baked Cake & Tonka",
+    "vibe": "House of Ekora R&D Formulation — Playful patisserie gourmand blending ripe berries with velvety vanilla frosting.",
+    "variants": [
+      {
+        "size": "10 ml",
+        "price": 135,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.01
+      },
+      {
+        "size": "100 ml",
+        "price": 450,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml (5 × 100 ml Bundle)",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3500,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8634",
+    "category": "reed",
+    "dbCategory": "Scented Reed Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Frosted Berry Cupcake",
+    "productTitle": "Frosted Berry Cupcake — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "BERRY GOURMAND",
+    "badge": "HOUSE OF EKORA • REED BASE",
+    "slug": "frosted-berry-cupcake-reed-diffuser-base",
+    "originalFamily": "Frosted Berry Cupcake",
+    "formulaCode": "HOE-REED-FROSTED-BERRY-CUPCAKE",
+    "loggedMl": 0,
+    "stockUnits": 0,
+    "basePriceINR": 250,
+    "topNote": "Sugared Blackberry & Red Berry",
+    "heartNote": "Whipped Vanilla Buttercream",
+    "baseNote": "Warm Baked Cake & Tonka",
+    "vibe": "House of Ekora R&D Formulation — Playful patisserie gourmand blending ripe berries with velvety vanilla frosting.",
+    "variants": [
+      {
+        "size": "50 ml",
+        "price": 250,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8635",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Frosted Berry Cupcake",
+    "productTitle": "Frosted Berry Cupcake — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "BERRY GOURMAND",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "frosted-berry-cupcake-ready-to-use-attar",
+    "originalFamily": "Frosted Berry Cupcake",
+    "formulaCode": "HOE-ATTAR-FROSTED-BERRY-CUPCAKE",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Sugared Blackberry & Red Berry",
+    "heartNote": "Whipped Vanilla Buttercream",
+    "baseNote": "Warm Baked Cake & Tonka",
+    "vibe": "House of Ekora R&D Formulation — Playful patisserie gourmand blending ripe berries with velvety vanilla frosting.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8636",
+    "category": "car",
+    "dbCategory": "Car Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Mixed Berry Tart",
+    "productTitle": "Mixed Berry Tart — Car Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "ORCHARD BERRY PASTRY",
+    "badge": "HOUSE OF EKORA • CAR DIFFUSER",
+    "slug": "mixed-berry-tart-car-diffuser-base",
+    "originalFamily": "Mixed Berry Tart",
+    "formulaCode": "HOE-CAR-MIXED-BERRY-TART",
+    "loggedMl": 0,
+    "stockUnits": 0,
+    "basePriceINR": 135,
+    "topNote": "Tangy Blackcurrant & Raspberry",
+    "heartNote": "Jammy Forest Berries & Pastry Glaze",
+    "baseNote": "Toasted Almond & Vanilla Bean",
+    "vibe": "House of Ekora R&D Formulation — Vibrant orchard berry compote nestled in warm buttery pastry crust.",
+    "variants": [
+      {
+        "size": "10 ml",
+        "price": 135,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.01
+      },
+      {
+        "size": "100 ml",
+        "price": 450,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml (5 × 100 ml Bundle)",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3500,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8637",
+    "category": "reed",
+    "dbCategory": "Scented Reed Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Mixed Berry Tart",
+    "productTitle": "Mixed Berry Tart — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "ORCHARD BERRY PASTRY",
+    "badge": "HOUSE OF EKORA • REED BASE",
+    "slug": "mixed-berry-tart-reed-diffuser-base",
+    "originalFamily": "Mixed Berry Tart",
+    "formulaCode": "HOE-REED-MIXED-BERRY-TART",
+    "loggedMl": 0,
+    "stockUnits": 0,
+    "basePriceINR": 250,
+    "topNote": "Tangy Blackcurrant & Raspberry",
+    "heartNote": "Jammy Forest Berries & Pastry Glaze",
+    "baseNote": "Toasted Almond & Vanilla Bean",
+    "vibe": "House of Ekora R&D Formulation — Vibrant orchard berry compote nestled in warm buttery pastry crust.",
+    "variants": [
+      {
+        "size": "50 ml",
+        "price": 250,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8638",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Mixed Berry Tart",
+    "productTitle": "Mixed Berry Tart — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "ORCHARD BERRY PASTRY",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "mixed-berry-tart-ready-to-use-attar",
+    "originalFamily": "Mixed Berry Tart",
+    "formulaCode": "HOE-ATTAR-MIXED-BERRY-TART",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Tangy Blackcurrant & Raspberry",
+    "heartNote": "Jammy Forest Berries & Pastry Glaze",
+    "baseNote": "Toasted Almond & Vanilla Bean",
+    "vibe": "House of Ekora R&D Formulation — Vibrant orchard berry compote nestled in warm buttery pastry crust.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8639",
+    "category": "car",
+    "dbCategory": "Car Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Wild Blackberry Galette",
+    "productTitle": "Wild Blackberry Galette — Car Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "BLACKBERRY & CRUST",
+    "badge": "HOUSE OF EKORA • CAR DIFFUSER",
+    "slug": "wild-blackberry-galette-car-diffuser-base",
+    "originalFamily": "Wild Blackberry Galette",
+    "formulaCode": "HOE-CAR-WILD-BLACKBERRY-GALETTE",
+    "loggedMl": 0,
+    "stockUnits": 0,
+    "basePriceINR": 135,
+    "topNote": "Crushed Wild Blackberry & Zest",
+    "heartNote": "Spiced Berry Compote",
+    "baseNote": "Golden Flaky Pastry & Warm Amber",
+    "vibe": "House of Ekora R&D Formulation — Rustic dark blackberry bake enriched with warm caramelized crust notes.",
+    "variants": [
+      {
+        "size": "10 ml",
+        "price": 135,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.01
+      },
+      {
+        "size": "100 ml",
+        "price": 450,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml (5 × 100 ml Bundle)",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3500,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8640",
+    "category": "reed",
+    "dbCategory": "Scented Reed Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Wild Blackberry Galette",
+    "productTitle": "Wild Blackberry Galette — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "BLACKBERRY & CRUST",
+    "badge": "HOUSE OF EKORA • REED BASE",
+    "slug": "wild-blackberry-galette-reed-diffuser-base",
+    "originalFamily": "Wild Blackberry Galette",
+    "formulaCode": "HOE-REED-WILD-BLACKBERRY-GALETTE",
+    "loggedMl": 0,
+    "stockUnits": 0,
+    "basePriceINR": 250,
+    "topNote": "Crushed Wild Blackberry & Zest",
+    "heartNote": "Spiced Berry Compote",
+    "baseNote": "Golden Flaky Pastry & Warm Amber",
+    "vibe": "House of Ekora R&D Formulation — Rustic dark blackberry bake enriched with warm caramelized crust notes.",
+    "variants": [
+      {
+        "size": "50 ml",
+        "price": 250,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8641",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Wild Blackberry Galette",
+    "productTitle": "Wild Blackberry Galette — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "BLACKBERRY & CRUST",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "wild-blackberry-galette-ready-to-use-attar",
+    "originalFamily": "Wild Blackberry Galette",
+    "formulaCode": "HOE-ATTAR-WILD-BLACKBERRY-GALETTE",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Crushed Wild Blackberry & Zest",
+    "heartNote": "Spiced Berry Compote",
+    "baseNote": "Golden Flaky Pastry & Warm Amber",
+    "vibe": "House of Ekora R&D Formulation — Rustic dark blackberry bake enriched with warm caramelized crust notes.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8642",
+    "category": "car",
+    "dbCategory": "Car Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Golden Hour",
+    "productTitle": "Golden Hour — Car Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "WARM SUNSET AMBER",
+    "badge": "HOUSE OF EKORA • CAR DIFFUSER",
+    "slug": "golden-hour-car-diffuser-base",
+    "originalFamily": "Golden Hour",
+    "formulaCode": "HOE-CAR-GOLDEN-HOUR",
+    "loggedMl": 0,
+    "stockUnits": 0,
+    "basePriceINR": 135,
+    "topNote": "Warm Mandarin & Golden Saffron",
+    "heartNote": "Luminous Jasmine & Peach Blossom",
+    "baseNote": "Velvet Amber & Sandalwood",
+    "vibe": "House of Ekora R&D Formulation — Warm sunset radiance capturing late-afternoon amber glow over soft florals.",
+    "variants": [
+      {
+        "size": "10 ml",
+        "price": 135,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.01
+      },
+      {
+        "size": "100 ml",
+        "price": 450,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml (5 × 100 ml Bundle)",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3500,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8643",
+    "category": "reed",
+    "dbCategory": "Scented Reed Diffuser Bases",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Golden Hour",
+    "productTitle": "Golden Hour — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
+    "subtitle": "WARM SUNSET AMBER",
+    "badge": "HOUSE OF EKORA • REED BASE",
+    "slug": "golden-hour-reed-diffuser-base",
+    "originalFamily": "Golden Hour",
+    "formulaCode": "HOE-REED-GOLDEN-HOUR",
+    "loggedMl": 0,
+    "stockUnits": 0,
+    "basePriceINR": 250,
+    "topNote": "Warm Mandarin & Golden Saffron",
+    "heartNote": "Luminous Jasmine & Peach Blossom",
+    "baseNote": "Velvet Amber & Sandalwood",
+    "vibe": "House of Ekora R&D Formulation — Warm sunset radiance capturing late-afternoon amber glow over soft florals.",
+    "variants": [
+      {
+        "size": "50 ml",
+        "price": 250,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      }
+    ]
+  },
+  {
+    "id": "8644",
+    "category": "attar",
+    "dbCategory": "Ready-to-Use Attars",
+    "brand": "House of Ekora",
+    "template": 1,
+    "name": "Golden Hour",
+    "productTitle": "Golden Hour — Ready-to-Use Attar by House of Ekora",
+    "subtitle": "WARM SUNSET AMBER",
+    "badge": "HOUSE OF EKORA • R&D ATTAR",
+    "slug": "golden-hour-ready-to-use-attar",
+    "originalFamily": "Golden Hour",
+    "formulaCode": "HOE-ATTAR-GOLDEN-HOUR",
+    "loggedMl": 500,
+    "stockUnits": 500,
+    "basePriceINR": 156,
+    "topNote": "Warm Mandarin & Golden Saffron",
+    "heartNote": "Luminous Jasmine & Peach Blossom",
+    "baseNote": "Velvet Amber & Sandalwood",
+    "vibe": "House of Ekora R&D Formulation — Warm sunset radiance capturing late-afternoon amber glow over soft florals.",
+    "variants": [
+      {
+        "size": "10 ml / Honey Attar (Thick, Goopy)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "10 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 156,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml / Honey Attar (Thick, Goopy)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "50 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 300,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml / Honey Attar (Thick, Goopy)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "100 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 520,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml / Honey Attar (Thick, Goopy)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "500 ml / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 2270,
+        "stock": 500,
+        "inStock": true,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre / Honey Attar (Thick, Goopy)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
+      },
+      {
+        "size": "1 Litre / Plain Attar (Thin, Quick-Absorbing)",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1
       }
     ]
   }

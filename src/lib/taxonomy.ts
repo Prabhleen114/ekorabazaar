@@ -103,6 +103,8 @@ export const DEPARTMENTS: DepartmentConfig[] = [
       "Dry Flowers and Clays",
       "Candle & Soap Making",
       "Resin & Concrete Craft",
+      "Decor & Accessories",
+      "DIY & Starter Kits",
       "Studio Equipment",
     ],
   },

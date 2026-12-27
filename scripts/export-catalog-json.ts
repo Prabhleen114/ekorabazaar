@@ -141,15 +141,16 @@ export async function exportCatalogJson(): Promise<number> {
 
     // Variant Protection: Prefer normalized DB wholesaleTiers.variants when present (canonical source of truth),
     // falling back to existing products.json variants (which are ALREADY in INR Rupees — never speculatively divide by 100).
+    const resolvedVariantMeta = resolveProductVariantsAndUnit({
+      product: p as Record<string, unknown>,
+      catalogItem: existing || null,
+    });
     const dbObjVariants =
       p.wholesaleTiers &&
       !Array.isArray(p.wholesaleTiers) &&
       Array.isArray((p.wholesaleTiers as any).variants) &&
       (p.wholesaleTiers as any).variants.length > 0
-        ? resolveProductVariantsAndUnit({
-            product: p as Record<string, unknown>,
-            catalogItem: existing || null,
-          }).variants
+        ? resolvedVariantMeta.variants
         : undefined;
 
     const existingVars = Array.isArray(existing?.variants) && existing.variants.length > 0 ? existing.variants : undefined;
@@ -215,6 +216,7 @@ export async function exportCatalogJson(): Promise<number> {
       image: finalImage,
       ...(finalImages.length > 1 ? { images: finalImages } : {}),
       tiers,
+      ...(resolvedVariantMeta.packagingUnit ? { packagingUnit: resolvedVariantMeta.packagingUnit } : {}),
       ...(variants && variants.length > 0 ? { variants } : {}),
       tags: resolvedTags,
       department: departmentName,

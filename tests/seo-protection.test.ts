@@ -72,8 +72,8 @@ describe("Phase 1–5 Continuous SEO Protection", () => {
     }
   });
 
-  it("ensures all 12 taxonomy growth collections are non-thin, unique, and backed by CategoryIntro copy", () => {
-    expect(TAXONOMY_GROWTH_COLLECTIONS.length).toBe(12);
+  it("ensures all taxonomy growth collections are non-thin, unique, and backed by CategoryIntro copy", () => {
+    expect(TAXONOMY_GROWTH_COLLECTIONS.length).toBe(16);
     const defs = getAllWholesaleDefinitions();
     const slugs = defs.map((d) => d.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
@@ -81,6 +81,7 @@ describe("Phase 1–5 Continuous SEO Protection", () => {
     const eligibleIds = Array.from(productIds).filter(
       (id) => !isDeprecatedProductId(id) && !isHeldOrRestrictedAuditItem(id)
     );
+    const productById = new Map((productsData as Array<Record<string, any>>).map((p) => [String(p.id), p]));
     const categoryIntroSource = fs.readFileSync(
       path.join(process.cwd(), "src/components/CategoryIntro.tsx"),
       "utf8"
@@ -98,7 +99,13 @@ describe("Phase 1–5 Continuous SEO Protection", () => {
       seenDescs.add(String(col.seoDescription));
 
       let count = 0;
+      const includeSet = col.includeCategories ? new Set(col.includeCategories.map((c) => c.toLowerCase())) : null;
       for (const id of eligibleIds) {
+        if (includeSet) {
+          const pCat = String(productById.get(id)?.category || "").toLowerCase();
+          if (includeSet.has(pCat)) count++;
+          continue;
+        }
         const meta = getAuditMetaForProduct(id);
         if (
           meta &&

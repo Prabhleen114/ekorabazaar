@@ -1834,4 +1834,88 @@ const INTROS: Record<string, React.ReactNode> = {
       </p>
     </>
   ),
+
+  "Decor & Accessories": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Metal Urli Bowls, Candle Holders &amp; Decorative Accessories
+      </h2>
+      <p className="mb-4">
+        Complete festive hampers, boutique candle lines, and resin art inlays with finished metal urli
+        vessels, brass-finish diya holders, tealight stands, natural agate stones, and sea shells.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/candle-jars-containers" className="underline hover:text-brand-orange">Candle Jars &amp; Containers</Link>
+        {" · "}
+        <Link href="/wholesale/resin-concrete-craft" className="underline hover:text-brand-orange">Resin &amp; Concrete Craft</Link>
+      </p>
+    </>
+  ),
+
+  "DIY & Starter Kits": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale DIY Casting Kits &amp; Creative Activity Sets
+      </h2>
+      <p className="mb-4">
+        Launch workshop kits, creative gift hampers, and beginner maker packs with curated casting,
+        painting, and candle-making starter sets at transparent wholesale INR rates.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/samples" className="underline hover:text-brand-orange">Sample &amp; Trial Packs</Link>
+        {" · "}
+        <Link href="/wholesale/eco-resin-stone-moulds" className="underline hover:text-brand-orange">Eco-Resin &amp; Stone Moulds</Link>
+      </p>
+    </>
+  ),
+
+  "Formulation Actives, Emulsifiers & Preservatives": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Cosmetic Actives, Surfactants, Emulsifiers &amp; Preservatives
+      </h2>
+      <p className="mb-4">
+        Formulate stable lotions, cleansers, serums, and shampoos with vetted emulsifying waxes,
+        mild surfactants, rheology thickeners, humectants, and broad-spectrum preservatives from verified lots.
+      </p>
+    </>
+  ),
+
+  "Micas, Dyes, Pigments & Foil Finishes": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Candle Dyes, Mica Pigments &amp; Surface Finishes
+      </h2>
+      <p className="mb-4">
+        Colour candles, melt-and-pour soaps, epoxy resin, and eco-casting pieces with liquid and block dyes,
+        pearlescent mica pigments, glow powders, and leafing foils.
+      </p>
+    </>
+  ),
+
+  "Candle Making Raw Materials & Hardware": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Candle Waxes, Wicks &amp; Candle-Making Containers
+      </h2>
+      <p className="mb-4">
+        Source soy, beeswax, coconut, and paraffin blends paired with pre-tabbed cotton and wooden wicks,
+        heat-tested glass jars, tins, and casting vessels across India.
+      </p>
+    </>
+  ),
+
+  "Fine Perfumery & Attar Raw Materials": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Fine Fragrances, Attar Bases &amp; Perfumery Flacons
+      </h2>
+      <p className="mb-4">
+        Pair fine fragrance concentrates and non-alcoholic attar compounds with DPG, fixative alcohol bases,
+        roll-on vials, and crimp atomizers in one integrated supply chain.
+      </p>
+    </>
+  ),
 };

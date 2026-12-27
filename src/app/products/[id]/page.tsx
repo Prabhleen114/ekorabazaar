@@ -21,6 +21,8 @@ import { getProductApplicationSubtext } from "@/lib/catalog-subtext";
 import ProductKeySpecs from "@/components/ProductKeySpecs";
 import ResellerCrossSellPanel from "@/components/ResellerCrossSellPanel";
 import { resolveResellerCrossSellKits } from "@/lib/cross-sell";
+import { CATEGORY_COMPANIONS } from "@/lib/recommendations/impulse-engine";
+import { isHeldOrRestrictedAuditItem } from "@/lib/catalogue-audit";
 import ProductFaqSection from "@/components/ProductFaqSection";
 import ProductReviewsSection from "@/components/ProductReviewsSection";
 import ProductCard, { type ProductCardItem } from "@/components/ProductCard";
@@ -446,9 +448,10 @@ export default async function ProductDetailsPage({ params }: Props) {
   ]);
 
   const seenRelatedTitles = new Set<string>([displayProduct.name.toLowerCase()]);
-  const categoryPool = (getCatalogJsonProducts() as any[]).filter((item) => {
+  const allCatalogPool = getCatalogJsonProducts() as any[];
+  const categoryPool = allCatalogPool.filter((item) => {
     const pid = String(item?.id || "");
-    if (!pid || pid === displayProduct.id || isDeprecatedProductId(pid) || deletedIds.has(pid) || unpublishedDbIds.has(pid)) return false;
+    if (!pid || pid === displayProduct.id || isDeprecatedProductId(pid) || isHeldOrRestrictedAuditItem(pid) || deletedIds.has(pid) || unpublishedDbIds.has(pid)) return false;
     const rawPrice = typeof item.price === "number" ? item.price : parseFloat(item.price || "0");
     if (item.isQuoteOnly === true || item.inStock === false || isNaN(rawPrice) || rawPrice <= 0) return false;
     if (normalizeCategoryName(item.category).toLowerCase() !== normalizedCat) return false;
@@ -457,6 +460,51 @@ export default async function ProductDetailsPage({ params }: Props) {
     seenRelatedTitles.add(titleKey);
     return true;
   });
+
+  // Attribute/domain-driven complementary ingredients & supplies (cross-category pairing via CATEGORY_COMPANIONS)
+  const companionScores = CATEGORY_COMPANIONS[displayProduct.category] || CATEGORY_COMPANIONS[normalizeCategoryName(displayProduct.category)] || {};
+  const companionTargets = Object.entries(companionScores)
+    .sort((a, b) => b[1] - a[1])
+    .map(([cat]) => cat.toLowerCase());
+  const complementaryProducts: ProductCardItem[] = [];
+  if (companionTargets.length > 0) {
+    const pickedIds = new Set<string>([displayProduct.id]);
+    for (const targetCatLower of companionTargets) {
+      if (complementaryProducts.length >= 4) break;
+      const hit = allCatalogPool.find((item) => {
+        const pid = String(item?.id || "");
+        if (!pid || pickedIds.has(pid) || isDeprecatedProductId(pid) || isHeldOrRestrictedAuditItem(pid) || deletedIds.has(pid) || unpublishedDbIds.has(pid)) return false;
+        const rawPrice = typeof item.price === "number" ? item.price : parseFloat(item.price || "0");
+        if (item.isQuoteOnly === true || item.inStock === false || isNaN(rawPrice) || rawPrice <= 0) return false;
+        const img = String(item.image || item.imageUrl || "");
+        if (!img || img.endsWith("/og-image.jpg")) return false;
+        const pCat = normalizeCategoryName(item.category).toLowerCase();
+        if (pCat !== targetCatLower) return false;
+        const tKey = normalizeProductTitle(item.name || item.title).toLowerCase();
+        if (seenRelatedTitles.has(tKey)) return false;
+        return true;
+      });
+      if (hit) {
+        pickedIds.add(String(hit.id));
+        seenRelatedTitles.add(normalizeProductTitle(hit.name || hit.title).toLowerCase());
+        const rawPrice = typeof hit.price === "number" ? hit.price : parseFloat(hit.price || "0");
+        complementaryProducts.push({
+          id: String(hit.id),
+          title: normalizeProductTitle(hit.name || hit.title),
+          category: hit.category || displayProduct.category,
+          price: Math.round(rawPrice * 100),
+          source: "CATALOG",
+          imageUrl: hit.image || hit.imageUrl || "/og-image.jpg",
+          wholesaleTiers: [],
+          variants: hit.variants || [],
+          packagingUnit: hit.packagingUnit ?? extractPackagingUnitFromProduct(null, hit, Array.isArray(hit.variants) ? hit.variants : []),
+          moq: hit.moq,
+          isQuoteOnly: false,
+          inStock: true,
+        });
+      }
+    }
+  }
 
   const relatedProducts: ProductCardItem[] = [];
   if (categoryPool.length > 0) {
@@ -815,6 +863,32 @@ export default async function ProductDetailsPage({ params }: Props) {
           { category: displayProduct.category, name: displayProduct.name },
         ])}
       />
+
+      {/* Attribute-Driven Complementary Supplies & Ingredients */}
+      {complementaryProducts.length > 0 && (
+        <div className="max-w-6xl mx-auto px-4 md:px-6 w-full pb-14">
+          <div className="bg-[#FAF8F4] p-6 md:p-10 rounded-2xl border border-stone-200">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#A8520F] block mb-1">
+                  Recommended Workflow Pairings
+                </span>
+                <h2 className="text-2xl font-bold font-serif text-brand-charcoal">
+                  Frequently Paired Supplies &amp; Ingredients
+                </h2>
+                <p className="text-xs md:text-sm text-brand-charcoal/65 mt-1">
+                  Complementary raw materials, compatible hardware, and packaging selected for {displayProduct.category}.
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+              {complementaryProducts.map((compProduct, idx) => (
+                <ProductCard key={compProduct.id} product={compProduct} index={idx} priority={false} />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Related Products in Category */}
       {relatedProducts.length > 0 && (

@@ -1,6 +1,7 @@
 "use client";
 
 import { Droplet, Flame, Sparkles, ShieldCheck } from "lucide-react";
+import { formatPricePerStandardUnit } from "@/lib/variants";
 
 interface Props {
   product: {
@@ -8,6 +9,10 @@ interface Props {
     fragranceNotes?: any;
     usageLevels?: any;
     name: string;
+    packagingUnit?: string | null;
+    price?: number;
+    moq?: number;
+    tags?: string[];
   };
 }
 
@@ -48,7 +53,7 @@ export default function ProductKeySpecs({ product }: Props) {
   } else if (lowerCat.includes("wax")) {
     scentNotesText = "Neutral / Unscented natural base wax (compatible with all oil-soluble fragrances)";
   } else if (lowerCat.includes("mould") || lowerCat.includes("mold")) {
-    scentNotesText = "Odorless platinum / tin cured silicone (food-grade & craft grade)";
+    scentNotesText = "Flexible studio silicone / casting cavity (check SKU listing for culinary suitability)";
   } else {
     scentNotesText = "Standard studio craft formulation profile";
   }
@@ -119,8 +124,46 @@ export default function ProductKeySpecs({ product }: Props) {
     storageText = "Store slabs/pellets in a cool, ventilated dry area below 25°C away from direct heat.";
   }
 
+  const appTags = Array.isArray(product.tags)
+    ? Array.from(
+        new Set(
+          product.tags
+            .filter((t) => String(t).startsWith("app:") || String(t).startsWith("suitable-for:"))
+            .map((t) => {
+              const s = String(t);
+              if (s.startsWith("app:")) {
+                return s
+                  .slice(4)
+                  .replace(/-/g, " ")
+                  .replace(/\b\w/g, (c) => c.toUpperCase());
+              }
+              return s.slice("suitable-for:".length);
+            })
+        )
+      ).slice(0, 6)
+    : [];
+
+  const pricePerStd =
+    typeof product.price === "number" && product.price > 0 && product.packagingUnit
+      ? formatPricePerStandardUnit(product.price, product.packagingUnit)
+      : null;
+
   const rows = [
-    { label: "Scent / Notes", value: scentNotesText },
+    ...(product.packagingUnit
+      ? [
+          {
+            label: "Pack Unit & Basis",
+            value: pricePerStd ? `${product.packagingUnit} (Approx. ${pricePerStd})` : product.packagingUnit,
+          },
+        ]
+      : []),
+    ...(Number(product.moq || 0) > 1
+      ? [{ label: "Minimum Order (MOQ)", value: `${product.moq} units per order` }]
+      : []),
+    ...(appTags.length > 0
+      ? [{ label: "Suitable Applications", value: appTags.join(" • ") }]
+      : []),
+    { label: "Material / Notes", value: scentNotesText },
     { label: "Recommended Usage", value: usageRateText },
     { label: "Flash Point", value: flashPointText },
     ...(shelfLifeText ? [{ label: "Shelf Life", value: shelfLifeText }] : []),

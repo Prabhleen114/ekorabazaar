@@ -97,29 +97,42 @@ describe('Currency & Base Inventory Regression Suite (Step 2)', () => {
     expect(byId.get('772')?.price).toBe(109);
     expect(byId.get('2939')?.price).toBe(109);
 
-    // 17 live-inventory-backed base SKUs kept (11 direct finished lots + 6 Car-to-Reed conversions); 47 unmatched hard-deleted
-    const keptBaseIds = [
-      '8075', '8080', '8082', '8086', '8088', '8090',
-      '8099', '8102', '8111', '8112', '8572',
-      '8054', '8059', '8061', '8065', '8067', '8069',
-    ];
-    for (const id of keptBaseIds) {
-      const p = byId.get(id);
-      expect(p, `Kept base product ${id} missing from products.json`).toBeDefined();
-      expect(p.inStock).toBe(false);
+    // 61 rebuilt readymade base SKUs (16 Reed, 16 Car sharing exact same fragrances, 29 Attars with Honey & Plain textures)
+    const reedBases = pj.filter((p) => p.category === 'Scented Reed Diffuser Bases');
+    const carBases = pj.filter((p) => p.category === 'Car Diffuser Bases');
+    const attarBases = pj.filter((p) => p.category === 'Ready-to-Use Attars');
+    expect(reedBases.length).toBe(16);
+    expect(carBases.length).toBe(16);
+    expect(attarBases.length).toBe(29);
+
+    const reedScents = reedBases.map((p) => String(p.name).split(' — ')[0]).sort();
+    const carScents = carBases.map((p) => String(p.name).split(' — ')[0]).sort();
+    expect(reedScents).toEqual(carScents);
+
+    for (const p of [...reedBases, ...carBases, ...attarBases]) {
       expect(p.isQuoteOnly).toBe(false);
-      expect(p.availabilityStatus).toBe('TEMPORARILY_UNAVAILABLE');
-      expect(String(p.name)).not.toMatch(/Spiced\s+Cafe\s+Noir/i);
       for (const v of p.variants || []) {
-        expect(v.price).toBeGreaterThanOrEqual(60);
+        expect(v.price).toBeGreaterThanOrEqual(135);
         expect(v.price).toBeLessThanOrEqual(4200);
-        expect(v.inStock).toBe(false);
-        expect(v.stock).toBe(0);
       }
     }
-    const baseCats = new Set(['Car Diffuser Bases', 'Scented Reed Diffuser Bases', 'Ready-to-Use Attars']);
-    const presentBases = pj.filter((p) => baseCats.has(p.category));
-    expect(presentBases.length).toBe(17);
-    expect(byId.get('8572')?.price).toBe(180);
+
+    // All 29 attars are in-stock up to 500 ml across both Honey & Plain textures, with 1 Litre OOS
+    for (const a of attarBases) {
+      expect(a.inStock).toBe(true);
+      expect(a.price).toBe(156);
+      expect((a.variants || []).length).toBe(10);
+      for (const v of a.variants || []) {
+        if (String(v.size).startsWith('1 Litre')) {
+          expect(v.inStock).toBe(false);
+        } else {
+          expect(v.inStock).toBe(true);
+        }
+      }
+    }
+    expect(byId.get('8572')?.price).toBe(156);
+    expect(byId.get('8080')?.variants?.find((v: any) => v.size === '100 ml')?.price).toBe(450);
+    expect(byId.get('8059')?.variants?.find((v: any) => v.size === '50 ml')?.price).toBe(250);
+    expect(byId.get('8059')?.variants?.find((v: any) => v.size === '100 ml')?.price).toBe(385);
   });
 });

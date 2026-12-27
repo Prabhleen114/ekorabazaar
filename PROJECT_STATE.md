@@ -1,6 +1,6 @@
 # Ekorabazaar — Project State & Continuation Record
 
-Last Updated: 2026-12-27 (IST)
+Last Updated: 2026-12-28 (IST)
 Active Branch: `main`
 Latest Checkpoint Commit: `6458ce0` (`chore(checkpoint): preserve prior continuation WIP before audit and fixes`)
 Previous Work Commit: `b3434ee` (`chore: ship CTO analytics, checkout P2002, inventory ledger, CEO dashboard, and SEO upgrades`)
@@ -243,3 +243,32 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
 3. Re-submit `https://ekorabazaar.in/sitemap_index.xml` in GSC/Bing after deploy and selectively inspect priority URLs listed in `docs/seo/indexing-priorities.md` (do NOT use Google's Indexing API for ecommerce products).
 4. Confirm physical warehouse stock count for Potli Pouch `0fe94d2f-db91-4437-b2f1-e5bd6e6e6f5a` (currently locked at `stock: 500`) and Readymade Base physical lots (`Ekora_Formulations_v6.xlsx` currently holds `Free ml = 0` pending QC/packaging confirmation).
 5. Work through remaining long-tail manual studio review queues logged in `backups/checkpoint_2026-12-27/step9_catalogue_audit_batch1_log.json` and monitor `recommendationsFunnel30d` in Admin Operations.
+
+---
+
+### P. Final SKU Audit Implementation, Mega-Menu IA & B2B Marketplace Upgrade (`Ekora_SKU_Audit_FINAL.xlsx`)
+
+- **Full Workbook Reconciliation (`C:\Users\prabh\Downloads\Ekora_SKU_Audit_FINAL.xlsx`)**:
+  - Analyzed all 11 worksheets (`5,649` feed products, `6,604` variants, `10,732` pack-size rows, `19,052` image evidence rows, `206` domain/subdomain pairs, `613` repo-only SKUs, `119` source conflicts).
+  - Pre-migration PostgreSQL backup saved to `backups/checkpoint_2026-12-28/pre_final_audit_products.json` (`6,234` baseline records + `46` categories).
+  - Executed transactional/chunked reconciliation via `scripts/apply-final-sku-audit.ts`, `scripts/fix-diffuser-and-suitable-tags.ts`, `scripts/fix-5-mould-keyword-skus.ts`, `scripts/verify-and-fix-three.ts`, and `scripts/sync-readymade-variant-images.ts` against Railway PostgreSQL (`6,278` active published SKUs including `+44` House of Ekora readymade bases/attars, `0` published null `categoryId` links).
+  - Key PostgreSQL + `src/lib/data/products.json` mutations (`docs/audit/ekora-sku-audit-reconciliation-tracker.json`, summary in `docs/audit/ekora-sku-audit-summary.md`):
+    - Category reclassifications: **`507`** primary moves + targeted cleanup emptied legacy catch-alls (`Candle & Soap Making`: `128 → 0`, `Dried Botanicals & Additives`: `84 → 0`), populated **`Decor & Accessories` (`0 → 152`)** and **`DIY & Starter Kits` (`0 → 20`)**, separated botanicals (`Dry Flowers and Clays`: `60 → 164`), cosmetic vials (`Cosmetic Jars & Bottles`: `31 → 38`), colours/decals (`Micas & Pigments`: `32 → 54`), and preserves legacy `/wholesale/candle-soap-making` (`161` SKUs) + `/wholesale/dried-botanicals-additives` via `includeCategories`.
+    - Category FK repairs: **`579`** `categoryId` assignments (all 5 null-FK rows resolved).
+    - Titles cleaned: **`3,125`** + **`4`** targeted fixes (typos, variant suffix cleanup on multi-variant parents, `Mold → Mould`, `2677` unverified Food-Grade removal, all `22` `(verify ...)` reviewer notes sanitized cleanly).
+    - Descriptions & packaging units: **`427`** boilerplate/stale descriptions replaced (`0` `"sourced directly for creators"` left), **`4,571`** `wholesaleTiers.unit` / pack units enriched (generic `"Unit"` / `"Request pack size"` chip strings suppressed in `src/lib/variants.ts`), **`8`** under-weighted `weightKg` SKUs corrected (`6937..6942`, `4041`, `98a4b362...`), **`3`** broken Shopify `404` URLs replaced + `14` readymade variant image links synced to `public/images/products/readymade-bases/`.
+- **Navigation & Mega-Menu IA (`src/lib/nav-categories.ts`, `src/components/BuyerNavbar.tsx`)**:
+  - Restructured top desktop bar to **`8`** clean primary items + `The Academy` fitting inside `1280px` (`All Materials`, `Candles & Wax`, `Soap & Cosmetics`, `Fragrance`, `Moulds & Resin`, `Jars & Packaging`, `Samples`, `Bulk Supply`) surfacing discovery by material/ingredient, industry, application (`13` cues + `15` formulation applications), product-making requirements, and bulk supply.
+  - Added mobile 2×2 B2B quick discovery grid + accordion drawer at `390px`. Zero broken `/studio/sample-packs`, `/tools`, or `/tools/candle-batch-calculator` nav links remain.
+- **Discovery, Filters, Cards, PDP & SEO (`src/lib/variants.ts`, `src/components/ProductCard.tsx`, `src/app/shop/ShopClient.tsx`, `src/components/PricingWidget.tsx`, `src/components/ProductKeySpecs.tsx`, `src/app/products/[id]/page.tsx`, `src/lib/search.ts`, `src/server/api/handlers/misc.ts`, `src/lib/recommendations/impulse-engine.ts`, `src/lib/fragrance-collections.ts`)**:
+  - Added `formatPricePerStandardUnit` (`₹/Kg`, `₹/100 g`, `₹/100 ml`, `₹/L`, `₹/pc`) surfaced in `ProductCard`, `ShopClient`, `PricingWidget`, and `ProductKeySpecs` alongside MOQ and stock state when verified.
+  - Exposed Material Domain (`21` audited public domains), dynamic Subdomains, and `13` Application Cues in `ShopClient` filter drawer & active filter chips.
+  - Expanded `SYNONYM_GROUPS` (botanicals, Hindi/English actives, resin/gypsum, urlis, packaging) & updated `TRENDING_B2B_SEARCHES` / `CATEGORY_SUGGESTIONS`.
+  - Expanded `CATEGORY_COMPANIONS` across cosmetic formulation actives, butters, hydrosols, wicks, pigments, decor, and moulds, and added `Frequently Paired Supplies & Ingredients` complementary strip on `/products/[id]`.
+  - Added 4 commercial B2B collections (`cosmetic-formulation-actives`, `colour-surface-design`, `candle-making-supplies`, `perfumery-raw-materials`), total **`68`** wholesale slugs, regenerated `src/lib/data/product-seo-metadata.json` (`6,278` unique titles/descriptions, `0` duplicates), updated `src/lib/data/seo-url-baseline.json` (`6,269` eligible products + `68` slugs).
+- **Verified**:
+  - `npx tsc --noEmit`: exit `0`.
+  - `npm run seo:guard`: **`9/9` passed** (`0` failed; `1` expected `WARN` on manual review multi-packs `8ec0b88e`, `bb4fb2af`, `c479fa90`).
+  - `npx vitest run`: **`76/76` suites (`578/578` tests)** passed (including new `tests/final-sku-audit-integration.test.ts`).
+  - `npm run build`: exit `0` (**`352/352`** static pages).
+  - Live Browser QA (`http://localhost:3100` desktop `1280×800` & mobile `390×844`): verified homepage mega-menus, `15 Formulation Applications` expand toggle, search autocomplete & `"aretha"` synonym lookup, `/shop` audit domain/subdomain filtering & unit-price badges, populated `/wholesale/*` pages (`decor-accessories`, `cosmetic-formulation-actives`, `candle-soap-making`, `dried-botanicals-additives`), `/products/854` specs + complementary workflow pairings + add-to-cart drawer, and mobile drawer + `/samples` flow. Note: the final broken link (`/tools/candle-batch-calculator` -> `/tools/batch-cost-and-test-log` and CategoryIntro `/samples` link) was fixed right after the second browser pass and verified clean via `tsc`, `seo:guard`, `vitest`, and `next build`.

@@ -90,6 +90,25 @@ export const SYNONYM_GROUPS: string[][] = [
   ['wick', 'candle wick', 'cotton wick'],
   ['wick tab', 'wick holder', 'wick sustainer'],
   ['candle dye', 'candle color', 'candle colour'],
+
+  // Audited Cosmetic Actives, Botanicals, Resin & Decor Synonyms
+  ['reetha', 'aretha', 'soapnut', 'rittha'],
+  ['shikakai', 'acacia concinna'],
+  ['tulsi', 'holy basil', 'basil'],
+  ['haldi', 'turmeric', 'curcuma'],
+  ['multani mitti', 'fullers earth', 'bentonite'],
+  ['kaolin', 'kaolin clay', 'china clay'],
+  ['niacinamide', 'vitamin b3'],
+  ['hyaluronic acid', 'hyaluronic', 'sodium hyaluronate'],
+  ['emulsifying wax', 'ewax', 'e-wax'],
+  ['stearic acid', 'stearic'],
+  ['surfactant', 'sls', 'sles', 'cocamidopropyl betaine'],
+  ['jesmonite', 'eco resin', 'eco-resin', 'casting powder', 'gypsum'],
+  ['urli', 'urlis', 'diya', 'diyas', 'brass bowl'],
+  ['dropper', 'serum bottle', 'pipette bottle'],
+  ['roll on', 'roll-on', 'rollon'],
+  ['potli', 'pouch', 'gift bag'],
+  ['uv transfer', 'transfer sticker', 'decal'],
 ];
 
 /**

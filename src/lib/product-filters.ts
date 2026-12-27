@@ -605,6 +605,7 @@ export function toProductCardDto(p: NormalizedProduct): NormalizedProduct {
     bulkDiscountAvailable: p.bulkDiscountAvailable,
     maxDiscount: p.maxDiscount,
     packagingUnit: p.packagingUnit ?? null,
+    ...(Number((p as any).moq) > 1 ? { moq: Number((p as any).moq) } : {}),
     variants,
     isQuoteOnly: p.isQuoteOnly,
     ...(p.displayAlias ? { displayAlias: p.displayAlias } : {}),

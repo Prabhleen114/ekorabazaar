@@ -1,24 +1,24 @@
 {
-  "generatedAt": "2026-12-27T17:43:27.325Z",
-  "totalProductsProcessed": 6234,
+  "generatedAt": "2026-12-27T20:50:16.989Z",
+  "totalProductsProcessed": 6278,
   "batchSize": 500,
   "outputPath": "src/lib/data/product-seo-metadata.json",
-  "outputBytes": 2008621,
-  "outputKB": 1961.5,
+  "outputBytes": 2021349,
+  "outputKB": 1974,
   "before": {
-    "duplicateTitles": 326,
-    "duplicateDescriptions": 1602,
-    "boilerplateDescriptions": 1938,
-    "unsupportedFoodGradeClaims": 626
+    "duplicateTitles": 349,
+    "duplicateDescriptions": 1606,
+    "boilerplateDescriptions": 965,
+    "unsupportedFoodGradeClaims": 0
   },
   "after": {
-    "uniqueTitles": 6234,
+    "uniqueTitles": 6278,
     "duplicateTitles": 0,
-    "uniqueDescriptions": 6234,
+    "uniqueDescriptions": 6278,
     "duplicateDescriptions": 0,
-    "boilerplateReplaced": 1938,
-    "unsupportedFoodGradeClaimsRemoved": 626,
-    "olfactoryNotesEmbedded": 17,
-    "verifiedPackAttributesUsed": 767
+    "boilerplateReplaced": 965,
+    "unsupportedFoodGradeClaimsRemoved": 0,
+    "olfactoryNotesEmbedded": 61,
+    "verifiedPackAttributesUsed": 576
   }
 }

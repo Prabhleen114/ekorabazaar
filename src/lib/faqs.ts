@@ -429,7 +429,7 @@ export function getWholesaleCategoryFaqs(categoryLabel: string): FaqItem[] {
       },
       {
         question: `What pack sizes and pricing are available?`,
-        answer: `Ready-to-Use Scented Reed Diffuser Bases come in 100 ml (₹300), 500 ml (₹1,200), and 1 Litre (₹2,000). Ready-to-Use Car Diffuser Bases come in 50 ml (₹200), 100 ml (₹350), 500 ml (₹1,500), and 1 Litre (₹2,800). Ready-to-Use Attars come in 50 ml (₹250), 100 ml (₹400), 500 ml (₹2,000), and 1 Litre (₹3,500).`
+        answer: `Ready-to-Use Scented Reed Diffuser Bases come in 50 ml (₹250), 100 ml (₹385), 250 ml (₹950), 500 ml (₹1,730), and 1 Litre (₹3,130). Ready-to-Use Car Diffuser Bases come in 10 ml sample (₹135), 100 ml (₹450), 500 ml & 5 × 100 ml bundle (₹1,850), and 1 Litre (₹3,500). Ready-to-Use Attars come in Honey Attar (thick goopy) and Plain Attar (thin quick-absorbing) textures in 10 ml sample (₹156), 50 ml (₹300), 100 ml (₹520), 500 ml (₹2,270), and 1 Litre (₹4,200).`
       },
       {
         question: `Can I request a custom fragrance or base formulation?`,

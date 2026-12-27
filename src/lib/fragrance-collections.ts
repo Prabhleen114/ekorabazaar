@@ -171,28 +171,28 @@ export const CORE_CATEGORY_SEO_OVERRIDES: Record<string, Partial<WholesaleCatego
   "scented-reed-diffuser-bases": {
     seoTitle: "Scented Reed Diffuser Bases by House of Ekora | Ready to Pour",
     seoDescription:
-      "Shop verified House of Ekora R&D ready-to-use scented reed diffuser bases in 100 ml (₹385) and 250 ml (₹950) studio packs. Just pour and insert reed sticks.",
+      "Shop House of Ekora R&D ready-to-use scented reed diffuser bases in 50 ml (₹250), 100 ml (₹385), 250 ml (₹950), 500 ml (₹1,730) & 1 Litre studio packs. Just pour and insert reed sticks.",
     h1: "House of Ekora — Ready-to-Use Scented Reed Diffuser Bases",
     heroIntro:
-      "Pre-formulated in-house R&D reed diffuser blends from House of Ekora, ready for immediate bottling in verified 100 ml and 250 ml studio packs. Complete olfactory notes listed per scent.",
+      "Pre-formulated in-house R&D reed diffuser blends from House of Ekora, ready for immediate bottling in 50 ml, 100 ml, 250 ml, 500 ml & 1 Litre studio packs. Complete olfactory notes listed per scent.",
     isFragranceRelated: true,
   },
   "car-diffuser-bases": {
     seoTitle: "Car Diffuser Bases by House of Ekora | Ready-to-Fill Refills",
     seoDescription:
-      "Shop verified House of Ekora R&D ready-to-use car hanging diffuser bases in 100 ml (₹450) studio packs. Engineered for refillable wooden-cap glass car perfume bottles across India.",
+      "Shop House of Ekora R&D ready-to-use car hanging diffuser bases in 10 ml samples (₹135), 100 ml (₹450), 500 ml & 5×100 ml bundles (₹1,850). Engineered for refillable wooden-cap glass car perfume bottles across India.",
     h1: "House of Ekora — Ready-to-Use Car Diffuser Bases",
     heroIntro:
-      "Pre-formulated in-house R&D car perfume blends from House of Ekora, ready to fill directly into hanging wooden-cap diffuser bottles with strict lot inventory tracking.",
+      "Pre-formulated in-house R&D car perfume blends from House of Ekora, ready to fill directly into hanging wooden-cap diffuser bottles with 10 ml trial samples, 100 ml refills & 5-pack bundles.",
     isFragranceRelated: true,
   },
   "ready-to-use-attars": {
-    seoTitle: "Ready-to-Use Attars by House of Ekora | Non-Alcoholic R&D Blends",
+    seoTitle: "Ready-to-Use Attars by House of Ekora | Honey & Plain Non-Alcoholic Blends",
     seoDescription:
-      "Buy verified House of Ekora R&D ready-to-use non-alcoholic fine attars in 50 ml (₹300), 30 ml & 10 ml verified studio lots. Fill into roll-ons & bottle immediately.",
+      "Buy House of Ekora R&D ready-to-use non-alcoholic fine attars in Honey Attar (thick goopy) and Plain Attar (thin quick-absorbing) textures — 10 ml sample (₹156), 50 ml (₹300), 100 ml (₹520) & 500 ml (₹2,270).",
     h1: "House of Ekora — Ready-to-Use Fine Attars",
     heroIntro:
-      "Small-batch R&D non-alcoholic attar formulations by House of Ekora across Traditional & Modern cohorts. Live inventory strictly matched to physical studio lots.",
+      "In-house R&D non-alcoholic attar formulations by House of Ekora available in both Honey Attar (thick goopy texture) and Plain Attar (thin quick-absorbing texture) across 10 ml samples up to 500 ml packs.",
     isFragranceRelated: true,
   },
   "hydrosols-floral-waters": {
@@ -236,6 +236,36 @@ export const CORE_CATEGORY_SEO_OVERRIDES: Record<string, Partial<WholesaleCatego
     h1: "Car Hanging Diffuser Bottles, Wooden Lids & Refills Wholesale",
     isFragranceRelated: true,
   },
+  "candle-soap-making": {
+    includeCategories: ["Candle Waxes & Additives", "Wick Systems & Hardware", "Artisan Soap Bases", "Soap Making Tools"],
+    seoTitle: "Candle & Soap Making Raw Materials Wholesale India | Ekora Bazaar",
+    seoDescription:
+      "Shop verified wholesale candle waxes, braided wicks, melt & pour soap bases, and cutting tools in India for craft studios and small-batch makers.",
+    h1: "Candle & Soap Making Raw Materials Wholesale",
+  },
+  "dried-botanicals-additives": {
+    includeCategories: ["Dry Flowers and Clays", "Raw Butters & Carrier Oils"],
+    seoTitle: "Dried Botanicals, Herbs & Natural Clays Wholesale India | Ekora Bazaar",
+    seoDescription:
+      "Source dried flowers, herbal powders, botanical extracts, and mineral clays for artisanal soap, skincare, and potpourri formulation.",
+    h1: "Dried Botanicals, Plant Powders & Natural Clays Wholesale",
+  },
+  "decor-accessories": {
+    seoTitle: "Metal Urli Bowls, Diya Holders & Craft Accessories Wholesale India | Ekora Bazaar",
+    seoDescription:
+      "Source wholesale brass-finish urli bowls, diya stands, tealight holders, semi-precious tumbled stones, sea shells, and decorative embellishments on Ekora Bazaar.",
+    h1: "Metal Urlis, Candle Holders, Stones & Craft Accessories Wholesale",
+    heroIntro:
+      "Stock finished decorative vessels, festive metal urli bowls, pillar candle stands, agate stones, natural shells, and studio finishing hardware curated for gift hamper brands, candle makers, and resin artists.",
+  },
+  "diy-starter-kits": {
+    seoTitle: "DIY Casting Kits, Candle & Art Activity Sets Wholesale India | Ekora Bazaar",
+    seoDescription:
+      "Buy wholesale DIY concrete casting kits, beginner studio sets, and craft activity packs for workshops, corporate gifting, and creative studios across India.",
+    h1: "DIY Casting Kits & Studio Activity Packs Wholesale",
+    heroIntro:
+      "Turnkey craft activity kits and beginner casting boxes ready for workshops, festive gifting hampers, and starter maker studios.",
+  },
 };
 
 /**
@@ -244,7 +274,26 @@ export const CORE_CATEGORY_SEO_OVERRIDES: Record<string, Partial<WholesaleCatego
  */
 export const EXTENDED_TAXONOMY_CATEGORIES: WholesaleCategoryDefinition[] = [
   { slug: "festive-holiday-molds", label: "Festive & Holiday Molds", id: "Festive & Holiday Molds" },
-  { slug: "candle-soap-making", label: "Candle & Soap Making", id: "Candle & Soap Making" },
+  {
+    slug: "candle-soap-making",
+    label: "Candle & Soap Making",
+    id: "Candle & Soap Making",
+    includeCategories: ["Candle Waxes & Additives", "Wick Systems & Hardware", "Artisan Soap Bases", "Soap Making Tools"],
+    seoTitle: "Candle & Soap Making Raw Materials Wholesale India | Ekora Bazaar",
+    seoDescription:
+      "Shop verified wholesale candle waxes, braided wicks, melt & pour soap bases, and cutting tools in India for craft studios and small-batch makers.",
+    h1: "Candle & Soap Making Raw Materials Wholesale",
+  },
+  {
+    slug: "dried-botanicals-additives",
+    label: "Dried Botanicals & Additives",
+    id: "Dried Botanicals & Additives",
+    includeCategories: ["Dry Flowers and Clays", "Raw Butters & Carrier Oils"],
+    seoTitle: "Dried Botanicals, Herbs & Natural Clays Wholesale India | Ekora Bazaar",
+    seoDescription:
+      "Source dried flowers, herbal powders, botanical extracts, and mineral clays for artisanal soap, skincare, and potpourri formulation.",
+    h1: "Dried Botanicals, Plant Powders & Natural Clays Wholesale",
+  },
   { slug: "resin-concrete-craft", label: "Resin & Concrete Craft", id: "Resin & Concrete Craft" },
   { slug: "storage-trays", label: "Storage & Trays", id: "Storage & Trays" },
   { slug: "silicone-baking-molds", label: "Silicone & Baking Molds", id: "Silicone & Baking Molds" },
@@ -424,6 +473,59 @@ export const TAXONOMY_GROWTH_COLLECTIONS: WholesaleCategoryDefinition[] = [
     h1: "Wholesale Animal, Butterfly & Wildlife Silicone Moulds",
     heroIntro:
       "Produce baby shower favours, nursery decor, and novelty gifting lines with 250+ bear, butterfly, owl, bee, and animal-themed silicone moulds designed for easy studio demoulding.",
+    isTaxonomyGrowth: true,
+  },
+  {
+    slug: "cosmetic-formulation-actives",
+    label: "Formulation Actives, Emulsifiers & Preservatives",
+    id: "Formulation Actives, Emulsifiers & Preservatives",
+    auditDomain: "Formulation ingredients",
+    seoTitle: "Cosmetic Formulation Actives, Emulsifiers & Preservatives Wholesale India",
+    seoDescription:
+      "Source wholesale cosmetic actives, surfactants, emulsifiers, humectants, rheology thickeners, and broad-spectrum preservatives for skincare & haircare R&D in India.",
+    h1: "Wholesale Cosmetic Formulation Actives, Surfactants & Preservatives",
+    heroIntro:
+      "Build stable emulsions, serums, cleansers, and shampoos with vetted formulation actives, emulsifying waxes, surfactants, and preservatives available in lab trial and bulk lots.",
+    isTaxonomyGrowth: true,
+  },
+  {
+    slug: "colour-surface-design",
+    label: "Micas, Dyes, Pigments & Foil Finishes",
+    id: "Micas, Dyes, Pigments & Foil Finishes",
+    auditDomain: "Colour & surface design",
+    seoTitle: "Candle Dyes, Mica Pigments, Resin Colours & Metallic Foils Wholesale India",
+    seoDescription:
+      "Buy liquid & block candle dyes, pearlescent mica powders, mineral pigments, glow powders, metallic foils, and UV transfer decals wholesale on Ekora Bazaar.",
+    h1: "Wholesale Candle Dyes, Micas, Pigments & Surface Finishes",
+    heroIntro:
+      "Color wax, soap, epoxy resin, and eco-casting pieces cleanly with oil-soluble candle dyes, cosmetic micas, pigment pastes, glow powders, and leafing foils.",
+    isTaxonomyGrowth: true,
+  },
+  {
+    slug: "candle-making-supplies",
+    label: "Candle Making Raw Materials & Hardware",
+    id: "Candle Making Raw Materials & Hardware",
+    includeCategories: ["Candle Waxes & Additives", "Wick Systems & Hardware", "Candle Jars & Containers"],
+    seoTitle: "Candle Making Raw Materials Wholesale India | Wax, Wicks & Jars",
+    seoDescription:
+      "Complete B2B candle manufacturing supply in India — soy & beeswax, cotton & wooden wicks, metal sustainers, frosted jars, and heat-safe vessels.",
+    h1: "Wholesale Candle Waxes, Wicks & Candle-Making Vessels",
+    heroIntro:
+      "Source tested candle waxes, pre-tabbed wicks, sustainers, and heat-ready glass or tin vessels in one streamlined wholesale procurement workflow.",
+    isTaxonomyGrowth: true,
+  },
+  {
+    slug: "perfumery-raw-materials",
+    label: "Fine Perfumery & Attar Raw Materials",
+    id: "Fine Perfumery & Attar Raw Materials",
+    includeCategories: ["Fine Fragrances", "Perfume Bases", "Attar & Perfume Bottles", "Ready-to-Use Attars"],
+    seoTitle: "Perfumery Raw Materials, Bases & Glass Flacons Wholesale India | Ekora Bazaar",
+    seoDescription:
+      "Source bulk fine fragrance concentrates, EDP/EDT fixative bases, non-alcoholic attar bases, roll-on vials, and atomizer flacons in India.",
+    h1: "Fine Perfumery Concentrates, Fixative Bases & Glass Flacons Wholesale",
+    heroIntro:
+      "Everything independent attar houses and fragrance brands need to blend, mature, and bottle signature EDP, EDT, and roll-on lines in transparent Indian Rupee slabs.",
+    isFragranceRelated: true,
     isTaxonomyGrowth: true,
   },
 ];

@@ -68,56 +68,33 @@ describe("catalog facets and moulds sorting", () => {
     expect(res.items[1].price).toBe(95);
   });
 
-  it("provides Vistaprint-style mega-menu columns under core categories", () => {
-    const candles = NAV_CATEGORIES.find((c) => c.id === "candles");
-    const soap = NAV_CATEGORIES.find((c) => c.id === "soap");
-    const moulds = NAV_CATEGORIES.find((c) => c.id === "moulds");
+  it("provides multi-path B2B mega-menu columns across materials, industries, applications and formulations", () => {
+    const allMaterials = NAV_CATEGORIES.find((c) => c.id === "all-materials");
+    const candles = NAV_CATEGORIES.find((c) => c.id === "candles-wax");
+    const cosmetics = NAV_CATEGORIES.find((c) => c.id === "soap-cosmetics");
+    const fragrance = NAV_CATEGORIES.find((c) => c.id === "fragrance-attars");
+    const moulds = NAV_CATEGORIES.find((c) => c.id === "moulds-resin");
+    const packaging = NAV_CATEGORIES.find((c) => c.id === "containers-packaging");
+    const bulk = NAV_CATEGORIES.find((c) => c.id === "bulk-wholesale");
+
+    expect(NAV_CATEGORIES.length).toBe(8);
+    expect(allMaterials?.hasMegaMenu).toBe(true);
+    expect(allMaterials?.columns?.some((c) => c.heading.includes("Material & Ingredient"))).toBe(true);
+    expect(allMaterials?.columns?.some((c) => c.heading.includes("Industry"))).toBe(true);
+    expect(allMaterials?.columns?.some((c) => c.heading.includes("Application"))).toBe(true);
 
     expect(candles?.hasMegaMenu).toBe(true);
     expect(candles?.columns?.some((col) => col.links.some((l) => l.label.includes("Candle Wax")))).toBe(true);
-    expect(soap?.hasMegaMenu).toBe(true);
-    expect(moulds?.href).toContain("Precision%20Studio%20Moulds");
-    expect(moulds?.href).toContain("sort=price_asc");
+    expect(cosmetics?.hasMegaMenu).toBe(true);
+    expect(cosmetics?.columns?.some((col) => col.links.some((l) => l.label.includes("Actives")))).toBe(true);
+    expect(moulds?.hasMegaMenu).toBe(true);
+    expect(packaging?.hasMegaMenu).toBe(true);
+    expect(bulk?.hasMegaMenu).toBe(true);
 
-    const allProductsNav = NAV_CATEGORIES.find((c) => c.id === "all");
-    const allTier1Hrefs = (allProductsNav?.columns || []).flatMap((col) => col.links.map((l) => l.href));
-    const allTier1Categories = new Set(
-      allTier1Hrefs
-        .map((href) => href.match(/[?&]category=([^&]+)/)?.[1])
-        .filter((val): val is string => Boolean(val))
-        .map((val) => decodeURIComponent(val))
-    );
-    const populatedCategories = new Set(
-      (catalogProducts as Array<{ category?: string }>)
-        .map((p) => p.category)
-        .filter((c): c is string => Boolean(c))
-    );
-    for (const cat of populatedCategories) {
-      expect(allTier1Categories.has(cat), `Missing Tier-1 All products link for "${cat}"`).toBe(true);
-    }
-
-    const allTier1Labels = (allProductsNav?.columns || []).flatMap((col) => col.links.map((l) => l.label));
-    expect(allTier1Labels).toContain("Food-Grade Flavor Oils");
-    expect(allTier1Labels).toContain("Essential Oils");
-    expect(allTier1Labels).toContain("Hydrosols & Floral Waters");
-    expect(allTier1Labels).toContain("Perfume & Diffuser Bases");
-    expect(allTier1Labels).toContain("General Silicone Moulds");
-    expect(allTier1Labels).toContain("Cake & Chocolate Decorating");
-    expect(allTier1Labels).toContain("Silicone & Baking Molds");
-
-    const perfume = NAV_CATEGORIES.find((c) => c.id === "perfume");
-    expect(perfume?.hasMegaMenu).toBe(true);
-    // Perfume Bases is unified inside Perfume & oils instead of crowding the top bar
+    expect(fragrance?.hasMegaMenu).toBe(true);
     expect(NAV_CATEGORIES.find((c) => c.id === "perfume-bases")).toBeUndefined();
 
-    const perfumeTier1Labels = (perfume?.columns || []).flatMap((col) => col.links.map((l) => l.label));
-    expect(perfumeTier1Labels).toContain("Food-Grade Flavor Oils");
-    expect(perfumeTier1Labels).toContain("Reed Diffuser Bases");
-    expect(perfumeTier1Labels).toContain("Car Diffuser Bases");
-    expect(perfumeTier1Labels).toContain("Attar Bases");
-    expect(perfumeTier1Labels).toContain("Alcohol Base & Solvents");
-
-    const collectNestedLabels = (item?: typeof perfume) =>
+    const collectNestedLabels = (item?: typeof fragrance) =>
       (item?.columns || []).flatMap((col) =>
         col.links.flatMap((l) => [
           l.label,
@@ -125,37 +102,23 @@ describe("catalog facets and moulds sorting", () => {
         ])
       );
 
-    const perfumeAllLabels = collectNestedLabels(perfume);
+    const fragranceAllLabels = collectNestedLabels(fragrance);
     for (const required of [
       "Fine Fragrances",
       "Masculine",
       "Feminine",
       "Unisex",
       "Designer Inspired",
-      "Oriental & Oud",
-      "Spring",
-      "Summer",
-      "Autumn",
-      "Winter",
-      "Unscented Reed Base",
+      "Perfume Bases",
+      "Ready-Made Attars",
       "Scented Reed Diffuser Bases",
-      "Unscented Car Freshener Base",
-      "Ready-to-Use Car Diffuser Bases",
-      "Pure Natural Attar Base",
-      "Ready-to-Use Attars",
-      "Premium Alcohol Base (Fixatives)",
-      "DPG (Dipropylene Glycol)",
-      "Perfumer's Base",
-      "Ethanol (Perfumer's Alcohol)",
-      "Food-Grade Flavor Oils",
+      "Car Diffuser Bases",
     ]) {
-      expect(perfumeAllLabels).toContain(required);
+      expect(fragranceAllLabels).toContain(required);
     }
 
-    const ffLink = perfume?.columns?.[0]?.links.find((l) => l.label === "Fine Fragrances");
-    expect(ffLink?.subgroups?.length).toBeGreaterThanOrEqual(3);
     expect(
-      perfume?.popularLinks?.some((l) => l.href.startsWith("https://wa.me/") && l.label.includes("Custom Formulation"))
+      fragrance?.popularLinks?.some((l) => l.href.startsWith("https://wa.me/") && l.label.includes("Custom Formulation"))
     ).toBe(true);
   });
 

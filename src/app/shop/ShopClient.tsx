@@ -28,6 +28,7 @@ import {
   DISCOVERY_CUES,
 } from "@/lib/catalogue-taxonomy-config";
 import { resolveAvailabilityMeta } from "@/lib/availability";
+import { formatPricePerStandardUnit } from "@/lib/variants";
 
 type PriceOption = "all" | "under_500" | "500_1500" | "1500_3000" | "over_3000" | "custom";
 
@@ -269,6 +270,9 @@ export default function ShopClient({
         discCounts: initialFacets.disciplines || {},
         deptCounts: initialFacets.departments || {},
         catCounts: initialFacets.categories || {},
+        auditDomainCounts: initialFacets.auditDomains || {},
+        subdomainCounts: initialFacets.subdomains || {},
+        cueCounts: initialFacets.discoveryCues || {},
       };
     }
 
@@ -290,7 +294,14 @@ export default function ShopClient({
       }
     });
 
-    return { discCounts, deptCounts, catCounts };
+    return {
+      discCounts,
+      deptCounts,
+      catCounts,
+      auditDomainCounts: {} as Record<string, number>,
+      subdomainCounts: {} as Record<string, number>,
+      cueCounts: {} as Record<string, number>,
+    };
   }, [initialFacets, products]);
 
   const activeDisciplineInfo = useMemo(() => {
@@ -956,21 +967,36 @@ export default function ShopClient({
                           const displayPriceText = !isZeroOrMissing
                             ? (product.price >= 1 ? (Number.isInteger(product.price) ? product.price.toLocaleString('en-IN') : product.price.toFixed(2)) : product.price.toFixed(2))
                             : "";
+                          const hasMultiVar = Array.isArray(product.variants) && product.variants.length > 1;
+                          const unitPriceBadge = !isZeroOrMissing && !hasMultiVar
+                            ? formatPricePerStandardUnit(product.price, product.packagingUnit)
+                            : null;
+                          const moqNum = Number((product as { moq?: number }).moq || 0);
 
                           return (
-                            <div className="text-xs font-sans text-stone-800 flex items-baseline justify-between mb-2 mt-auto">
+                            <div className="text-xs font-sans text-stone-800 flex items-baseline justify-between gap-2 mb-2 mt-auto">
                               {isZeroOrMissing ? (
                                 <span className="text-stone-500 italic">Quote on Request</span>
                               ) : (
                                 <div className="flex items-baseline gap-1.5 flex-wrap">
                                   <span className="font-bold text-sm text-stone-950">
-                                    {product.variants && product.variants.length > 1
+                                    {hasMultiVar
                                       ? `From ₹${displayPriceText}`
                                       : `₹${displayPriceText}`}
                                   </span>
-                                  {(!product.variants || product.variants.length <= 1) && product.packagingUnit && (
+                                  {!hasMultiVar && product.packagingUnit && (
                                     <span className="text-[11px] text-stone-500 font-medium">
                                       / {product.packagingUnit}
+                                    </span>
+                                  )}
+                                  {unitPriceBadge && (
+                                    <span className="text-[10px] text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded font-mono">
+                                      {unitPriceBadge}
+                                    </span>
+                                  )}
+                                  {moqNum > 1 && (
+                                    <span className="text-[10px] text-amber-800 bg-amber-50 border border-amber-200/70 px-1.5 py-0.5 rounded font-mono">
+                                      MOQ {moqNum}
                                     </span>
                                   )}
                                   {product.mrp !== null && product.mrp !== undefined && product.mrp > product.price && (
@@ -980,7 +1006,7 @@ export default function ShopClient({
                                   )}
                                 </div>
                               )}
-                              <span className="text-[10px] uppercase tracking-widest text-stone-400 group-hover:text-stone-900 transition-colors">
+                              <span className="text-[10px] uppercase tracking-widest text-stone-400 group-hover:text-stone-900 transition-colors shrink-0">
                                 View &rarr;
                               </span>
                             </div>
@@ -1164,6 +1190,45 @@ export default function ShopClient({
                             onClick={() => updateUrlParams({ category: null })}
                             className="hover:text-stone-900"
                             title="Remove category filter"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      )}
+                      {selectedAuditDomain && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium bg-amber-50 text-[#A8520F] border border-amber-200 px-2.5 py-1 rounded-lg">
+                          <span>Domain: {selectedAuditDomain}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateUrlParams({ auditDomain: null, subdomain: null })}
+                            className="hover:text-stone-900"
+                            title="Remove material domain filter"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      )}
+                      {selectedSubdomain && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium bg-amber-50 text-[#A8520F] border border-amber-200 px-2.5 py-1 rounded-lg">
+                          <span>Type: {selectedSubdomain}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateUrlParams({ subdomain: null })}
+                            className="hover:text-stone-900"
+                            title="Remove subdomain filter"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      )}
+                      {selectedCue && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium bg-stone-100 text-stone-800 border border-stone-200 px-2.5 py-1 rounded-lg">
+                          <span>App: {selectedCue}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateUrlParams({ cue: null })}
+                            className="hover:text-stone-900"
+                            title="Remove application filter"
                           >
                             <X className="w-3 h-3" />
                           </button>
@@ -1451,7 +1516,119 @@ export default function ShopClient({
                   </div>
                 </div>
 
-                {/* 4. Availability */}
+                {/* 4. Material Domains (Audited Marketplace Classification) */}
+                <div className="pt-4 border-t border-stone-200">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <h4 className="font-bold text-xs uppercase tracking-wider text-stone-500">Material &amp; Supply Domain</h4>
+                    {(selectedAuditDomain || selectedSubdomain) && (
+                      <button
+                        type="button"
+                        onClick={() => updateUrlParams({ auditDomain: null, subdomain: null })}
+                        className="text-xs text-[#A8520F] hover:underline font-semibold"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {PUBLIC_AUDIT_DOMAINS.filter((d) => (taxonomyCounts.auditDomainCounts[d] || 0) > 0 || selectedAuditDomain === d).map((dom) => {
+                      const active = selectedAuditDomain === dom;
+                      const cnt = taxonomyCounts.auditDomainCounts[dom] || 0;
+                      return (
+                        <button
+                          key={dom}
+                          type="button"
+                          onClick={() => updateUrlParams({ auditDomain: active ? null : dom, subdomain: null })}
+                          className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors ${
+                            active
+                              ? "bg-[#A8520F] border-[#A8520F] text-white font-semibold"
+                              : "bg-white border-stone-200 text-stone-700 hover:border-stone-400"
+                          }`}
+                        >
+                          <span>{dom}</span>
+                          {cnt > 0 && (
+                            <span className={`text-[10px] ${active ? "text-amber-100" : "text-stone-400"}`}>
+                              {cnt}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {selectedAuditDomain && Object.keys(taxonomyCounts.subdomainCounts).length > 0 && (
+                    <div className="mt-3 pt-2.5 border-t border-stone-100">
+                      <span className="block text-[11px] font-semibold text-stone-500 mb-1.5">
+                        Subdomains in {selectedAuditDomain}
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {Object.entries(taxonomyCounts.subdomainCounts)
+                          .sort((a, b) => b[1] - a[1])
+                          .slice(0, 24)
+                          .map(([sub, cnt]) => {
+                            const activeSub = selectedSubdomain === sub;
+                            return (
+                              <button
+                                key={sub}
+                                type="button"
+                                onClick={() => updateUrlParams({ subdomain: activeSub ? null : sub })}
+                                className={`px-2 py-1 rounded-md border text-[11px] inline-flex items-center gap-1 transition-colors ${
+                                  activeSub
+                                    ? "bg-stone-900 border-stone-900 text-white font-semibold"
+                                    : "bg-stone-50 border-stone-200 text-stone-700 hover:border-stone-400"
+                                }`}
+                              >
+                                <span>{sub}</span>
+                                <span className={`text-[10px] ${activeSub ? "text-stone-300" : "text-stone-400"}`}>{cnt}</span>
+                              </button>
+                            );
+                          })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* 5. Application & Formulation Cues */}
+                <div className="pt-4 border-t border-stone-200">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <h4 className="font-bold text-xs uppercase tracking-wider text-stone-500">By Application</h4>
+                    {selectedCue && (
+                      <button
+                        type="button"
+                        onClick={() => updateUrlParams({ cue: null })}
+                        className="text-xs text-[#A8520F] hover:underline font-semibold"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {DISCOVERY_CUES.map((cueName) => {
+                      const activeCue = selectedCue === cueName;
+                      const cnt = taxonomyCounts.cueCounts[cueName] || 0;
+                      return (
+                        <button
+                          key={cueName}
+                          type="button"
+                          onClick={() => updateUrlParams({ cue: activeCue ? null : cueName })}
+                          className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors ${
+                            activeCue
+                              ? "bg-[#1A1613] border-[#1A1613] text-white font-semibold"
+                              : "bg-white border-stone-200 text-stone-700 hover:border-stone-400"
+                          }`}
+                        >
+                          <span>{cueName}</span>
+                          {cnt > 0 && (
+                            <span className={`text-[10px] ${activeCue ? "text-stone-300" : "text-stone-400"}`}>
+                              {cnt}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 6. Availability */}
                 <div className="pt-4 border-t border-stone-200">
                   <h4 className="font-bold text-xs uppercase tracking-wider text-stone-500 mb-2.5">Availability</h4>
                   <label className="flex items-center justify-between p-3 rounded-xl border border-stone-200 hover:bg-stone-50 cursor-pointer transition-colors">

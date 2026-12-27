@@ -48,496 +48,413 @@ const FINE_FRAGRANCE_SUBGROUPS: NavNestedGroup[] = [
     heading: "By Collection",
     links: [
       { label: "Designer Inspired", href: "/shop?category=Fine%20Fragrances&style=Designer" },
-      { label: "Oriental & Oud", href: "/shop?category=Fine%20Fragrances&style=Oriental" },
+      { label: "Niche", href: "/shop?category=Fine%20Fragrances&style=Niche" },
+      { label: "Signature", href: "/shop?category=Fine%20Fragrances&style=Signature" },
+    ],
+  },
+];
+
+const EXPANSION_FORMULATION_SUBGROUPS: NavNestedGroup[] = [
+  {
+    heading: "Personal Care & Formulation",
+    links: [
+      { label: "1. Attar Making", href: "/wholesale/attar-perfume-bottles" },
+      { label: "2. Body Butter Making", href: "/wholesale/raw-butters-carrier-oils" },
+      { label: "3. Shampoo Making", href: "/wholesale/haircare-wash-bases" },
+      { label: "4. Conditioner Making", href: "/wholesale/haircare-wash-bases" },
+      { label: "5. Body Scrub Making", href: "/wholesale/body-facial-scrubs" },
+      { label: "6. Hair Mask Making", href: "/wholesale/haircare-wash-bases" },
+      { label: "7. Clay Mask Making", href: "/wholesale/herbal-powders-botanicals" },
+      { label: "8. Shower Gel Making", href: "/wholesale/haircare-wash-bases" },
     ],
   },
   {
-    heading: "By Season",
+    heading: "Scent, Bath & Lip Systems",
     links: [
-      { label: "Spring", href: "/shop?category=Fine%20Fragrances&season=Spring" },
-      { label: "Summer", href: "/shop?category=Fine%20Fragrances&season=Summer" },
-      { label: "Autumn", href: "/shop?category=Fine%20Fragrances&season=Autumn" },
-      { label: "Winter", href: "/shop?category=Fine%20Fragrances&season=Winter" },
+      { label: "9. Room Fragrance", href: "/wholesale/diffuser-bottles-reed-sticks" },
+      { label: "10. Bakhoor", href: "/wholesale/essential-oils" },
+      { label: "11. Solid Perfume", href: "/wholesale/candle-waxes-additives" },
+      { label: "12. Bath Salts", href: "/wholesale/dry-flowers-and-clays" },
+      { label: "13. Perfumery Chemicals", href: "/wholesale/perfume-bases" },
+      { label: "14. Cosmetic Formulation", href: "/wholesale/cosmetic-formulation-actives" },
+      { label: "15. Lip Care", href: "/wholesale/food-grade-flavor-oils" },
     ],
   },
 ];
 
-const PERFUME_BASE_COMBINED_LINKS: NavLeafLink[] = [
-  { label: "All Perfume & Diffuser Bases", href: "/shop?category=Perfume%20%26%20Diffuser%20Bases" },
-  { label: "Reed Diffuser Bases", href: "/shop?category=Perfume%20%26%20Diffuser%20Bases&baseType=reed" },
-  { label: "Car Diffuser Bases", href: "/shop?category=Perfume%20%26%20Diffuser%20Bases&baseType=car" },
-  { label: "Attar Bases", href: "/shop?category=Perfume%20%26%20Diffuser%20Bases&baseType=attar" },
-  { label: "Alcohol Base & Solvents", href: "/shop?category=Perfume%20%26%20Diffuser%20Bases&baseType=solvents" },
-];
+const APPLICATION_CUE_LINKS: NavLeafLink[] = DISCOVERY_CUES.slice(0, 9).map((cue) => ({
+  label: cue,
+  href: `/shop?cue=${encodeURIComponent(cue)}`,
+}));
 
-const REED_BASE_SUBLINKS: NavLeafLink[] = [
-  { label: "Unscented Reed Base", href: "/products/8048", badge: "House of Ekora" },
-  { label: "Scented Reed Diffuser Bases", href: "/shop?category=Scented%20Reed%20Diffuser%20Bases", badge: "House of Ekora" },
-];
-
-const CAR_BASE_SUBLINKS: NavLeafLink[] = [
-  { label: "Unscented Car Freshener Base", href: "/products/8049", badge: "House of Ekora" },
-  { label: "Ready-to-Use Car Diffuser Bases", href: "/shop?category=Car%20Diffuser%20Bases", badge: "House of Ekora" },
-];
-
-const ATTAR_BASE_SUBLINKS: NavLeafLink[] = [
-  { label: "Pure Natural Attar Base", href: "/products/8047", badge: "House of Ekora" },
-  { label: "Ready-to-Use Attars", href: "/shop?category=Ready-to-Use%20Attars", badge: "House of Ekora" },
-];
-
-const ALCOHOL_SOLVENT_SUBLINKS: NavLeafLink[] = [
-  { label: "Premium Alcohol Base (Fixatives)", href: "/products/8050" },
-  { label: "DPG (Dipropylene Glycol)", href: "/products/617", badge: "House of Ekora" },
-  { label: "Perfumer's Base", href: "/products/6337" },
-  { label: "Ethanol (Perfumer's Alcohol)", href: "/products/790" },
-];
-
-const EXPANSION_PRIORITY_LINKS: NavLeafLink[] = [
-  { label: "1. Attar making (Blends, carriers, rollers)", href: "/shop?category=Ready-to-Use%20Attars" },
-  { label: "2. Body butter making (Mango, kokum, shea, jars)", href: "/shop?category=Skincare%20%26%20Body%20Bases" },
-  { label: "3. Shampoo making (Bases, additives, pumps)", href: "/shop?category=Haircare%20%26%20Wash%20Bases" },
-  { label: "4. Conditioner making (Bases & actives)", href: "/shop?category=Haircare%20%26%20Wash%20Bases&q=conditioner" },
-  { label: "5. Body scrub making (Scrubs, exfoliants, tubs)", href: "/shop?category=Body%20%26%20Facial%20Scrubs" },
-  { label: "6. Hair mask making (Butters, treatment jars)", href: "/shop?category=Haircare%20%26%20Wash%20Bases&q=mask" },
-  { label: "7. Clay mask making (Clays, botanicals, jars)", href: "/shop?category=Dry%20Flowers%20and%20Clays" },
-  { label: "8. Shower gel making (Wash bases & fragrances)", href: "/shop?category=Haircare%20%26%20Wash%20Bases&q=shower" },
-  { label: "9. Room fragrance (Reeds, bases, vessels)", href: "/shop?category=Scented%20Reed%20Diffuser%20Bases" },
-  { label: "10. Bakhoor & incense supplies", href: "/shop?category=Essential%20Oils" },
-  { label: "11. Solid perfume (Waxes, carriers, tins)", href: "/shop?category=Candle%20Waxes%20%26%20Additives" },
-  { label: "12. Bath salts & foot soaks", href: "/shop?category=Dry%20Flowers%20and%20Clays" },
-  { label: "13. Perfumery chemicals & fixatives", href: "/shop?category=Perfume%20Bases" },
-  { label: "14. Cosmetic formulation (Emulsifiers & preservatives)", href: "/shop?category=Cosmetic%20Preservatives%20%26%20Chemicals" },
-  { label: "15. Lip care (Butters, waxes & tins)", href: "/shop?category=Raw%20Butters%20%26%20Carrier%20Oils" },
-];
-
-const PURPOSE_FRAGRANCE_LINKS: NavLeafLink[] = [
-  { label: "Fine fragrances — Start your perfume brand", href: "/shop?category=Fine%20Fragrances" },
-  { label: "Classic fragrance oils — Create signature scents", href: "/shop?category=Fragrance%20Oils" },
-  { label: "Candle fragrance oils — Make scented candles", href: "/shop?category=Fragrance%20Oils&department=Scent%20%26%20Flavor%20Lab" },
-  { label: "Soap fragrance oils — Make scented soaps", href: "/shop?category=Skin%20Safe%20Fragrances" },
-  { label: "Cosmetic fragrance oils — Customise body & hair", href: "/shop?category=Skin%20Safe%20Fragrances&q=cosmetic" },
-  { label: "Ready-made attars — Fill, label and sell", href: "/shop?category=Ready-to-Use%20Attars" },
-  { label: "Perfume bases — Blend your own perfume", href: "/shop?category=Perfume%20Bases" },
-];
-
-const CUSTOM_FORMULATION_WHATSAPP: NavLeafLink = {
-  label: "Custom Formulation on WhatsApp",
-  href: "https://wa.me/919041500605?text=Hi%20Ekora!%20I%20am%20interested%20in%20a%20custom%20fragrance%20or%20base%20formulation.%20Please%20share%20MOQ%20and%20pricing.",
-};
+const DOMAIN_EXPLORATION_SUBGROUPS: NavNestedGroup[] = NAV_TAXONOMY_GROUPS.slice(0, 8).map((group) => ({
+  heading: group.label,
+  links: group.domains.map((dom) => ({
+    label: dom,
+    href: `/shop?auditDomain=${encodeURIComponent(dom)}`,
+  })),
+}));
 
 export const NAV_CATEGORIES: NavCategoryItem[] = [
   {
-    id: "all",
-    label: "All products",
+    id: "all-materials",
+    label: "All Materials",
     href: "/shop",
     isPrimaryButton: true,
     hasMegaMenu: true,
-    tagline: "Factory-direct raw bases, scents, pigments, moulds & packaging for Indian craft brands.",
-    startingBadge: "Wholesale Factory Direct",
-    ctaLabel: "Browse Full Catalog",
+    tagline: "Browse India's vetted B2B raw material, formulation, fragrance & mould catalogue",
+    ctaLabel: "Browse Full Catalogue",
     columns: [
       {
-        heading: "Bases & Raw Materials",
+        heading: "Shop by Material & Ingredient",
         links: [
-          { label: "Candle Waxes & Additives", href: "/shop?category=Candle%20Waxes%20%26%20Additives" },
-          { label: "Artisan Soap Bases", href: "/shop?category=Artisan%20Soap%20Bases" },
-          { label: "Skincare & Body Bases", href: "/shop?category=Skincare%20%26%20Body%20Bases" },
-          { label: "Haircare & Wash Bases", href: "/shop?category=Haircare%20%26%20Wash%20Bases" },
-          { label: "Body & Facial Scrubs", href: "/shop?category=Body%20%26%20Facial%20Scrubs" },
-          { label: "Raw Butters & Carrier Oils", href: "/shop?category=Raw%20Butters%20%26%20Carrier%20Oils" },
-          { label: "Cosmetic Preservatives & Chemicals", href: "/shop?category=Cosmetic%20Preservatives%20%26%20Chemicals" },
-          { label: "Dry Flowers and Clays", href: "/shop?category=Dry%20Flowers%20and%20Clays" },
-          { label: "Dried Botanicals & Additives", href: "/shop?category=Dried%20Botanicals%20%26%20Additives" },
-          { label: "Micas & Pigments", href: "/shop?category=Micas%20%26%20Pigments" },
-          { label: "Candle & Soap Making", href: "/shop?category=Candle%20%26%20Soap%20Making" },
+          {
+            label: "Raw Butters, Carrier & Essential Oils",
+            href: "/wholesale/raw-butters-carrier-oils",
+            subgroups: DOMAIN_EXPLORATION_SUBGROUPS.slice(0, 4),
+          },
+          { label: "Candle Waxes, Soy & Beeswax", href: "/wholesale/candle-waxes-additives" },
+          { label: "Cosmetic Actives, Surfactants & Preservatives", href: "/wholesale/cosmetic-formulation-actives", badge: "R&D" },
+          { label: "Fragrance & Fine Perfume Oils", href: "/wholesale/fine-fragrances" },
+          { label: "Herbal Powders, Clays & Botanicals", href: "/wholesale/herbal-powders-botanicals" },
+          { label: "Micas, Dyes & Liquid Colourants", href: "/wholesale/colour-surface-design" },
         ],
       },
       {
-        heading: "Scents, Flavours & Bases",
+        heading: "Shop by Industry",
         links: [
-          {
-            label: "Fine Fragrances",
-            href: "/shop?category=Fine%20Fragrances",
-            badge: "New",
-            subgroups: FINE_FRAGRANCE_SUBGROUPS,
-          },
-          { label: "Fragrance Oils", href: "/shop?category=Fragrance%20Oils" },
-          { label: "Skin Safe Fragrances", href: "/shop?category=Skin%20Safe%20Fragrances" },
-          { label: "Essential Oils", href: "/shop?category=Essential%20Oils" },
-          { label: "Food-Grade Flavor Oils", href: "/shop?category=Food-Grade%20Flavor%20Oils" },
-          {
-            label: "Scent by Business Goal",
-            href: "/samples",
-            subgroups: [{ heading: "Choose Your Purpose", links: PURPOSE_FRAGRANCE_LINKS }],
-          },
-          { label: "Hydrosols & Floral Waters", href: "/shop?category=Hydrosols%20%26%20Floral%20Waters" },
-          {
-            label: "Perfume & Diffuser Bases",
-            href: "/shop?category=Perfume%20%26%20Diffuser%20Bases",
-            subgroups: [
-              {
-                heading: "Compare Scented & Unscented",
-                links: PERFUME_BASE_COMBINED_LINKS,
-              },
-              {
-                heading: "Alcohol & Solvents",
-                links: ALCOHOL_SOLVENT_SUBLINKS,
-              },
-            ],
-          },
-          {
-            label: "Perfume Bases",
-            href: "/shop?category=Perfume%20Bases",
-            subgroups: [
-              { heading: "Scent Goals by Application", links: PURPOSE_FRAGRANCE_LINKS },
-            ],
-          },
-          { label: "Scented Reed Diffuser Bases", href: "/shop?category=Scented%20Reed%20Diffuser%20Bases" },
-          { label: "Car Diffuser Bases", href: "/shop?category=Car%20Diffuser%20Bases" },
-          { label: "Ready-to-Use Attars", href: "/shop?category=Ready-to-Use%20Attars" },
-          {
-            label: "Start a Product Line (15 Goals)",
-            href: "/shop",
-            subgroups: [{ heading: "Expansion Priorities 1–15", links: EXPANSION_PRIORITY_LINKS }],
-          },
+          { label: "Candle Making & Home Fragrance", href: "/wholesale/candle-making-supplies" },
+          { label: "Cosmetics, Skin & Hair Care Brands", href: "/wholesale/skincare-body-bases" },
+          { label: "Fine Perfumery & Attar Houses", href: "/wholesale/perfumery-raw-materials" },
+          { label: "Artisanal Soap & Bath Ateliers", href: "/wholesale/artisan-soap-bases" },
+          { label: "Resin & Eco-Stone Casting Studios", href: "/wholesale/eco-resin-stone-moulds" },
+          { label: "Confectionery & Fondant Bakers", href: "/wholesale/chocolate-candy-moulds" },
         ],
       },
       {
-        heading: "Moulds & Craft Forms",
-        links: [
-          { label: "Candle & Pillar Moulds", href: "/shop?category=Candle%20%26%20Pillar%20Moulds&sort=price_asc" },
-          { label: "Soap & Bar Moulds", href: "/shop?category=Soap%20%26%20Bar%20Moulds&sort=price_asc" },
-          { label: "Eco-Resin & Stone Moulds", href: "/shop?category=Eco-Resin%20%26%20Stone%20Moulds&sort=price_asc" },
-          { label: "Resin Art & Casting Moulds", href: "/shop?category=Resin%20Art%20%26%20Casting%20Moulds&sort=price_asc" },
-          { label: "Culinary & Fondant Moulds", href: "/shop?category=Culinary%20%26%20Fondant%20Moulds&sort=price_asc" },
-          { label: "Cake & Chocolate Decorating", href: "/shop?category=Cake%20%26%20Chocolate%20Decorating&sort=price_asc" },
-          { label: "Silicone & Baking Molds", href: "/shop?category=Silicone%20%26%20Baking%20Molds&sort=price_asc" },
-          { label: "Storage & Trays", href: "/shop?category=Storage%20%26%20Trays&sort=price_asc" },
-          { label: "Festive & Holiday Moulds", href: "/shop?category=Festive%20%26%20Holiday%20Molds&sort=price_asc" },
-          { label: "General Silicone Moulds", href: "/shop?category=General%20Silicone%20Moulds&sort=price_asc" },
-          { label: "Resin & Concrete Craft", href: "/shop?category=Resin%20%26%20Concrete%20Craft" },
-        ],
-      },
-      {
-        heading: "Vessels, Tools & Packing",
-        links: [
-          { label: "Candle Jars & Containers", href: "/shop?category=Candle%20Jars%20%26%20Containers" },
-          { label: "Metal Containers & Tins", href: "/shop?category=Metal%20Containers%20%26%20Tins" },
-          { label: "Attar & Perfume Bottles", href: "/shop?category=Attar%20%26%20Perfume%20Bottles" },
-          { label: "Diffuser Bottles & Reed Sticks", href: "/shop?category=Diffuser%20Bottles%20%26%20Reed%20Sticks" },
-          { label: "Car Hanging Diffusers", href: "/shop?category=Car%20Hanging%20Diffusers" },
-          { label: "Cosmetic Jars & Bottles", href: "/shop?category=Cosmetic%20Jars%20%26%20Bottles" },
-          { label: "Packaging Boxes & Mailers", href: "/shop?category=Packaging%20Boxes%20%26%20Mailers" },
-          { label: "Packaging & Containers", href: "/shop?category=Packaging%20%26%20Containers" },
-          { label: "Lids, Caps & Closures", href: "/shop?category=Lids%2C%20Caps%20%26%20Closures" },
-          { label: "Gift Bags & Pouches", href: "/shop?category=Gift%20Bags%20%26%20Pouches" },
-          { label: "Stickers & Labels", href: "/shop?category=Stickers%20%26%20Labels" },
-          { label: "Wick Systems & Hardware", href: "/shop?category=Wick%20Systems%20%26%20Hardware" },
-          { label: "Soap Making Tools", href: "/shop?category=Soap%20Making%20Tools" },
-          { label: "Studio Equipment", href: "/shop?category=Studio%20Equipment" },
-        ],
-      },
-      {
-        heading: "Shop by Supply",
-        links: NAV_TAXONOMY_GROUPS.map((g) => ({ label: g.label, href: g.href })),
-      },
-      {
-        heading: "Shop by Project (13 Cues)",
-        links: DISCOVERY_CUES.map((cue) => ({
-          label: cue,
-          href: `/shop?cue=${encodeURIComponent(cue)}`,
+        heading: "Shop by Application",
+        links: APPLICATION_CUE_LINKS.map((l) => ({
+          label: l.label,
+          href: l.href,
         })),
+      },
+      {
+        heading: "Packaging, Moulds & Studio Gear",
+        links: [
+          { label: "Precision Silicone Moulds", href: "/wholesale/silicone-baking-molds" },
+          { label: "Glass Jars, Bottles & Atomizers", href: "/wholesale/candle-jars-containers" },
+          { label: "Boxes, Pouches & Warning Labels", href: "/wholesale/packaging-boxes-mailers" },
+          { label: "Metal Urlis & Craft Decor", href: "/wholesale/decor-accessories" },
+          { label: "Studio Pitchers, Melters & Scales", href: "/wholesale/studio-equipment" },
+        ],
       },
     ],
     popularLinks: [
-      { label: "In-Stock Fast Dispatch", href: "/shop?inStockOnly=true" },
-      CUSTOM_FORMULATION_WHATSAPP,
+      { label: "Ready-to-Ship In-Stock", href: "/shop?inStockOnly=true" },
+      { label: "Sample & Trial Packs", href: "/samples" },
+      { label: "DIY & Starter Kits", href: "/wholesale/diy-starter-kits" },
+      { label: "Calculators", href: "/tools/fragrance-load-calculator" },
+      { label: "House of Ekora Scents", href: "/shop?q=House%20of%20Ekora" },
     ],
   },
   {
-    id: "candles",
-    label: "Candles",
-    href: "/shop?discipline=candle-studio",
+    id: "candles-wax",
+    label: "Candles & Wax",
+    href: "/wholesale/candle-making-supplies",
     hasMegaMenu: true,
-    tagline: "Everything you need to pour, scent, colour, wick, and package artisan candles.",
-    startingBadge: "Candle Studio",
-    ctaLabel: "Shop All Candle Supplies",
+    tagline: "Waxes, sustainers, cotton & wooden wicks, throw-tested oils, jars & pillar moulds",
+    ctaLabel: "Shop Candle Making Supplies",
     columns: [
       {
-        heading: "Wax, Scents & Colour",
+        heading: "Waxes, Additives & Colour",
         links: [
-          { label: "Candle Waxes & Additives", href: "/shop?category=Candle%20Waxes%20%26%20Additives" },
-          { label: "Fragrance Oils", href: "/shop?category=Fragrance%20Oils" },
-          { label: "Essential Oils", href: "/shop?category=Essential%20Oils" },
-          { label: "Micas & Pigments", href: "/shop?category=Micas%20%26%20Pigments" },
-          { label: "Dry Flowers and Clays", href: "/shop?category=Dry%20Flowers%20and%20Clays" },
-          { label: "Dried Botanicals & Additives", href: "/shop?category=Dried%20Botanicals%20%26%20Additives" },
+          { label: "Candle Waxes & Additives", href: "/wholesale/candle-waxes-additives", badge: "Soy · Beeswax" },
+          { label: "Soy, Beeswax & Coconut Blends", href: "/shop?auditDomain=Candle%20making" },
+          { label: "Candle Dyes, Pigments & Glitters", href: "/wholesale/colour-surface-design" },
+          { label: "Micas & Mineral Shimmer", href: "/wholesale/micas-pigments" },
+          { label: "Candle Fragrance Oils", href: "/wholesale/candle-fragrance-oils" },
         ],
       },
       {
-        heading: "Moulds, Wicks & Vessels",
+        heading: "Wicks, Jars & Decor",
         links: [
-          { label: "Candle & Pillar Moulds", href: "/shop?category=Candle%20%26%20Pillar%20Moulds" },
-          { label: "Wick Systems & Hardware", href: "/shop?category=Wick%20Systems%20%26%20Hardware" },
-          { label: "Candle Jars & Containers", href: "/shop?category=Candle%20Jars%20%26%20Containers" },
-          { label: "Metal Containers & Tins", href: "/shop?category=Metal%20Containers%20%26%20Tins" },
+          { label: "Wick Systems & Hardware", href: "/wholesale/wick-systems-hardware" },
+          { label: "Glass Candle Jars & Containers", href: "/wholesale/candle-jars-containers" },
+          { label: "Metal Containers & Tins", href: "/wholesale/metal-containers-tins" },
+          { label: "Urli Bowls & Diya Decor", href: "/wholesale/urli-diya-decor" },
         ],
       },
       {
-        heading: "Equipment & Guides",
+        heading: "Candle Moulds & Equipment",
         links: [
-          { label: "Studio Equipment", href: "/shop?category=Studio%20Equipment" },
-          { label: "Packaging Boxes & Mailers", href: "/shop?category=Packaging%20Boxes%20%26%20Mailers" },
-          { label: "Fragrance Load Calculator", href: "/tools/fragrance-load-calculator", badge: "Free Tool" },
-          { label: "Candle Making Guide", href: "/guides/candle-making-supplies" },
+          { label: "Candle & Pillar Moulds", href: "/wholesale/candle-pillar-moulds" },
+          { label: "Floral & Botanical Moulds", href: "/wholesale/floral-botanical-moulds" },
+          { label: "Heart & Wedding Moulds", href: "/wholesale/heart-wedding-moulds" },
+          { label: "Pouring Pitchers & Melters", href: "/wholesale/mixing-pouring-tools" },
+          { label: "Warning Stickers & Labels", href: "/wholesale/stickers-labels" },
         ],
       },
     ],
+    popularLinks: [
+      { label: "Soy Wax 464 & Flakes", href: "/shop?q=Soy%20Wax" },
+      { label: "Pre-Tabbed Cotton Wicks", href: "/wholesale/wick-systems-hardware" },
+      { label: "Fragrance Load Calculator", href: "/tools/fragrance-load-calculator" },
+      { label: "Candle Warning Labels", href: "/wholesale/stickers-labels" },
+    ],
   },
   {
-    id: "soap",
-    label: "Soap & bath",
-    href: "/shop?discipline=soap-atelier",
+    id: "soap-cosmetics",
+    label: "Soap & Cosmetics",
+    href: "/wholesale/cosmetic-formulation-actives",
     hasMegaMenu: true,
-    tagline: "Melt & pour soap bases, hair & skincare bases, skin-safe fragrances, micas and cutters.",
-    startingBadge: "Soap & Bath Atelier",
-    ctaLabel: "Shop All Soap & Bath",
+    tagline: "Cold-pressed oils, raw shea & mango butters, melt & pour bases, hydrosols, actives & surfactants",
+    ctaLabel: "Shop Cosmetic & Soap Materials",
     columns: [
       {
-        heading: "Bases & Active Ingredients",
+        heading: "Bases & Cosmetic Formulation",
         links: [
-          { label: "Artisan Soap Bases", href: "/shop?category=Artisan%20Soap%20Bases" },
+          { label: "Formulation Actives, Emulsifiers & Preservatives", href: "/wholesale/cosmetic-formulation-actives", badge: "B2B R&D" },
+          { label: "Skincare & Body Bases", href: "/wholesale/skincare-body-bases" },
+          { label: "Artisan Soap Bases", href: "/wholesale/artisan-soap-bases" },
+          { label: "Haircare & Wash Bases", href: "/wholesale/haircare-wash-bases" },
+          { label: "Body & Facial Scrubs", href: "/wholesale/body-facial-scrubs" },
+          { label: "Lip Care & Food-Grade Flavours", href: "/wholesale/food-grade-flavor-oils" },
+        ],
+      },
+      {
+        heading: "Botanicals, Oils & Clays",
+        links: [
+          { label: "Raw Butters & Carrier Oils", href: "/wholesale/raw-butters-carrier-oils" },
+          { label: "Steam-Distilled Essential Oils", href: "/wholesale/essential-oils" },
+          { label: "Hydrosols & Floral Waters", href: "/wholesale/hydrosols-floral-waters" },
+          { label: "Water-Soluble Botanical Extracts", href: "/wholesale/botanical-extracts" },
+          { label: "Herbal Powders & Clays", href: "/wholesale/herbal-powders-botanicals" },
+          { label: "Dry Flowers & Natural Clays", href: "/wholesale/dry-flowers-and-clays" },
+        ],
+      },
+      {
+        heading: "By Product-Making Requirement",
+        links: [
           {
-            label: "Skincare & Haircare Bases",
-            href: "/shop?category=Skincare%20%26%20Body%20Bases",
-            subgroups: [
-              {
-                links: [
-                  { label: "Skincare & Body Bases", href: "/shop?category=Skincare%20%26%20Body%20Bases" },
-                  { label: "Haircare & Wash Bases", href: "/shop?category=Haircare%20%26%20Wash%20Bases" },
-                  { label: "Body & Facial Scrubs", href: "/shop?category=Body%20%26%20Facial%20Scrubs" },
-                ],
-              },
-            ],
+            label: "15 Formulation Applications",
+            href: "/wholesale/cosmetic-formulation-actives",
+            badge: "Formulations",
+            subgroups: EXPANSION_FORMULATION_SUBGROUPS,
           },
-          { label: "Raw Butters & Carrier Oils", href: "/shop?category=Raw%20Butters%20%26%20Carrier%20Oils" },
-          { label: "Cosmetic Preservatives & Chemicals", href: "/shop?category=Cosmetic%20Preservatives%20%26%20Chemicals" },
-        ],
-      },
-      {
-        heading: "Fragrances, Colour & Moulds",
-        links: [
-          { label: "Skin Safe Fragrances", href: "/shop?category=Skin%20Safe%20Fragrances", badge: "IFRA Safe" },
-          { label: "Essential Oils", href: "/shop?category=Essential%20Oils" },
-          { label: "Hydrosols & Floral Waters", href: "/shop?category=Hydrosols%20%26%20Floral%20Waters" },
-          { label: "Micas & Pigments", href: "/shop?category=Micas%20%26%20Pigments" },
-          { label: "Soap & Bar Moulds", href: "/shop?category=Soap%20%26%20Bar%20Moulds" },
-        ],
-      },
-      {
-        heading: "Cutters, Packing & Recipes",
-        links: [
-          { label: "Soap Making Tools", href: "/shop?category=Soap%20Making%20Tools" },
-          { label: "Cosmetic Jars & Bottles", href: "/shop?category=Cosmetic%20Jars%20%26%20Bottles" },
-          { label: "Stickers & Labels", href: "/shop?category=Stickers%20%26%20Labels" },
-          { label: "Free Soap Formulations", href: "/formulations" },
+          { label: "Soap Fragrance Oils", href: "/wholesale/soap-making-fragrance-oils" },
+          { label: "Cosmetic Fragrance Oils", href: "/wholesale/skin-safe-fragrances" },
+          { label: "Soap & Bar Moulds", href: "/wholesale/soap-bar-moulds" },
+          { label: "Soap Cutters & Bevelers", href: "/wholesale/soap-making-tools" },
         ],
       },
     ],
+    popularLinks: [
+      { label: "Raw African Shea Butter", href: "/shop?q=Shea%20Butter" },
+      { label: "Emulsifiers & Preservatives", href: "/wholesale/cosmetic-formulation-actives" },
+      { label: "Triple Butter Soap Base", href: "/shop?q=Triple%20Butter%20Soap%20Base" },
+      { label: "Botanical Extracts", href: "/wholesale/botanical-extracts" },
+    ],
   },
   {
-    id: "perfume",
-    label: "Perfume & oils",
-    href: "/shop?department=Scent%20%26%20Flavor%20Lab",
+    id: "fragrance-attars",
+    label: "Fragrance",
+    href: "/wholesale/perfumery-raw-materials",
     hasMegaMenu: true,
-    tagline: "Fine fragrances, aroma & essential oils, unscented perfume bases, solvents, ready-to-use blends and glass flacons.",
-    startingBadge: "Scent & Perfumery Lab",
-    ctaLabel: "Shop All Perfumes & Oils",
+    tagline: "Fine fragrance concentrates, EDP/attar carriers, House of Ekora blends & perfumery glassware",
+    ctaLabel: "Shop Perfumery & Oils",
     columns: [
       {
-        heading: "Oils & Fine Fragrances",
+        heading: "Perfume & Fragrance Oils",
         links: [
-          {
-            label: "Fine Fragrances",
-            href: "/shop?category=Fine%20Fragrances",
-            badge: "New",
-            subgroups: FINE_FRAGRANCE_SUBGROUPS,
-          },
-          {
-            label: "Fragrance Oils",
-            href: "/shop?category=Fragrance%20Oils",
-            subgroups: [
-              {
-                links: [
-                  { label: "All Fragrance Oils", href: "/shop?category=Fragrance%20Oils" },
-                  { label: "Skin Safe Fragrances", href: "/shop?category=Skin%20Safe%20Fragrances" },
-                ],
-              },
-            ],
-          },
-          { label: "Essential Oils", href: "/shop?category=Essential%20Oils" },
-          { label: "Hydrosols & Floral Waters", href: "/shop?category=Hydrosols%20%26%20Floral%20Waters" },
-          { label: "Food-Grade Flavor Oils", href: "/shop?category=Food-Grade%20Flavor%20Oils" },
-          {
-            label: "Scent by Business Goal",
-            href: "/samples",
-            subgroups: [{ heading: "Choose Your Purpose", links: PURPOSE_FRAGRANCE_LINKS }],
-          },
+          { label: "Fine Fragrances", href: "/wholesale/fine-fragrances", subgroups: FINE_FRAGRANCE_SUBGROUPS },
+          { label: "Classic Fragrance Oils", href: "/wholesale/fragrance-oils" },
+          { label: "Perfume Fragrance Oils", href: "/wholesale/perfume-fragrance-oils" },
+          { label: "Essential Oils", href: "/wholesale/essential-oils" },
+          { label: "Aromatherapy Oils", href: "/wholesale/aromatherapy-oils" },
         ],
       },
       {
-        heading: "Perfume & Diffuser Bases",
+        heading: "Bases, Attars & Solvents",
         links: [
-          {
-            label: "All Perfume & Diffuser Bases",
-            href: "/shop?category=Perfume%20%26%20Diffuser%20Bases",
-          },
-          {
-            label: "Reed Diffuser Bases",
-            href: "/shop?category=Perfume%20%26%20Diffuser%20Bases&baseType=reed",
-            subgroups: [{ links: REED_BASE_SUBLINKS }],
-          },
-          {
-            label: "Car Diffuser Bases",
-            href: "/shop?category=Perfume%20%26%20Diffuser%20Bases&baseType=car",
-            subgroups: [{ links: CAR_BASE_SUBLINKS }],
-          },
-          {
-            label: "Attar Bases",
-            href: "/shop?category=Perfume%20%26%20Diffuser%20Bases&baseType=attar",
-            subgroups: [{ links: ATTAR_BASE_SUBLINKS }],
-          },
-          {
-            label: "Alcohol Base & Solvents",
-            href: "/shop?category=Perfume%20%26%20Diffuser%20Bases&baseType=solvents",
-            subgroups: [{ links: ALCOHOL_SOLVENT_SUBLINKS }],
-          },
+          { label: "Perfume Bases", href: "/wholesale/perfume-bases", badge: "Alcohol · DPG" },
+          { label: "Ready-Made Attars", href: "/wholesale/ready-to-use-attars" },
+          { label: "Scented Reed Diffuser Bases", href: "/wholesale/scented-reed-diffuser-bases" },
+          { label: "Car Diffuser Bases", href: "/wholesale/car-diffuser-bases" },
+          { label: "Aroma Chemicals & Fixatives", href: "/shop?auditDomain=Perfume%20%26%20attar" },
         ],
       },
       {
-        heading: "Bottles, Reeds & Lab Tools",
+        heading: "Bottles & Home Scents",
         links: [
-          { label: "Attar & Perfume Bottles", href: "/shop?category=Attar%20%26%20Perfume%20Bottles" },
-          { label: "Diffuser Bottles & Reed Sticks", href: "/shop?category=Diffuser%20Bottles%20%26%20Reed%20Sticks" },
-          { label: "Car Hanging Diffusers", href: "/shop?category=Car%20Hanging%20Diffusers" },
-          { label: "Fragrance Load Calculator", href: "/tools/fragrance-load-calculator", badge: "Free Tool" },
-          { label: "Fragrance Oils Guide", href: "/guides/fragrance-oils" },
+          { label: "Attar & Perfume Glass Bottles", href: "/wholesale/attar-perfume-bottles" },
+          { label: "Diffuser Bottles & Reed Sticks", href: "/wholesale/diffuser-bottles-reed-sticks" },
+          { label: "Car Hanging Diffusers", href: "/wholesale/car-hanging-diffusers" },
+          { label: "Fragrance Load Calculator", href: "/tools/fragrance-load-calculator" },
         ],
       },
     ],
-    popularLinks: [CUSTOM_FORMULATION_WHATSAPP],
+    popularLinks: [
+      { label: "House of Ekora R&D", href: "/wholesale/ready-to-use-attars" },
+      { label: "EDP Alcohol Fixative Base", href: "/wholesale/perfume-bases" },
+      { label: "10ml Roll-On Vials", href: "/wholesale/attar-perfume-bottles" },
+      { label: "Custom Formulation", href: "https://wa.me/919041500605?text=Hi%20Ekora!%20I%27m%20interested%20in%20a%20custom%20fragrance%20formulation." },
+    ],
   },
   {
-    id: "moulds",
-    label: "Moulds",
-    href: "/shop?department=Precision%20Studio%20Moulds&sort=price_asc",
+    id: "moulds-resin",
+    label: "Moulds & Resin",
+    href: "/wholesale/silicone-baking-molds",
     hasMegaMenu: true,
-    tagline: "Tear-resistant platinum & studio silicone moulds for candles, soap, resin, gypsum, trays and confections.",
-    startingBadge: "Precision Studio Moulds",
-    ctaLabel: "View All Moulds",
+    tagline: "Precision silicone moulds for candles, soap, eco-stone, Jesmonite, resin & confectionery",
+    ctaLabel: "Browse All Silicone Moulds",
     columns: [
       {
-        heading: "By Craft",
+        heading: "Mould Categories",
         links: [
-          { label: "All Studio Moulds", href: "/shop?department=Precision%20Studio%20Moulds&sort=price_asc" },
-          { label: "Candle & Pillar Moulds", href: "/shop?category=Candle%20%26%20Pillar%20Moulds&sort=price_asc" },
-          { label: "Soap & Bar Moulds", href: "/shop?category=Soap%20%26%20Bar%20Moulds&sort=price_asc" },
-          { label: "Eco-Resin & Stone Moulds", href: "/shop?category=Eco-Resin%20%26%20Stone%20Moulds&sort=price_asc" },
-          { label: "Resin Art & Casting Moulds", href: "/shop?category=Resin%20Art%20%26%20Casting%20Moulds&sort=price_asc" },
-          {
-            label: "Culinary & Baking Moulds",
-            href: "/shop?category=Culinary%20%26%20Fondant%20Moulds&sort=price_asc",
-            subgroups: [
-              {
-                links: [
-                  { label: "Culinary & Fondant Moulds", href: "/shop?category=Culinary%20%26%20Fondant%20Moulds&sort=price_asc" },
-                  { label: "Cake & Chocolate Decorating", href: "/shop?category=Cake%20%26%20Chocolate%20Decorating&sort=price_asc" },
-                  { label: "Silicone & Baking Molds", href: "/shop?category=Silicone%20%26%20Baking%20Molds&sort=price_asc" },
-                ],
-              },
-            ],
-          },
+          { label: "Candle & Pillar Moulds", href: "/wholesale/candle-pillar-moulds" },
+          { label: "Eco-Resin & Stone Moulds", href: "/wholesale/eco-resin-stone-moulds" },
+          { label: "Resin Art & Casting Moulds", href: "/wholesale/resin-art-casting-moulds" },
+          { label: "Soap & Bar Moulds", href: "/wholesale/soap-bar-moulds" },
+          { label: "Culinary & Fondant Moulds", href: "/wholesale/culinary-fondant-moulds" },
+          { label: "Festive & Holiday Molds", href: "/wholesale/festive-holiday-molds" },
+          { label: "General Silicone Moulds", href: "/wholesale/general-silicone-moulds" },
         ],
       },
       {
-        heading: "By Shape & Theme",
+        heading: "Audited Design Collections",
         links: [
-          { label: "Storage & Trays", href: "/shop?category=Storage%20%26%20Trays&sort=price_asc" },
-          { label: "Festive & Holiday Moulds", href: "/shop?category=Festive%20%26%20Holiday%20Molds&sort=price_asc" },
-          { label: "General Silicone Moulds", href: "/shop?category=General%20Silicone%20Moulds&sort=price_asc" },
+          { label: "Floral & Botanical Moulds", href: "/wholesale/floral-botanical-moulds", badge: "Popular" },
+          { label: "Vase, Planter & Holder Moulds", href: "/wholesale/vase-planter-holder-moulds" },
+          { label: "Tray, Dish & Coaster Moulds", href: "/wholesale/tray-coaster-moulds" },
+          { label: "Devotional & Idol Moulds", href: "/wholesale/devotional-idol-moulds" },
+          { label: "Heart & Wedding Moulds", href: "/wholesale/heart-wedding-moulds" },
+          { label: "Animal & Nature Moulds", href: "/wholesale/animal-nature-moulds" },
+          { label: "Jewellery & Keychain Moulds", href: "/wholesale/jewellery-keychain-moulds" },
+          { label: "Chocolate & Candy Moulds", href: "/wholesale/chocolate-candy-moulds" },
+        ],
+      },
+      {
+        heading: "Casting Powders & Finishes",
+        links: [
+          { label: "Resin & Concrete Craft", href: "/wholesale/resin-concrete-craft" },
+          { label: "Micas, Pigments & Foils", href: "/wholesale/colour-surface-design" },
+          { label: "Stones, Shells & Inlays", href: "/wholesale/decor-accessories" },
+          { label: "DIY & Starter Kits", href: "/wholesale/diy-starter-kits" },
+          { label: "Studio Equipment", href: "/wholesale/studio-equipment" },
         ],
       },
     ],
+    popularLinks: [
+      { label: "Peony & Rose Moulds", href: "/wholesale/floral-botanical-moulds" },
+      { label: "Ribbed Jar & Planter Moulds", href: "/wholesale/vase-planter-holder-moulds" },
+      { label: "Eco Casting Powder", href: "/wholesale/resin-concrete-craft" },
+      { label: "Ganesh & Diya Moulds", href: "/wholesale/devotional-idol-moulds" },
+    ],
   },
   {
-    id: "packing",
-    label: "Jars & packing",
-    href: "/shop?department=Vessels%20%26%20Packaging%20Studio",
+    id: "containers-packaging",
+    label: "Jars & Packaging",
+    href: "/wholesale/candle-jars-containers",
     hasMegaMenu: true,
-    tagline: "Clear & frosted glass jars, roll-on bottles, tins, mailer boxes, closures and branding labels.",
-    startingBadge: "Vessels & Packaging",
-    ctaLabel: "Shop All Jars & Packing",
+    tagline: "Glass jars, frosted cosmetic tubs, metal tins, shipping boxes, potli pouches, labels & brass urlis",
+    ctaLabel: "Shop Containers & Packaging",
     columns: [
       {
-        heading: "Vessels & Containers",
+        heading: "Jars, Bottles & Closures",
         links: [
-          {
-            label: "Candle Vessels",
-            href: "/shop?category=Candle%20Jars%20%26%20Containers",
-            subgroups: [
-              {
-                links: [
-                  { label: "Candle Jars & Containers", href: "/shop?category=Candle%20Jars%20%26%20Containers" },
-                  { label: "Metal Containers & Tins", href: "/shop?category=Metal%20Containers%20%26%20Tins" },
-                ],
-              },
-            ],
-          },
-          {
-            label: "Perfume & Diffuser Vessels",
-            href: "/shop?category=Attar%20%26%20Perfume%20Bottles",
-            subgroups: [
-              {
-                links: [
-                  { label: "Attar & Perfume Bottles", href: "/shop?category=Attar%20%26%20Perfume%20Bottles" },
-                  { label: "Diffuser Bottles & Reed Sticks", href: "/shop?category=Diffuser%20Bottles%20%26%20Reed%20Sticks" },
-                  { label: "Car Hanging Diffusers", href: "/shop?category=Car%20Hanging%20Diffusers" },
-                ],
-              },
-            ],
-          },
-          { label: "Cosmetic Jars & Bottles", href: "/shop?category=Cosmetic%20Jars%20%26%20Bottles" },
+          { label: "Candle Jars & Containers", href: "/wholesale/candle-jars-containers" },
+          { label: "Cosmetic Jars & Bottles", href: "/wholesale/cosmetic-jars-bottles" },
+          { label: "Attar & Perfume Bottles", href: "/wholesale/attar-perfume-bottles" },
+          { label: "Metal Containers & Tins", href: "/wholesale/metal-containers-tins" },
+          { label: "Lids, Caps & Closures", href: "/wholesale/lids-caps-closures" },
         ],
       },
       {
-        heading: "Boxes, Bags & Labels",
+        heading: "Boxes, Bags & Brand Labels",
         links: [
-          { label: "Packaging Boxes & Mailers", href: "/shop?category=Packaging%20Boxes%20%26%20Mailers" },
-          { label: "Lids, Caps & Closures", href: "/shop?category=Lids%2C%20Caps%20%26%20Closures" },
-          { label: "Gift Bags & Pouches", href: "/shop?category=Gift%20Bags%20%26%20Pouches" },
-          { label: "Stickers & Labels", href: "/shop?category=Stickers%20%26%20Labels" },
+          { label: "Packaging Boxes & Mailers", href: "/wholesale/packaging-boxes-mailers" },
+          { label: "Gift Bags & Pouches", href: "/wholesale/gift-bags-pouches" },
+          { label: "Stickers & Warning Labels", href: "/wholesale/stickers-labels" },
+          { label: "Bulk Packaging & Containers", href: "/wholesale/packaging-containers" },
+        ],
+      },
+      {
+        heading: "Festive Vessels & Decor",
+        links: [
+          { label: "Decor & Accessories", href: "/wholesale/decor-accessories" },
+          { label: "Urli Bowls & Diya Decor", href: "/wholesale/urli-diya-decor" },
         ],
       },
     ],
+    popularLinks: [
+      { label: "Amber Dropper Bottles", href: "/wholesale/cosmetic-jars-bottles" },
+      { label: "Brass Urli Vessels", href: "/wholesale/urli-diya-decor" },
+      { label: "Warning Stickers", href: "/wholesale/stickers-labels" },
+      { label: "Mailer Gift Boxes", href: "/wholesale/packaging-boxes-mailers" },
+    ],
   },
   {
-    id: "starter-kits",
-    label: "Starter kits",
-    href: "/classes",
-    isAccentText: true,
-    hasMegaMenu: false,
-  },
-  {
-    id: "fragrance-samples",
-    label: "Sample Packs",
+    id: "sample-packs",
+    label: "Samples",
     href: "/samples",
-    isAccentText: true,
-    hasMegaMenu: false,
+    hasMegaMenu: true,
+    startingBadge: "Trial Lots",
+    tagline: "Test fragrance throw, cosmetic actives & casting compatibility before scaling bulk orders",
+    ctaLabel: "Open Sample Pack Builder",
+    columns: [
+      {
+        heading: "Studio Trial & Starter Packs",
+        links: [
+          { label: "5x Fragrance Sample Builder", href: "/samples", badge: "Builder" },
+          { label: "DIY & Starter Kits", href: "/wholesale/diy-starter-kits" },
+          { label: "Ready-Made Attars", href: "/wholesale/ready-to-use-attars" },
+          { label: "Essential Oil Trial Sizes", href: "/wholesale/essential-oils" },
+        ],
+      },
+      {
+        heading: "Formulator Calculators & Guides",
+        links: [
+          { label: "Fragrance Load Calculator", href: "/tools/fragrance-load-calculator" },
+          { label: "Candle Batch Costing Tool", href: "/tools/batch-cost-and-test-log" },
+          { label: "Wholesale Buying Guides", href: "/guides" },
+        ],
+      },
+    ],
   },
   {
-    id: "new-arrivals",
-    label: "New arrivals",
-    href: "/shop?sort=new",
-    hasMegaMenu: false,
+    id: "bulk-wholesale",
+    label: "Bulk Supply",
+    href: "/shop?inStockOnly=true",
+    isAccentText: true,
+    hasMegaMenu: true,
+    tagline: "Factory-direct INR slabs, GST B2B tax invoices & verified pan-India studio procurement",
+    ctaLabel: "Browse All In-Stock Bulk Supply",
+    columns: [
+      {
+        heading: "High-Volume Supply Lines",
+        links: [
+          { label: "Ready-to-Ship In-Stock Catalogue", href: "/shop?inStockOnly=true", badge: "Verified Stock" },
+          { label: "Candle Making Bulk Raw Materials", href: "/wholesale/candle-making-supplies" },
+          { label: "Cosmetic Actives & Preservatives", href: "/wholesale/cosmetic-formulation-actives" },
+          { label: "Fine Perfumery & Attar Bulk", href: "/wholesale/perfumery-raw-materials" },
+          { label: "Workshop Equipment & Melters", href: "/wholesale/studio-equipment" },
+        ],
+      },
+      {
+        heading: "Shop by Audited Material Domain",
+        links: [
+          { label: "Moulds & Casting Cavities", href: "/shop?auditDomain=Moulds" },
+          { label: "Fragrance & Perfume Oils", href: "/shop?auditDomain=Fragrance%20oils" },
+          { label: "Botanicals & Natural Oils", href: "/shop?auditDomain=Botanicals%20%26%20natural%20oils" },
+          { label: "Bottles & Containers", href: "/shop?auditDomain=Bottles%20%26%20containers" },
+          { label: "Formulation Ingredients", href: "/shop?auditDomain=Formulation%20ingredients" },
+        ],
+      },
+    ],
+    popularLinks: [
+      { label: "In-Stock Catalogue", href: "/shop?inStockOnly=true" },
+      { label: "Custom Sourcing Concierge", href: "https://wa.me/919041500605?text=Hi%20Ekora!%20I%20need%20a%20bulk%20wholesale%20quote." },
+      { label: "Guides & FAQs", href: "/faq" },
+    ],
   },
 ];

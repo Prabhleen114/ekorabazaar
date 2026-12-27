@@ -46,8 +46,8 @@ describe('Unique Meta Tags, Olfactory Notes & Priority 1-5 SEO Guarantees', () =
       ].includes(String(p.category || ''))
     );
 
-    // 17 backed House of Ekora readymade base SKUs preserved (47 unmatched zero-stock bases deleted per reconcile-live-bases-v6)
-    expect(readymadeProducts.length).toBe(17);
+    // 61 House of Ekora readymade base SKUs (16 Reed + 16 Car + 29 Attars)
+    expect(readymadeProducts.length).toBe(61);
     let topNotesMetaCount = 0;
 
     for (const p of readymadeProducts) {
@@ -69,7 +69,7 @@ describe('Unique Meta Tags, Olfactory Notes & Priority 1-5 SEO Guarantees', () =
         expect(propNames).toContain('Base Notes');
       }
     }
-    expect(topNotesMetaCount).toBeGreaterThanOrEqual(16);
+    expect(topNotesMetaCount).toBe(61);
   });
 
   it('ensures Cafe Noir has no "spice" copy and Organic Priority 1-5 collections have dedicated SEO overrides', () => {

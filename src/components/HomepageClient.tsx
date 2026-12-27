@@ -14,7 +14,7 @@ import WhySourceFromEkora from "@/components/WhySourceFromEkora";
 import BuyerNavbar from "@/components/BuyerNavbar";
 import { X, Search, FlaskConical, BookOpen, Scale } from "lucide-react";
 
-const CRAFT_WORDS = ["Candles", "Soaps", "Perfumes", "Resin art", "Chocolates"];
+const CRAFT_WORDS = ["Candles", "Skincare", "Soaps", "Perfumes", "Attars", "Resin art", "Chocolates"];
 
 interface TrendingProduct {
   id: string | number;
@@ -78,6 +78,10 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
     { label: "Labels & stickers", href: "/shop?category=Stickers%20%26%20Labels" },
     { label: "Body scrubs", href: "/shop?category=Body%20%26%20Facial%20Scrubs" },
     { label: "Shea & cocoa butter", href: "/shop?category=Raw%20Butters%20%26%20Carrier%20Oils" },
+    { label: "Cosmetic Actives", href: "/wholesale/cosmetic-formulation-actives" },
+    { label: "Floral Hydrosols", href: "/wholesale/hydrosols-floral-waters" },
+    { label: "Metal Urlis & Decor", href: "/wholesale/decor-accessories" },
+    { label: "DIY Casting Kits", href: "/wholesale/diy-starter-kits" },
   ];
 
   const slides = [
@@ -300,14 +304,16 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
       ],
     },
     {
-      name: "Tools",
-      blurb: "Tools and equipment for your workspace.",
+      name: "Tools, Decor & Studio",
+      blurb: "Workshop equipment, wick hardware, casting accessories and festive urlis.",
       seeAllHref: "/shop?department=Tools%20%26%20Studio%20Equipment",
       chips: [
-        { label: "Weighing Scales & Thermometers", href: "/shop?q=thermometer" },
-        { label: "Melting Pots & Pitchers", href: "/shop?q=melting+pot" },
-        { label: "Stirring Spatulas & Wicks", href: "/shop?q=wick" },
-        { label: "Safety Gear & Workstation", href: "/shop?q=safety" },
+        { label: "Wick Systems & Hardware", href: "/wholesale/wick-systems-hardware" },
+        { label: "Resin & Concrete Craft", href: "/wholesale/resin-concrete-craft" },
+        { label: "Decor & Urlis", href: "/wholesale/decor-accessories" },
+        { label: "DIY & Starter Kits", href: "/wholesale/diy-starter-kits" },
+        { label: "Melting Pots & Pitchers", href: "/wholesale/mixing-pouring-tools" },
+        { label: "Studio Equipment", href: "/wholesale/studio-equipment" },
       ],
     },
   ];
@@ -440,8 +446,8 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
             </span>
           </h1>
 
-          <p style={{ margin: 0, fontSize: "18px", lineHeight: 1.55, color: "#4A423B", maxWidth: "520px" }}>
-            So many things to choose from, all in one shop. Wax, moulds, perfume oils, jars and more, straight from the factory.
+          <p style={{ margin: 0, fontSize: "18px", lineHeight: 1.55, color: "#4A423B", maxWidth: "560px" }}>
+            India&apos;s raw material &amp; formulation ingredient marketplace — candle waxes, skincare actives, hydrosols, silicone moulds, fine fragrance oils, and packaging straight from verified studio lots.
           </p>
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>

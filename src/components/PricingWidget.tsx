@@ -4,6 +4,7 @@ import { Minus, Plus, ShoppingCart, Loader2, Check, Truck, ShieldCheck, Lock, Cr
 import { useRouter } from "next/navigation";
 import { safeSendGAEvent, trackWhatsAppClick, trackEvent } from "@/lib/tracking";
 import { resolveAvailabilityMeta } from "@/lib/availability";
+import { formatPricePerStandardUnit } from "@/lib/variants";
 import { openMiniCart } from "@/components/MiniCartDrawer";
 import {
   calculateWeightBasedShipping,
@@ -125,7 +126,9 @@ export default function PricingWidget({
   reviewStats?: { totalReviews: number; averageRating: number };
 }) {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
-    variants && variants.length > 0 ? variants[0] : null
+    variants && variants.length > 0
+      ? (variants.find(v => v.inStock !== false) || variants[0])
+      : null
   );
   const [selectedColor, setSelectedColor] = useState<string | null>(
     colors && colors.length > 0
@@ -221,7 +224,7 @@ export default function PricingWidget({
     if (rawDim1.length < 2 && rawDim2.length < 2) return null;
 
     const isSizeLike = (vals: string[]) =>
-      vals.some(v => /\b(\d+\s*(g|gm|gram|grams|kg|ml|l|liter|liters|cm|mm|inch|pcs|pc|pack|set))\b/i.test(v) || /^\d+$/.test(v.trim()));
+      vals.some(v => /\b(\d+\s*(g|gm|gram|grams|kg|ml|l|litre|litres|liter|liters|ltr|cm|mm|inch|pcs|pc|pack|set))\b/i.test(v) || /^\d+$/.test(v.trim()));
 
     const isColorLike = (vals: string[]) => {
       const knownColors = ["black", "white", "brown", "green", "orange", "red", "blue", "yellow", "pink", "purple", "gold", "silver", "peach", "gray", "grey", "violet", "teal", "rose", "coral", "amber", "golden", "ruby", "sapphire", "emerald", "cream", "natural", "ivory", "beige"];
@@ -246,11 +249,11 @@ export default function PricingWidget({
     }
 
     const parseWeight = (s: string) => {
-      const m = s.match(/(\d+(?:\.\d+)?)\s*(kg|g|gm|gram|grams|ml|l|liter|pcs|pc|pack)?/i);
+      const m = s.match(/(\d+(?:\.\d+)?)\s*(kg|g|gm|gram|grams|ml|litres?|liters?|ltrs?|ltr|l|pcs|pc|pack)?/i);
       if (!m) return 0;
       const num = parseFloat(m[1]);
       const unit = (m[2] || "").toLowerCase();
-      if (unit === "kg" || unit === "l" || unit === "liter") return num * 1000;
+      if (unit === "kg" || unit.startsWith("l")) return num * 1000;
       return num;
     };
     sizeVals.sort((a, b) => parseWeight(a) - parseWeight(b));
@@ -258,14 +261,20 @@ export default function PricingWidget({
     const isContainerLike = (vals: string[]) =>
       vals.some(v => /\b(bottle|can|canister|tin|container|jar|pouch|drum|pump)\b/i.test(v));
 
+    const isTextureLike = (vals: string[]) =>
+      vals.some(v => /\b(honey\s+attar|plain\s+attar|texture|absorbing)\b/i.test(v));
+
     const isColor = isColorLike(colorVals);
     const isContainer = !isColor && isContainerLike(colorVals);
+    const isTexture = !isColor && !isContainer && isTextureLike(colorVals);
 
     const colorLabel = isColor
       ? `Choose Shade / Color (${colorVals.length} Shades Available)`
       : isContainer
         ? `Select Container (${colorVals.length} Options)`
-        : `Choose Option (${colorVals.length} Available)`;
+        : isTexture
+          ? `Select Base Texture (${colorVals.length} Options)`
+          : `Choose Option (${colorVals.length} Available)`;
 
     const sizeLabel = isSizeLike(sizeVals)
       ? `Select Weight / Size (${sizeVals.length} Options)`
@@ -685,6 +694,7 @@ export default function PricingWidget({
                           v => normalizeCompoundPartKey(v.size.split(" / ").map(p => p.trim())[compoundVariantData.sizeIndex] || "") === sKey
                         );
                       const priceLabel = matchVariant && matchVariant.price > 0 ? `₹${matchVariant.price.toLocaleString("en-IN")}` : "";
+                      const isVarOutOfStock = matchVariant?.inStock === false;
                       return (
                         <button
                           key={idx}
@@ -694,13 +704,20 @@ export default function PricingWidget({
                           className={`min-h-[44px] px-3.5 py-1.5 text-xs sm:text-sm font-sans font-medium transition-all border rounded-xs flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 ${
                             isSelected
                               ? "bg-stone-900 text-stone-50 border-stone-900 shadow-xs font-semibold"
-                              : "bg-white text-stone-800 border-stone-200 hover:border-stone-400"
+                              : isVarOutOfStock
+                                ? "bg-stone-50 text-stone-400 border-stone-200 hover:border-stone-300 opacity-75"
+                                : "bg-white text-stone-800 border-stone-200 hover:border-stone-400"
                           }`}
                         >
-                          <span>{s}</span>
+                          <span className={isVarOutOfStock && !isSelected ? "line-through" : ""}>{s}</span>
                           {priceLabel && (
-                            <span className={isSelected ? "text-amber-200 font-bold ml-0.5" : "text-stone-500 font-medium ml-0.5"}>
+                            <span className={isSelected ? "text-amber-200 font-bold ml-0.5" : isVarOutOfStock ? "text-stone-400 font-normal ml-0.5" : "text-stone-500 font-medium ml-0.5"}>
                               {priceLabel}
+                            </span>
+                          )}
+                          {isVarOutOfStock && (
+                            <span className={`text-[10px] font-semibold uppercase tracking-wide ${isSelected ? "text-red-300" : "text-stone-400"}`}>
+                              OOS
                             </span>
                           )}
                         </button>
@@ -973,6 +990,18 @@ export default function PricingWidget({
                     </span>
                   )}
                   <span className="text-xs text-stone-500 font-sans">/ {priceUnitSuffix}</span>
+                  {(() => {
+                    const stdPrice = formatPricePerStandardUnit(
+                      displayPrice,
+                      selectedVariant?.size || currentUnitLabel
+                    );
+                    if (!stdPrice) return null;
+                    return (
+                      <span className="text-[11px] font-mono text-stone-600 bg-stone-100 border border-stone-200 px-2 py-0.5 rounded-xs">
+                        {stdPrice}
+                      </span>
+                    );
+                  })()}
                 </>
               )}
               {(() => {

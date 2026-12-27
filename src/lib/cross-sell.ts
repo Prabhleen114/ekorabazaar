@@ -22,7 +22,7 @@ const ATTAR_BOTTLES_KIT: ResellerCrossSellKit = {
       label: "Alchemist of One — Ready-to-Use Attar",
       href: "/products/8572",
       productId: "8572",
-      priceINR: 180,
+      priceINR: 156,
       tag: "Ready-to-Use Attar",
     },
     {

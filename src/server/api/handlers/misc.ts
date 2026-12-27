@@ -9,6 +9,8 @@ import { findCatalogJsonProductById, getCatalogJsonProducts } from '@/lib/catalo
 import { getDeletedProductIds } from '@/lib/deleted-products';
 import { isDeprecatedProductId } from '@/lib/product-redirects';
 import { DEPARTMENTS } from '@/lib/taxonomy';
+import { getAllWholesaleDefinitions } from '@/lib/fragrance-collections';
+import { isHeldOrRestrictedAuditItem } from '@/lib/catalogue-audit';
 import {
   sanitizeSearchQuery,
   expandQueryTokens,
@@ -225,12 +227,12 @@ export interface SuggestionItem {
 }
 
 const TRENDING_B2B_SEARCHES: SuggestionItem[] = [
-  { type: 'trending', label: 'Soy Wax 464 Wholesale', href: '/shop?q=Soy+Wax+464', badge: 'High Demand' },
-  { type: 'trending', label: 'Silicone Candle Moulds Wholesale', href: '/shop?q=Silicone+Candle+Moulds', badge: 'Top Category' },
-  { type: 'trending', label: 'IFRA Certified Fragrance Oils', href: '/shop?category=Fragrance+Oils', badge: 'Lab-Tested' },
-  { type: 'trending', label: 'Amber Glass Jars with Metal Lids', href: '/shop?q=Amber+Glass+Jars', badge: 'Packaging' },
-  { type: 'trending', label: 'Melt & Pour Soap Base (SLS-Free)', href: '/shop?q=Melt+and+Pour+Soap+Base', badge: 'Raw Material' },
-  { type: 'trending', label: 'Cosmetic Mica Powder Pigments', href: '/shop?category=Micas+%26+Pigments', badge: 'Bulk Supplier' },
+  { type: 'trending', label: 'Soy Wax 464 & Candle Wicks', href: '/wholesale/candle-making-supplies', badge: 'Candle Supply' },
+  { type: 'trending', label: 'Cosmetic Actives, Emulsifiers & Preservatives', href: '/wholesale/cosmetic-formulation-actives', badge: 'Formulation' },
+  { type: 'trending', label: 'Raw Butters & Carrier Oils', href: '/wholesale/raw-butters-carrier-oils', badge: 'Botanicals' },
+  { type: 'trending', label: 'Fine Fragrances & Perfume Bases', href: '/wholesale/perfumery-raw-materials', badge: 'Perfumery' },
+  { type: 'trending', label: 'Eco-Resin, Gypsum & Tray Moulds', href: '/wholesale/eco-resin-stone-moulds', badge: 'Resin & Stone' },
+  { type: 'trending', label: 'Metal Urlis, Glass Jars & Packaging', href: '/wholesale/decor-accessories', badge: 'Packaging' },
 ];
 
 const globalForSuggestions = globalThis as unknown as {
@@ -248,15 +250,42 @@ export function invalidateSearchSuggestionCache(): void {
   globalForSuggestions.__ekoraSearchSuggestionCache = new WeakMap();
 }
 
-const CATEGORY_SUGGESTIONS: SuggestionItem[] = DEPARTMENTS.flatMap((dept) =>
-  dept.subcategories.map((sub) => ({
-    type: 'category' as const,
-    label: sub,
-    href: '/shop?category=' + encodeURIComponent(sub),
-    category: dept.name,
-    score: 12,
-  }))
-);
+const CATEGORY_SUGGESTIONS: SuggestionItem[] = (() => {
+  const seenHrefs = new Set<string>();
+  const items: SuggestionItem[] = [];
+  for (const dept of DEPARTMENTS) {
+    for (const sub of dept.subcategories) {
+      const href = '/shop?category=' + encodeURIComponent(sub);
+      if (!seenHrefs.has(href)) {
+        seenHrefs.add(href);
+        items.push({
+          type: 'category',
+          label: sub,
+          href,
+          category: dept.name,
+          score: 12,
+        });
+      }
+    }
+  }
+  for (const col of getAllWholesaleDefinitions()) {
+    if (col.isTaxonomyGrowth) {
+      const href = '/wholesale/' + col.slug;
+      if (!seenHrefs.has(href)) {
+        seenHrefs.add(href);
+        items.push({
+          type: 'category',
+          label: col.label,
+          href,
+          category: col.auditDomain || 'Wholesale Collection',
+          badge: 'Collection',
+          score: 13,
+        });
+      }
+    }
+  }
+  return items;
+})();
 
 /**
  * Builds the autocomplete suggestion index from the unified, deletion-filtered
@@ -276,7 +305,7 @@ async function buildSuggestionIndex(): Promise<SuggestionItem[]> {
 
   for (const p of catalog) {
     const id = String(p.id);
-    if (isDeprecatedProductId(id)) continue;
+    if (isDeprecatedProductId(id) || isHeldOrRestrictedAuditItem(id)) continue;
     const rawName = (p.name || '').trim();
     const name = rawName ? normalizeProductTitle(rawName) : '';
     if (!name || seen.has(name.toLowerCase())) continue;
@@ -403,7 +432,7 @@ export async function handleSearchSuggestions(req: NextRequest) {
 
       const dbMatches = dbMatchesRaw.filter((row) => {
         const pid = String(row?.id ?? '');
-        return Boolean(pid && !deletedIds.has(pid) && !isDeprecatedProductId(pid));
+        return Boolean(pid && !deletedIds.has(pid) && !isDeprecatedProductId(pid) && !isHeldOrRestrictedAuditItem(pid));
       });
 
       const dbTitles = dbMatches.map((p) => p.title || '');

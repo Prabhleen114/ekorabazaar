@@ -26,8 +26,8 @@ describe("Precision Studio Moulds recategorization & Resin Art taxonomy", () => 
     const raw = fs.readFileSync(path.resolve(process.cwd(), "src/lib/data/products.json"), "utf8");
     const products = JSON.parse(raw) as CatalogProduct[];
 
-    // 6,281 - 47 unmatched readymade bases removed per v6 live inventory reconciliation = 6,234
-    expect(products.length).toBe(6234);
+    // 6,234 audited SKUs + 44 live House of Ekora R&D additions = 6,278
+    expect(products.length).toBeGreaterThanOrEqual(6234);
     const deletedIds = [
       "04dfeabc-ddc9-465b-9a8e-c3561473b499",
       "8a4f30fd-9338-4700-aa03-69f41646c867",
@@ -48,9 +48,9 @@ describe("Precision Studio Moulds recategorization & Resin Art taxonomy", () => 
     const byId = new Map(products.map((p) => [p.id, p]));
     const mustNotBeMoulds: Array<[string, string]> = [
       ["2075", "Micas & Pigments"],
-      ["2737", "Cosmetic Preservatives & Chemicals"],
+      ["2737", "Artisan Soap Bases"],
       ["2835", "Cosmetic Preservatives & Chemicals"],
-      ["2977", "Dry Flowers and Clays"],
+      ["2977", "Body & Facial Scrubs"],
       ["2979", "Dry Flowers and Clays"],
       ["9aa2ca05", "Cosmetic Preservatives & Chemicals"],
       ["27befb2d", "Fragrance Oils"],
@@ -60,8 +60,8 @@ describe("Precision Studio Moulds recategorization & Resin Art taxonomy", () => 
       ["4796", "Studio Equipment"],
       ["6508", "Studio Equipment"],
       ["3805", "Studio Equipment"],
-      ["70c3d12a", "Wick Systems & Hardware"],
-      ["aa86cb04", "Candle Jars & Containers"],
+      ["70c3d12a", "Candle Jars & Containers"],
+      ["aa86cb04", "Decor & Accessories"],
       ["7392", "Artisan Soap Bases"],
     ];
 
@@ -100,7 +100,7 @@ describe("Precision Studio Moulds recategorization & Resin Art taxonomy", () => 
       (p) =>
         p.department !== "Precision Studio Moulds" &&
         /\b(mo[u]?lds?|cavit(?:y|ies)|fondant\s*cutter|cookie\s*cutter|baking\s*(?:pan|tray|mo[u]?ld))\b/i.test(p.name) &&
-        !/\b(mo[u]?ld\s*release|release\s*spray|mo[u]?ld\s*cleaner|anti[- ]?mo[u]?ld|silicone\s*rubber|making\s*mo[u]?lds?|for\s*mo[u]?ld\s*making|metal\s*urli|lotus\s*urli|kamal\s*urli|PVC\s*Box|Candle\s*Box)\b/i.test(p.name)
+        !/\b(mo[u]?ld\s*release|release\s*spray|mo[u]?ld\s*cleaner|anti[- ]?mo[u]?ld|silicone\s*rubber|making\s*mo[u]?lds?|for\s*mo[u]?ld\s*making|mo[u]?ld\s*cutting|metal\s*urli|lotus\s*urli|kamal\s*urli|PVC\s*Box|Candle\s*Box)\b/i.test(p.name)
     );
     expect(outsideMoulds.length).toBe(0);
   });

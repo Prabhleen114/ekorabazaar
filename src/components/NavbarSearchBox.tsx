@@ -32,12 +32,12 @@ const MIN_CHARS = 2;
 const DEBOUNCE_MS = 250;
 
 const DEFAULT_TRENDING: SuggestionItem[] = [
-  { type: "trending", label: "Soy Wax 464 Wholesale", href: "/shop?q=Soy+Wax+464", badge: "High Demand" },
-  { type: "trending", label: "Silicone Candle Moulds", href: "/shop?q=Silicone+Candle+Moulds", badge: "Top Category" },
-  { type: "trending", label: "IFRA Fragrance Oils Bulk", href: "/shop?category=Fragrance+Oils", badge: "Lab-Tested" },
-  { type: "trending", label: "Amber Glass Jars with Lids", href: "/shop?q=Amber+Glass+Jars", badge: "Packaging" },
-  { type: "trending", label: "Melt & Pour Soap Base", href: "/shop?q=Melt+and+Pour+Soap+Base", badge: "Raw Material" },
-  { type: "trending", label: "Mica Powder Pigments", href: "/shop?category=Micas+%26+Pigments", badge: "Bulk" }
+  { type: "trending", label: "Soy Wax 464 & Candle Wicks", href: "/wholesale/candle-making-supplies", badge: "Candle Supply" },
+  { type: "trending", label: "Cosmetic Actives & Preservatives", href: "/wholesale/cosmetic-formulation-actives", badge: "Formulation" },
+  { type: "trending", label: "Raw Butters & Carrier Oils", href: "/wholesale/raw-butters-carrier-oils", badge: "Botanicals" },
+  { type: "trending", label: "Fine Fragrances & Perfume Bases", href: "/wholesale/perfumery-raw-materials", badge: "Perfumery" },
+  { type: "trending", label: "Eco-Resin & Tray Moulds", href: "/wholesale/eco-resin-stone-moulds", badge: "Resin & Stone" },
+  { type: "trending", label: "Metal Urlis, Glass Jars & Packaging", href: "/wholesale/decor-accessories", badge: "Packaging" },
 ];
 
 export default function NavbarSearchBox({

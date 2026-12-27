@@ -34,6 +34,11 @@ const GENERIC_NON_UNIT_LABELS = new Set([
   'default',
   'standard',
   'regular',
+  'request pack size',
+  'pack size on request',
+  'per listed pack',
+  'per listing',
+  'size unverified',
 ]);
 
 /**
@@ -645,4 +650,74 @@ export function resolveLineItemPricing(params: {
 
 export function isSingleVariantMeasurement(label?: string | null): boolean {
   return isMeasurementUnitLabel(label);
+}
+
+/**
+ * Formats an explicit standard unit comparison string (e.g. "₹280/Kg", "₹32/100 g", "₹4/pc")
+ * ONLY when priceINR > 0 and an explicit net weight, volume, or multi-piece count (> 1) is verified.
+ * Never invents missing quantities.
+ */
+export function formatPricePerStandardUnit(
+  priceINR: number,
+  packagingLabel?: string | null
+): string | null {
+  if (!Number.isFinite(priceINR) || priceINR <= 0 || !packagingLabel) return null;
+  const text = String(packagingLabel).trim();
+  if (!text) return null;
+
+  // Match weight / volume e.g. "100 g", "500 ml", "1 Kg", "1.5 Litres", "Pack of 50 pcs", "10 moulds"
+  const measMatch = text.match(
+    /^(\d+(?:\.\d+)?)\s*(ml|l|ltr|litre|litres|liter|liters|g|gm|gms|gram|grams|kg|kgs)\b/i
+  );
+  if (measMatch) {
+    const val = parseFloat(measMatch[1]);
+    const unit = measMatch[2].toLowerCase();
+    if (!Number.isFinite(val) || val <= 0) return null;
+
+    if (unit === 'g' || unit === 'gm' || unit === 'gms' || unit === 'gram' || unit === 'grams') {
+      if (val >= 1000) {
+        const perKg = Math.round(priceINR / (val / 1000));
+        return `₹${perKg.toLocaleString('en-IN')}/Kg`;
+      }
+      const per100g = priceINR / (val / 100);
+      const formatted = per100g >= 10 ? Math.round(per100g).toLocaleString('en-IN') : per100g.toFixed(1);
+      return `₹${formatted}/100 g`;
+    }
+    if (unit === 'kg' || unit === 'kgs') {
+      const perKg = priceINR / val;
+      const formatted = perKg >= 10 ? Math.round(perKg).toLocaleString('en-IN') : perKg.toFixed(1);
+      return `₹${formatted}/Kg`;
+    }
+    if (unit === 'ml') {
+      if (val >= 1000) {
+        const perL = Math.round(priceINR / (val / 1000));
+        return `₹${perL.toLocaleString('en-IN')}/L`;
+      }
+      const per100ml = priceINR / (val / 100);
+      const formatted = per100ml >= 10 ? Math.round(per100ml).toLocaleString('en-IN') : per100ml.toFixed(1);
+      return `₹${formatted}/100 ml`;
+    }
+    if (unit === 'l' || unit === 'ltr' || unit === 'litre' || unit === 'litres' || unit === 'liter' || unit === 'liters') {
+      const perL = priceINR / val;
+      const formatted = perL >= 10 ? Math.round(perL).toLocaleString('en-IN') : perL.toFixed(1);
+      return `₹${formatted}/L`;
+    }
+  }
+
+  // Match multi-piece counts (> 1) e.g. "Set of 12 pcs", "50 pcs", "10 moulds"
+  const setMatch = text.match(/\b(?:set|pack|pair)\s+of\s+(\d+)\s*(?:pcs|pc|pieces|piece|moulds|mould)?\b/i);
+  const directCountMatch = text.match(/^(\d+)\s*(pcs|pc|pieces|piece|moulds|mould|packs|pack|sets|set|pairs|pair|sheets|sheet)\b/i);
+  const count = setMatch
+    ? parseInt(setMatch[1], 10)
+    : directCountMatch
+    ? parseInt(directCountMatch[1], 10)
+    : 0;
+  if (count > 1) {
+    const unitNoun = directCountMatch && directCountMatch[2].toLowerCase().startsWith('mould') ? 'mould' : 'pc';
+    const perUnit = priceINR / count;
+    const formatted = perUnit >= 10 ? Math.round(perUnit).toLocaleString('en-IN') : perUnit.toFixed(2).replace(/\.00$/, '');
+    return `₹${formatted}/${unitNoun}`;
+  }
+
+  return null;
 }

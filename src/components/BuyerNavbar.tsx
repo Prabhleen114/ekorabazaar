@@ -483,15 +483,43 @@ export default function BuyerNavbar() {
                     <span>My Cart ({cartCount})</span>
                     <span>View &rarr;</span>
                   </Link>
-                  <Link
-                    href="/shop"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-xs uppercase tracking-widest font-bold text-[#A8520F] py-2 flex items-center justify-between border-b border-[#E8E2D9]"
-                  >
-                    <span>All Products</span>
-                    <span>&rarr;</span>
-                  </Link>
-                  {NAV_CATEGORIES.filter((c) => c.id !== "all").map((cat) => {
+                  {/* Mobile Quick B2B Discovery Strip */}
+                  <div className="grid grid-cols-2 gap-2 pb-1">
+                    <Link
+                      href="/shop"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-[11px] font-bold text-white bg-[#A8520F] hover:bg-[#8f440b] px-3 py-2.5 rounded-xl flex items-center justify-between"
+                    >
+                      <span>All Materials</span>
+                      <span>&rarr;</span>
+                    </Link>
+                    <Link
+                      href="/shop?inStockOnly=true"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-[11px] font-bold text-[#1A1613] bg-[#F3ECE1] hover:bg-[#EBE1D1] px-3 py-2.5 rounded-xl flex items-center justify-between"
+                    >
+                      <span>In-Stock Bulk</span>
+                      <span>&rarr;</span>
+                    </Link>
+                    <Link
+                      href="/samples"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-[11px] font-semibold text-[#1A1613] bg-white border border-[#E8E2D9] px-3 py-2 rounded-xl flex items-center justify-between"
+                    >
+                      <span>Sample Packs</span>
+                      <span>&rarr;</span>
+                    </Link>
+                    <Link
+                      href="/wholesale/cosmetic-formulation-actives"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-[11px] font-semibold text-[#1A1613] bg-white border border-[#E8E2D9] px-3 py-2 rounded-xl flex items-center justify-between"
+                    >
+                      <span>Actives &amp; Bases</span>
+                      <span>&rarr;</span>
+                    </Link>
+                  </div>
+                  {/* Mobile Industry & Application Accordion */}
+                  {NAV_CATEGORIES.map((cat) => {
                     const isExpanded = expandedMobileCatId === cat.id;
                     if (!cat.hasMegaMenu || !cat.columns) {
                       return (
@@ -769,8 +797,8 @@ export default function BuyerNavbar() {
           className="flex items-center flex-wrap xl:flex-nowrap max-w-[1440px] mx-auto"
           aria-label="Main categories"
           style={{
-            padding: "0 clamp(16px, 2.5vw, 36px)",
-            gap: "clamp(10px, 1.3vw, 22px)",
+            padding: "0 clamp(12px, 1.8vw, 32px)",
+            gap: "clamp(6px, 0.7vw, 18px)",
           }}
         >
           {NAV_CATEGORIES.map((item) => {
@@ -783,7 +811,7 @@ export default function BuyerNavbar() {
                   onMouseEnter={() => openMegaMenu(item.id)}
                   onClick={() => setActiveMegaMenuId((prev) => (prev === item.id ? null : item.id))}
                   aria-expanded={isOpen}
-                  className="bg-[#A8520F] hover:bg-[#8f440b] text-white text-[11.5px] xl:text-[12px] 2xl:text-[13px] font-bold tracking-[0.05em] 2xl:tracking-[0.08em] uppercase whitespace-nowrap shrink-0 px-3.5 xl:px-4 2xl:px-5 py-3.5 flex items-center gap-2 transition-colors cursor-pointer border-none"
+                  className="bg-[#A8520F] hover:bg-[#8f440b] text-white text-[11px] xl:text-[11.5px] 2xl:text-[12.5px] font-bold tracking-[0.04em] 2xl:tracking-[0.07em] uppercase whitespace-nowrap shrink-0 px-3 xl:px-3.5 2xl:px-5 py-3.5 flex items-center gap-1.5 transition-colors cursor-pointer border-none"
                 >
                   <svg
                     aria-hidden="true"
@@ -832,7 +860,7 @@ export default function BuyerNavbar() {
                 onMouseEnter={() => openMegaMenu(item.id)}
                 onClick={() => setActiveMegaMenuId((prev) => (prev === item.id ? null : item.id))}
                 aria-expanded={isOpen}
-                className={`relative py-4 text-[11.5px] xl:text-[12px] 2xl:text-[13px] font-bold tracking-[0.04em] 2xl:tracking-[0.08em] uppercase whitespace-nowrap shrink-0 flex items-center gap-1 bg-transparent border-none cursor-pointer transition-colors ${
+                className={`relative py-4 text-[11px] xl:text-[11.5px] 2xl:text-[12.5px] font-bold tracking-[0.03em] 2xl:tracking-[0.06em] uppercase whitespace-nowrap shrink-0 flex items-center gap-1 bg-transparent border-none cursor-pointer transition-colors ${
                   isOpen ? "text-[#A8520F]" : "text-[#1A1613] hover:text-[#A8520F]"
                 }`}
               >
@@ -865,7 +893,7 @@ export default function BuyerNavbar() {
             type="button"
             onClick={() => setAcademyMenuOpen((prev) => !prev)}
             aria-expanded={academyMenuOpen}
-            className="flex items-center gap-1.5 py-4 text-[11.5px] xl:text-[12px] 2xl:text-[13px] font-bold tracking-[0.04em] 2xl:tracking-[0.08em] uppercase whitespace-nowrap text-[#1A1613] hover:text-[#A8520F] transition-colors cursor-pointer bg-transparent border-none"
+            className="flex items-center gap-1 py-4 text-[11px] xl:text-[11px] 2xl:text-[12.5px] font-bold tracking-[0.02em] xl:tracking-[0.03em] 2xl:tracking-[0.06em] uppercase whitespace-nowrap text-[#1A1613] hover:text-[#A8520F] transition-colors cursor-pointer bg-transparent border-none"
           >
             <span>The Academy</span>
             <ChevronDown
