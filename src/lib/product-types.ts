@@ -26,6 +26,9 @@ export interface NormalizedProduct {
   tiers?: Array<{ minQty?: number; maxQty?: number | null; price: number | string; discountPct?: number; [key: string]: unknown }>;
   variants?: Array<{ id?: string; size?: string; price: number; tiers?: unknown[]; inStock?: boolean; image?: string; [key: string]: unknown }>;
   isQuoteOnly?: boolean;
+  displayAlias?: string | null;
+  availabilityStatus?: string | null;
+  availabilityReason?: string | null;
 }
 
 /**

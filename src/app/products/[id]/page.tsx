@@ -43,6 +43,9 @@ export interface ProductDetailView {
   rawProduct: any;
   id: string;
   name: string;
+  displayAlias?: string | null;
+  availabilityStatus?: string | null;
+  availabilityReason?: string | null;
   image: string;
   images?: string[];
   category: string;
@@ -118,11 +121,16 @@ const getProductData = cache(async (id: string): Promise<ProductDetailView | nul
       // - DB Product.price & DB wholesaleTiers always govern the default base offer
       // - Real multi-size / pack variants from catalogItem or DB object are preserved cleanly
       // - Linked variant product IDs (e.g. SELLER / SCRAPER consolidated groups) read live DB price/stock
-      const isQuoteOnly =
-        product.price <= 0 ||
-        (product.customerPrice !== null && product.customerPrice <= 0) ||
-        product.stock <= 0 ||
-        effectivePrice <= 0;
+      const availMeta = resolveAvailabilityMeta({
+        id: product.id,
+        category,
+        stock: product.stock,
+        inStock: product.stock > 0 && effectivePrice > 0,
+        supplierAvailable: (product as any).supplierAvailable,
+        price: effectivePrice,
+        isQuoteOnly: product.price <= 0 || (product.customerPrice !== null && product.customerPrice <= 0) || effectivePrice <= 0,
+      });
+      const isQuoteOnly = availMeta.status === "QUOTE_ONLY" || effectivePrice <= 0;
 
       const variantDbMap = new Map<string, Record<string, unknown>>();
       const rawJsonVariantIds = Array.isArray(catalogItem?.variants)
@@ -200,6 +208,9 @@ const getProductData = cache(async (id: string): Promise<ProductDetailView | nul
         },
         id: product.id,
         name: normalizedDbTitle,
+        displayAlias: (product as any).displayAlias ?? catalogItem?.displayAlias ?? null,
+        availabilityStatus: availMeta.status,
+        availabilityReason: availMeta.reason,
         image: imageUrl,
         images: galleryImages,
         category,
@@ -574,6 +585,11 @@ export default async function ProductDetailsPage({ params }: Props) {
             <h1 className="font-serif text-2xl sm:text-3xl md:text-4xl text-stone-900 tracking-tight font-normal leading-tight mb-1.5">
               {displayProduct.name}
             </h1>
+            {(displayProduct as any).displayAlias && (
+              <p className="text-sm font-sans text-stone-500 mb-1.5">
+                [{(displayProduct as any).displayAlias}]
+              </p>
+            )}
             <p className="text-xs text-stone-600 font-sans leading-relaxed">
               {getProductApplicationSubtext(displayProduct.category, displayProduct.department)}
             </p>

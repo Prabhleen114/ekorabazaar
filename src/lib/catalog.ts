@@ -12,6 +12,7 @@ import {
   normalizeProductBasePriceToINR,
   normalizeProductMrpToINR,
 } from "@/lib/pricing";
+import { resolveAvailabilityMeta } from "@/lib/availability";
 import {
   extractPackagingUnitFromProduct,
   resolveProductVariantsAndUnit,
@@ -326,6 +327,7 @@ export async function getCatalogProductsByIds(ids: string[]): Promise<Normalized
           customerPrice: true,
           mrp: true,
           moq: true,
+          displayAlias: true,
           imageUrl: true,
           images: true,
           category: true,
@@ -368,7 +370,15 @@ export async function getCatalogProductsByIds(ids: string[]): Promise<Normalized
       const mrpINR = normalizeProductMrpToINR(dbRow);
       const cat = dbRow.categoryRef?.name || normalizeCategoryName(dbRow.category) || String(jsonItem?.category || "General Silicone Moulds");
       const dept = getDepartmentForCategory(cat) || String(jsonItem?.department || "Precision Studio Moulds");
-      const isQuoteOnly = dbRow.stock <= 0 || effectivePriceINR <= 0;
+      const availMeta = resolveAvailabilityMeta({
+        id,
+        category: cat,
+        stock: dbRow.stock,
+        inStock: dbRow.stock > 0,
+        price: effectivePriceINR,
+        isQuoteOnly: effectivePriceINR <= 0,
+      });
+      const isQuoteOnly = availMeta.status === "QUOTE_ONLY" || effectivePriceINR <= 0;
       const title = normalizeProductTitle(dbRow.title || String(jsonItem?.name || jsonItem?.title || "Untitled Product"));
       const dbImages = Array.isArray(dbRow.images) ? dbRow.images.filter(Boolean) : [];
       const image = dbRow.imageUrl || dbImages[0] || String(jsonItem?.image || "/og-image.jpg");
@@ -387,13 +397,16 @@ export async function getCatalogProductsByIds(ids: string[]): Promise<Normalized
       results.push({
         id,
         name: title,
+        displayAlias: (dbRow as any).displayAlias ?? (jsonItem?.displayAlias as string | undefined) ?? null,
+        availabilityStatus: availMeta.status,
+        availabilityReason: availMeta.reason,
         category: cat,
         department: dept,
         disciplines: Array.isArray(jsonItem?.disciplines) ? (jsonItem.disciplines as string[]) : [],
         price: effectivePriceINR,
         mrp: mrpINR,
         image,
-        inStock: dbRow.stock > 0 && !isQuoteOnly,
+        inStock: availMeta.isPurchasable,
         bulkDiscountAvailable: false,
         maxDiscount: 0,
         description: dbRow.description || String(jsonItem?.description || ""),
@@ -401,7 +414,7 @@ export async function getCatalogProductsByIds(ids: string[]): Promise<Normalized
         packagingUnit,
         tiers: [],
         variants: resolvedVariants as unknown as NormalizedProduct['variants'],
-        isQuoteOnly,
+        isQuoteOnly: availMeta.status === "QUOTE_ONLY" || effectivePriceINR <= 0,
       } as NormalizedProduct);
     } else if (jsonItem) {
       results.push(normalizeJsonProductFast(jsonItem));
@@ -430,6 +443,7 @@ async function fetchCatalogSnapshotFromDb(_baseCatalogIds: string[]): Promise<{ 
               customerPrice: true,
               mrp: true,
               moq: true,
+              displayAlias: true,
               imageUrl: true,
               category: true,
               stock: true,
@@ -527,7 +541,15 @@ function buildMergedCatalogSnapshot(
     const mrpINR = normalizeProductMrpToINR(dbRow);
     const cat = dbRow.categoryRef?.name || normalizeCategoryName(dbRow.category) || baseProd.category;
     const dept = getDepartmentForCategory(cat) || baseProd.department || "Precision Studio Moulds";
-    const isQuoteOnly = dbRow.stock <= 0 || effectivePriceINR <= 0;
+    const availMeta = resolveAvailabilityMeta({
+      id: idStr,
+      category: cat,
+      stock: dbRow.stock,
+      inStock: dbRow.stock > 0,
+      price: effectivePriceINR,
+      isQuoteOnly: effectivePriceINR <= 0,
+    });
+    const isQuoteOnly = availMeta.status === "QUOTE_ONLY" || effectivePriceINR <= 0;
     const desc = baseProd.description || "";
     const title = normalizeProductTitle(dbRow.title || baseProd.name);
     const image = dbRow.imageUrl || baseProd.image;
@@ -567,12 +589,15 @@ function buildMergedCatalogSnapshot(
     mergedBaseCatalog.push({
       ...baseProd,
       name: title,
+      displayAlias: (dbRow as any).displayAlias ?? baseProd.displayAlias ?? null,
+      availabilityStatus: availMeta.status,
+      availabilityReason: availMeta.reason,
       category: cat,
       department: dept,
       price: effectivePriceINR,
       mrp: mrpINR,
       image,
-      inStock: dbRow.stock > 0 && !isQuoteOnly,
+      inStock: availMeta.isPurchasable,
       bulkDiscountAvailable: false,
       description: desc,
       packagingUnit,
@@ -623,7 +648,15 @@ function buildMergedCatalogSnapshot(
     const mrpINR = normalizeProductMrpToINR(p);
     const cat = p.categoryRef?.name || normalizeCategoryName(p.category) || "General Silicone Moulds";
     const dept = getDepartmentForCategory(cat) || "Precision Studio Moulds";
-    const isQuoteOnly = p.stock <= 0 || effectivePriceINR <= 0;
+    const availMeta = resolveAvailabilityMeta({
+      id: idStr,
+      category: cat,
+      stock: p.stock,
+      inStock: p.stock > 0,
+      price: effectivePriceINR,
+      isQuoteOnly: effectivePriceINR <= 0,
+    });
+    const isQuoteOnly = availMeta.status === "QUOTE_ONLY" || effectivePriceINR <= 0;
     const desc = "";
     const searchText = `${normalizedTitle} ${cat} ${dept} ${idStr}`.toLowerCase();
     const image = p.imageUrl || "/og-image.jpg";
@@ -640,13 +673,16 @@ function buildMergedCatalogSnapshot(
     extraDbProducts.push({
       id: idStr,
       name: normalizedTitle,
+      displayAlias: (p as any).displayAlias ?? null,
+      availabilityStatus: availMeta.status,
+      availabilityReason: availMeta.reason,
       category: cat,
       department: dept,
       disciplines: [],
       price: effectivePriceINR,
       mrp: mrpINR,
       image,
-      inStock: p.stock > 0 && !isQuoteOnly,
+      inStock: availMeta.isPurchasable,
       bulkDiscountAvailable: false,
       maxDiscount: 0,
       description: desc,

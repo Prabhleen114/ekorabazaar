@@ -49,6 +49,7 @@ export interface CapacityResult {
     requiredPerBatchG: number;
     usableFreeG: number;
     possibleBatches: number | null;
+    needsReplenishment?: boolean;
   }>;
 }
 
@@ -90,12 +91,16 @@ export function computeFormulationCapacity(
     }
 
     if (isRunning) {
+      const carrierUsable = mat
+        ? Math.max(0, mat.freeQuantity - mat.reservedQuantity - mat.safetyBuffer)
+        : 0;
       ingredientBreakdown.push({
         materialName: comp.materialName,
         isRunning: true,
         requiredPerBatchG: reqG,
-        usableFreeG: Number.POSITIVE_INFINITY,
+        usableFreeG: Math.round(carrierUsable * 1000) / 1000,
         possibleBatches: null,
+        needsReplenishment: carrierUsable + 1e-9 < reqG,
       });
       continue;
     }
@@ -449,19 +454,38 @@ export async function reserveInventoryForOrderInTx(
       }
 
       const requiredGrossFreeMl = Math.round((neededOutputMl + lotCrossDemand) * 1000) / 1000;
-      const updated = await tx.physicalLot.updateMany({
-        where: {
-          lotCode: lnk.lotCode,
-          isSellable: true,
-          releaseStatus: "RELEASED",
-          freeMl: { gte: requiredGrossFreeMl },
-        },
-        data: {
-          freeMl: { decrement: neededOutputMl },
-          reservedMl: { increment: neededOutputMl },
-        },
-      });
-      if (updated.count === 0) {
+      let reservedCount = 0;
+      if (typeof tx.$executeRaw === "function") {
+        // Atomic PostgreSQL predicate protects crossDemandMl even under concurrent admin edits!
+        reservedCount = Number(
+          await tx.$executeRaw`
+            UPDATE "PhysicalLot"
+            SET "freeMl" = "freeMl" - ${neededOutputMl},
+                "reservedMl" = "reservedMl" + ${neededOutputMl},
+                "updatedAt" = NOW()
+            WHERE "lotCode" = ${lnk.lotCode}
+              AND "isSellable" = true
+              AND "releaseStatus" = 'RELEASED'
+              AND "lotClass" NOT IN ('Unknown', 'Sample')
+              AND ("freeMl" - "crossDemandMl") >= ${neededOutputMl}
+          `
+        );
+      } else {
+        const updated = await tx.physicalLot.updateMany({
+          where: {
+            lotCode: lnk.lotCode,
+            isSellable: true,
+            releaseStatus: "RELEASED",
+            freeMl: { gte: requiredGrossFreeMl },
+          },
+          data: {
+            freeMl: { decrement: neededOutputMl },
+            reservedMl: { increment: neededOutputMl },
+          },
+        });
+        reservedCount = updated.count;
+      }
+      if (reservedCount === 0) {
         throw new InsufficientInventoryError(
           `Insufficient released lot stock in ${lnk.lotCode} (respecting ${lotCrossDemand} ml cross-demand reserve).`
         );
@@ -531,19 +555,37 @@ export async function reserveInventoryForOrderInTx(
         if (take <= 0) continue;
 
         const requiredGrossFreeMl = Math.round((take + lotCrossDemand) * 1000) / 1000;
-        const upd = await tx.physicalLot.updateMany({
-          where: {
-            lotCode: lot.lotCode,
-            isSellable: true,
-            releaseStatus: "RELEASED",
-            freeMl: { gte: requiredGrossFreeMl },
-          },
-          data: {
-            freeMl: { decrement: take },
-            reservedMl: { increment: take },
-          },
-        });
-        if (upd.count === 0) {
+        let convUpdated = 0;
+        if (typeof tx.$executeRaw === "function") {
+          convUpdated = Number(
+            await tx.$executeRaw`
+              UPDATE "PhysicalLot"
+              SET "freeMl" = "freeMl" - ${take},
+                  "reservedMl" = "reservedMl" + ${take},
+                  "updatedAt" = NOW()
+              WHERE "lotCode" = ${lot.lotCode}
+                AND "isSellable" = true
+                AND "releaseStatus" = 'RELEASED'
+                AND "lotClass" NOT IN ('Unknown', 'Sample')
+                AND ("freeMl" - "crossDemandMl") >= ${take}
+            `
+          );
+        } else {
+          const upd = await tx.physicalLot.updateMany({
+            where: {
+              lotCode: lot.lotCode,
+              isSellable: true,
+              releaseStatus: "RELEASED",
+              freeMl: { gte: requiredGrossFreeMl },
+            },
+            data: {
+              freeMl: { decrement: take },
+              reservedMl: { increment: take },
+            },
+          });
+          convUpdated = upd.count;
+        }
+        if (convUpdated === 0) {
           throw new InsufficientInventoryError(
             `Concurrent stock reservation conflict on ${lot.lotCode}. Please retry.`
           );
@@ -628,12 +670,19 @@ export async function reserveInventoryForOrderInTx(
   }
 
   if (createdReservations > 0) {
-    // Update EVERY dependent product linked to touched formulas/lots (e.g., BOTH Car & Reed sharing CAR-01!)
+    const touchedPkgCodes = Array.from(
+      new Set(allLinks.map((l) => l.packagingCode).filter(Boolean))
+    );
+    const touchedLotCodes = Array.from(
+      new Set(allLinks.map((l) => l.lotCode).filter(Boolean))
+    );
     const allRelatedLinks: any[] = await tx.variantFormulaLink.findMany({
       where: {
         OR: [
           { formulationCode: { in: Array.from(touchedFormulasOrProducts) } },
           { conversionSourceCode: { in: Array.from(touchedFormulasOrProducts) } },
+          ...(touchedLotCodes.length > 0 ? [{ lotCode: { in: touchedLotCodes } }] : []),
+          ...(touchedPkgCodes.length > 0 ? [{ packagingCode: { in: touchedPkgCodes } }] : []),
         ],
       },
       select: { productId: true },
@@ -777,6 +826,8 @@ export async function releaseInventoryForOrderInTx(
         prodLinks.flatMap((l) => [l.formulationCode, l.conversionSourceCode].filter(Boolean))
       )
     );
+    const lotCodes = Array.from(new Set(prodLinks.map((l) => l.lotCode).filter(Boolean)));
+    const pkgCodes = Array.from(new Set(prodLinks.map((l) => l.packagingCode).filter(Boolean)));
     const allDependents: any[] = await tx.variantFormulaLink.findMany({
       where: {
         OR: [
@@ -784,6 +835,8 @@ export async function releaseInventoryForOrderInTx(
           ...(keys.length > 0
             ? [{ formulationCode: { in: keys } }, { conversionSourceCode: { in: keys } }]
             : []),
+          ...(lotCodes.length > 0 ? [{ lotCode: { in: lotCodes } }] : []),
+          ...(pkgCodes.length > 0 ? [{ packagingCode: { in: pkgCodes } }] : []),
         ],
       },
       select: { productId: true },
@@ -841,4 +894,111 @@ export function computeFeasibleFormulations(params: {
       isApprovedForCommercialSale: isApproved && cap.maxWholeBatches >= 1,
     };
   });
+}
+
+export interface ProcurementUnlockItem {
+  materialName: string;
+  materialId: string | null;
+  currentUsableG: number;
+  blockedFormulationCount: number;
+  /** Number of formulations for which this is the SOLE missing/short raw oil (immediate unlock!). */
+  soleBlockerUnlockCount: number;
+  totalDeficitGForOneBatchEach: number;
+  blockedFormulationCodes: string[];
+  soleUnlockCodes: string[];
+}
+
+/**
+ * Ranks missing or short raw materials by how many additional formulations they unlock.
+ * Replenishable carriers are tracked distinctly and never fabricate infinite stock when explicitly 0.
+ */
+export function computeProcurementUnlockReport(params: {
+  formulations: Array<{
+    code: string;
+    commercialName: string;
+    status: string;
+    components: BomComponentInput[];
+  }>;
+  materials: MaterialRecord[];
+}): ProcurementUnlockItem[] {
+  const matMap = new Map<string, MaterialRecord>();
+  for (const m of params.materials) {
+    matMap.set(m.id, m);
+    matMap.set(m.name.trim().toLowerCase(), m);
+  }
+
+  const agg = new Map<
+    string,
+    {
+      materialName: string;
+      materialId: string | null;
+      currentUsableG: number;
+      blocked: Set<string>;
+      sole: Set<string>;
+      deficitG: number;
+    }
+  >();
+
+  for (const f of params.formulations) {
+    const missingForOneBatch: Array<{ key: string; name: string; id: string | null; usable: number; deficit: number }> = [];
+    for (const c of f.components) {
+      const reqG = Math.max(0, Number(c.gramsPerBatch) || 0);
+      if (reqG <= 0) continue;
+      const mat =
+        (c.materialId ? matMap.get(c.materialId) : undefined) ||
+        matMap.get(c.materialName.trim().toLowerCase());
+      const isRunningCarrier =
+        mat?.isRunning === true ||
+        ["dpg", "fco", "alcohol", "ethanol"].includes(c.materialName.trim().toLowerCase());
+      if (isRunningCarrier) continue;
+      const usable = mat ? Math.max(0, mat.freeQuantity - mat.reservedQuantity - mat.safetyBuffer) : 0;
+      if (usable + 1e-6 < reqG) {
+        missingForOneBatch.push({
+          key: mat?.id || c.materialName.trim().toLowerCase(),
+          name: mat?.name || c.materialName.trim(),
+          id: mat?.id || c.materialId || null,
+          usable: Math.round(usable * 100) / 100,
+          deficit: Math.round((reqG - usable) * 100) / 100,
+        });
+      }
+    }
+
+    for (const item of missingForOneBatch) {
+      let row = agg.get(item.key);
+      if (!row) {
+        row = {
+          materialName: item.name,
+          materialId: item.id,
+          currentUsableG: item.usable,
+          blocked: new Set<string>(),
+          sole: new Set<string>(),
+          deficitG: 0,
+        };
+        agg.set(item.key, row);
+      }
+      row.blocked.add(f.code);
+      if (missingForOneBatch.length === 1) {
+        row.sole.add(f.code);
+      }
+      row.deficitG = Math.round((row.deficitG + item.deficit) * 100) / 100;
+    }
+  }
+
+  return Array.from(agg.values())
+    .map((r) => ({
+      materialName: r.materialName,
+      materialId: r.materialId,
+      currentUsableG: r.currentUsableG,
+      blockedFormulationCount: r.blocked.size,
+      soleBlockerUnlockCount: r.sole.size,
+      totalDeficitGForOneBatchEach: r.deficitG,
+      blockedFormulationCodes: Array.from(r.blocked).sort(),
+      soleUnlockCodes: Array.from(r.sole).sort(),
+    }))
+    .sort(
+      (a, b) =>
+        b.soleBlockerUnlockCount - a.soleBlockerUnlockCount ||
+        b.blockedFormulationCount - a.blockedFormulationCount ||
+        a.materialName.localeCompare(b.materialName)
+    );
 }

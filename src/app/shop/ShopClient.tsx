@@ -946,6 +946,11 @@ export default function ShopClient({
                         >
                           {displayName}
                         </h2>
+                        {product.displayAlias && (
+                          <p className="text-[11px] font-sans text-stone-500 line-clamp-1 -mt-1 mb-1.5">
+                            [{product.displayAlias}]
+                          </p>
+                        )}
                         {(() => {
                           const isZeroOrMissing = product.isQuoteOnly || product.price == null || isNaN(product.price) || product.price <= 0;
                           const displayPriceText = !isZeroOrMissing

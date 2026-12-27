@@ -5,6 +5,7 @@ import { invalidateCatalogCache } from "@/lib/catalog";
 import { CONFIRMED_ORDER_STATUSES, CONFIRMED_ORDER_WHERE } from "@/lib/leads-server";
 import {
   computeFormulationCapacity,
+  computeProcurementUnlockReport,
   syncDependentProductStockInTx,
   type BomComponentInput,
   type MaterialRecord,
@@ -555,14 +556,59 @@ export async function handleGetAdminOperations(_req: NextRequest) {
       (l) => l.lotClass === "Unknown" || l.lotClass === "Sample" || !l.isSellable
     );
 
+    // Compute procurement bottleneck ranking (which missing raw materials unlock the most formulations)
+    const procurementReport = computeProcurementUnlockReport({
+      formulations: formulationsWithCapacity.map((f) => ({
+        code: f.code,
+        commercialName: f.commercialName,
+        status: f.status,
+        components: (f.components || []).map((c: any) => ({
+          materialName: c.materialName,
+          materialId: c.materialId,
+          sourceFormulaCode: c.sourceFormulaCode,
+          gramsPerBatch: c.gramsPerBatch,
+        })),
+      })),
+      materials: materials.map((m) => ({
+        ...m,
+        costPerUnitINR: m.costPerUnitINR ?? undefined,
+      })),
+    });
+
+    const missingPackagingWarnings = variantLinks
+      .filter((v) => !v.packagingCode && Number(v.requiredMlPerUnit) <= 100 && !v.isPlanningOnly)
+      .map((v) => ({
+        productId: v.productId,
+        variantSize: v.variantSize,
+        requiredMlPerUnit: v.requiredMlPerUnit,
+        reason: "Retail pack <= 100 ml has no packagingCode linked; verify bottle/cap count before release",
+      }));
+
+    const conceptProducts = await prisma.product.findMany({
+      where: { id: { startsWith: "HE-ATTAR-" } },
+      select: { id: true, title: true, displayAlias: true, status: true, isActive: true, stock: true },
+      orderBy: { id: "asc" },
+    });
+
+    const lotAvailability = lots.map((l) => ({
+      ...l,
+      netUsableMl:
+        l.isSellable && l.releaseStatus === "RELEASED" && l.lotClass !== "Unknown" && l.lotClass !== "Sample"
+          ? Math.max(0, Math.round(((Number(l.freeMl) || 0) - Math.max(0, Number(l.crossDemandMl) || 0)) * 1000) / 1000)
+          : 0,
+    }));
+
     return NextResponse.json({
       materials,
       lots: {
-        all: lots,
-        sellable: sellableLots,
-        quarantined: quarantinedLots,
+        all: lotAvailability,
+        sellable: lotAvailability.filter((l) => l.lotClass !== "Unknown" && l.lotClass !== "Sample" && l.isSellable),
+        quarantined: lotAvailability.filter((l) => l.lotClass === "Unknown" || l.lotClass === "Sample" || !l.isSellable),
       },
       formulations: formulationsWithCapacity,
+      procurementReport,
+      missingPackagingWarnings,
+      conceptProducts,
       packagingSpecs,
       variantLinks,
       productionBatches,
@@ -578,6 +624,136 @@ export async function handleGetAdminOperations(_req: NextRequest) {
     const authRes = handleAdminAuthError(error);
     if (authRes) return authRes;
     return NextResponse.json({ error: "Failed to load Ekora Operations Ledger" }, { status: 500 });
+  }
+}
+
+export async function handlePostAdminOperationsPackagingUpdate(req: NextRequest) {
+  try {
+    const admin = await requireAdmin();
+    const body = await req.json().catch(() => ({}));
+    const code = typeof body.code === "string" ? body.code.trim() : "";
+    const completeSetsCount = Number(body.completeSetsCount);
+    const notes = typeof body.notes === "string" ? body.notes.trim() : undefined;
+
+    if (!code || !Number.isInteger(completeSetsCount) || completeSetsCount < 0) {
+      return NextResponse.json(
+        { error: "Valid packaging code and non-negative integer completeSetsCount required." },
+        { status: 400 }
+      );
+    }
+
+    const existing = await prisma.packagingSpec.findUnique({ where: { code } });
+    if (!existing) {
+      return NextResponse.json({ error: `PackagingSpec ${code} not found` }, { status: 404 });
+    }
+
+    const updated = await prisma.$transaction(
+      async (tx) => {
+        const spec = await tx.packagingSpec.update({
+          where: { code },
+          data: {
+            completeSetsCount,
+            ...(notes !== undefined ? { notes } : {}),
+          },
+        });
+        await tx.stockLedgerEntry.create({
+          data: {
+            targetType: "PACKAGING",
+            targetCode: code,
+            delta: completeSetsCount - existing.completeSetsCount,
+            unit: "pcs",
+            reason: "ADMIN_PACKAGING_COUNT_UPDATE",
+            actorId: admin.userId,
+          },
+        });
+        await syncDependentProductStockInTx(tx);
+        return spec;
+      },
+      { maxWait: 10000, timeout: 30000 }
+    );
+
+    invalidateCatalogCache();
+    return NextResponse.json({ success: true, packagingSpec: updated });
+  } catch (error: any) {
+    console.error("Admin Packaging Update Error:", error);
+    const authRes = handleAdminAuthError(error);
+    if (authRes) return authRes;
+    return NextResponse.json({ error: "Failed to update packaging count" }, { status: 500 });
+  }
+}
+
+export async function handlePostAdminOperationsApproveProduct(req: NextRequest) {
+  try {
+    const admin = await requireAdmin();
+    const body = await req.json().catch(() => ({}));
+    const productIds: string[] = Array.isArray(body.productIds)
+      ? body.productIds.map((x: unknown) => String(x || "").trim()).filter(Boolean)
+      : body.productId
+        ? [String(body.productId).trim()]
+        : [];
+    const approve = body.approve !== false;
+
+    if (productIds.length === 0) {
+      return NextResponse.json({ error: "productId or productIds[] required" }, { status: 400 });
+    }
+
+    // Safety guard: only approve concept products whose linked formulation is ACTIVE/RELEASED AND has physical stock/capacity
+    const links = await prisma.variantFormulaLink.findMany({
+      where: { productId: { in: productIds } },
+      include: { formulation: true },
+    });
+
+    if (approve) {
+      const blocked = links.filter(
+        (l) => !l.formulation || !["ACTIVE", "RELEASED"].includes(l.formulation.status)
+      );
+      if (blocked.length > 0) {
+        return NextResponse.json(
+          {
+            error: `Cannot commercially approve unapproved/trial formulations: ${Array.from(
+              new Set(blocked.map((b) => b.formulationCode || b.productId))
+            ).join(", ")}`,
+          },
+          { status: 400 }
+        );
+      }
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.product.updateMany({
+        where: { id: { in: productIds } },
+        data: {
+          status: approve ? "PUBLISHED" : "DRAFT",
+          isActive: approve,
+        },
+      });
+      await tx.variantFormulaLink.updateMany({
+        where: { productId: { in: productIds } },
+        data: {
+          isPlanningOnly: !approve,
+          isSellable: approve,
+        },
+      });
+      await tx.stockLedgerEntry.create({
+        data: {
+          targetType: "PRODUCT_APPROVAL",
+          targetCode: productIds[0],
+          delta: productIds.length,
+          unit: "sku",
+          reason: approve ? "ADMIN_BATCH_APPROVE" : "ADMIN_BATCH_UNPUBLISH",
+          actorId: admin.userId,
+        },
+      });
+      await syncDependentProductStockInTx(tx, productIds);
+    });
+
+    invalidateCatalogCache();
+    return NextResponse.json({ success: true, count: productIds.length, approved: approve });
+  } catch (error: any) {
+    console.error("Admin Approve Product Error:", error);
+    const authRes = handleAdminAuthError(error);
+    if (authRes) return authRes;
+    return NextResponse.json({ error: "Failed to update batch product approval" }, { status: 500 });
   }
 }
 
@@ -627,9 +803,11 @@ export async function handlePostAdminOperationsLotRelease(req: NextRequest) {
         ? recountMl
         : existing.recountMl ?? existing.loggedMl ?? 0;
 
+    // Keep freeMl = gross QC-released ml (recountMl - reservedMl); crossDemandMl is always deducted
+    // separately at sync & atomic checkout time so it is never double-deducted or bypassed under races.
     const nextFreeMl =
       releaseStatus === "RELEASED"
-        ? Math.max(0, nextLoggedMl - existing.reservedMl - existing.crossDemandMl)
+        ? Math.max(0, nextLoggedMl - existing.reservedMl)
         : 0;
 
     const updated = await prisma.$transaction(

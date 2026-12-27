@@ -46,6 +46,7 @@ export async function exportCatalogJson(): Promise<number> {
       breadthCm: true,
       heightCm: true,
       mrp: true,
+      displayAlias: true,
     },
     orderBy: {
       createdAt: 'desc',
@@ -223,6 +224,7 @@ export async function exportCatalogJson(): Promise<number> {
       ...(existing?.fragranceNotes ? { fragranceNotes: existing.fragranceNotes } : {}),
       ...(existing?.usageLevels ? { usageLevels: existing.usageLevels } : {}),
       ...(existing?.weightIncludesGlass ? { weightIncludesGlass: existing.weightIncludesGlass } : {}),
+      ...((p as any).displayAlias ? { displayAlias: (p as any).displayAlias } : {}),
       isQuoteOnly: availMeta.status === 'QUOTE_ONLY' || priceRupees <= 0,
       inStock: availMeta.isPurchasable,
       availabilityStatus: availMeta.status,

@@ -263,6 +263,9 @@ export function normalizeProduct(p: any): NormalizedProduct {
     variants: Array.isArray(p.variants) ? p.variants : [],
     tiers: [],
     isQuoteOnly,
+    ...(p.displayAlias ? { displayAlias: String(p.displayAlias) } : {}),
+    ...(p.availabilityStatus ? { availabilityStatus: String(p.availabilityStatus) } : {}),
+    ...(p.availabilityReason ? { availabilityReason: String(p.availabilityReason) } : {}),
     _isNormalized: true,
     _searchText: searchText,
   } as any;
@@ -604,6 +607,9 @@ export function toProductCardDto(p: NormalizedProduct): NormalizedProduct {
     packagingUnit: p.packagingUnit ?? null,
     variants,
     isQuoteOnly: p.isQuoteOnly,
+    ...(p.displayAlias ? { displayAlias: p.displayAlias } : {}),
+    ...(p.availabilityStatus ? { availabilityStatus: p.availabilityStatus } : {}),
+    ...(p.availabilityReason ? { availabilityReason: p.availabilityReason } : {}),
   };
 }
 

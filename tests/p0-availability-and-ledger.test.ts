@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { resolveAvailabilityMeta } from "@/lib/availability";
 import { computeCatalogFacets, normalizeProduct } from "@/lib/product-filters";
 import {
+  computeFormulationCapacity,
   InsufficientInventoryError,
   releaseInventoryForOrderInTx,
   reserveInventoryForOrderInTx,
@@ -202,5 +203,72 @@ describe("P0 Availability States & Inventory Ledger Hardening", () => {
     const f3 = computeCatalogFacets(catB, {});
     expect(f3).not.toBe(f1);
     expect(f3.categories["Perfume Bases"]).toBe(2);
+  });
+
+  it("tracks finite replenishable stock and replenishment alerts for running carriers instead of Infinity", () => {
+    const rawOil = {
+      id: "mat-oil",
+      name: "Oud Accord",
+      materialType: "OIL",
+      stockUnit: "g",
+      isRunning: false,
+      freeQuantity: 300,
+      reservedQuantity: 0,
+      safetyBuffer: 0,
+    };
+
+    const lowCarrier = {
+      id: "mat-dpg",
+      name: "DPG",
+      materialType: "CARRIER",
+      stockUnit: "g",
+      isRunning: true,
+      freeQuantity: 500,
+      reservedQuantity: 100,
+      safetyBuffer: 50,
+    };
+
+    const matMapLow = new Map([
+      ["mat-oil", rawOil],
+      ["oud accord", rawOil],
+      ["mat-dpg", lowCarrier],
+      ["dpg", lowCarrier],
+    ]);
+
+    const lowCap = computeFormulationCapacity(
+      [
+        { materialId: "mat-oil", materialName: "Oud Accord", gramsPerBatch: 100 },
+        { materialId: "mat-dpg", materialName: "DPG", gramsPerBatch: 400 },
+      ],
+      matMapLow
+    );
+
+    const lowEntry = lowCap.ingredientBreakdown.find((c) => c.materialName === "DPG");
+    expect(lowEntry).toBeDefined();
+    expect(Number.isFinite(lowEntry!.usableFreeG)).toBe(true);
+    expect(lowEntry!.usableFreeG).toBe(350);
+    expect(lowEntry!.possibleBatches).toBeNull();
+    expect(lowEntry!.needsReplenishment).toBe(true);
+    expect(lowCap.maxWholeBatches).toBe(3);
+
+    const healthyCarrier = { ...lowCarrier, freeQuantity: 500, reservedQuantity: 0, safetyBuffer: 50 };
+    const matMapHealthy = new Map([
+      ["mat-oil", rawOil],
+      ["oud accord", rawOil],
+      ["mat-dpg", healthyCarrier],
+      ["dpg", healthyCarrier],
+    ]);
+
+    const healthyCap = computeFormulationCapacity(
+      [
+        { materialId: "mat-oil", materialName: "Oud Accord", gramsPerBatch: 100 },
+        { materialId: "mat-dpg", materialName: "DPG", gramsPerBatch: 400 },
+      ],
+      matMapHealthy
+    );
+
+    const healthyEntry = healthyCap.ingredientBreakdown.find((c) => c.materialName === "DPG");
+    expect(healthyEntry!.usableFreeG).toBe(450);
+    expect(healthyEntry!.needsReplenishment).toBe(false);
   });
 });

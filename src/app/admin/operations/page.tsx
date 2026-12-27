@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
-type TabId = "lots" | "formulations" | "conversion" | "slip" | "pricing" | "audit";
+type TabId = "lots" | "formulations" | "procurement" | "conversion" | "slip" | "pricing" | "audit";
 
 export default function AdminOperationsPage() {
   const router = useRouter();
@@ -18,6 +18,9 @@ export default function AdminOperationsPage() {
   const [simBatches, setSimBatches] = useState<number>(2);
   const [simBusy, setSimBusy] = useState(false);
   const [lotBusyCode, setLotBusyCode] = useState<string | null>(null);
+  const [pkgDraftCounts, setPkgDraftCounts] = useState<Record<string, number>>({});
+  const [pkgBusyCode, setPkgBusyCode] = useState<string | null>(null);
+  const [approveBusyId, setApproveBusyId] = useState<string | null>(null);
   const [actionToast, setActionToast] = useState("");
 
   const fetchOperations = useCallback(async () => {
@@ -119,6 +122,50 @@ export default function AdminOperationsPage() {
     }
   };
 
+  const handlePackagingSave = async (pkg: any) => {
+    const nextVal = pkgDraftCounts[pkg.code] ?? pkg.completeSetsCount;
+    setPkgBusyCode(pkg.code);
+    setActionToast("");
+    try {
+      const res = await fetch("/api/admin/operations/packaging-update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: pkg.code,
+          completeSetsCount: Math.max(0, Math.floor(Number(nextVal) || 0)),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Could not update packaging count");
+      setActionToast(`Updated ${pkg.code} -> ${json.packagingSpec.completeSetsCount} sets & synced dependent SKUs`);
+      await fetchOperations();
+    } catch (err: any) {
+      setActionToast(err.message || "Packaging update failed");
+    } finally {
+      setPkgBusyCode(null);
+    }
+  };
+
+  const handleApproveConceptProduct = async (productId: string, approve: boolean) => {
+    setApproveBusyId(productId);
+    setActionToast("");
+    try {
+      const res = await fetch("/api/admin/operations/approve-product", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId, approve }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Approval update failed");
+      setActionToast(`${approve ? "Approved" : "Moved to DRAFT"}: ${productId}`);
+      await fetchOperations();
+    } catch (err: any) {
+      setActionToast(err.message || "Approval update failed");
+    } finally {
+      setApproveBusyId(null);
+    }
+  };
+
   const visibleLots = useMemo(() => {
     if (!data?.lots) return [];
     return data.lots[lotFilter] || [];
@@ -199,6 +246,7 @@ export default function AdminOperationsPage() {
           [
             { id: "lots", label: "Physical Lots (INV-001..040)" },
             { id: "formulations", label: "Formulations & Capacity Simulator" },
+            { id: "procurement", label: "Procurement Unlock Report" },
             { id: "conversion", label: "Car → Reed v6 Conversion" },
             { id: "slip", label: "4-Order 50ml Batch Slip" },
             { id: "pricing", label: "Pack Pricing & Packaging Caps" },
@@ -267,7 +315,8 @@ export default function AdminOperationsPage() {
                   <th scope="col" className="py-2 pr-3">Formula</th>
                   <th scope="col" className="py-2 pr-3 text-right">Logged ml</th>
                   <th scope="col" className="py-2 pr-3 text-right">Reserved</th>
-                  <th scope="col" className="py-2 pr-3 text-right">Free Sellable</th>
+                  <th scope="col" className="py-2 pr-3 text-right">Cross-Demand</th>
+                  <th scope="col" className="py-2 pr-3 text-right">Net Usable</th>
                   <th scope="col" className="py-2 pr-3">Status</th>
                   <th scope="col" className="py-2 text-right">Action</th>
                 </tr>
@@ -281,7 +330,8 @@ export default function AdminOperationsPage() {
                     <td className="py-2.5 pr-3 font-mono text-xs text-amber-800">{lot.formulaCode || "—"}</td>
                     <td className="py-2.5 pr-3 text-right font-mono text-xs">{lot.loggedMl ?? "Unmeasured"}</td>
                     <td className="py-2.5 pr-3 text-right font-mono text-xs text-amber-700">{lot.reservedMl}</td>
-                    <td className="py-2.5 pr-3 text-right font-mono font-bold text-emerald-700">{lot.freeMl}</td>
+                    <td className="py-2.5 pr-3 text-right font-mono text-xs text-stone-600">{lot.crossDemandMl ?? 0}</td>
+                    <td className="py-2.5 pr-3 text-right font-mono font-bold text-emerald-700">{lot.netUsableMl ?? lot.freeMl}</td>
                     <td className="py-2.5 pr-3">
                       <span
                         className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
@@ -500,6 +550,48 @@ export default function AdminOperationsPage() {
         </section>
       )}
 
+      {/* TAB 2B: Procurement Bottleneck Unlock Report */}
+      {activeTab === "procurement" && (
+        <section aria-label="Procurement unlock report" className="bg-white p-6 rounded-xl border border-gray-200 space-y-4">
+          <div>
+            <h2 className="text-lg font-bold text-gray-900">
+              Raw Material Procurement Unlock Report
+            </h2>
+            <p className="text-xs text-gray-600 mt-0.5">
+              Missing or short raw ingredients ranked by how many additional formulations unlock immediately when procured.
+            </p>
+          </div>
+          <div role="region" aria-label="Procurement Unlock Table" tabIndex={0} className="overflow-x-auto">
+            <table className="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr className="border-b border-gray-200 text-xs uppercase text-gray-500">
+                  <th scope="col" className="py-2 pr-3">Raw Material</th>
+                  <th scope="col" className="py-2 pr-3 text-right">Usable (g)</th>
+                  <th scope="col" className="py-2 pr-3 text-right">Sole-Blocker Unlocks</th>
+                  <th scope="col" className="py-2 pr-3 text-right">Total Blocked</th>
+                  <th scope="col" className="py-2 pr-3 text-right">Deficit (1 batch ea.)</th>
+                  <th scope="col" className="py-2">Unlock Formula Codes</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {(data?.procurementReport || []).map((row: any) => (
+                  <tr key={row.materialName}>
+                    <td className="py-2.5 pr-3 font-medium text-gray-900">{row.materialName}</td>
+                    <td className="py-2.5 pr-3 text-right font-mono text-xs">{row.currentUsableG}g</td>
+                    <td className="py-2.5 pr-3 text-right font-mono font-bold text-emerald-700">{row.soleBlockerUnlockCount}</td>
+                    <td className="py-2.5 pr-3 text-right font-mono text-amber-800">{row.blockedFormulationCount}</td>
+                    <td className="py-2.5 pr-3 text-right font-mono text-xs">{row.totalDeficitGForOneBatchEach}g</td>
+                    <td className="py-2.5 font-mono text-[11px] text-gray-600 max-w-md truncate">
+                      {(row.soleUnlockCodes?.length ? row.soleUnlockCodes : row.blockedFormulationCodes || []).slice(0, 10).join(", ")}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       {/* TAB 3: Car -> Reed Conversion */}
       {activeTab === "conversion" && (
         <section aria-label="Car to Reed conversion schedule" className="bg-white p-6 rounded-xl border border-gray-200 space-y-4">
@@ -649,13 +741,68 @@ export default function AdminOperationsPage() {
                       <td className="py-2 pr-2 text-gray-900">{pkg.name}</td>
                       <td className="py-2 pr-2 text-right font-mono">{pkg.packMl}</td>
                       <td className="py-2 text-right font-mono font-bold text-indigo-700">
-                        {pkg.completeSetsCount}
+                        <div className="inline-flex items-center gap-1.5 justify-end">
+                          <input
+                            type="number"
+                            min={0}
+                            aria-label={`Complete sets for ${pkg.code}`}
+                            value={pkgDraftCounts[pkg.code] ?? pkg.completeSetsCount}
+                            onChange={(e) =>
+                              setPkgDraftCounts((prev) => ({
+                                ...prev,
+                                [pkg.code]: Math.max(0, Number(e.target.value) || 0),
+                              }))
+                            }
+                            className="w-16 border border-gray-300 rounded px-1.5 py-0.5 text-right text-xs font-mono text-gray-900"
+                          />
+                          <button
+                            type="button"
+                            disabled={pkgBusyCode === pkg.code}
+                            onClick={() => handlePackagingSave(pkg)}
+                            className="px-2 py-0.5 rounded bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-sans font-semibold cursor-pointer disabled:opacity-50"
+                          >
+                            Save
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+
+            {Array.isArray(data?.conceptProducts) && data.conceptProducts.length > 0 && (
+              <div className="pt-4 border-t border-gray-100">
+                <h3 className="text-xs font-bold uppercase text-gray-500 mb-2">
+                  23 Attar Concepts — Batch Product Approval ({data.conceptProducts.length})
+                </h3>
+                <div className="max-h-56 overflow-y-auto divide-y divide-gray-100 text-xs">
+                  {data.conceptProducts.map((cp: any) => (
+                    <div key={cp.id} className="py-1.5 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="font-mono font-bold text-amber-800 mr-1.5">{cp.id}</span>
+                        <span className="font-medium text-gray-900">{cp.title}</span>
+                        {cp.displayAlias && (
+                          <span className="text-gray-500 ml-1">[{cp.displayAlias.split(" — ")[0]}]</span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        disabled={approveBusyId === cp.id}
+                        onClick={() => handleApproveConceptProduct(cp.id, cp.status !== "PUBLISHED")}
+                        className={`px-2 py-0.5 rounded font-semibold shrink-0 cursor-pointer disabled:opacity-50 ${
+                          cp.status === "PUBLISHED"
+                            ? "bg-emerald-100 text-emerald-900 border border-emerald-300"
+                            : "bg-stone-800 text-white hover:bg-black"
+                        }`}
+                      >
+                        {cp.status === "PUBLISHED" ? "Published (Move Draft)" : "Approve & Publish"}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {Array.isArray(data?.recentLedger) && data.recentLedger.length > 0 && (
               <div className="pt-4 border-t border-gray-100">
