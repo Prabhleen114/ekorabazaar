@@ -16,11 +16,24 @@ export interface ClientAuthUser {
   } | null;
 }
 
-const AUTH_CACHE_TTL_MS = 15_000;
+const AUTH_CACHE_TTL_MS = 30_000;
 
 let cachedUser: ClientAuthUser | null | undefined = undefined;
 let cachedAt = 0;
 let inFlightPromise: Promise<ClientAuthUser | null> | null = null;
+
+export function getCachedClientAuthUser(): ClientAuthUser | null | undefined {
+  if (typeof window === "undefined") return undefined;
+  if (cachedUser !== undefined && Date.now() - cachedAt < AUTH_CACHE_TTL_MS) {
+    return cachedUser;
+  }
+  return undefined;
+}
+
+export function setCachedClientAuthUser(user: ClientAuthUser | null): void {
+  cachedUser = user;
+  cachedAt = Date.now();
+}
 
 /**
  * Deduplicate `/api/auth/me` requests across Navbar, CartIcon, and MiniCartDrawer

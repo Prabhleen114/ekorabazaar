@@ -49,13 +49,10 @@ export default function QuickAddButton({ productId, productName, basePrice, cate
     setLoading(true)
     setErrorMsg('')
     try {
-      const res = await fetch('/api/cart', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productId, quantity: 1, ...(variantLabel ? { variantLabel } : {}) })
-      })
+      const { getClientAuthUser, setCachedClientAuthUser } = await import('@/lib/client-auth')
+      const user = await getClientAuthUser(false, '/api/auth/me')
 
-      if (res.status === 401 || res.status === 403) {
+      if (!user) {
         const { addGuestCartItem } = await import('@/lib/guest-cart')
         addGuestCartItem({
           productId,
@@ -64,8 +61,33 @@ export default function QuickAddButton({ productId, productName, basePrice, cate
           title: productName,
           basePrice
         })
-        const { notifyCartUpdated } = await import('@/lib/guest-cart')
-        notifyCartUpdated()
+        safeSendGAEvent('add_to_cart', {
+          currency: 'INR',
+          value: basePrice || 0,
+          items: [{ item_id: productId, item_name: productName, item_category: category, price: basePrice || 0, quantity: 1 }],
+        })
+        setSuccess(true)
+        openMiniCart()
+        setTimeout(() => setSuccess(false), 2000)
+        return
+      }
+
+      const res = await fetch('/api/cart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId, quantity: 1, ...(variantLabel ? { variantLabel } : {}) })
+      })
+
+      if (res.status === 401 || res.status === 403) {
+        setCachedClientAuthUser(null)
+        const { addGuestCartItem } = await import('@/lib/guest-cart')
+        addGuestCartItem({
+          productId,
+          quantity: 1,
+          ...(variantLabel ? { variantLabel } : {}),
+          title: productName,
+          basePrice
+        })
         safeSendGAEvent('add_to_cart', {
           currency: 'INR',
           value: basePrice || 0,
@@ -83,7 +105,7 @@ export default function QuickAddButton({ productId, productName, basePrice, cate
       }
 
       const { notifyCartUpdated } = await import('@/lib/guest-cart')
-      notifyCartUpdated()
+      notifyCartUpdated({ source: 'server', skipDrawerReload: true })
       safeSendGAEvent('add_to_cart', {
         currency: 'INR',
         value: basePrice || 0,

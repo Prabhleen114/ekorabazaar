@@ -27,6 +27,7 @@ import { resolveItemUnitWeightKg, resolveShippingMethod } from '@/lib/shipping';
 import { normalizeCouponCode, validateCouponEligibility } from '@/lib/coupons';
 import { IS_CHECKOUT_PAUSED, CHECKOUT_PAUSED_MESSAGE } from '@/config/checkout-protection';
 import { computePricingQuote, CartLineItem, CouponInput } from '@/lib/pricing/pricing-engine';
+import { computeServerQuoteForCart } from '@/lib/pricing/server-quote';
 import { getActiveCheckoutTiers, getCheckoutConfig } from '@/lib/checkout-config';
 import { logCheckoutEvent } from '@/lib/checkout-events';
 import { InsufficientInventoryError, reserveInventoryForOrderInTx } from '@/lib/inventory-ledger';
@@ -125,192 +126,30 @@ export async function handleQuote(req: Request) {
     } = body;
     const cookieVariants = readCartVariantsCookie(req);
 
-    const productIds = (items as any[]).map((i) => String(i.productId || i.id));
-
-    const [tiers, config, dbProducts] = await Promise.all([
-      getActiveCheckoutTiers(),
-      getCheckoutConfig(),
-      productIds.length > 0
-        ? prisma.product
-            .findMany({ where: { id: { in: productIds } } })
-            .catch((err) => {
-              console.warn('DB product lookup error during quote:', err);
-              return [] as any[];
-            })
-        : Promise.resolve([] as any[]),
-    ]);
-
-    // Resolve live prices from database + variant rules to prevent client tampering
-    const resolvedItems: CartLineItem[] = [];
-
-    const variantDbMap = await loadCheckoutVariantDbMap(
-      productIds,
-      dbProducts as unknown as Array<Record<string, unknown>>
-    );
-
-    for (const item of items as any[]) {
-      const pId = String(item.productId || item.id);
-      const qty = Math.max(1, Number(item.quantity) || 1);
-      // Never trust client-supplied isGift flags during pricing quotes
-      const isGift = false;
-      const variantLabel =
-        typeof item.variantLabel === 'string' && item.variantLabel.trim()
-          ? item.variantLabel.trim()
-          : cookieVariants[pId] || null;
-
-      const product = dbProducts.find((p) => String(p.id) === pId) || null;
-      const catalogItem = findCheckoutCatalogItem(pId);
-
-      if (product) {
-        const pricing = resolveLineItemPricing({
-          product: product as unknown as Record<string, unknown>,
-          catalogItem,
-          variantLabel,
-          quantity: qty,
-          variantDbMap,
-        });
-        const unitWeightKg = resolveItemUnitWeightKg({
-          product: product as unknown as Record<string, unknown>,
-          catalogItem,
-          variantLabel,
-          packagingUnit: pricing.packagingUnit,
-          variantDbMap,
-        });
-        resolvedItems.push({
-          productId: pId,
-          title:
-            isVirtualOfferingId(pId) && variantLabel
-              ? `${pricing.displayTitle || product.title || product.name || 'Item'} — ${String(variantLabel).slice(0, 220)}`
-              : pricing.displayTitle || product.title || product.name || 'Item',
-          price: pricing.unitPriceINR,
-          quantity: qty,
-          weightKg: isDigitalOfferingId(pId) ? 0 : unitWeightKg,
-          image: product.imageUrl || product.image,
-          isGift,
-          isDigital: isDigitalOfferingId(pId),
-          excludedFromTiers: Boolean(product.excludedFromTiers),
-        });
-      } else if (catalogItem) {
-        const pricing = resolveLineItemPricing({
-          product: null,
-          catalogItem,
-          variantLabel,
-          quantity: qty,
-          variantDbMap,
-        });
-        if (pricing.unitPriceINR > 0) {
-          const unitWeightKg = resolveItemUnitWeightKg({
-            product: null,
-            catalogItem,
-            variantLabel,
-            packagingUnit: pricing.packagingUnit,
-            variantDbMap,
-          });
-          resolvedItems.push({
-            productId: pId,
-            title:
-              isVirtualOfferingId(pId) && variantLabel
-                ? `${pricing.displayTitle || String(catalogItem.name || catalogItem.title || 'Item')} — ${String(variantLabel).slice(0, 220)}`
-                : pricing.displayTitle || String(catalogItem.name || catalogItem.title || 'Item'),
-            price: pricing.unitPriceINR,
-            quantity: qty,
-            weightKg: isDigitalOfferingId(pId) ? 0 : unitWeightKg,
-            image: String(catalogItem.image || catalogItem.imageUrl || ''),
-            isGift,
-            isDigital: isDigitalOfferingId(pId),
-            excludedFromTiers: false,
-          });
-        }
-      }
-    }
-
-    const hasCoupon = Boolean(couponCode && typeof couponCode === 'string' && couponCode.trim());
-    const [couponRow, ledgerRows] = await Promise.all([
-      hasCoupon
-        ? prisma.coupon
-            .findUnique({ where: { code: normalizeCouponCode(couponCode) } })
-            .catch((couponErr) => {
-              console.warn('Coupon lookup error during quote:', couponErr);
-              return null;
-            })
-        : Promise.resolve(null),
-      userId
-        ? (prisma as any).ekoraPointsLedger
-            .findMany({
-              where: {
-                userId,
-                status: 'available',
-                remaining: { gt: 0 },
-                OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-              },
-              select: { remaining: true },
-            })
-            .catch((pointsErr: unknown) => {
-              console.warn('Points balance lookup error:', pointsErr);
-              return [];
-            })
-        : Promise.resolve([]),
-    ]);
-
-    let couponInput: CouponInput | null = null;
-    const now = new Date();
-    const customerCouponUsageCount =
-      userId && couponRow && couponRow.perCustomerLimit
-        ? await prisma.couponUsage
-            .count({ where: { couponId: couponRow.id, userId } })
-            .catch(() => 0)
-        : 0;
-    const couponWindowValid =
-      Boolean(couponRow) &&
-      couponRow!.status === 'ACTIVE' &&
-      (!couponRow!.startDate || couponRow!.startDate <= now) &&
-      (!couponRow!.expiryDate || couponRow!.expiryDate >= now) &&
-      (!couponRow!.maxUsageLimit || couponRow!.usageCount < couponRow!.maxUsageLimit) &&
-      (!userId || !couponRow!.perCustomerLimit || customerCouponUsageCount < couponRow!.perCustomerLimit);
-    if (couponRow && couponWindowValid) {
-      couponInput = {
-        code: couponRow.code,
-        discountType: couponRow.discountType,
-        discountValue:
-          couponRow.discountType === 'PERCENTAGE'
-            ? couponRow.discountValue
-            : couponRow.discountValue / 100, // convert paise to rupees
-        maxDiscountAmount: couponRow.maxDiscountAmount ? couponRow.maxDiscountAmount / 100 : null,
-        minOrderAmount: couponRow.minOrderAmount ? couponRow.minOrderAmount / 100 : 0,
-      };
-    }
-
-    const userPointsBalance = Array.isArray(ledgerRows)
-      ? ledgerRows.reduce((sum: number, r: any) => sum + (r.remaining || 0), 0)
-      : 0;
-
-    const destCountry = typeof country === 'string' && country.trim() ? country.trim() : 'India';
-    const resolvedMethod = resolveShippingMethod(shippingMethod, destCountry);
-
-    // Compute Quote
-    const quote = computePricingQuote({
-      items: resolvedItems,
-      tiers,
-      config,
-      coupon: couponInput,
-      pointsRequested: Number(pointsRequested) || 0,
-      userPointsBalance,
-      shippingMethod: resolvedMethod,
-      country: destCountry,
+    const quote = await computeServerQuoteForCart({
+      items,
+      userId,
+      couponCode,
+      pointsRequested,
+      shippingMethod,
+      country,
+      cookieVariants,
     });
 
-    // Fire non-blocking tier_evaluated event
-    logCheckoutEvent({
-      sessionId,
-      userId,
-      event: 'tier_evaluated',
-      payload: {
-        eligibleSubtotal: quote.eligibleSubtotal,
-        tierId: quote.tierId,
-        gapToNext: quote.progress.next?.gap || 0,
-        unlockedCount: quote.progress.unlocked.length,
-      },
-    }).catch(() => {});
+    // Log tier_evaluated only when a checkout session is active (never write DB telemetry on rapid cart drawer qty clicks)
+    if (sessionId) {
+      logCheckoutEvent({
+        sessionId,
+        userId,
+        event: 'tier_evaluated',
+        payload: {
+          eligibleSubtotal: quote.eligibleSubtotal,
+          tierId: quote.tierId,
+          gapToNext: quote.progress.next?.gap || 0,
+          unlockedCount: quote.progress.unlocked.length,
+        },
+      }).catch(() => {});
+    }
 
     return NextResponse.json({
       success: true,

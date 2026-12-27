@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { ShoppingBag } from 'lucide-react'
-import { getGuestCart } from '@/lib/guest-cart'
+import { getGuestCart, getGuestCartCount, type CartUpdatedEventDetail } from '@/lib/guest-cart'
 import { openMiniCart } from '@/components/MiniCartDrawer'
 import { getClientAuthUser } from '@/lib/client-auth'
 
@@ -11,31 +11,34 @@ export default function CartIcon() {
   const [count, setCount] = useState(0)
   const [isBumping, setIsBumping] = useState(false)
   const prevCount = useRef(0)
+  const bumpTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const applyCount = (newCount: number) => {
+    setCount(newCount)
+    if (newCount > prevCount.current) {
+      setIsBumping(true)
+      if (bumpTimerRef.current) clearTimeout(bumpTimerRef.current)
+      bumpTimerRef.current = setTimeout(() => setIsBumping(false), 600)
+    }
+    prevCount.current = newCount
+  }
 
   const fetchCartCount = async () => {
     try {
       let newCount = 0;
       const user = await getClientAuthUser(false, '/api/auth/me')
       if (!user) {
-        const guestItems = getGuestCart()
-        newCount = guestItems.reduce((acc, item) => acc + item.quantity, 0)
+        newCount = getGuestCartCount(getGuestCart())
       } else {
         const res = await fetch('/api/cart')
         if (res.status === 401 || res.status === 403) {
-          const guestItems = getGuestCart()
-          newCount = guestItems.reduce((acc, item) => acc + item.quantity, 0)
+          newCount = getGuestCartCount(getGuestCart())
         } else if (res.ok) {
           const data = await res.json()
           newCount = (data.items || []).reduce((acc: number, item: any) => acc + item.quantity, 0)
         }
       }
-      
-      setCount(newCount)
-      if (newCount > prevCount.current) {
-        setIsBumping(true)
-        setTimeout(() => setIsBumping(false), 600)
-      }
-      prevCount.current = newCount
+      applyCount(newCount)
     } catch (e) {
       console.error(e)
     }
@@ -43,29 +46,33 @@ export default function CartIcon() {
 
   useEffect(() => {
     fetchCartCount()
-    
-    // Listen for custom event from guest-cart.ts or authenticated components
-    const handleCartUpdate = () => {
+
+    // Single canonical listener with 0-RTT badge updates when event carries exact count
+    const handleCartUpdate = (e: Event) => {
+      const detail = (e as CustomEvent<CartUpdatedEventDetail>)?.detail
+      if (typeof detail?.count === 'number') {
+        applyCount(detail.count)
+        return
+      }
       setIsBumping(true)
+      if (bumpTimerRef.current) clearTimeout(bumpTimerRef.current)
+      bumpTimerRef.current = setTimeout(() => setIsBumping(false), 600)
       fetchCartCount()
-      setTimeout(() => setIsBumping(false), 600)
     }
-    
-    // Listen for storage changes in other tabs
+
     const handleStorage = (e: StorageEvent) => {
       if (e.key === 'ekora_guest_cart') {
-        fetchCartCount()
+        applyCount(getGuestCartCount(getGuestCart()))
       }
     }
-    
+
     window.addEventListener('cart-updated', handleCartUpdate)
-    window.addEventListener('cart_updated', handleCartUpdate)
     window.addEventListener('storage', handleStorage)
-    
+
     return () => {
       window.removeEventListener('cart-updated', handleCartUpdate)
-      window.removeEventListener('cart_updated', handleCartUpdate)
       window.removeEventListener('storage', handleStorage)
+      if (bumpTimerRef.current) clearTimeout(bumpTimerRef.current)
     }
   }, [])
 

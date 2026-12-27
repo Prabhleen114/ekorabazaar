@@ -14,6 +14,20 @@ export default function AddToCartButton({ productId, inStock }: { productId: str
     setLoading(true)
     setError('')
     try {
+      const { getClientAuthUser, setCachedClientAuthUser } = await import('@/lib/client-auth')
+      const user = await getClientAuthUser(false, '/api/auth/me')
+
+      if (!user) {
+        const { addGuestCartItem } = await import('@/lib/guest-cart')
+        addGuestCartItem({ productId, quantity: 1 })
+        safeSendGAEvent('add_to_cart', {
+          currency: 'INR',
+          items: [{ item_id: productId, quantity: 1 }],
+        })
+        openMiniCart()
+        return
+      }
+
       const res = await fetch('/api/cart', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -21,7 +35,7 @@ export default function AddToCartButton({ productId, inStock }: { productId: str
       })
 
       if (res.status === 401 || res.status === 403) {
-        // Fallback to guest cart
+        setCachedClientAuthUser(null)
         const { addGuestCartItem } = await import('@/lib/guest-cart')
         addGuestCartItem({
           productId,
@@ -42,7 +56,7 @@ export default function AddToCartButton({ productId, inStock }: { productId: str
 
       // Success
       const { notifyCartUpdated } = await import('@/lib/guest-cart')
-      notifyCartUpdated()
+      notifyCartUpdated({ source: 'server', skipDrawerReload: true })
       safeSendGAEvent('add_to_cart', {
         currency: 'INR',
         items: [{ item_id: productId, quantity: 1 }],

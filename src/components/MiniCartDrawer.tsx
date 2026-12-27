@@ -3,7 +3,8 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { getClientAuthUser } from "@/lib/client-auth";
+import { getClientAuthUser, setCachedClientAuthUser } from "@/lib/client-auth";
+import { calculateItemPrice } from "@/lib/pricing";
 import { normalizeImageSrc, shouldBypassImageOptimizer } from "@/lib/image-optimization";
 import {
   X,
@@ -21,11 +22,11 @@ import {
 } from "lucide-react";
 import {
   getGuestCart,
-  saveGuestCart,
   addGuestCartItem,
   updateGuestCartItemQty,
   removeGuestCartItem,
   notifyCartUpdated,
+  type CartUpdatedEventDetail,
 } from "@/lib/guest-cart";
 import StockReservationTimer from "@/components/StockReservationTimer";
 import WhatsAppCheckoutAssistant from "@/components/WhatsAppCheckoutAssistant";
@@ -45,6 +46,8 @@ interface CartDrawerItem {
   quantity: number;
   image?: string;
   isGift?: boolean;
+  stock?: number;
+  product?: Record<string, any>;
 }
 
 export function openMiniCart() {
@@ -53,17 +56,40 @@ export function openMiniCart() {
   }
 }
 
+function mapHydratedDrawerItem(item: any): CartDrawerItem {
+  return {
+    id: item.id,
+    productId: item.productId || item.product?.id,
+    variantLabel: item.variantLabel || undefined,
+    packagingUnit: item.packagingUnit || undefined,
+    title: item.product?.title || item.title || "Wholesale Item",
+    price: item.effectivePrice ?? item.price ?? 0,
+    quantity: item.quantity,
+    image: item.product?.imageUrl || item.image || "/placeholder-product.svg",
+    stock: typeof item.product?.stock === "number" ? item.product.stock : undefined,
+    product: item.product || undefined,
+  };
+}
+
 export default function MiniCartDrawer() {
   const [isOpen, setIsOpen] = useState(false);
   const [items, setItems] = useState<CartDrawerItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [quote, setQuote] = useState<PricingQuote | null>(null);
+  const [drawerError, setDrawerError] = useState("");
   const [couponCodeInput, setCouponCodeInput] = useState("");
   const [couponError, setCouponError] = useState("");
   const [appliedCouponCode, setAppliedCouponCode] = useState<string | null>(null);
   const [pointsRedeemed, setPointsRedeemed] = useState(0);
   const [showSavingsDetail, setShowSavingsDetail] = useState(false);
   const [showPriceDetails, setShowPriceDetails] = useState(false);
+
+  const itemsRef = useRef<CartDrawerItem[]>([]);
+  itemsRef.current = items;
+  const isGuestRef = useRef(true);
+  const patchTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const qtySeqRef = useRef<Record<string, number>>({});
+  const quoteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Load quote from server given current cart items
   const syncQuote = useCallback(
@@ -104,18 +130,52 @@ export default function MiniCartDrawer() {
     []
   );
 
+  const scheduleSyncQuote = useCallback(
+    (currentItems: CartDrawerItem[], coupon?: string | null, pts?: number) => {
+      if (quoteTimerRef.current) clearTimeout(quoteTimerRef.current);
+      quoteTimerRef.current = setTimeout(() => {
+        void syncQuote(currentItems, coupon, pts);
+      }, 220);
+    },
+    [syncQuote]
+  );
+
   const isOpenRef = useRef(false);
   isOpenRef.current = isOpen;
 
   const loadCartData = useCallback(async () => {
     setLoading(true);
+    setDrawerError("");
     try {
+      let savedCoupon: string | null = null;
+      if (typeof window !== "undefined") {
+        try {
+          const raw = sessionStorage.getItem("ekora_applied_coupon");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            savedCoupon = parsed.code || null;
+            setAppliedCouponCode(savedCoupon);
+          }
+        } catch (_) {}
+      }
+
       const user = await getClientAuthUser(false, "/api/auth/me");
-      const res = user ? await fetch("/api/cart") : null;
+      const cartParams = new URLSearchParams({
+        includeQuote: "1",
+        pointsRequested: String(pointsRedeemed || 0),
+        shippingMethod: "STANDARD",
+        country: "India",
+      });
+      if (savedCoupon) cartParams.set("couponCode", savedCoupon);
+
+      const res = user ? await fetch(`/api/cart?${cartParams.toString()}`) : null;
       let currentItems: CartDrawerItem[] = [];
+      let inlineQuote: PricingQuote | null | undefined = undefined;
 
       if (!res || res.status === 401 || res.status === 403) {
-        // Hydrate guest cart from /api/cart/guest so unit prices always match DB/checkout
+        if (res) setCachedClientAuthUser(null);
+        isGuestRef.current = true;
+        // Hydrate guest cart + quote in 1 RTT from /api/cart/guest
         const guest = getGuestCart();
         if (guest.length > 0) {
           let hydratedFromServer = false;
@@ -123,23 +183,24 @@ export default function MiniCartDrawer() {
             const guestRes = await fetch("/api/cart/guest", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ items: guest }),
+              body: JSON.stringify({
+                items: guest,
+                includeQuote: true,
+                couponCode: savedCoupon || undefined,
+                pointsRequested: pointsRedeemed || 0,
+                shippingMethod: "STANDARD",
+                country: "India",
+              }),
               cache: "no-store",
             });
             if (guestRes.ok) {
               const guestData = await guestRes.json();
               currentItems = (guestData.items || [])
                 .filter((item: any) => item.isAvailable !== false)
-                .map((item: any) => ({
-                  id: item.id,
-                  productId: item.productId || item.product?.id,
-                  variantLabel: item.variantLabel || undefined,
-                  packagingUnit: item.packagingUnit || undefined,
-                  title: item.product?.title || item.title || "Wholesale Item",
-                  price: item.effectivePrice ?? 0,
-                  quantity: item.quantity,
-                  image: item.product?.imageUrl || item.image || "/placeholder-product.svg",
-                }));
+                .map(mapHydratedDrawerItem);
+              if (guestData.quote !== undefined) {
+                inlineQuote = guestData.quote;
+              }
               hydratedFromServer = true;
             }
           } catch (_) {
@@ -157,37 +218,25 @@ export default function MiniCartDrawer() {
               image: g.imageUrl || "/placeholder-product.svg",
             }));
           }
+        } else {
+          inlineQuote = null;
         }
       } else if (res.ok) {
+        isGuestRef.current = false;
         const data = await res.json();
-        currentItems = (data.items || []).map((item: any) => ({
-          id: item.id,
-          productId: item.productId || item.product?.id,
-          variantLabel: item.variantLabel || undefined,
-          packagingUnit: item.packagingUnit || undefined,
-          title: item.product?.title || item.title || "Wholesale Item",
-          price: item.effectivePrice ?? item.price,
-          quantity: item.quantity,
-          image: item.product?.imageUrl || item.image || "/placeholder-product.svg",
-        }));
+        currentItems = (data.items || []).map(mapHydratedDrawerItem);
+        if (data.quote !== undefined) {
+          inlineQuote = data.quote;
+        }
       }
 
       setItems(currentItems);
 
-      // Load saved coupon if exists
-      let savedCoupon: string | null = null;
-      if (typeof window !== "undefined") {
-        try {
-          const raw = sessionStorage.getItem("ekora_applied_coupon");
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            savedCoupon = parsed.code || null;
-            setAppliedCouponCode(savedCoupon);
-          }
-        } catch (_) {}
+      if (inlineQuote !== undefined) {
+        setQuote(inlineQuote);
+      } else {
+        await syncQuote(currentItems, savedCoupon, pointsRedeemed);
       }
-
-      await syncQuote(currentItems, savedCoupon, pointsRedeemed);
     } catch (e) {
       console.error("Error loading cart drawer items", e);
     } finally {
@@ -201,7 +250,9 @@ export default function MiniCartDrawer() {
       loadCartData();
     };
 
-    const handleCartUpdate = () => {
+    const handleCartUpdate = (e: Event) => {
+      const detail = (e as CustomEvent<CartUpdatedEventDetail>)?.detail;
+      if (detail?.skipDrawerReload) return;
       if (isOpenRef.current) {
         loadCartData();
       }
@@ -209,21 +260,96 @@ export default function MiniCartDrawer() {
 
     window.addEventListener("open-mini-cart", handleOpen);
     window.addEventListener("cart-updated", handleCartUpdate);
-    window.addEventListener("cart_updated", handleCartUpdate);
 
     return () => {
       window.removeEventListener("open-mini-cart", handleOpen);
       window.removeEventListener("cart-updated", handleCartUpdate);
-      window.removeEventListener("cart_updated", handleCartUpdate);
+      if (quoteTimerRef.current) clearTimeout(quoteTimerRef.current);
+      for (const timer of Object.values(patchTimersRef.current)) {
+        clearTimeout(timer);
+      }
     };
   }, [loadCartData]);
 
   const handleUpdateQty = async (productId: string, newQty: number, variantLabel?: string) => {
-    let handledByServer = false;
-    try {
-      const res = newQty <= 0
-        ? await fetch(`/api/cart?productId=${encodeURIComponent(productId)}`, { method: "DELETE" })
-        : await fetch("/api/cart", {
+    const entryKey = `${productId}::${variantLabel || ""}`;
+    const prevItems = itemsRef.current;
+    const prevQuote = quote;
+    const target = prevItems.find(
+      (i) => i.productId === productId && (i.variantLabel || "") === (variantLabel || "")
+    );
+    if (!target) return;
+
+    if (newQty > 0 && target.stock !== undefined && newQty > target.stock) {
+      setDrawerError(`Only ${target.stock} units available in stock.`);
+      setTimeout(() => setDrawerError(""), 3000);
+      return;
+    }
+
+    setDrawerError("");
+    const nextSeq = (qtySeqRef.current[entryKey] || 0) + 1;
+    qtySeqRef.current[entryKey] = nextSeq;
+
+    // 1. Instant optimistic UI update + zero-RTT CartIcon sync
+    const updatedItems =
+      newQty <= 0
+        ? prevItems.filter(
+            (i) => !(i.productId === productId && (i.variantLabel || "") === (variantLabel || ""))
+          )
+        : prevItems.map((i) => {
+            if (i.productId === productId && (i.variantLabel || "") === (variantLabel || "")) {
+              const nextUnitPrice = i.product ? calculateItemPrice(i.product, newQty) : i.price;
+              return { ...i, quantity: newQty, price: nextUnitPrice };
+            }
+            return i;
+          });
+
+    setItems(updatedItems);
+    const nextCount = updatedItems.reduce((s, it) => s + it.quantity, 0);
+    if (updatedItems.length === 0) {
+      setQuote(null);
+    } else {
+      scheduleSyncQuote(updatedItems, appliedCouponCode, pointsRedeemed);
+    }
+
+    // 2. Persist guest update locally in 0ms
+    if (isGuestRef.current) {
+      if (newQty <= 0) {
+        removeGuestCartItem(productId, variantLabel);
+      } else {
+        updateGuestCartItemQty(productId, newQty, variantLabel);
+      }
+      // saveGuestCart fires cart-updated with count; re-broadcast skipDrawerReload for drawer
+      notifyCartUpdated({ count: nextCount, source: "drawer", skipDrawerReload: true });
+      return;
+    }
+
+    // 3. Coalesce rapid +/- requests per item cleanly into 1 minimal PATCH/DELETE
+    notifyCartUpdated({ count: nextCount, source: "drawer", skipDrawerReload: true });
+
+    if (patchTimersRef.current[entryKey]) {
+      clearTimeout(patchTimersRef.current[entryKey]);
+      delete patchTimersRef.current[entryKey];
+    }
+
+    const executeMutation = async () => {
+      try {
+        let res: Response;
+        if (newQty <= 0) {
+          res =
+            target.id && !target.id.startsWith("guest-")
+              ? await fetch(`/api/cart/${encodeURIComponent(target.id)}`, { method: "DELETE" })
+              : await fetch(`/api/cart?productId=${encodeURIComponent(productId)}`, {
+                  method: "DELETE",
+                });
+        } else if (target.id && !target.id.startsWith("guest-")) {
+          res = await fetch(`/api/cart/${encodeURIComponent(target.id)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ quantity: newQty }),
+          });
+        } else {
+          res = await fetch("/api/cart", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -233,17 +359,67 @@ export default function MiniCartDrawer() {
               ...(variantLabel ? { variantLabel } : {}),
             }),
           });
-      if (res.ok) handledByServer = true;
-    } catch (_) {}
-    if (!handledByServer) {
-      if (newQty <= 0) {
-        removeGuestCartItem(productId, variantLabel);
-      } else {
-        updateGuestCartItemQty(productId, newQty, variantLabel);
+        }
+
+        if (qtySeqRef.current[entryKey] !== nextSeq) return;
+
+        if (res.status === 401 || res.status === 403) {
+          setCachedClientAuthUser(null);
+          isGuestRef.current = true;
+          if (newQty <= 0) {
+            removeGuestCartItem(productId, variantLabel);
+          } else {
+            updateGuestCartItemQty(productId, newQty, variantLabel);
+          }
+          return;
+        }
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          setItems(prevItems);
+          setQuote(prevQuote);
+          notifyCartUpdated({
+            count: prevItems.reduce((s, it) => s + it.quantity, 0),
+            source: "drawer",
+            skipDrawerReload: true,
+          });
+          setDrawerError(errData.error || "Could not update cart quantity.");
+          setTimeout(() => setDrawerError(""), 3000);
+          return;
+        }
+
+        const data = await res.json().catch(() => null);
+        if (newQty > 0 && data?.item) {
+          const mergedItem = mapHydratedDrawerItem(data.item);
+          setItems((cur) =>
+            cur.map((it) =>
+              it.productId === productId && (it.variantLabel || "") === (variantLabel || "")
+                ? mergedItem
+                : it
+            )
+          );
+        }
+      } catch (_) {
+        if (qtySeqRef.current[entryKey] === nextSeq) {
+          setItems(prevItems);
+          setQuote(prevQuote);
+          notifyCartUpdated({
+            count: prevItems.reduce((s, it) => s + it.quantity, 0),
+            source: "drawer",
+            skipDrawerReload: true,
+          });
+        }
       }
+    };
+
+    if (newQty <= 0) {
+      void executeMutation();
+    } else {
+      patchTimersRef.current[entryKey] = setTimeout(() => {
+        delete patchTimersRef.current[entryKey];
+        void executeMutation();
+      }, 220);
     }
-    notifyCartUpdated();
-    loadCartData();
   };
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
@@ -289,18 +465,9 @@ export default function MiniCartDrawer() {
   };
 
   const handleAddRecommendation = async (rec: { id: string; title: string; price: number; image?: string }) => {
-    // Only fall back to guest localStorage when /api/cart returns 401 (prevents double-add qty=2 on /cart sync)
-    let addedToServer = false;
-    try {
-      const res = await fetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId: rec.id, quantity: 1 }),
-      });
-      if (res.ok) addedToServer = true;
-    } catch (_) {}
-
-    if (!addedToServer) {
+    const user = await getClientAuthUser(false, "/api/auth/me");
+    if (!user) {
+      isGuestRef.current = true;
       addGuestCartItem({
         productId: rec.id,
         quantity: 1,
@@ -308,10 +475,57 @@ export default function MiniCartDrawer() {
         basePrice: rec.price,
         imageUrl: rec.image,
       });
+      await loadCartData();
+      return;
     }
 
-    notifyCartUpdated();
-    loadCartData();
+    try {
+      const res = await fetch("/api/cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: rec.id, quantity: 1 }),
+      });
+
+      if (res.status === 401 || res.status === 403) {
+        setCachedClientAuthUser(null);
+        isGuestRef.current = true;
+        addGuestCartItem({
+          productId: rec.id,
+          quantity: 1,
+          title: rec.title,
+          basePrice: rec.price,
+          imageUrl: rec.image,
+        });
+        await loadCartData();
+        return;
+      }
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        setDrawerError(errData.error || "Unable to add recommended item.");
+        setTimeout(() => setDrawerError(""), 3000);
+        return;
+      }
+
+      const data = await res.json().catch(() => null);
+      if (data?.item) {
+        const merged = mapHydratedDrawerItem(data.item);
+        const cur = itemsRef.current;
+        const existingIdx = cur.findIndex((it) => it.productId === merged.productId);
+        const nextItems =
+          existingIdx >= 0
+            ? cur.map((it, idx) => (idx === existingIdx ? merged : it))
+            : [...cur, merged];
+        setItems(nextItems);
+        const nextCount = nextItems.reduce((s, it) => s + it.quantity, 0);
+        notifyCartUpdated({ count: nextCount, source: "drawer", skipDrawerReload: true });
+        scheduleSyncQuote(nextItems, appliedCouponCode, pointsRedeemed);
+        return;
+      }
+    } catch (_) {}
+
+    notifyCartUpdated({ source: "drawer", skipDrawerReload: true });
+    await loadCartData();
   };
 
   const handleTogglePoints = (redeem: boolean) => {
@@ -388,6 +602,11 @@ export default function MiniCartDrawer() {
 
                 {/* Cart Items List */}
                 <div className="bg-white rounded-xl border border-stone-200 p-3 space-y-2.5">
+                  {drawerError && (
+                    <div role="alert" className="text-xs font-sans font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-2">
+                      {drawerError}
+                    </div>
+                  )}
                   {loading && items.length === 0 ? (
                     <div className="py-12 text-center text-xs font-sans text-stone-500">
                       Loading your cart...

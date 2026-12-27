@@ -37,8 +37,13 @@ export default function CartPage() {
   const [isGuest, setIsGuest] = useState(false)
   const router = useRouter()
   const patchTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
+  const latestQtySeqRef = useRef<Record<string, number>>({})
   const quoteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const skipSelfCartEventRef = useRef(false)
+  const itemsRef = useRef<any[]>([])
+  const totalRef = useRef(0)
+  itemsRef.current = items
+  totalRef.current = total
 
   const syncQuote = useCallback(async (currentItems: any[], couponCode?: string, methodOverride?: 'STANDARD' | 'EXPRESS') => {
     if (currentItems.length === 0) {
@@ -97,12 +102,13 @@ export default function CartPage() {
     if (quoteTimerRef.current) clearTimeout(quoteTimerRef.current)
     quoteTimerRef.current = setTimeout(() => {
       void syncQuote(currentItems, couponCode)
-    }, 150)
+    }, 220)
   }, [syncQuote])
 
-  // Re-validate coupon ONLY when cart total or coupon code changes
+  // Debounce coupon re-validation when total changes rapidly during qty updates
   useEffect(() => {
-    if (appliedCoupon && total > 0) {
+    if (!appliedCoupon || total <= 0) return
+    const timer = setTimeout(() => {
       fetch('/api/coupons/validate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -119,15 +125,15 @@ export default function CartPage() {
             }
             setAppliedCoupon(updated)
             sessionStorage.setItem('ekora_applied_coupon', JSON.stringify(updated))
-            syncQuote(items, updated.code)
           } else {
             setAppliedCoupon(null)
             sessionStorage.removeItem('ekora_applied_coupon')
-            syncQuote(items, undefined)
+            void syncQuote(itemsRef.current, undefined)
           }
         })
         .catch(() => {})
-    }
+    }, 320)
+    return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [total, appliedCoupon?.code])
 
@@ -149,8 +155,18 @@ export default function CartPage() {
 
   const fetchCart = useCallback(async () => {
     try {
-      let res = await fetch('/api/cart', { cache: 'no-store' })
-      if (res.status === 401 || res.status === 403) {
+      const { getClientAuthUser, setCachedClientAuthUser } = await import('@/lib/client-auth')
+      const authUser = await getClientAuthUser(false, '/api/auth/me')
+      const quoteParams = new URLSearchParams({
+        includeQuote: '1',
+        shippingMethod,
+        country: 'India',
+      })
+      if (appliedCoupon?.code) {
+        quoteParams.set('couponCode', appliedCoupon.code)
+      }
+
+      if (!authUser) {
         setIsGuest(true)
         const { getGuestCart } = await import('@/lib/guest-cart')
         const guestItems = getGuestCart()
@@ -165,14 +181,60 @@ export default function CartPage() {
         const guestRes = await fetch('/api/cart/guest', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ items: guestItems })
+          body: JSON.stringify({
+            items: guestItems,
+            includeQuote: true,
+            couponCode: appliedCoupon?.code,
+            shippingMethod,
+            country: 'India',
+          })
         })
         const guestData = await guestRes.json()
         const fetchedItems = guestData.items || []
         setItems(fetchedItems)
-        const gTotal = guestData.totalAmount || 0
-        setTotal(gTotal)
-        syncQuote(fetchedItems, appliedCoupon?.code)
+        setTotal(guestData.totalAmount || 0)
+        if (guestData.quote !== undefined) {
+          setQuote(guestData.quote)
+        } else {
+          void syncQuote(fetchedItems, appliedCoupon?.code)
+        }
+        return
+      }
+
+      let res = await fetch(`/api/cart?${quoteParams.toString()}`, { cache: 'no-store' })
+      if (res.status === 401 || res.status === 403) {
+        setCachedClientAuthUser(null)
+        setIsGuest(true)
+        const { getGuestCart } = await import('@/lib/guest-cart')
+        const guestItems = getGuestCart()
+
+        if (guestItems.length === 0) {
+          setItems([])
+          setTotal(0)
+          setQuote(null)
+          return
+        }
+
+        const guestRes = await fetch('/api/cart/guest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            items: guestItems,
+            includeQuote: true,
+            couponCode: appliedCoupon?.code,
+            shippingMethod,
+            country: 'India',
+          })
+        })
+        const guestData = await guestRes.json()
+        const fetchedItems = guestData.items || []
+        setItems(fetchedItems)
+        setTotal(guestData.totalAmount || 0)
+        if (guestData.quote !== undefined) {
+          setQuote(guestData.quote)
+        } else {
+          void syncQuote(fetchedItems, appliedCoupon?.code)
+        }
         return
       }
 
@@ -191,22 +253,27 @@ export default function CartPage() {
         })
         if (syncRes.ok) {
            clearGuestCart()
-           res = await fetch('/api/cart', { cache: 'no-store' })
+           res = await fetch(`/api/cart?${quoteParams.toString()}`, { cache: 'no-store' })
         }
       }
 
       const data = await res.json()
       const fetchedItems = data.items || []
+      setIsGuest(false)
       setItems(fetchedItems)
       const cTotal = data.totalAmount || 0
       setTotal(cTotal)
-      syncQuote(fetchedItems, appliedCoupon?.code)
+      if (data.quote !== undefined) {
+        setQuote(data.quote)
+      } else {
+        void syncQuote(fetchedItems, appliedCoupon?.code)
+      }
     } catch (err) {
       console.error(err)
     } finally {
       setLoading(false)
     }
-  }, [appliedCoupon?.code, syncQuote])
+  }, [appliedCoupon?.code, shippingMethod, syncQuote])
 
   useEffect(() => {
     fetchCart()
@@ -251,29 +318,36 @@ export default function CartPage() {
       source: "cart",
     })
 
+    // Capture rollback snapshot before optimistic update
+    const prevItems = itemsRef.current
+    const prevTotal = totalRef.current
+    const nextQtySeq = (latestQtySeqRef.current[itemId] || 0) + 1
+    latestQtySeqRef.current[itemId] = nextQtySeq
+
     // Instant optimistic UI update + debounced quote & persistence (avoids redundant double full-cart fetches)
-    setItems(prevItems => {
-      const updated = prevItems.map(item => {
-        if (matchesEntry(item)) {
-          const newEffective = item.product ? calculateItemPrice(item.product, newQty) : item.effectivePrice
-          return {
-            ...item,
-            quantity: newQty,
-            effectivePrice: newEffective
-          }
+    let optimisticCount = 0
+    const nextItems = prevItems.map(item => {
+      if (matchesEntry(item)) {
+        const newEffective = item.product ? calculateItemPrice(item.product, newQty) : item.effectivePrice
+        return {
+          ...item,
+          quantity: newQty,
+          effectivePrice: newEffective
         }
-        return item
-      })
-      const newTotal = updated.reduce((sum, item) => {
-        if (item.isAvailable !== false) {
-          return sum + (item.effectivePrice * item.quantity)
-        }
-        return sum
-      }, 0)
-      setTotal(newTotal)
-      scheduleSyncQuote(updated, appliedCoupon?.code)
-      return updated
+      }
+      return item
     })
+    const nextTotal = nextItems.reduce((sum, item) => {
+      optimisticCount += item.quantity || 0
+      if (item.isAvailable !== false) {
+        return sum + (item.effectivePrice * item.quantity)
+      }
+      return sum
+    }, 0)
+
+    setItems(nextItems)
+    setTotal(nextTotal)
+    scheduleSyncQuote(nextItems, appliedCoupon?.code)
 
     try {
       if (isGuest) {
@@ -281,25 +355,46 @@ export default function CartPage() {
         skipSelfCartEventRef.current = true
         updateGuestCartItemQty(productId, newQty, variantLabel)
       } else {
+        const { notifyCartUpdated } = await import('@/lib/guest-cart')
+        skipSelfCartEventRef.current = true
+        notifyCartUpdated({ count: optimisticCount, source: 'cart-page' })
+
         if (patchTimersRef.current[itemId]) clearTimeout(patchTimersRef.current[itemId])
         patchTimersRef.current[itemId] = setTimeout(async () => {
           try {
-            await fetch(`/api/cart/${itemId}`, {
+            const res = await fetch(`/api/cart/${itemId}`, {
               method: 'PATCH',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ quantity: newQty })
             })
-            const { notifyCartUpdated } = await import('@/lib/guest-cart')
-            skipSelfCartEventRef.current = true
-            notifyCartUpdated()
+            if (latestQtySeqRef.current[itemId] !== nextQtySeq) return
+            if (!res.ok) {
+              setItems(prevItems)
+              setTotal(prevTotal)
+              scheduleSyncQuote(prevItems, appliedCoupon?.code)
+              const revertCount = prevItems.reduce((s, it) => s + (it.quantity || 0), 0)
+              skipSelfCartEventRef.current = true
+              notifyCartUpdated({ count: revertCount, source: 'cart-page' })
+              return
+            }
+            const data = await res.json().catch(() => null)
+            if (data?.item) {
+              setItems(cur => cur.map(it => (it.id === itemId ? { ...it, ...data.item } : it)))
+            }
           } catch (err) {
             console.error(err)
-            void fetchCart()
+            if (latestQtySeqRef.current[itemId] === nextQtySeq) {
+              setItems(prevItems)
+              setTotal(prevTotal)
+              void fetchCart()
+            }
           }
         }, 220)
       }
     } catch (err) {
       console.error(err)
+      setItems(prevItems)
+      setTotal(prevTotal)
       void fetchCart()
     }
   }
@@ -314,19 +409,23 @@ export default function CartPage() {
       clearTimeout(patchTimersRef.current[itemId])
       delete patchTimersRef.current[itemId]
     }
+    latestQtySeqRef.current[itemId] = (latestQtySeqRef.current[itemId] || 0) + 1
 
-    setItems(prevItems => {
-      const updated = prevItems.filter(i => !matchesEntry(i))
-      const newTotal = updated.reduce((sum, item) => {
-        if (item.isAvailable !== false) {
-          return sum + (item.effectivePrice * item.quantity)
-        }
-        return sum
-      }, 0)
-      setTotal(newTotal)
-      scheduleSyncQuote(updated, appliedCoupon?.code)
-      return updated
-    })
+    const prevItems = itemsRef.current
+    const prevTotal = totalRef.current
+    const updated = prevItems.filter(i => !matchesEntry(i))
+    let nextCount = 0
+    const newTotal = updated.reduce((sum, item) => {
+      nextCount += item.quantity || 0
+      if (item.isAvailable !== false) {
+        return sum + (item.effectivePrice * item.quantity)
+      }
+      return sum
+    }, 0)
+
+    setItems(updated)
+    setTotal(newTotal)
+    scheduleSyncQuote(updated, appliedCoupon?.code)
 
     try {
       if (isGuest) {
@@ -334,13 +433,23 @@ export default function CartPage() {
         skipSelfCartEventRef.current = true
         removeGuestCartItem(productId, variantLabel)
       } else {
-        await fetch(`/api/cart/${itemId}`, { method: 'DELETE' })
         const { notifyCartUpdated } = await import('@/lib/guest-cart')
         skipSelfCartEventRef.current = true
-        notifyCartUpdated()
+        notifyCartUpdated({ count: nextCount, source: 'cart-page' })
+        const res = await fetch(`/api/cart/${itemId}`, { method: 'DELETE' })
+        if (!res.ok) {
+          setItems(prevItems)
+          setTotal(prevTotal)
+          scheduleSyncQuote(prevItems, appliedCoupon?.code)
+          const revertCount = prevItems.reduce((s, it) => s + (it.quantity || 0), 0)
+          skipSelfCartEventRef.current = true
+          notifyCartUpdated({ count: revertCount, source: 'cart-page' })
+        }
       }
     } catch (err) {
       console.error(err)
+      setItems(prevItems)
+      setTotal(prevTotal)
       void fetchCart()
     }
   }
@@ -356,19 +465,37 @@ export default function CartPage() {
         basePrice: rec.price,
         imageUrl: rec.image,
       })
+      void fetchCart()
     } else {
       try {
-        await fetch('/api/cart', {
+        const res = await fetch('/api/cart', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ productId: rec.id, quantity: 1 }),
         })
-        skipSelfCartEventRef.current = true
-        notifyCartUpdated()
+        const data = await res.json().catch(() => null)
+        if (res.ok && data?.item) {
+          const cur = itemsRef.current
+          const existingIdx = cur.findIndex(it => it.productId === rec.id)
+          const next =
+            existingIdx >= 0
+              ? cur.map((it, idx) => (idx === existingIdx ? { ...it, ...data.item } : it))
+              : [...cur, data.item]
+          let nextCount = 0
+          const nextTotal = next.reduce((sum, item) => {
+            nextCount += item.quantity || 0
+            return item.isAvailable !== false ? sum + item.effectivePrice * item.quantity : sum
+          }, 0)
+          setItems(next)
+          setTotal(nextTotal)
+          skipSelfCartEventRef.current = true
+          notifyCartUpdated({ count: nextCount, source: 'cart-page' })
+          scheduleSyncQuote(next, appliedCoupon?.code)
+          return
+        }
       } catch (_) {}
+      void fetchCart()
     }
-
-    void fetchCart()
   }
 
   if (loading) {

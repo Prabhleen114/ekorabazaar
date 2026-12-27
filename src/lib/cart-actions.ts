@@ -2,6 +2,7 @@
 
 import { addGuestCartItem, notifyCartUpdated } from "@/lib/guest-cart";
 import { openMiniCart } from "@/components/MiniCartDrawer";
+import { getClientAuthUser, setCachedClientAuthUser } from "@/lib/client-auth";
 
 export interface CartAddPayload {
   productId: string;
@@ -14,10 +15,29 @@ export interface CartAddPayload {
 
 /**
  * Adds one or more items cleanly to the user's cart (API when signed in,
- * local guest cart fallback when logged out) and opens the MiniCartDrawer.
+ * local guest cart in 0ms when logged out) and opens the MiniCartDrawer.
  */
 export async function addItemsToCart(items: CartAddPayload[]): Promise<{ ok: boolean; error?: string }> {
   if (!items.length) return { ok: false, error: "Nothing to add" };
+
+  const user = await getClientAuthUser(false, "/api/auth/me");
+  let usedServer = false;
+
+  if (!user) {
+    for (const item of items) {
+      const qty = Math.max(1, Math.floor(item.quantity ?? 1));
+      addGuestCartItem({
+        productId: item.productId,
+        quantity: qty,
+        ...(item.variantLabel ? { variantLabel: item.variantLabel } : {}),
+        title: item.title,
+        imageUrl: item.imageUrl,
+        basePrice: item.basePrice,
+      });
+    }
+    openMiniCart();
+    return { ok: true };
+  }
 
   for (const item of items) {
     const qty = Math.max(1, Math.floor(item.quantity ?? 1));
@@ -33,6 +53,7 @@ export async function addItemsToCart(items: CartAddPayload[]): Promise<{ ok: boo
       });
 
       if (res.status === 401 || res.status === 403) {
+        setCachedClientAuthUser(null);
         addGuestCartItem({
           productId: item.productId,
           quantity: qty,
@@ -48,12 +69,15 @@ export async function addItemsToCart(items: CartAddPayload[]): Promise<{ ok: boo
         const data = await res.json().catch(() => ({}));
         return { ok: false, error: data.error || `Could not add ${item.title || item.productId}` };
       }
+      usedServer = true;
     } catch {
       return { ok: false, error: "Network error — please try again" };
     }
   }
 
-  notifyCartUpdated();
+  if (usedServer) {
+    notifyCartUpdated({ source: "server", skipDrawerReload: true });
+  }
   openMiniCart();
   return { ok: true };
 }

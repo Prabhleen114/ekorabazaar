@@ -75,7 +75,7 @@ let tiersCacheExpiry = 0;
 let cachedConfig: CheckoutRuntimeConfig | null = null;
 let configCacheExpiry = 0;
 
-const CACHE_TTL_MS = 60 * 1000; // 60 seconds
+const CACHE_TTL_MS = 180 * 1000; // 3 minutes (invalidated explicitly on admin mutations)
 
 export function invalidateCheckoutConfigCache() {
   cachedTiers = null;

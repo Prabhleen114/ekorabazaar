@@ -34,17 +34,17 @@ export default function RecommendationShelf({
   const [recommendations, setRecommendations] = useState<RecommendationItem[]>([]);
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const cartIdsKey = cartProductIds.join(",");
+  const cartIdsKey = Array.from(new Set(cartProductIds.filter(Boolean))).sort().join(",");
+  const gapBucket = gap <= 0 ? 0 : gap <= 500 ? 500 : gap <= 1500 ? 1500 : 5000;
 
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
-    const roundedGap = Math.round(Math.max(0, gap) / 50) * 50;
 
     const load = async () => {
       try {
         const res = await fetch(
-          `/api/checkout/recommendations?cartProductIds=${encodeURIComponent(cartIdsKey)}&gap=${roundedGap}`,
+          `/api/checkout/recommendations?cartProductIds=${encodeURIComponent(cartIdsKey)}&gap=${gapBucket}`,
           { signal: controller.signal }
         );
         if (res.ok) {
@@ -70,7 +70,7 @@ export default function RecommendationShelf({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [cartIdsKey, gap]);
+  }, [cartIdsKey, gapBucket]);
 
   const handleScroll = (dir: "left" | "right") => {
     if (scrollRef.current) {
@@ -122,6 +122,7 @@ export default function RecommendationShelf({
               ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)
               : null;
           const displayTitle = normalizeProductTitle(item.title);
+          const closesGapLive = gap > 0 ? item.price >= gap : item.closesGap;
 
           return (
             <div
@@ -131,7 +132,7 @@ export default function RecommendationShelf({
               <Link href={`/products/${item.id}`} className="block">
                 {/* Image & Discount Badge */}
                 <div className="relative w-full h-28 bg-white rounded-md overflow-hidden mb-2 border border-stone-100">
-                  {item.closesGap ? (
+                  {closesGapLive ? (
                     <div className="absolute top-1.5 left-1.5 z-10 bg-red-800 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-xs flex items-center gap-0.5">
                       <Sparkles className="w-2.5 h-2.5" />
                       Unlocks Tier!

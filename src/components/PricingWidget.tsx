@@ -501,16 +501,22 @@ export default function PricingWidget({
       setIsAddingToCart(true);
       setErrorMsg("");
       try {
-        const res = await fetch('/api/cart', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            productId: String(productId),
-            quantity,
-            variantLabel: variantLabel || undefined,
-          })
-        });
-        if (res.status === 401 || res.status === 403) {
+        const { getClientAuthUser, setCachedClientAuthUser } = await import('@/lib/client-auth');
+        const authUser = await getClientAuthUser(false, '/api/auth/me');
+        let res: Response | null = null;
+        if (authUser) {
+          res = await fetch('/api/cart', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              productId: String(productId),
+              quantity,
+              variantLabel: variantLabel || undefined,
+            })
+          });
+        }
+        if (!res || res.status === 401 || res.status === 403) {
+          if (res) setCachedClientAuthUser(null);
           const { addGuestCartItem } = await import('@/lib/guest-cart');
           addGuestCartItem({
             productId: productId || "unknown",
@@ -554,7 +560,7 @@ export default function PricingWidget({
 
         setIsAddedSuccess(true);
         const { notifyCartUpdated } = await import('@/lib/guest-cart');
-        notifyCartUpdated();
+        notifyCartUpdated({ source: 'server', skipDrawerReload: true });
 
         safeSendGAEvent('add_to_cart', {
           currency: 'INR',
@@ -588,17 +594,23 @@ export default function PricingWidget({
       setIsBuyingNow(true);
       setErrorMsg("");
       try {
-        const res = await fetch('/api/cart', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            productId: String(productId),
-            quantity,
-            variantLabel: variantLabel || undefined,
-          })
-        });
+        const { getClientAuthUser, setCachedClientAuthUser } = await import('@/lib/client-auth');
+        const authUser = await getClientAuthUser(false, '/api/auth/me');
+        let res: Response | null = null;
+        if (authUser) {
+          res = await fetch('/api/cart', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              productId: String(productId),
+              quantity,
+              variantLabel: variantLabel || undefined,
+            })
+          });
+        }
 
-        if (res.status === 401 || res.status === 403) {
+        if (!res || res.status === 401 || res.status === 403) {
+          if (res) setCachedClientAuthUser(null);
           const { addGuestCartItem } = await import('@/lib/guest-cart');
           addGuestCartItem({
             productId: String(productId || "unknown"),
@@ -612,7 +624,7 @@ export default function PricingWidget({
           throw new Error(errData.error || 'Failed to prepare item for checkout');
         } else {
           const { notifyCartUpdated } = await import('@/lib/guest-cart');
-          notifyCartUpdated();
+          notifyCartUpdated({ source: 'server', skipDrawerReload: true });
         }
 
         safeSendGAEvent('add_to_cart', {

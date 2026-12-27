@@ -23,17 +23,26 @@ export function getGuestCart(): GuestCartItem[] {
   }
 }
 
-export function notifyCartUpdated() {
+export interface CartUpdatedEventDetail {
+  count?: number;
+  source?: 'guest' | 'server' | 'drawer' | 'cart-page' | 'clear';
+  skipDrawerReload?: boolean;
+}
+
+export function getGuestCartCount(items: GuestCartItem[] = getGuestCart()): number {
+  return items.reduce((acc, item) => acc + (Number(item?.quantity) || 0), 0);
+}
+
+export function notifyCartUpdated(detail?: CartUpdatedEventDetail) {
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('cart-updated'));
-    window.dispatchEvent(new CustomEvent('cart_updated'));
+    window.dispatchEvent(new CustomEvent('cart-updated', { detail }));
   }
 }
 
-export function saveGuestCart(items: GuestCartItem[]) {
+export function saveGuestCart(items: GuestCartItem[], source: CartUpdatedEventDetail['source'] = 'guest') {
   if (typeof window === 'undefined') return;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  notifyCartUpdated();
+  notifyCartUpdated({ count: getGuestCartCount(items), source });
 }
 
 function sameCartEntry(a: GuestCartItem, b: { productId: string; variantLabel?: string }): boolean {
@@ -83,5 +92,5 @@ export function removeGuestCartItem(productId: string, variantLabel?: string) {
 export function clearGuestCart() {
   if (typeof window === 'undefined') return;
   localStorage.removeItem(STORAGE_KEY);
-  notifyCartUpdated();
+  notifyCartUpdated({ count: 0, source: 'clear' });
 }

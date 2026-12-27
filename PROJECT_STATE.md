@@ -29,6 +29,19 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
     - Tagged `wholesaleTiers` explicitly with `currency: 'PAISE'` & integer paise prices on `45`, `124`, `8047..8050`, and all `8051..8113, 8572`.
     - Reconciled base inventory strictly to `Ekora_Formulations_v6.xlsx` (`Lots`: `Hold` / `Free ml = 0`, `Pack check` packaging blank -> `PackagingSpec.completeSetsCount = 0`, `Guide Step 05`: Reeds `isSellable = false`): restored the `48` deleted public `8051..8113` SKUs at `stock = 0` (`inStock: false`, `isQuoteOnly: true`) and synced `8054..8572` cleanly via `syncDependentProductStockInTx` (backup: `backups/checkpoint_2026-12-27/pre_step2_currency_bases_backup.json`; log: `backups/checkpoint_2026-12-27/step2_reconciliation_log.json`).
   - Verified: `npx tsc --noEmit` exit `0`; `6` Vitest files / `84` tests pass (`currency-and-bases-regression.test.ts`, `admin-product-variants-and-status.test.ts`, `storewide-pricing-parity.test.ts`, `product-pricing-consistency.test.ts`, `inventory-ledger.test.ts`, `cart-pricing.test.ts`).
+- **Cart Loading & Update Performance Optimization**:
+  - Measured before/after latency on live Railway PostgreSQL with zero added Redis/infrastructure cost (`-9.59 MB` RSS delta):
+    - `POST /api/cart`: `2,461–2,506 ms` (`q=4`, 5–6 SQL RTTs) -> **`331.5 ms`** (single-RTT atomic Postgres CTE, `-86.7%` latency, `~7.5x` faster).
+    - `GET /api/cart`: `1,219–1,249 ms` (nested `include` = ~4 sequential RTTs) -> **`321.6 ms`** (single SQL LEFT JOIN, `-74.0%`, `~3.8x` faster). Also added `?includeQuote=1` reusing preloaded `Product` rows (`316.2 ms` warm inline quote, `q=1`, `0` duplicate Product queries, vs `~1,880 ms` combined `GET /api/cart` + `POST /api/checkout/quote`).
+    - `PATCH /api/cart/[itemId]`: `937–3,065 ms` (`q=2`) -> **`322.0 ms`** (single-RTT CTE `UPDATE` returning authoritative recomputed `item`, `2.9x–9.5x` faster).
+    - `DELETE /api/cart/[itemId]`: `946.5 ms` (`q=2`) -> **`319.7 ms`** (single SQL `DELETE ... USING`, `~3x` faster).
+    - `POST /api/cart/guest` + inline quote: **`649.3 ms`** (`q=1`) eliminating sequential `/api/checkout/quote` RTT.
+  - Eliminated frontend reload & duplicate-event cascades:
+    - Added synchronous cached auth state (`getCachedClientAuthUser`/`setCachedClientAuthUser` in `src/lib/client-auth.ts`) so guests mutate `localStorage` in `0 ms` instead of probing `POST /api/cart` for a `401`.
+    - Standardized on a single `'cart-updated'` event carrying `{ count, source, skipDrawerReload }` (`src/lib/guest-cart.ts`), removing duplicate `'cart_updated'` listeners in `CartIcon`, `BuyerNavbar`, and `MiniCartDrawer` (`CartIcon` updates badge in `0 ms` with `0` DB queries when `count` is provided).
+    - Upgraded `MiniCartDrawer.tsx` & `src/app/cart/page.tsx` with instant optimistic UI updates + snapshot rollback on server rejection, per-item `220 ms` coalesced `PATCH` updates guarded by monotonic sequence tokens (`qtySeqRef`/`latestQtySeqRef`), and coarse `gapBucket` bucketing + sorted unique IDs in `RecommendationShelf.tsx` so quantity clicks never re-trigger `/api/checkout/recommendations`.
+    - Skipped noisy `tier_evaluated` DB writes during passive cart drawer syncs (`logCheckoutEvent` fires only when `sessionId` is active) and extended `checkout-config.ts` cache TTL to 3 min.
+  - Verified: `npx tsc --noEmit` exit `0`; `6` Vitest files / `69` tests pass including `tests/cart-optimization.test.ts` (7/7), `cart-pricing.test.ts` (12/12), `storewide-pricing-parity.test.ts` (25/25), `performance-and-analytics.test.ts` (6/6), `currency-and-bases-regression.test.ts` (4/4), and `audit-remediation.test.ts` (15/15).
 
 ---
 
@@ -37,11 +50,8 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
 ### A. Rupee / Paisa Conversion & Base Inventory (Resolved & Verified)
 - Root causes fixed across `export-catalog-json.ts`, `variants.ts`, `admin-products.ts`, `sync-readymade-bases.ts`, PostgreSQL, and `products.json` (`6,284` active published products, `0` currency/unit anomalies remaining). Regression suite added in `tests/currency-and-bases-regression.test.ts`.
 
-### B. Cart Loading & Update Performance (Partially Implemented)
-- `src/app/cart/page.tsx`, `src/server/api/handlers/cart.ts`, and `src/components/checkout/RecommendationShelf.tsx` received initial debouncing and `select` trimming, **but major bottlenecks remain**:
-  - `MiniCartDrawer.tsx` still calls `/api/auth/me` -> `/api/cart` (or `/api/cart/guest`) -> `/api/checkout/quote` sequentially on every open/mutation, fires `POST /api/cart` for guests before falling back on 401, and calls `notifyCartUpdated()` + `loadCartData()` together (3–5 duplicate reload cascades per click because `notifyCartUpdated` emits both `cart-updated` and `cart_updated`).
-  - `BuyerNavbar.tsx` and `CartIcon.tsx` both subscribe to both `cart-updated` and `cart_updated`, triggering double `/api/cart` fetches.
-  - `handleGetCart` and `handleGuestCart` import `products.json` / construct search maps and resolve shipping/variants repeatedly without separating fast cart mutations from quote/recommendation refreshes.
+### B. Cart Loading & Update Performance (Resolved & Verified)
+- Fixed backend RTT bloat and frontend reload/duplicate-event cascades across `src/server/api/handlers/cart.ts`, `src/lib/pricing/server-quote.ts`, `src/server/api/handlers/checkout.ts`, `src/lib/checkout-config.ts`, `src/lib/client-auth.ts`, `src/lib/guest-cart.ts`, `MiniCartDrawer.tsx`, `cart/page.tsx`, `CartIcon.tsx`, `BuyerNavbar.tsx`, `AddToCartButton.tsx`, `QuickAddButton.tsx`, `PricingWidget.tsx`, `cart-actions.ts`, and `RecommendationShelf.tsx`. Regression suite added in `tests/cart-optimization.test.ts`.
 
 ### C. Checkout Recommendations — "You May Like" (Needs Rebuild)
 - `scripts/train-apriori-rules.ts` wrote `196` rules under `v2_apriori_impulse` in `rec_model_state`/`rec_rules`, but:
@@ -95,12 +105,11 @@ Running `npx vitest run` (68 files, 538 tests) reported **64 files passed, 4 fai
 
 ## 4. Next Implementation Steps
 
-1. Measure and optimize cart loading/update performance across `MiniCartDrawer`, `CartPage`, `BuyerNavbar`, `CartIcon`, `/api/cart*`, and `/api/checkout/quote`.
-2. Rebuild checkout impulse recommendations (`v3_impulse_scored`) using anonymized real order/lead/customer behavior, dynamic eligibility, and impression/conversion telemetry.
-4. Upgrade homepage Best Sellers showcase with persisted daily/weekly ranking, diversity caps, duplicate/outlier protection, and accurate copy.
-5. Correct product `0fe94d2f-db91-4437-b2f1-e5bd6e6e6f5a` (naming, verified stock, Natural & Cream studio imagery, gallery variant switching).
-6. Apply V6 fragrance `"Inspired by ..."` naming & stock/price verification across the catalog.
-7. Safely drop `houseTransferINR` and verify zero transfer-price exposure across DB/code/imports.
-8. Process `Ekora-Catalogue-Audit.html` / `Ekora-Catalogue-Map.json` corrections in tracked, reversible batches.
-9. Enforce deterministic single-template-per-category Python label workflow across fragrance categories with image backups.
-10. Resolve test regressions, run full `tsc --noEmit`, Vitest, `npm run build`, and verify production metrics.
+1. Rebuild checkout impulse recommendations (`v3_impulse_scored`) using anonymized real order/lead/customer behavior, dynamic eligibility, and impression/conversion telemetry.
+2. Upgrade homepage Best Sellers showcase with persisted daily/weekly ranking, diversity caps, duplicate/outlier protection, and accurate copy.
+3. Correct product `0fe94d2f-db91-4437-b2f1-e5bd6e6e6f5a` (naming, verified stock, Natural & Cream studio imagery, gallery variant switching).
+4. Apply V6 fragrance `"Inspired by ..."` naming & stock/price verification across the catalog.
+5. Safely drop `houseTransferINR` and verify zero transfer-price exposure across DB/code/imports.
+6. Process `Ekora-Catalogue-Audit.html` / `Ekora-Catalogue-Map.json` corrections in tracked, reversible batches.
+7. Enforce deterministic single-template-per-category Python label workflow across fragrance categories with image backups.
+8. Resolve remaining Vitest regressions (`tests/payment-leads-classification.test.ts`, `showcase-apriori-pouch.test.ts`, `seo-fragrance-discoverability.test.ts`, `streaming-metadata.test.ts`), run full `tsc --noEmit`, Vitest, `npm run build`, and verify production metrics.

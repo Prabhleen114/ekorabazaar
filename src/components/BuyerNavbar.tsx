@@ -49,10 +49,15 @@ export default function BuyerNavbar() {
     };
   }, []);
 
-  // Sync cart count across guest and customer sessions
+  // Sync cart count across guest and customer sessions (single listener)
   useEffect(() => {
-    const syncCart = () => {
+    const syncCart = (e?: Event) => {
       try {
+        const detail = (e as CustomEvent<{ count?: number }>)?.detail;
+        if (typeof detail?.count === "number") {
+          setCartCount(detail.count);
+          return;
+        }
         const guestItems = getGuestCart();
         const count = guestItems.reduce((acc, item) => acc + item.quantity, 0);
         setCartCount(count);
@@ -61,12 +66,10 @@ export default function BuyerNavbar() {
 
     syncCart();
     window.addEventListener("cart-updated", syncCart);
-    window.addEventListener("cart_updated", syncCart);
     window.addEventListener("storage", syncCart);
 
     return () => {
       window.removeEventListener("cart-updated", syncCart);
-      window.removeEventListener("cart_updated", syncCart);
       window.removeEventListener("storage", syncCart);
     };
   }, []);
