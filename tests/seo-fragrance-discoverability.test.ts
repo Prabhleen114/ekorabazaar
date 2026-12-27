@@ -117,7 +117,7 @@ describe("Fragrance SEO & AI Discoverability Enhancements", () => {
     expect(robots).toContain("User-agent: Google-Extended");
     expect(robots).toContain("User-agent: PerplexityBot");
     expect(robots).toContain("Disallow: /admin/");
-    expect(robots).toContain("Disallow: /checkout/");
+    expect(robots).toContain("Disallow: /checkout");
     expect(robots).toContain("Disallow: /api/");
     expect(robots).toContain("Sitemap: https://ekorabazaar.in/sitemap_index.xml");
   });

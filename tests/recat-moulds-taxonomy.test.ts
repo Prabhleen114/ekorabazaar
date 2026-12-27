@@ -26,8 +26,8 @@ describe("Precision Studio Moulds recategorization & Resin Art taxonomy", () => 
     const raw = fs.readFileSync(path.resolve(process.cwd(), "src/lib/data/products.json"), "utf8");
     const products = JSON.parse(raw) as CatalogProduct[];
 
-    // Deduplicated & strict House of Ekora catalog count after removing 3,980 duplicates & unstocked readymades
-    expect(products.length).toBe(6236);
+    // 6,236 + 48 restored House of Ekora readymade bases (stock=0 per v6 workbook) - 3 archived off-topic electronics = 6,281
+    expect(products.length).toBe(6281);
     const deletedIds = [
       "04dfeabc-ddc9-465b-9a8e-c3561473b499",
       "8a4f30fd-9338-4700-aa03-69f41646c867",

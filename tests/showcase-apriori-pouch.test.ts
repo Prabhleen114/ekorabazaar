@@ -119,7 +119,7 @@ describe("Trending Showcase, Inspired-by Naming, Clean Schema & 5x3 Potli Pouch"
     const pouch = products.find((p) => p.id === "0fe94d2f-db91-4437-b2f1-e5bd6e6e6f5a");
     expect(pouch).toBeDefined();
     expect(String(pouch?.name || "").toLowerCase()).toContain(
-      "5 x 3 inch, perfect for car freshner and attar bottles"
+      "5 × 3 inch, perfect for car freshener and attar bottles"
     );
     expect(pouch?.inStock).toBe(true);
     expect(pouch?.isQuoteOnly).toBe(false);
@@ -135,16 +135,16 @@ describe("Trending Showcase, Inspired-by Naming, Clean Schema & 5x3 Potli Pouch"
     expect(variants).toHaveLength(6);
     expect(variants.map((v) => v.size)).toEqual(
       expect.arrayContaining([
-        "1 Pc / Natural",
-        "1 Pc / Cream",
-        "Pack of 12 / Natural",
-        "Pack of 12 / Cream",
-        "Pack of 50 / Natural",
-        "Pack of 50 / Cream",
+        "1 pc / Natural",
+        "1 pc / Cream",
+        "Pack of 12 pcs / Natural",
+        "Pack of 12 pcs / Cream",
+        "Pack of 50 pcs / Natural",
+        "Pack of 50 pcs / Cream",
       ])
     );
-    expect(variants.find((v) => v.size === "1 Pc / Natural")?.price).toBe(20);
-    expect(variants.find((v) => v.size === "Pack of 12 / Cream")?.price).toBe(220);
-    expect(variants.find((v) => v.size === "Pack of 50 / Natural")?.price).toBe(800);
+    expect(variants.find((v) => v.size === "1 pc / Natural")?.price).toBe(20);
+    expect(variants.find((v) => v.size === "Pack of 12 pcs / Cream")?.price).toBe(220);
+    expect(variants.find((v) => v.size === "Pack of 50 pcs / Natural")?.price).toBe(800);
   });
 });

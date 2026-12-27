@@ -2,15 +2,15 @@
 """
 Ekora Bazaar — Readymade Base Bottle Mockup Generator
 =====================================================
-Renders each in-stock Readymade Base product's exact name & formulation note onto
-one of the 4 curated studio bottle templates per category:
+Renders each Readymade Base product's exact name & formulation note onto the
+single canonical master studio bottle template (`template_1.jpg`) per category:
   - reed  (Scented Reed Diffuser Bases)
   - attar (Ready-to-Use Attars)
   - car   (Car Freshener Readymade Bases)
 
 Applies Playfair Display bold typography, cylindrical horizontal curvature warp,
 local label brightness/paper-tone multiply shading, and micro-grain before
-exporting optimized WebP images into `public/images/products/readymade-bases/{cat}/`.
+exporting validated, optimized WebP images into `public/images/products/readymade-bases/{cat}/`.
 """
 
 import argparse
@@ -242,13 +242,14 @@ def render_bottle_label(
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Generate Ekora Bazaar Readymade Base bottle mockups from 4 category templates")
+    ap = argparse.ArgumentParser(description="Generate Ekora Bazaar Readymade Base bottle mockups from the single canonical master template per category")
     ap.add_argument("--manifest", help="JSON manifest array of { category: 'reed'|'attar'|'car', name, subtitle?, badge?, slug?, template? }")
     ap.add_argument("--category", choices=["reed", "attar", "car"], help="Single item category")
     ap.add_argument("--name", help="Single item name")
     ap.add_argument("--subtitle", default="", help="Optional small subtitle below scent name")
     ap.add_argument("--badge", default="", help="Optional small top line above scent name")
     ap.add_argument("--template", type=int, choices=[1, 2, 3, 4], default=1)
+    ap.add_argument("--allow-legacy-template", action="store_true", help="Explicit override to allow non-master templates (2-4)")
     ap.add_argument("--outdir", default=str(DEFAULT_OUTDIR))
     ap.add_argument("--width", type=int, default=800)
     ap.add_argument("--quality", type=int, default=88)
@@ -276,8 +277,14 @@ def main():
     results = []
     for idx, job in enumerate(jobs):
         cat = job["category"]
-        name = job["name"]
-        tpl_idx = int(job.get("template") or 1)
+        name = str(job["name"] or "").strip()
+        if not name:
+            raise ValueError(f"Job {idx} is missing a valid product name")
+        requested_tpl = int(job.get("template") or 1)
+        if requested_tpl != 1 and not args.allow_legacy_template:
+            tpl_idx = 1
+        else:
+            tpl_idx = requested_tpl
         slug = job.get("slug") or slugify(name)
         sub_dir = out_root / cat
         sub_dir.mkdir(parents=True, exist_ok=True)
@@ -292,11 +299,22 @@ def main():
             scenes=scenes,
         )
         rendered.save(out_path, "WEBP", quality=args.quality, method=4)
+        file_bytes = out_path.stat().st_size
+        if file_bytes < 5_000 or rendered.width < 400 or rendered.height < 400:
+            raise RuntimeError(f"Validation failed for {out_path}: {rendered.size}, {file_bytes} bytes")
         rel_web = f"/images/products/readymade-bases/{cat}/{slug}.webp"
-        results.append({"id": job.get("id"), "category": cat, "name": name, "template": tpl_idx, "image": rel_web})
-        print(f"[OK] ({cat}/template_{tpl_idx}) {name} -> {rel_web}")
+        results.append({
+            "id": job.get("id"),
+            "category": cat,
+            "name": name,
+            "template": tpl_idx,
+            "bytes": file_bytes,
+            "size": f"{rendered.width}x{rendered.height}",
+            "image": rel_web,
+        })
+        print(f"[OK] ({cat}/template_{tpl_idx}) {name} -> {rel_web} ({rendered.width}x{rendered.height}, {file_bytes // 1024}KB)")
 
-    print(f"\nGenerated {len(results)} Readymade Base mockup(s).")
+    print(f"\nGenerated and validated {len(results)} Readymade Base mockup(s) using single master template per category.")
 
 
 if __name__ == "__main__":

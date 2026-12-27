@@ -4,12 +4,13 @@ import { describe, expect, it } from "vitest";
 import nextConfig from "../next.config";
 
 describe("Streaming metadata and soft-404 prevention", () => {
-  it("disables streaming metadata for all user-agents via htmlLimitedBots", () => {
+  it("disables streaming metadata for link-preview/legacy crawlers while streaming SSR for modern crawlers", () => {
     expect(nextConfig.htmlLimitedBots).toBeInstanceOf(RegExp);
     const pattern = nextConfig.htmlLimitedBots as RegExp;
-    expect(pattern.test("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")).toBe(true);
-    expect(pattern.test("Googlebot/2.1 (+http://www.google.com/bot.html)")).toBe(true);
-    expect(pattern.test("")).toBe(true);
+    expect(pattern.test("facebookexternalhit/1.1")).toBe(true);
+    expect(pattern.test("WhatsApp/2.24")).toBe(true);
+    expect(pattern.test("LinkedInBot/1.0")).toBe(true);
+    expect(pattern.test("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")).toBe(false);
   });
 
   it("removes route-level loading.tsx boundaries on /products/[id] and /shop so 404/metadata never flush prematurely", () => {

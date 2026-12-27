@@ -227,7 +227,11 @@ export async function markCustomerLeadsConverted(params: {
       }
     }
     if (checkoutSessionKey && checkoutSessionKey.trim()) {
-      orClauses.push({ dedupeKey: `checkout:${checkoutSessionKey.trim()}` });
+      const trimmedKey = checkoutSessionKey.trim();
+      orClauses.push({ dedupeKey: `checkout:${trimmedKey}` });
+      if (!trimmedKey.startsWith('anon_')) {
+        orClauses.push({ dedupeKey: `checkout:anon_${trimmedKey}` });
+      }
     }
 
     if (orClauses.length > 0) {
@@ -339,8 +343,14 @@ export async function upsertOrderLead(
     // (or within 15 min for the same customer/phone & exact orderValue before clicking Pay),
     // promote that single checkout attempt into `order:<order.id>` so we do not create duplicate leads.
     const sameAttemptOrClauses: Prisma.LeadWhereInput[] = [];
+    const sessionKeyDedupeMatches: Prisma.LeadWhereInput[] = [];
     if (options?.checkoutSessionKey && options.checkoutSessionKey.trim()) {
-      sameAttemptOrClauses.push({ dedupeKey: `checkout:${options.checkoutSessionKey.trim()}` });
+      const trimmedKey = options.checkoutSessionKey.trim();
+      sessionKeyDedupeMatches.push({ dedupeKey: `checkout:${trimmedKey}` });
+      if (!trimmedKey.startsWith('anon_')) {
+        sessionKeyDedupeMatches.push({ dedupeKey: `checkout:anon_${trimmedKey}` });
+      }
+      sameAttemptOrClauses.push(...sessionKeyDedupeMatches);
     }
     const phoneVariants = phoneMatchVariants(customerPhone);
     if (phoneVariants.length > 0) {
@@ -348,6 +358,7 @@ export async function upsertOrderLead(
     }
     if (order.customerId && !order.customerId.startsWith('guest_')) {
       sameAttemptOrClauses.push({ customerId: order.customerId });
+      sessionKeyDedupeMatches.push({ dedupeKey: `checkout:user_${order.customerId}` });
     }
 
     if (sameAttemptOrClauses.length > 0) {
@@ -360,10 +371,10 @@ export async function upsertOrderLead(
             orderId: null,
             convertedOrderId: null,
             createdAt: { gte: recentWindowStart },
-            ...(options?.checkoutSessionKey
+            ...(sessionKeyDedupeMatches.length > 0
               ? {
                   OR: [
-                    { dedupeKey: `checkout:${options.checkoutSessionKey.trim()}` },
+                    ...sessionKeyDedupeMatches,
                     { orderValue: order.total, OR: sameAttemptOrClauses },
                   ],
                 }

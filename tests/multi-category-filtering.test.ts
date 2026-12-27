@@ -62,10 +62,11 @@ describe("Multi-category suitable-for filtering (zero duplicate URLs)", () => {
     expect(facets.categories["Culinary & Fondant Moulds"]).toBe(1);
   });
 
-  it("backfills real suitable-for tags onto multi-use moulds in products.json without changing count", () => {
+  it("backfills real suitable-for tags onto multi-use moulds in products.json without losing active products", () => {
     const raw = fs.readFileSync(path.resolve(process.cwd(), "src/lib/data/products.json"), "utf8");
     const products = JSON.parse(raw) as Array<{ id: string; category: string; tags?: string[] }>;
-    expect(products.length).toBe(6236);
+    // 6,236 + 48 restored House of Ekora readymade bases - 3 archived off-topic electronics = 6,281
+    expect(products.length).toBe(6281);
 
     const babyShawl = products.find((p) => p.id === "c5521516-6e7a-496d-b5da-132fdacd3871");
     expect(babyShawl?.tags).toContain("suitable-for:Candle & Pillar Moulds");

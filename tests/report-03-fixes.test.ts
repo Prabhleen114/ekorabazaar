@@ -40,7 +40,12 @@ describe('Report #03 — Feature-by-Feature Functional Audit Fixes', () => {
       path.join(process.cwd(), 'src/server/api/handlers/checkout.ts'),
       'utf8'
     );
-    expect(checkout).toContain('customerCouponUsageCount');
+    const serverQuote = fs.readFileSync(
+      path.join(process.cwd(), 'src/lib/pricing/server-quote.ts'),
+      'utf8'
+    );
+    expect(checkout).toContain('computeServerQuoteForCart');
+    expect(serverQuote).toContain('customerCouponUsageCount');
     expect(checkout).toContain('abandonDbMap');
     expect(checkout).toContain('intlDbMap');
     expect(checkout).toContain('reason.slice(0, 600)');
