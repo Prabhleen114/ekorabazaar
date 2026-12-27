@@ -817,6 +817,19 @@ export default function CheckoutPage() {
       }
     }
 
+    let recAttributedProductIds: string[] = []
+    if (typeof window !== 'undefined') {
+      try {
+        const rawRec = sessionStorage.getItem('ekora_rec_attributed_ids')
+        if (rawRec) {
+          const parsedRec = JSON.parse(rawRec)
+          if (Array.isArray(parsedRec)) {
+            recAttributedProductIds = parsedRec.map(String).slice(0, 50)
+          }
+        }
+      } catch {}
+    }
+
     paymentInitiatedRef.current = true
     checkout({
       apiCreateRoute: '/api/checkout/create-order',
@@ -837,6 +850,7 @@ export default function CheckoutPage() {
         pointsRequested,
         checkoutSessionKey: checkoutSessionKeyRef.current || undefined,
         shippingMethod: orderShippingMethod,
+        ...(recAttributedProductIds.length > 0 ? { recAttributedProductIds } : {}),
       },
       name: 'Ekora Bazaar Checkout',
       description: `Order payment (${items.length} ${items.length === 1 ? 'item' : 'items'})`,
@@ -850,6 +864,7 @@ export default function CheckoutPage() {
         if (typeof window !== 'undefined') {
           sessionStorage.removeItem('ekora_applied_coupon')
           sessionStorage.removeItem('ekora_points_redeem')
+          sessionStorage.removeItem('ekora_rec_attributed_ids')
           if (data.orderId) {
             sessionStorage.setItem(`ekora_ga_purchase_${data.orderId}`, '1')
           }

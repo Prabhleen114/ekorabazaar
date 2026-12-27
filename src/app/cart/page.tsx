@@ -732,6 +732,7 @@ export default function CartPage() {
             <div className="pt-2">
               <RecommendationShelf
                 cartProductIds={cartProductIds}
+                cartSubtotal={quote?.eligibleSubtotal ?? total}
                 gap={gapToNext}
                 onAddItem={handleAddRecommendation}
               />

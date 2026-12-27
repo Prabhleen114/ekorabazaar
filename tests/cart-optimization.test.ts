@@ -389,6 +389,7 @@ describe('Cart Performance & Lifecycle Optimizations', () => {
 
     // Coarse milestone bucketing + sorted unique IDs prevent recommendation thrashing on qty clicks
     expect(shelfSrc).toContain('gapBucket');
-    expect(shelfSrc).toContain('[cartIdsKey, gapBucket]');
+    expect(shelfSrc).toContain('subtotalBucket');
+    expect(shelfSrc).toContain('[cartIdsKey, subtotalBucket, gapBucket]');
   });
 });

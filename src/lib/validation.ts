@@ -125,6 +125,7 @@ export const CreateOrderSchema = z.object({
   pointsRequested: z.number().int().min(0).max(100000).optional().default(0),
   checkoutSessionKey: z.string().trim().max(128).optional().nullable(),
   shippingMethod: z.enum(['STANDARD', 'EXPRESS', 'INTERNATIONAL']).optional().default('STANDARD'),
+  recAttributedProductIds: z.array(z.string().trim().max(128)).max(50).optional(),
 })
 
 // --- Coupons ---

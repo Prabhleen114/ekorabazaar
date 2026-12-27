@@ -28,6 +28,14 @@ import { normalizeCouponCode, validateCouponEligibility } from '@/lib/coupons';
 import { IS_CHECKOUT_PAUSED, CHECKOUT_PAUSED_MESSAGE } from '@/config/checkout-protection';
 import { computePricingQuote, CartLineItem, CouponInput } from '@/lib/pricing/pricing-engine';
 import { computeServerQuoteForCart } from '@/lib/pricing/server-quote';
+import {
+  CATEGORY_COMPANIONS,
+  IMPULSE_MODEL_VERSION,
+  MIN_IMPULSE_PRICE_INR,
+  computeDynamicImpulseCeilingINR,
+  scoreAndDiversifyImpulseRecs,
+  type ImpulseProductCandidate,
+} from '@/lib/recommendations/impulse-engine';
 import { getActiveCheckoutTiers, getCheckoutConfig } from '@/lib/checkout-config';
 import { logCheckoutEvent } from '@/lib/checkout-events';
 import { InsufficientInventoryError, reserveInventoryForOrderInTx } from '@/lib/inventory-ledger';
@@ -162,219 +170,336 @@ export async function handleQuote(req: Request) {
 }
 
 // ---------------------------------------------------------------------------
-// 2. GET /api/checkout/recommendations
+// 2. GET / POST /api/checkout/recommendations
 // ---------------------------------------------------------------------------
+type ImpulseVelocityMap = Map<
+  string,
+  { recentOrders: number; distinctBuyers: number; totalUnits: number }
+>;
+
 const globalForRecs = globalThis as unknown as {
-  __ekoraRecsCache?: Map<string, { at: number; data: unknown[] }>;
+  __ekoraRecsCache?: Map<string, { at: number; modelVersion: string; data: unknown[] }>;
+  __ekoraImpulseVelocityCache?: { at: number; map: ImpulseVelocityMap };
 };
 
-const MAX_IMPULSE_PRICE_INR = 1200;
-const MIN_IMPULSE_PRICE_INR = 15;
-const BULK_CHEMICAL_RE = /\b(?:5\s*kg|10\s*kg|25\s*kg|50\s*kg|200\s*kg|5\s*l(?:tr|itre)?|10\s*l(?:tr|itre)?|drum|carboy|laboratory\s*bulk)\b/i;
+async function getRecentImpulseVelocityMap(): Promise<ImpulseVelocityMap> {
+  const cached = globalForRecs.__ekoraImpulseVelocityCache;
+  if (cached && Date.now() - cached.at < 15 * 60_000) {
+    return cached.map;
+  }
+
+  const map: ImpulseVelocityMap = new Map();
+  if (typeof (prisma as any).$queryRaw === 'function' && !process.env.VITEST) {
+    try {
+      const rows = (await (prisma as any).$queryRaw`
+        SELECT
+          oi."productId" AS "productId",
+          COUNT(DISTINCT o."id")::int AS "recentOrders",
+          COUNT(DISTINCT o."customerId")::int AS "distinctBuyers",
+          SUM(oi."quantity")::int AS "totalUnits"
+        FROM "OrderItem" oi
+        JOIN "Order" o ON o."id" = oi."orderId"
+        WHERE o."isSynthetic" = false
+          AND o."createdAt" >= NOW() - INTERVAL '90 days'
+        GROUP BY oi."productId"
+      `) as Array<{ productId: string; recentOrders: number; distinctBuyers: number; totalUnits: number }>;
+      for (const r of rows || []) {
+        map.set(String(r.productId), {
+          recentOrders: Number(r.recentOrders || 0),
+          distinctBuyers: Number(r.distinctBuyers || 0),
+          totalUnits: Number(r.totalUnits || 0),
+        });
+      }
+    } catch {
+      // Fall back gracefully if aggregate view is unavailable
+    }
+  }
+  globalForRecs.__ekoraImpulseVelocityCache = { at: Date.now(), map };
+  return map;
+}
 
 export async function handleRecommendations(req: Request) {
   try {
+    let userId: string | null = null;
+    try {
+      const session = await getSession();
+      userId = session?.userId || null;
+    } catch {
+      userId = null;
+    }
+
+    // Handle lightweight telemetry tracking (`POST { action: 'track', ... }`) without blocking UX
+    if (req.method === 'POST') {
+      const body = await req.json().catch(() => null);
+      if (body && body.action === 'track') {
+        const eventName =
+          body.event === 'rec_add_to_cart'
+            ? 'rec_add_to_cart'
+            : body.event === 'rec_impression'
+            ? 'rec_impression'
+            : null;
+        if (eventName) {
+          logCheckoutEvent({
+            sessionId: typeof body.sessionId === 'string' ? body.sessionId.slice(0, 128) : null,
+            userId,
+            variant: typeof body.modelVersion === 'string' ? body.modelVersion : IMPULSE_MODEL_VERSION,
+            event: eventName,
+            payload: {
+              productId: body.productId ? String(body.productId) : undefined,
+              productIds: Array.isArray(body.productIds)
+                ? body.productIds.slice(0, 15).map(String)
+                : undefined,
+              priceINR: Number(body.priceINR || 0) || undefined,
+              cartSubtotal: Number(body.cartSubtotal || 0) || 0,
+              gap: Number(body.gap || 0) || 0,
+              position: typeof body.position === 'number' ? body.position : undefined,
+            },
+          }).catch(() => {});
+        }
+        return NextResponse.json({ success: true });
+      }
+    }
+
     const { searchParams } = new URL(req.url);
     const cartIdsRaw = searchParams.get('cartProductIds') || '';
     const gap = parseFloat(searchParams.get('gap') || '0');
+    const explicitSubtotal = parseFloat(searchParams.get('cartSubtotal') || '0');
     const cartProductIds = Array.from(new Set(cartIdsRaw ? cartIdsRaw.split(',').filter(Boolean) : []));
-    const roundedGap = Math.round(Math.max(0, gap) / 50) * 50;
-    const cacheKey = `${[...cartProductIds].sort().join(',')}::${roundedGap}`;
+    const subtotalBucket =
+      explicitSubtotal <= 0
+        ? 0
+        : explicitSubtotal < 500
+        ? 350
+        : explicitSubtotal < 1500
+        ? 1000
+        : explicitSubtotal < 3500
+        ? 2500
+        : 5000;
+    const gapBucket = gap <= 0 ? 0 : gap <= 500 ? 500 : gap <= 1500 ? 1500 : 5000;
+    const userScope = userId ? `u:${userId.slice(0, 12)}` : 'guest';
+    const cacheKey = `${userScope}::${[...cartProductIds].sort().join(',')}::${subtotalBucket}::${gapBucket}`;
 
     if (!globalForRecs.__ekoraRecsCache) {
       globalForRecs.__ekoraRecsCache = new Map();
     }
     const cached = globalForRecs.__ekoraRecsCache.get(cacheKey);
-    if (cached && Date.now() - cached.at < 60_000) {
+    if (cached && Date.now() - cached.at < 90_000) {
       return NextResponse.json(
-        { success: true, recommendations: cached.data },
+        { success: true, modelVersion: cached.modelVersion, recommendations: cached.data },
         { headers: { 'Cache-Control': 'private, max-age=30' } }
       );
     }
 
-    // 1. Fetch active Apriori recommendation rules from DB (RecModelState + RecRule)
-    const ruleScoreMap = new Map<string, number>();
-    try {
-      const activeState = await (prisma as any).recModelState.findUnique({
-        where: { id: 1 },
-      });
-
-      if (activeState?.activeVersion) {
-        const rules = await (prisma as any).recRule.findMany({
-          where:
-            cartProductIds.length > 0
-              ? {
-                  modelVersion: activeState.activeVersion,
-                  antecedent: { hasSome: cartProductIds },
-                  NOT: { consequent: { in: cartProductIds } },
-                }
-              : {
-                  modelVersion: activeState.activeVersion,
-                },
-          orderBy: [{ lift: 'desc' }, { confidence: 'desc' }],
-          take: 40,
-        });
-
-        for (const rule of rules) {
-          const score = Number(rule.lift) * Number(rule.confidence);
-          ruleScoreMap.set(
-            String(rule.consequent),
-            Math.max(ruleScoreMap.get(String(rule.consequent)) || 0, score)
-          );
-        }
-      }
-    } catch (e) {
-      // Graceful fallback to live catalog discovery when Apriori tables are unavailable/empty
-    }
-
-    // 2a. Explicitly load ALL Apriori rule consequent products (fixes silent drop when outside fallback window)
-    const ruleProductIds = Array.from(ruleScoreMap.keys()).filter((id) => !cartProductIds.includes(id));
     const productSelect = {
       id: true,
       title: true,
       price: true,
       customerPrice: true,
       mrp: true,
+      stock: true,
       imageUrl: true,
       category: true,
+      status: true,
+      isActive: true,
+      supplierAvailable: true,
       wholesaleTiers: true,
       source: true,
     } as const;
 
-    const ruleMatchedDbProducts =
-      ruleProductIds.length > 0
-        ? await prisma.product.findMany({
-            where: {
-              id: { in: ruleProductIds },
-              status: 'PUBLISHED',
-              isActive: true,
-              supplierAvailable: true,
-              stock: { gt: 0 },
-            },
-            select: productSelect,
-          })
-        : [];
-
-    const alreadyLoadedIds = new Set<string>([
-      ...cartProductIds,
-      ...ruleMatchedDbProducts.map((p) => String(p.id)),
+    // 1. Fetch active model version, cart product context, velocity stats, and personal history in parallel
+    const [activeState, cartProducts, velocityByProduct, personalOrders] = await Promise.all([
+      (prisma as any).recModelState?.findUnique?.({ where: { id: 1 } }).catch(() => null) ??
+        Promise.resolve(null),
+      cartProductIds.length > 0
+        ? prisma.product
+            .findMany({
+              where: { id: { in: cartProductIds } },
+              select: { id: true, category: true, price: true, customerPrice: true, wholesaleTiers: true, source: true },
+            })
+            .catch(() => [])
+        : Promise.resolve([]),
+      getRecentImpulseVelocityMap(),
+      userId
+        ? prisma.order
+            .findMany({
+              where: { customerId: userId, isSynthetic: false },
+              orderBy: { createdAt: 'desc' },
+              take: 15,
+              select: { items: { select: { productId: true } } },
+            })
+            .catch(() => [])
+        : Promise.resolve([]),
     ]);
 
-    // 2b. Pull compact impulse add-on fallback candidates strictly capped <= ₹1,200 (never 13k drums)
-    const targetCount = 12;
-    let fallbackDbCandidates: typeof ruleMatchedDbProducts = [];
-    if (ruleMatchedDbProducts.length < targetCount) {
-      const excludeIds = Array.from(alreadyLoadedIds);
-      const dbWhere = {
-        status: 'PUBLISHED' as const,
-        isActive: true,
-        supplierAvailable: true,
-        stock: { gt: 0 },
-        price: { gte: MIN_IMPULSE_PRICE_INR * 100, lte: MAX_IMPULSE_PRICE_INR * 100 },
-        id: excludeIds.length > 0 ? { notIn: excludeIds } : undefined,
-        NOT: { imageUrl: '/og-image.jpg' },
-      };
+    const activeVersion = activeState?.activeVersion || IMPULSE_MODEL_VERSION;
+    const cartCategories = Array.from(
+      new Set(cartProducts.map((p: any) => String(p.category || '')).filter(Boolean))
+    );
+    const derivedSubtotalINR =
+      explicitSubtotal > 0
+        ? explicitSubtotal
+        : cartProducts.reduce((sum: number, p: any) => sum + calculateItemPrice(p, 1), 0);
 
-      fallbackDbCandidates = await prisma.product.findMany({
-        where: dbWhere,
-        take: 140,
-        orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
-        select: productSelect,
-      });
-    }
-
-    const dbCandidates = [...ruleMatchedDbProducts, ...fallbackDbCandidates];
-
-    const candidateProducts: any[] = [];
-    const seenTitles = new Set<string>();
-    for (const p of dbCandidates) {
-      const pId = String(p.id);
-      const priceINR = calculateItemPrice(p, 1);
-      if (priceINR < MIN_IMPULSE_PRICE_INR || priceINR > MAX_IMPULSE_PRICE_INR) continue;
-      if (!p.imageUrl || p.imageUrl.endsWith('/og-image.jpg')) continue;
-
-      const cleanTitle = normalizeProductTitle(p.title || 'Product', 'Product');
-      if (BULK_CHEMICAL_RE.test(cleanTitle)) continue;
-      const titleKey = cleanTitle.toLowerCase();
-      if (seenTitles.has(titleKey)) continue;
-      seenTitles.add(titleKey);
-
-      let tier = 0; // 0 = impulse catalog discovery, 1 = tier-gap closer, 2 = Apriori rule match
-      let score = priceINR <= 350 ? 0.6 : priceINR <= 600 ? 0.35 : 0.15;
-      const ruleScore = ruleScoreMap.get(pId);
-      if (ruleScore !== undefined) {
-        tier = 2;
-        score = ruleScore * 2.0; // strictly rank Apriori matches by lift x confidence
-      }
-
-      let closesGap = false;
-      if (gap > 0 && gap <= MAX_IMPULSE_PRICE_INR && priceINR >= gap && priceINR <= Math.min(MAX_IMPULSE_PRICE_INR, gap + 400)) {
-        tier = Math.max(tier, 1);
-        score += 2.0;
-        closesGap = true;
-      } else if (gap > 0 && gap <= MAX_IMPULSE_PRICE_INR && priceINR >= gap) {
-        score += 0.4;
-        closesGap = true;
-      }
-
-      const normalizedMrp = normalizeProductMrpToINR(p);
-      const mrpNum = normalizedMrp && normalizedMrp > priceINR ? Math.round(normalizedMrp) : 0;
-      const custNum = p.customerPrice
-        ? Math.round(normalizeProductBasePriceToINR({ ...p, price: p.customerPrice }))
-        : 0;
-      const originalPrice = mrpNum > priceINR ? mrpNum : custNum > priceINR ? custNum : priceINR;
-
-      candidateProducts.push({
-        id: pId,
-        title: cleanTitle,
-        price: priceINR,
-        originalPrice,
-        image: p.imageUrl,
-        category: p.category || 'Supplies',
-        tier,
-        score,
-        closesGap,
-        newGapAfter: Math.max(0, gap - priceINR),
-      });
-    }
-
-    // Strictly prioritize Apriori rule matches -> tier-gap closers -> diverse fallback discovery
-    candidateProducts.sort((a, b) => (b.tier - a.tier) || (b.score - a.score));
-
-    const picked: any[] = [];
-    const overflow: any[] = [];
-    const categoryCounts = new Map<string, number>();
-
-    for (const item of candidateProducts) {
-      if (picked.length >= targetCount) break;
-      const catKey = (item.category || 'other').toLowerCase();
-      const used = categoryCounts.get(catKey) || 0;
-      if (item.tier === 2 || used < 2) {
-        picked.push(item);
-        categoryCounts.set(catKey, used + 1);
-      } else {
-        overflow.push(item);
+    const customerHistoryByProduct = new Map<string, number>();
+    for (const o of personalOrders as Array<{ items: Array<{ productId: string }> }>) {
+      for (const it of o.items || []) {
+        const pid = String(it.productId);
+        customerHistoryByProduct.set(pid, (customerHistoryByProduct.get(pid) || 0) + 1);
       }
     }
 
-    for (const item of overflow) {
-      if (picked.length >= targetCount) break;
-      picked.push(item);
+    // 2. Fetch product rules, category companion rules, and diverse global rules in 1 query
+    const ruleScores = new Map<string, { lift: number; confidence: number; support: number }>();
+    const categoryRuleScores = new Map<string, { lift: number; confidence: number; support: number }>();
+    if (activeState?.activeVersion) {
+      try {
+        const ruleKeys = [
+          ...cartProductIds,
+          ...cartCategories.map((c) => `__CAT__:${c}`),
+          '__DEFAULT_IMPULSE__',
+        ];
+        const rules = await (prisma as any).recRule.findMany({
+          where: {
+            modelVersion: activeState.activeVersion,
+            antecedent: { hasSome: ruleKeys },
+            NOT: cartProductIds.length > 0 ? { consequent: { in: cartProductIds } } : undefined,
+          },
+          orderBy: [{ lift: 'desc' }, { confidence: 'desc' }],
+          take: 90,
+        });
+
+        for (const rule of rules || []) {
+          const cons = String(rule.consequent);
+          if (cartProductIds.includes(cons)) continue;
+          const ant0 = Array.isArray(rule.antecedent) ? String(rule.antecedent[0] || '') : '';
+          const stats = {
+            lift: Number(rule.lift || 1),
+            confidence: Number(rule.confidence || 0.2),
+            support: Number(rule.support || 0.05),
+          };
+          if (ant0.startsWith('__CAT__:') || ant0 === '__DEFAULT_IMPULSE__') {
+            const prev = categoryRuleScores.get(cons);
+            if (!prev || stats.lift * stats.confidence > prev.lift * prev.confidence) {
+              categoryRuleScores.set(cons, stats);
+            }
+          } else {
+            const prev = ruleScores.get(cons);
+            if (!prev || stats.lift * stats.confidence > prev.lift * prev.confidence) {
+              ruleScores.set(cons, stats);
+            }
+          }
+        }
+      } catch {
+        // Fallback to category-aware catalog candidates
+      }
     }
 
-    const topRecs = picked.map(({ tier: _t, score: _s, ...rest }) => rest);
+    // 3. Load explicit rule consequents + complementary category impulse pool in parallel
+    const dynamicCeilingINR = computeDynamicImpulseCeilingINR(derivedSubtotalINR, gap);
+    const ruleProductIds = Array.from(
+      new Set([...ruleScores.keys(), ...categoryRuleScores.keys()])
+    ).filter((id) => !cartProductIds.includes(id));
+
+    const companionCatNames = new Set<string>();
+    for (const c of cartCategories) {
+      const comps = CATEGORY_COMPANIONS[c];
+      if (comps) {
+        for (const targetCat of Object.keys(comps)) companionCatNames.add(targetCat);
+      }
+    }
+
+    const [ruleMatchedDbProducts, companionDbCandidates, studioFallbackCandidates] = await Promise.all([
+      ruleProductIds.length > 0
+        ? prisma.product
+            .findMany({
+              where: {
+                id: { in: ruleProductIds },
+                status: 'PUBLISHED',
+                isActive: true,
+                supplierAvailable: true,
+                stock: { gte: 2 },
+              },
+              select: productSelect,
+            })
+            .catch(() => [])
+        : Promise.resolve([]),
+      companionCatNames.size > 0
+        ? prisma.product
+            .findMany({
+              where: {
+                status: 'PUBLISHED',
+                isActive: true,
+                supplierAvailable: true,
+                stock: { gte: 2 },
+                category: { in: Array.from(companionCatNames) },
+                price: { gte: MIN_IMPULSE_PRICE_INR * 100, lte: dynamicCeilingINR * 100 },
+                id: cartProductIds.length > 0 ? { notIn: cartProductIds } : undefined,
+                NOT: { imageUrl: '/og-image.jpg' },
+              },
+              take: 60,
+              orderBy: [{ stock: 'desc' }, { updatedAt: 'desc' }],
+              select: productSelect,
+            })
+            .catch(() => [])
+        : Promise.resolve([]),
+      prisma.product
+        .findMany({
+          where: {
+            status: 'PUBLISHED',
+            isActive: true,
+            supplierAvailable: true,
+            stock: { gte: 2 },
+            price: { gte: MIN_IMPULSE_PRICE_INR * 100, lte: Math.min(dynamicCeilingINR, 450) * 100 },
+            id: cartProductIds.length > 0 ? { notIn: cartProductIds } : undefined,
+            NOT: { imageUrl: '/og-image.jpg' },
+          },
+          take: 60,
+          orderBy: [{ price: 'asc' }, { stock: 'desc' }],
+          select: productSelect,
+        })
+        .catch(() => []),
+    ]);
+
+    const mergedById = new Map<string, ImpulseProductCandidate>();
+    for (const p of [...ruleMatchedDbProducts, ...companionDbCandidates, ...studioFallbackCandidates]) {
+      const pid = String(p.id);
+      if (!mergedById.has(pid)) {
+        mergedById.set(pid, p as unknown as ImpulseProductCandidate);
+      }
+    }
+
+    const scored = scoreAndDiversifyImpulseRecs(Array.from(mergedById.values()), {
+      cartProductIds,
+      cartCategories,
+      cartSubtotalINR: derivedSubtotalINR,
+      gapINR: Math.max(0, gap || 0),
+      targetCount: 12,
+      maxPerCategory: 2,
+      maxPerSilhouette: 1,
+      ruleScores,
+      categoryRuleScores,
+      velocityByProduct,
+      customerHistoryByProduct,
+    });
+
+    const topRecs = scored.map(({ score: _s, silhouetteKey: _sk, ...rest }) => rest);
 
     if (globalForRecs.__ekoraRecsCache) {
-      if (globalForRecs.__ekoraRecsCache.size >= 100) {
+      if (globalForRecs.__ekoraRecsCache.size >= 120) {
         const oldestKey = globalForRecs.__ekoraRecsCache.keys().next().value;
         if (oldestKey) globalForRecs.__ekoraRecsCache.delete(oldestKey);
       }
-      globalForRecs.__ekoraRecsCache.set(cacheKey, { at: Date.now(), data: topRecs });
+      globalForRecs.__ekoraRecsCache.set(cacheKey, {
+        at: Date.now(),
+        modelVersion: activeVersion,
+        data: topRecs,
+      });
     }
 
     return NextResponse.json(
       {
         success: true,
+        modelVersion: activeVersion,
         recommendations: topRecs,
       },
       {
@@ -435,6 +560,7 @@ export async function handleCreateOrder(req: Request) {
       pointsRequested = 0,
       checkoutSessionKey,
       shippingMethod,
+      recAttributedProductIds,
     } = validation.data;
 
     const cleanGstin = typeof gstin === 'string' && gstin.trim() ? gstin.trim().toUpperCase().slice(0, 20) : '';
@@ -955,6 +1081,28 @@ export async function handleCreateOrder(req: Request) {
     }).catch(() => {});
 
     upsertOrderLead(createdOrder.id, { checkoutSessionKey: checkoutSessionKey || undefined }).catch(() => {});
+
+    if (Array.isArray(recAttributedProductIds) && recAttributedProductIds.length > 0) {
+      const attributedSet = new Set(recAttributedProductIds.map(String));
+      const convertedItems = validOrderItems.filter((oi) => attributedSet.has(String(oi.productId)));
+      if (convertedItems.length > 0) {
+        const incrementalRevenueINR = Number(
+          (convertedItems.reduce((s, oi) => s + oi.subtotal, 0) / 100).toFixed(2)
+        );
+        logCheckoutEvent({
+          event: 'rec_order_converted',
+          orderId: createdOrder.id,
+          userId: finalUserId,
+          sessionId: checkoutSessionKey || null,
+          variant: IMPULSE_MODEL_VERSION,
+          payload: {
+            convertedProductIds: convertedItems.map((oi) => String(oi.productId)),
+            itemCount: convertedItems.reduce((s, oi) => s + oi.quantity, 0),
+            incrementalRevenueINR,
+          },
+        }).catch(() => {});
+      }
+    }
 
     return NextResponse.json({
       success: true,

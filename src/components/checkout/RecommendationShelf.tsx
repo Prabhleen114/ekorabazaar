@@ -20,6 +20,7 @@ interface RecommendationItem {
 
 interface RecommendationShelfProps {
   cartProductIds: string[];
+  cartSubtotal?: number;
   gap: number;
   onAddItem: (product: { id: string; title: string; price: number; image?: string }) => void;
   className?: string;
@@ -27,14 +28,27 @@ interface RecommendationShelfProps {
 
 export default function RecommendationShelf({
   cartProductIds,
+  cartSubtotal = 0,
   gap,
   onAddItem,
   className = "",
 }: RecommendationShelfProps) {
   const [recommendations, setRecommendations] = useState<RecommendationItem[]>([]);
+  const [modelVersion, setModelVersion] = useState<string>("v3_impulse_scored");
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const lastTrackedShelfRef = useRef<string>("");
   const cartIdsKey = Array.from(new Set(cartProductIds.filter(Boolean))).sort().join(",");
+  const subtotalBucket =
+    cartSubtotal <= 0
+      ? 0
+      : cartSubtotal < 500
+      ? 350
+      : cartSubtotal < 1500
+      ? 1000
+      : cartSubtotal < 3500
+      ? 2500
+      : 5000;
   const gapBucket = gap <= 0 ? 0 : gap <= 500 ? 500 : gap <= 1500 ? 1500 : 5000;
 
   useEffect(() => {
@@ -44,13 +58,33 @@ export default function RecommendationShelf({
     const load = async () => {
       try {
         const res = await fetch(
-          `/api/checkout/recommendations?cartProductIds=${encodeURIComponent(cartIdsKey)}&gap=${gapBucket}`,
+          `/api/checkout/recommendations?cartProductIds=${encodeURIComponent(cartIdsKey)}&cartSubtotal=${subtotalBucket}&gap=${gapBucket}`,
           { signal: controller.signal }
         );
         if (res.ok) {
           const data = await res.json();
           if (active && Array.isArray(data.recommendations)) {
             setRecommendations(data.recommendations);
+            if (typeof data.modelVersion === "string" && data.modelVersion) {
+              setModelVersion(data.modelVersion);
+            }
+            const shelfSig = `${cartIdsKey}::${data.recommendations.map((r: RecommendationItem) => r.id).join(",")}`;
+            if (data.recommendations.length > 0 && lastTrackedShelfRef.current !== shelfSig) {
+              lastTrackedShelfRef.current = shelfSig;
+              fetch("/api/checkout/recommendations", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                keepalive: true,
+                body: JSON.stringify({
+                  action: "track",
+                  event: "rec_impression",
+                  modelVersion: data.modelVersion || "v3_impulse_scored",
+                  cartSubtotal: subtotalBucket,
+                  gap: gapBucket,
+                  productIds: data.recommendations.map((r: RecommendationItem) => r.id),
+                }),
+              }).catch(() => {});
+            }
           }
         }
       } catch (e: unknown) {
@@ -70,7 +104,7 @@ export default function RecommendationShelf({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [cartIdsKey, gapBucket]);
+  }, [cartIdsKey, subtotalBucket, gapBucket]);
 
   const handleScroll = (dir: "left" | "right") => {
     if (scrollRef.current) {
@@ -116,13 +150,49 @@ export default function RecommendationShelf({
         className="flex gap-3 overflow-x-auto scrollbar-none scroll-smooth pb-1"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
-        {recommendations.map((item) => {
+        {recommendations.map((item, idx) => {
           const discountPct =
             item.originalPrice > item.price
               ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)
               : null;
           const displayTitle = normalizeProductTitle(item.title);
           const closesGapLive = gap > 0 ? item.price >= gap : item.closesGap;
+
+          const handleAddRecClick = () => {
+            try {
+              const raw = sessionStorage.getItem("ekora_rec_attributed_ids");
+              const parsed = raw ? (JSON.parse(raw) as string[]) : [];
+              const nextSet = new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+              nextSet.add(String(item.id));
+              sessionStorage.setItem(
+                "ekora_rec_attributed_ids",
+                JSON.stringify(Array.from(nextSet).slice(-30))
+              );
+            } catch {}
+
+            fetch("/api/checkout/recommendations", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              keepalive: true,
+              body: JSON.stringify({
+                action: "track",
+                event: "rec_add_to_cart",
+                modelVersion,
+                productId: item.id,
+                priceINR: item.price,
+                cartSubtotal: subtotalBucket,
+                gap: gapBucket,
+                position: idx,
+              }),
+            }).catch(() => {});
+
+            onAddItem({
+              id: item.id,
+              title: item.title,
+              price: item.price,
+              image: item.image,
+            });
+          };
 
           return (
             <div
@@ -174,14 +244,7 @@ export default function RecommendationShelf({
               {/* Add Button */}
               <button
                 type="button"
-                onClick={() =>
-                  onAddItem({
-                    id: item.id,
-                    title: item.title,
-                    price: item.price,
-                    image: item.image,
-                  })
-                }
+                onClick={handleAddRecClick}
                 className="w-full py-1.5 px-2 bg-white hover:bg-red-50 text-red-900 border border-red-800/40 rounded-md text-xs font-bold flex items-center justify-center gap-1 transition-all active:scale-95"
               >
                 <Plus className="w-3.5 h-3.5 stroke-[2.5]" />

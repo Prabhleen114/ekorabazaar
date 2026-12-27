@@ -52,6 +52,7 @@ export async function handleGetAdminCeoDashboard(_req: NextRequest) {
       wholesaleRecent,
       gscRows,
       transferLinks,
+      recEvents30d,
     ] = await Promise.all([
       prisma.checkoutEvent
         .groupBy({
@@ -143,6 +144,16 @@ export async function handleGetAdminCeoDashboard(_req: NextRequest) {
               },
             },
           },
+        })
+        .catch(() => []),
+      prisma.checkoutEvent
+        .findMany({
+          where: {
+            createdAt: { gte: d30d },
+            event: { in: ["rec_impression", "rec_add_to_cart", "rec_order_converted"] },
+          },
+          select: { event: true, payload: true },
+          take: 5000,
         })
         .catch(() => []),
     ]);
@@ -424,6 +435,28 @@ export async function handleGetAdminCeoDashboard(_req: NextRequest) {
         weeklyBenchmarks,
       },
       recentWholesaleEnquiries: wholesaleRecent,
+      recommendationsFunnel30d: (() => {
+        let impressions = 0;
+        let adds = 0;
+        let conversions = 0;
+        let incrementalRevenueINR = 0;
+        for (const ev of recEvents30d as Array<{ event: string; payload?: any }>) {
+          if (ev.event === "rec_impression") impressions++;
+          else if (ev.event === "rec_add_to_cart") adds++;
+          else if (ev.event === "rec_order_converted") {
+            conversions++;
+            incrementalRevenueINR += Number(ev.payload?.incrementalRevenueINR || 0);
+          }
+        }
+        return {
+          impressions,
+          adds,
+          conversions,
+          incrementalRevenueINR: Number(incrementalRevenueINR.toFixed(2)),
+          addToCartRatePct: impressions > 0 ? Number(((adds / impressions) * 100).toFixed(2)) : 0,
+          conversionRatePct: adds > 0 ? Number(((conversions / adds) * 100).toFixed(2)) : 0,
+        };
+      })(),
     });
   } catch (error: any) {
     console.error("Admin CEO Dashboard Error:", error);

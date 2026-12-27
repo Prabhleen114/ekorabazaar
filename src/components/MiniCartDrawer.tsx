@@ -810,6 +810,7 @@ export default function MiniCartDrawer() {
                     {/* Recommendation Shelf */}
                     <RecommendationShelf
                       cartProductIds={cartProductIds}
+                      cartSubtotal={quote?.eligibleSubtotal || 0}
                       gap={gapToNext}
                       onAddItem={handleAddRecommendation}
                     />

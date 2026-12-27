@@ -42,6 +42,16 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
     - Upgraded `MiniCartDrawer.tsx` & `src/app/cart/page.tsx` with instant optimistic UI updates + snapshot rollback on server rejection, per-item `220 ms` coalesced `PATCH` updates guarded by monotonic sequence tokens (`qtySeqRef`/`latestQtySeqRef`), and coarse `gapBucket` bucketing + sorted unique IDs in `RecommendationShelf.tsx` so quantity clicks never re-trigger `/api/checkout/recommendations`.
     - Skipped noisy `tier_evaluated` DB writes during passive cart drawer syncs (`logCheckoutEvent` fires only when `sessionId` is active) and extended `checkout-config.ts` cache TTL to 3 min.
   - Verified: `npx tsc --noEmit` exit `0`; `6` Vitest files / `69` tests pass including `tests/cart-optimization.test.ts` (7/7), `cart-pricing.test.ts` (12/12), `storewide-pricing-parity.test.ts` (25/25), `performance-and-analytics.test.ts` (6/6), `currency-and-bases-regression.test.ts` (4/4), and `audit-remediation.test.ts` (15/15).
+- **Checkout Impulse Recommendations Rebuild (`v3_impulse_scored`)**:
+  - Replaced static/naive `v2_apriori_impulse` logic (which had 12/14 top consequents as identical Gold Attar Bottles and a flat ₹1,200 ceiling) with `src/lib/recommendations/impulse-engine.ts` (`v3_impulse_scored`):
+    - Dynamic cart-value-relative price ceiling grounded in live order quantiles (p25 ₹246, median ₹473, p75 ₹958), expanding gracefully when closing a milestone tier gap.
+    - Hard eligibility gates excluding bulk chemicals/drums (`2kg`–`200kg`, `5L`–`10L`, `drum`, `carboy`), out-of-stock SKUs, `< ₹15` anomalies, missing images, already-in-cart products, and broken variant records.
+    - Multi-signal scoring (`0.30 * apriori + 0.24 * categoryComplementarity + 0.18 * priceSuitability + 0.12 * recencyVelocity + 0.08 * stockConfidence + 0.08 * personalRepeatAffinity + gapCloserBoost`).
+    - Silhouette clustering (`attar-bottle`, `reed-sticks`, `soap-base`, `100ml-candle-jar`, `potli-pouch`) + category cap (`<= 2`) + non-consecutive category interleaving.
+    - Retrained live PostgreSQL `rec_rules` / `rec_model_state` via `scripts/train-apriori-rules.ts` (`53` weighted baskets, `1,558` eligible SKUs, `155` saved rules: `product=4`, `category=135`, `default=16`; `v2_apriori_impulse` cleared).
+    - End-to-end funnel telemetry wired (`rec_impression`, `rec_add_to_cart`, `rec_order_converted` via `CheckoutEvent` + `recommendationsFunnel30d` in `admin-operations.ts`).
+  - Verified live across 4 cart scenarios (empty cart, ₹225 Goat Milk Soap, ₹335 Soy Pillar Wax, ₹4,750 Masala Chai gap ₹250) — zero bulk chemicals, zero attar-bottle monopoly, contextually relevant ₹30–₹238 add-ons.
+  - Verified: `npx tsc --noEmit` exit `0`; `4` Vitest files / `51` tests pass (`recommendations-v3.test.ts` 4/4, `cart-optimization.test.ts` 7/7, `audit-remediation.test.ts` 15/15, `storewide-pricing-parity.test.ts` 25/25).
 
 ---
 
@@ -53,10 +63,8 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
 ### B. Cart Loading & Update Performance (Resolved & Verified)
 - Fixed backend RTT bloat and frontend reload/duplicate-event cascades across `src/server/api/handlers/cart.ts`, `src/lib/pricing/server-quote.ts`, `src/server/api/handlers/checkout.ts`, `src/lib/checkout-config.ts`, `src/lib/client-auth.ts`, `src/lib/guest-cart.ts`, `MiniCartDrawer.tsx`, `cart/page.tsx`, `CartIcon.tsx`, `BuyerNavbar.tsx`, `AddToCartButton.tsx`, `QuickAddButton.tsx`, `PricingWidget.tsx`, `cart-actions.ts`, and `RecommendationShelf.tsx`. Regression suite added in `tests/cart-optimization.test.ts`.
 
-### C. Checkout Recommendations — "You May Like" (Needs Rebuild)
-- `scripts/train-apriori-rules.ts` wrote `196` rules under `v2_apriori_impulse` in `rec_model_state`/`rec_rules`, but:
-  - `27`+ rules / fallback logic in `handleRecommendations` rely on static curated IDs and simple `priceINR <= 1200` / regex exclusions (`5 kg`, etc.) rather than dynamic cart-value-relative scoring, recency, segment/order-value analysis, variant suitability, and customer purchase behavior.
-  - Impressions, add-to-cart, conversions, and incremental order value telemetry are not yet tracked end-to-end.
+### C. Checkout Recommendations — "You May Like" (Resolved & Verified)
+- Rebuilt under `v3_impulse_scored` (`src/lib/recommendations/impulse-engine.ts`, `scripts/train-apriori-rules.ts`, `src/server/api/handlers/checkout.ts`, `src/components/checkout/RecommendationShelf.tsx`, `src/server/api/handlers/admin-operations.ts`). Live DB active version is `v3_impulse_scored` (155 rules). Regression suite added in `tests/recommendations-v3.test.ts`.
 
 ### D. Homepage Best Sellers Showcase (Partially Implemented)
 - `src/lib/trending-showcase.ts` implements `selectDiversifiedSandwichShowcase()` (`maxPerCategory = 3`, `minDistance = 3`, 10–15 items, daily rotation), **but**:
@@ -105,11 +113,10 @@ Running `npx vitest run` (68 files, 538 tests) reported **64 files passed, 4 fai
 
 ## 4. Next Implementation Steps
 
-1. Rebuild checkout impulse recommendations (`v3_impulse_scored`) using anonymized real order/lead/customer behavior, dynamic eligibility, and impression/conversion telemetry.
-2. Upgrade homepage Best Sellers showcase with persisted daily/weekly ranking, diversity caps, duplicate/outlier protection, and accurate copy.
-3. Correct product `0fe94d2f-db91-4437-b2f1-e5bd6e6e6f5a` (naming, verified stock, Natural & Cream studio imagery, gallery variant switching).
-4. Apply V6 fragrance `"Inspired by ..."` naming & stock/price verification across the catalog.
-5. Safely drop `houseTransferINR` and verify zero transfer-price exposure across DB/code/imports.
-6. Process `Ekora-Catalogue-Audit.html` / `Ekora-Catalogue-Map.json` corrections in tracked, reversible batches.
-7. Enforce deterministic single-template-per-category Python label workflow across fragrance categories with image backups.
-8. Resolve remaining Vitest regressions (`tests/payment-leads-classification.test.ts`, `showcase-apriori-pouch.test.ts`, `seo-fragrance-discoverability.test.ts`, `streaming-metadata.test.ts`), run full `tsc --noEmit`, Vitest, `npm run build`, and verify production metrics.
+1. Upgrade homepage Best Sellers showcase with persisted daily/weekly ranking, diversity caps, duplicate/outlier protection, and accurate copy.
+2. Correct product `0fe94d2f-db91-4437-b2f1-e5bd6e6e6f5a` (naming, verified stock, Natural & Cream studio imagery, gallery variant switching).
+3. Apply V6 fragrance `"Inspired by ..."` naming & stock/price verification across the catalog.
+4. Safely drop `houseTransferINR` and verify zero transfer-price exposure across DB/code/imports.
+5. Process `Ekora-Catalogue-Audit.html` / `Ekora-Catalogue-Map.json` corrections in tracked, reversible batches.
+6. Enforce deterministic single-template-per-category Python label workflow across fragrance categories with image backups.
+7. Resolve remaining Vitest regressions (`tests/payment-leads-classification.test.ts`, `showcase-apriori-pouch.test.ts`, `seo-fragrance-discoverability.test.ts`, `streaming-metadata.test.ts`), run full `tsc --noEmit`, Vitest, `npm run build`, and verify production metrics.
