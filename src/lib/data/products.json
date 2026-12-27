@@ -230097,7 +230097,8 @@
     "isQuoteOnly": false,
     "inStock": true,
     "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "availabilityReason": "Ready to ship",
+    "weightKg": 1.0
   },
   {
     "id": "7535",
@@ -252282,7 +252283,8 @@
     "isQuoteOnly": false,
     "inStock": true,
     "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "availabilityReason": "Ready to ship",
+    "weightKg": 0.1
   },
   {
     "id": "6306",
@@ -255713,7 +255715,8 @@
     "isQuoteOnly": false,
     "inStock": true,
     "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "availabilityReason": "Ready to ship",
+    "weightKg": 0.1
   },
   {
     "id": "6132",
@@ -255932,7 +255935,8 @@
     "isQuoteOnly": false,
     "inStock": true,
     "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "availabilityReason": "Ready to ship",
+    "weightKg": 0.1
   },
   {
     "id": "6127",
@@ -266321,7 +266325,8 @@
     "isQuoteOnly": false,
     "inStock": true,
     "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "availabilityReason": "Ready to ship",
+    "weightKg": 0.5
   },
   {
     "id": "5542",
@@ -288745,7 +288750,8 @@
     "isQuoteOnly": false,
     "inStock": true,
     "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "availabilityReason": "Ready to ship",
+    "weightKg": 1.0
   },
   {
     "id": "4466",

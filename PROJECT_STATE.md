@@ -141,6 +141,25 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
   - Generated full SKU-level reports: `backups/checkpoint_2026-12-27/p0_base_inventory_report.json` (`17` `TEMPORARILY_UNAVAILABLE`, `9` `IN_STOCK`, `1` `OUT_OF_STOCK` = `2782`) and `backups/checkpoint_2026-12-27/p0_image_reconciliation_report.json` (`5,255` remaining external supplier images).
 - **Live production probe:** `https://ekorabazaar.in/products/8080` returned `200` with `readymade-bases/car/canopy-emerald-car-diffuser-base.webp` and `OutOfStock: true` (deploy required to ship the new `TEMPORARILY_UNAVAILABLE · QC Hold` UI & JSON-LD).
 
+### N. Revenue Recovery, Migration Hygiene & Live Production Acceptance
+- **`QUOTE ONLY` Revenue Recovery (`1,128` Excel-flagged SKUs):**
+  - **Unlocked `375`** clean priced + in-stock + weighted SKUs from `Publication: QUOTE ONLY` in `src/lib/data/catalogue-audit-map.json` (replaced with `'Unlocked (verified price+stock+weight)'`). Kept **`10`** brand-flagged items (`vedini` etc.) flagged for review.
+  - **`21` missing-weight SKUs:** Applied **`6`** explicit verified `weightKg` values from product titles in live PostgreSQL & patched directly in `src/lib/data/products.json` (`4467`: `1.0`, `5546`: `0.5`, `7540`: `1.0`, `6128`: `0.1`, `6133`: `0.1`, `6309`: `0.1`); confirmed the remaining **`15`** also have `weight = null` in `SupplierProduct.rawPayload` (zero fabricated weights).
+  - **`710` remaining non-purchasable `QUOTE ONLY` SKUs:** `708` genuinely `stock = 0` (mostly moulds), `2` QC-hold readymade bases (`8111`, `8112`), **`0`** zero-price SKUs.
+- **Prisma Migration & Connection Hygiene:**
+  - Verified `VariantFormulaLink.houseTransferINR` absent in live PostgreSQL; marked `20261227000000_drop_house_transfer_inr` applied in `_prisma_migrations` (`prisma migrate status`: up to date).
+  - Active Railway PostgreSQL connections: `1` (zero pool leaks).
+- **`WeakMap` Cache Coherence Verified:** Confirmed `getUnifiedCatalog()` in `src/lib/catalog.ts` caches a singleton `mergedCatalog` array reference on `globalThis` with 2-second cross-worker DB-stamp invalidation, so `computeCatalogFacets`'s `WeakMap` hits in production and releases cleanly on invalidation. Added unit test in `tests/p0-availability-and-ledger.test.ts`.
+- **Live Production HTTP Baseline (`ekorabazaar.in`, pre-deploy of `654de00`):**
+  - `/` → `200`, `1,114 ms`, `210.8 KB` gzip (`s-maxage=1800, stale-while-revalidate=31534200`)
+  - `/shop` → `200`, `1,341 ms`, `223.4 KB` gzip
+  - `/products/8080` → `200`, `1,588 ms`, `176.0 KB` gzip
+  - `/products/8075` → `200`, `1,078 ms`, `173.3 KB` gzip
+  - `/products/8047` → `200`, `1,574 ms`, `166.6 KB` gzip
+  - `/api/products?limit=24` → `200`, `649 ms`, `29.5 KB` gzip
+  - `/sitemap.xml` → `308 /sitemap_index.xml` (`200`, `758 ms`, `706 B`) | `/robots.txt` → `200`, `444 ms`, `2.5 KB`
+  - Deleted base `/products/8051` → `404` | **Flagged stale deploy:** archived off-topic `/products/2753` still returned `200` on prod (confirming `f3d9608`..`654de00` need to be pushed/deployed to production).
+
 ---
 
 ## 4. Next Implementation Steps

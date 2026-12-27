@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveAvailabilityMeta } from "@/lib/availability";
+import { computeCatalogFacets, normalizeProduct } from "@/lib/product-filters";
 import {
   InsufficientInventoryError,
   releaseInventoryForOrderInTx,
@@ -184,5 +185,22 @@ describe("P0 Availability States & Inventory Ledger Hardening", () => {
     // Releasing ord-nopkg with NO ORDER_PACKAGING_RESERVE ledger entry must NOT increment packaging from 0 -> 1
     await releaseInventoryForOrderInTx(tx, { orderId: "ord-nopkg" });
     expect(state.packaging[0].completeSetsCount).toBe(0);
+  });
+
+  it("caches facets per catalog array reference in WeakMap and refreshes cleanly on a new array", () => {
+    const catA = [
+      normalizeProduct({ id: "8047", name: "Attar Base", category: "Perfume Bases", price: 149, inStock: true }),
+      normalizeProduct({ id: "8080", name: "Car Base", category: "Car Diffuser Bases", price: 450, inStock: false }),
+    ];
+    const f1 = computeCatalogFacets(catA, {});
+    const f2 = computeCatalogFacets(catA, {});
+    expect(f1).toBe(f2); // exact WeakMap hit
+    expect(f1.categories["Perfume Bases"]).toBe(1);
+
+    // Simulating invalidation (catalog.ts allocates a fresh mergedCatalog array)
+    const catB = [...catA, normalizeProduct({ id: "617", name: "DPG", category: "Perfume Bases", price: 109, inStock: true })];
+    const f3 = computeCatalogFacets(catB, {});
+    expect(f3).not.toBe(f1);
+    expect(f3.categories["Perfume Bases"]).toBe(2);
   });
 });
