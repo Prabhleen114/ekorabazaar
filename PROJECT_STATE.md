@@ -52,6 +52,10 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
     - End-to-end funnel telemetry wired (`rec_impression`, `rec_add_to_cart`, `rec_order_converted` via `CheckoutEvent` + `recommendationsFunnel30d` in `admin-operations.ts`).
   - Verified live across 4 cart scenarios (empty cart, ₹225 Goat Milk Soap, ₹335 Soy Pillar Wax, ₹4,750 Masala Chai gap ₹250) — zero bulk chemicals, zero attar-bottle monopoly, contextually relevant ₹30–₹238 add-ons.
   - Verified: `npx tsc --noEmit` exit `0`; `4` Vitest files / `51` tests pass (`recommendations-v3.test.ts` 4/4, `cart-optimization.test.ts` 7/7, `audit-remediation.test.ts` 15/15, `storewide-pricing-parity.test.ts` 25/25).
+- **Homepage Best Sellers v2 Showcase**:
+  - Upgraded `src/lib/trending-showcase.ts` with outlier-damped popularity scoring (`Math.sqrt(qty)` capped per order line), distinct orders & distinct buyers weighting, 30d-vs-60d growth/recency momentum, India IST seasonal relevance multiplier, visual silhouette deduplication (`attar-bottle:<tone>`, `soap-base:<type>`, `reed-sticks`), max `3`/category, spacing `>= 2` intervening items, and persisted daily snapshot in `CheckoutConfig` (`homepage_best_sellers_snapshot_v2`, zero new tables/Redis).
+  - Updated `src/components/BestSellersSection.tsx`: accurate heading (`"Best Sellers · Trending Across the Studio"` / `"Most Loved Fragrances, Moulds & Essentials"`), `"Essentials"` filter tab when studio items are present, and removed hardcoded `"15 ml"` QuickAdd variant assumption.
+  - Verified live daily snapshot (`12` items: `Skin Safe Fragrances: 3`, `Eco-Resin & Stone Moulds: 3`, `Fragrance Oils: 3`, `Candle & Soap Making: 1`, `Perfume Bases: 1`, `Resin & Concrete Craft: 1`); `tests/best-sellers-v2.test.ts` (4/4 pass).
 
 ---
 
@@ -66,10 +70,8 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
 ### C. Checkout Recommendations — "You May Like" (Resolved & Verified)
 - Rebuilt under `v3_impulse_scored` (`src/lib/recommendations/impulse-engine.ts`, `scripts/train-apriori-rules.ts`, `src/server/api/handlers/checkout.ts`, `src/components/checkout/RecommendationShelf.tsx`, `src/server/api/handlers/admin-operations.ts`). Live DB active version is `v3_impulse_scored` (155 rules). Regression suite added in `tests/recommendations-v3.test.ts`.
 
-### D. Homepage Best Sellers Showcase (Partially Implemented)
-- `src/lib/trending-showcase.ts` implements `selectDiversifiedSandwichShowcase()` (`maxPerCategory = 3`, `minDistance = 3`, 10–15 items, daily rotation), **but**:
-  - `BestSellersSection.tsx` still shows the static heading `"Best Sellers · Fragrance Oils & Moulds / Top Studio Fragrances & Precision Moulds"` even when `studio` items (attar bottles, wick holders, measuring cups) are mixed in.
-  - Ranking currently uses raw `OrderItem` + `Lead` counts (`take: 400`) without distinct-order weighting, growth/recency decay, bulk-order outlier damping, or duplicate/near-identical product deduplication, and caches in-memory per instance only (no persisted daily/weekly showcase snapshot).
+### D. Homepage Best Sellers Showcase (Resolved & Verified)
+- Upgraded `src/lib/trending-showcase.ts` and `src/components/BestSellersSection.tsx` with outlier-damped scoring, recency/growth, seasonal weighting, silhouette deduplication, daily persisted `CheckoutConfig` snapshot, accurate copy, and `Essentials` tab. Regression tests in `tests/best-sellers-v2.test.ts`.
 
 ### E. Specific Product `0fe94d2f-db91-4437-b2f1-e5bd6e6e6f5a` (Partially / Incorrectly Implemented)
 - Live DB & `products.json` have title `"Jute & Cloth Drawstring Potli Pouch – 5 x 3 Inch, Perfect for Car Freshner and Attar Bottles"`:

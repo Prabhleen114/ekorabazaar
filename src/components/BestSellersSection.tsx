@@ -100,16 +100,19 @@ export default function BestSellersSection({
     initialItems && initialItems.length >= 10
       ? initialItems.slice(0, 15)
       : BEST_SELLERS_CATALOG;
-  const [activeTab, setActiveTab] = useState<"all" | "fragrance" | "moulds">("all");
+  const [activeTab, setActiveTab] = useState<"all" | "fragrance" | "moulds" | "studio">("all");
   const [isPaused, setIsPaused] = useState(false);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const autoRotateTimerRef = useRef<NodeJS.Timeout | null>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
 
+  const hasStudioItems = items.some((item) => item.type === "studio");
+
   // 2. Filter by tab
   const displayedItems = items.filter((item) => {
     if (activeTab === "fragrance") return item.type === "fragrance";
     if (activeTab === "moulds") return item.type === "mould";
+    if (activeTab === "studio") return item.type === "studio";
     return true;
   });
 
@@ -152,7 +155,7 @@ export default function BestSellersSection({
 
   return (
     <section
-      aria-label="Best Sellers Fragrance Oils and Moulds"
+      aria-label="Best Sellers — Most Loved Supplies, Fragrances and Moulds"
       className="py-10 sm:py-14 bg-[#FAF7F2] border-b border-[#E8E2D9] w-full overflow-hidden"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
@@ -165,13 +168,13 @@ export default function BestSellersSection({
           <div>
             <div className="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-[0.14em] text-[#A8520F] mb-1.5">
               <Flame className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>Best Sellers · Fragrance Oils &amp; Moulds</span>
+              <span>Best Sellers · Trending Across the Studio</span>
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#1A1613] tracking-tight">
-              Top Studio Fragrances &amp; Precision Moulds
+              Most Loved Fragrances, Moulds &amp; Essentials
             </h2>
             <p className="text-sm sm:text-base text-[#5C534B] mt-1.5 max-w-2xl leading-relaxed">
-              Tested for high cold &amp; hot scent throw and tear-resistant detail casting.
+              Refreshed daily from real maker orders — curated across fragrances, precision moulds, packaging &amp; studio tools.
             </p>
           </div>
 
@@ -222,6 +225,22 @@ export default function BestSellersSection({
                 <Layers className="w-3.5 h-3.5 text-blue-600" />
                 <span>Moulds</span>
               </button>
+              {hasStudioItems && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("studio");
+                    setCurrentSlideIndex(0);
+                  }}
+                  className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all min-h-[40px] flex items-center gap-1.5 ${
+                    activeTab === "studio"
+                      ? "bg-[#1A1613] text-[#FAF8F4] shadow-xs"
+                      : "text-[#5C534B] hover:text-[#1A1613]"
+                  }`}
+                >
+                  <span>Essentials</span>
+                </button>
+              )}
             </div>
 
             {/* Prev / Next Arrows */}
@@ -315,7 +334,6 @@ export default function BestSellersSection({
                     basePrice={item.price}
                     category={item.category}
                     inStock={item.inStock}
-                    variantLabel={item.type === "fragrance" ? "15 ml" : undefined}
                   />
                 </div>
               </div>
