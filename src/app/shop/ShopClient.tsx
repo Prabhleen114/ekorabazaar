@@ -27,6 +27,7 @@ import {
   PUBLIC_AUDIT_DOMAINS,
   DISCOVERY_CUES,
 } from "@/lib/catalogue-taxonomy-config";
+import { resolveAvailabilityMeta } from "@/lib/availability";
 
 type PriceOption = "all" | "under_500" | "500_1500" | "1500_3000" | "over_3000" | "custom";
 
@@ -908,15 +909,21 @@ export default function ShopClient({
                           className=""
                           fallbackSrc="/og-image.jpg"
                         />
-                        {!product.inStock || product.isQuoteOnly ? (
-                          <div className="absolute top-2.5 left-2.5 z-10 border border-red-700 text-[9px] uppercase tracking-widest px-2 py-0.5 text-white bg-red-600 font-sans font-bold shadow-xs">
-                            Out of Stock
-                          </div>
-                        ) : product.price === 0 ? (
-                          <div className="absolute top-2.5 left-2.5 z-10 border border-stone-300 text-[9px] uppercase tracking-widest px-2 py-0.5 text-stone-600 bg-white/90 backdrop-blur-xs font-sans">
-                            Quote Only
-                          </div>
-                        ) : null}
+                        {(() => {
+                          const avail = resolveAvailabilityMeta({
+                            id: product.id,
+                            category: product.category,
+                            inStock: product.inStock,
+                            isQuoteOnly: product.isQuoteOnly,
+                            price: product.price,
+                          });
+                          if (avail.status === "IN_STOCK") return null;
+                          return (
+                            <div className={`absolute top-2.5 left-2.5 z-10 border text-[9px] uppercase tracking-widest px-2 py-0.5 font-sans font-bold shadow-xs ${avail.badgeClass}`}>
+                              {avail.shortLabel}
+                            </div>
+                          );
+                        })()}
                       </div>
 
                       <div className="flex flex-col flex-1">

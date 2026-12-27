@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useMemo, useId } from "react";
 import { Minus, Plus, ShoppingCart, Loader2, Check, Truck, ShieldCheck, Lock, CreditCard, ChevronDown, MessageCircle, Globe, Star, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { safeSendGAEvent, trackWhatsAppClick, trackEvent } from "@/lib/tracking";
+import { resolveAvailabilityMeta } from "@/lib/availability";
 import { openMiniCart } from "@/components/MiniCartDrawer";
 import {
   calculateWeightBasedShipping,
@@ -974,15 +975,23 @@ export default function PricingWidget({
                   <span className="text-xs text-stone-500 font-sans">/ {priceUnitSuffix}</span>
                 </>
               )}
-              {!effectiveAvailable ? (
-                <span className="ml-2 text-[11px] font-sans font-bold text-white bg-red-600 border border-red-700 px-2.5 py-0.5 uppercase tracking-wider shadow-xs">
-                  Out of Stock
-                </span>
-              ) : isQuoteOnlyEffective ? (
-                <span className="ml-1 text-xs font-sans font-semibold text-stone-600 bg-stone-100 border border-stone-200 px-2 py-0.5">
-                  Bulk Inquiry Only
-                </span>
-              ) : null}
+              {(() => {
+                const avail = resolveAvailabilityMeta({
+                  id: productId,
+                  category,
+                  inStock: effectiveAvailable,
+                  isQuoteOnly: isQuoteOnlyEffective,
+                  price: displayPrice,
+                });
+                if (avail.status !== "IN_STOCK") {
+                  return (
+                    <span className={`ml-2 text-[11px] font-sans font-bold border px-2.5 py-0.5 uppercase tracking-wider shadow-xs ${avail.badgeClass}`}>
+                      {avail.label}
+                    </span>
+                  );
+                }
+                return null;
+              })()}
             </div>
           </div>
           <div className="text-right">
@@ -1218,22 +1227,30 @@ export default function PricingWidget({
 
         {/* 5. PRIMARY ACTION BUTTONS: ADD TO CART & BUY NOW / OUT OF STOCK */}
         <div className="space-y-2.5 pt-1" ref={ctaRef}>
-          {!effectiveAvailable && (
-            <div className="mb-2 p-3.5 bg-red-600 border border-red-700 text-white rounded-none flex items-center justify-between shadow-sm">
-              <div className="flex items-center gap-2.5">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
-                </span>
-                <span className="font-sans font-bold text-xs uppercase tracking-wider">
-                  Currently Out of Stock
+          {!effectiveAvailable && (() => {
+            const avail = resolveAvailabilityMeta({
+              id: productId,
+              category,
+              inStock: effectiveAvailable,
+              isQuoteOnly: isQuoteOnlyEffective,
+              price: displayPrice,
+            });
+            return (
+              <div className={`mb-2 p-3.5 border rounded-none flex flex-col gap-1 shadow-sm ${avail.badgeClass}`}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-sans font-bold text-xs uppercase tracking-wider">
+                    {avail.label}
+                  </span>
+                  <span className="text-[10px] font-sans uppercase tracking-widest font-semibold opacity-85 px-2 py-0.5 border border-current/25">
+                    {avail.isQuoteFlow ? "Enquire" : "Unavailable"}
+                  </span>
+                </div>
+                <span className="text-[11px] font-sans opacity-90 leading-snug">
+                  {avail.reason}
                 </span>
               </div>
-              <span className="text-[10px] font-sans uppercase tracking-widest text-white font-semibold bg-red-800/80 px-2 py-0.5 border border-red-400/40">
-                Unavailable
-              </span>
-            </div>
-          )}
+            );
+          })()}
 
           {!effectiveAvailable ? (
             <>
@@ -1244,7 +1261,7 @@ export default function PricingWidget({
                 aria-disabled="true"
               >
                 <ShoppingCart className="w-4 h-4 text-stone-400" />
-                <span>Add to Cart (Out of Stock)</span>
+                <span>{resolveAvailabilityMeta({ id: productId, category, inStock: effectiveAvailable, isQuoteOnly: isQuoteOnlyEffective, price: displayPrice }).label}</span>
               </button>
 
               <button

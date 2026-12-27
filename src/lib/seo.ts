@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { normalizeProductBasePriceToINR } from '@/lib/pricing';
 import { calculateWeightBasedShipping, resolveItemUnitWeightKg } from '@/lib/shipping';
+import { resolveAvailabilityMeta } from '@/lib/availability';
 import type { PublicProductReview, ReviewStatsSummary } from '@/lib/reviews';
 
 export const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://ekorabazaar.in';
@@ -314,6 +315,15 @@ export function generateProductSchema(
   // While AggregateOffer supports lowPrice/highPrice, it is semantically intended for multiple distinct sellers offering the same product, rather than tiered volume pricing from a single seller.
 
   const canonicalId = getCanonicalProductId(String(product.id));
+  const availMeta = resolveAvailabilityMeta({
+    id: product.id,
+    category: product.category,
+    inStock: isAvailable,
+    isQuoteOnly: product.isQuoteOnly,
+    price: basePrice,
+    availabilityStatus: product.availabilityStatus,
+  });
+
   const offers: any = {
     "@type": "Offer",
     "@id": `${BASE_URL}/products/${canonicalId}#offer`,
@@ -321,7 +331,7 @@ export function generateProductSchema(
     "priceCurrency": "INR",
     "priceValidUntil": "2027-12-31",
     "itemCondition": "https://schema.org/NewCondition",
-    "availability": isAvailable ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    "availability": availMeta.schemaAvailability,
     "hasMerchantReturnPolicy": returnPolicy,
     "shippingDetails": shippingDetails,
     "seller": {

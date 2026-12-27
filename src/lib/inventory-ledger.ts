@@ -237,7 +237,7 @@ export async function syncDependentProductStockInTx(
   const lotMap = new Map<string, any>(allLots.map((l) => [l.lotCode, l]));
   const pkgMap = new Map<string, any>(packagingRows.map((p) => [p.code, p]));
 
-  // Aggregate sellable free ml and cross-blend reserve ml per formula code
+  // Aggregate net sellable free ml (deducting crossDemandMl) and cross-blend reserve ml per formula code
   const freeByFormula = new Map<string, number>();
   const crossReserveByFormula = new Map<string, number>();
   for (const l of allLots) {
@@ -298,14 +298,17 @@ export async function syncDependentProductStockInTx(
       if (lnk.lotCode) {
         const lot = lotMap.get(lnk.lotCode);
         if (lot && lot.isSellable && lot.releaseStatus === "RELEASED") {
-          availMl = Math.max(0, lot.freeMl);
+          // Deduct cross-blend reservation on direct lots too so trial liquid is never oversold
+          availMl = Math.max(0, (Number(lot.freeMl) || 0) - (Number(lot.crossDemandMl) || 0));
         }
       } else if (lnk.conversionSourceCode) {
         const srcFree = freeByFormula.get(lnk.conversionSourceCode) || 0;
         const srcCross = crossReserveByFormula.get(lnk.conversionSourceCode) || 0;
         availMl = Math.max(0, srcFree - srcCross) * (lnk.conversionMultiplier || 2.2);
       } else if (lnk.formulationCode) {
-        availMl = freeByFormula.get(lnk.formulationCode) || 0;
+        const fFree = freeByFormula.get(lnk.formulationCode) || 0;
+        const fCross = crossReserveByFormula.get(lnk.formulationCode) || 0;
+        availMl = Math.max(0, fFree - fCross);
       }
 
       const pkg = lnk.packagingCode ? pkgMap.get(lnk.packagingCode) : null;
@@ -518,19 +521,22 @@ export async function reserveInventoryForOrderInTx(
           completeSetsCount: { decrement: qty },
         },
       });
-      if (pkgUpd.count > 0) {
-        await tx.stockLedgerEntry.create({
-          data: {
-            targetType: "PACKAGING",
-            targetCode: lnk.packagingCode,
-            delta: -qty,
-            unit: "pcs",
-            reason: "ORDER_PACKAGING_RESERVE",
-            referenceId: params.orderId,
-            actorId: params.actorId || null,
-          },
-        });
+      if (pkgUpd.count === 0) {
+        throw new InsufficientInventoryError(
+          `Insufficient packaging sets in ${lnk.packagingCode} for order.`
+        );
       }
+      await tx.stockLedgerEntry.create({
+        data: {
+          targetType: "PACKAGING",
+          targetCode: lnk.packagingCode,
+          delta: -qty,
+          unit: "pcs",
+          reason: "ORDER_PACKAGING_RESERVE",
+          referenceId: params.orderId,
+          actorId: params.actorId || null,
+        },
+      });
     }
   }
 
@@ -612,21 +618,37 @@ export async function releaseInventoryForOrderInTx(
         where: { productId: res.productId, variantSize: res.variantSize },
       });
       if (lnk?.packagingCode && tx.packagingSpec?.updateMany) {
-        await tx.packagingSpec.updateMany({
-          where: { code: lnk.packagingCode },
-          data: { completeSetsCount: { increment: res.quantity } },
-        });
-        await tx.stockLedgerEntry.create({
-          data: {
-            targetType: "PACKAGING",
-            targetCode: lnk.packagingCode,
-            delta: res.quantity,
-            unit: "pcs",
-            reason: params.reason || "ORDER_PACKAGING_RELEASED",
-            referenceId: params.orderId,
-            actorId: params.actorId || null,
-          },
-        });
+        // Guard against fabricating packaging stock: verify ORDER_PACKAGING_RESERVE exists when queryable
+        const pkgLedger = tx.stockLedgerEntry?.findFirst
+          ? await tx.stockLedgerEntry.findFirst({
+              where: {
+                targetType: "PACKAGING",
+                targetCode: lnk.packagingCode,
+                referenceId: params.orderId,
+                reason: "ORDER_PACKAGING_RESERVE",
+              },
+              select: { id: true, delta: true },
+            })
+          : { id: "legacy-mock", delta: -res.quantity };
+
+        if (pkgLedger) {
+          const restoreQty = Math.max(0, Math.abs(Number(pkgLedger.delta) || res.quantity));
+          await tx.packagingSpec.updateMany({
+            where: { code: lnk.packagingCode },
+            data: { completeSetsCount: { increment: restoreQty } },
+          });
+          await tx.stockLedgerEntry.create({
+            data: {
+              targetType: "PACKAGING",
+              targetCode: lnk.packagingCode,
+              delta: restoreQty,
+              unit: "pcs",
+              reason: params.reason || "ORDER_PACKAGING_RELEASED",
+              referenceId: params.orderId,
+              actorId: params.actorId || null,
+            },
+          });
+        }
       }
     }
   }

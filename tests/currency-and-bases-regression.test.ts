@@ -107,7 +107,8 @@ describe('Currency & Base Inventory Regression Suite (Step 2)', () => {
       const p = byId.get(id);
       expect(p, `Kept base product ${id} missing from products.json`).toBeDefined();
       expect(p.inStock).toBe(false);
-      expect(p.isQuoteOnly).toBe(true);
+      expect(p.isQuoteOnly).toBe(false);
+      expect(p.availabilityStatus).toBe('TEMPORARILY_UNAVAILABLE');
       expect(String(p.name)).not.toMatch(/Spiced\s+Cafe\s+Noir/i);
       for (const v of p.variants || []) {
         expect(v.price).toBeGreaterThanOrEqual(60);

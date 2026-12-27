@@ -9,6 +9,7 @@ import { normalizeProductTitle } from '../src/lib/product-title';
 import { resolveCleanProductDescription } from '../src/lib/product-description';
 import { isDeprecatedProductId } from '../src/lib/product-redirects';
 import { getDeletedProductIds } from '../src/lib/deleted-products';
+import { resolveAvailabilityMeta } from '../src/lib/availability';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -89,6 +90,15 @@ export async function exportCatalogJson(): Promise<number> {
     const categoryName = p.category || 'General Silicone Moulds';
     const departmentName = getDepartmentForCategory(categoryName) || 'Precision Studio Moulds';
     const priceRupees = Math.round(normalizeProductBasePriceToINR(p));
+    const availMeta = resolveAvailabilityMeta({
+      id: p.id,
+      category: categoryName,
+      stock: p.stock,
+      inStock: !isOutOfStock,
+      supplierAvailable: p.supplierAvailable,
+      price: priceRupees,
+      isQuoteOnly: priceRupees <= 0,
+    });
 
     // Wholesale tiers normalized to Rupees from authoritative DB storage — never fabricate fake 5%/10% discounts
     const resolvedTiers = resolveDbProductTiersToINR(p);
@@ -213,8 +223,10 @@ export async function exportCatalogJson(): Promise<number> {
       ...(existing?.fragranceNotes ? { fragranceNotes: existing.fragranceNotes } : {}),
       ...(existing?.usageLevels ? { usageLevels: existing.usageLevels } : {}),
       ...(existing?.weightIncludesGlass ? { weightIncludesGlass: existing.weightIncludesGlass } : {}),
-      isQuoteOnly: isOutOfStock,
-      inStock: !isOutOfStock,
+      isQuoteOnly: availMeta.status === 'QUOTE_ONLY' || priceRupees <= 0,
+      inStock: availMeta.isPurchasable,
+      availabilityStatus: availMeta.status,
+      availabilityReason: availMeta.reason,
     };
   });
 

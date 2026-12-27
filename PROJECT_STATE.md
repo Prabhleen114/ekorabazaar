@@ -124,6 +124,23 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
 - **Recommendation hold guard:** Added `isHeldOrRestrictedAuditItem` in `src/lib/catalogue-audit.ts` and enforced it in `isEligibleImpulseCandidate` (`src/lib/recommendations/impulse-engine.ts`), verified blocking `3814` (Barium Sulfide), `3027` (Bhimseni Kapoor HOLD), and `218` (Pet grooming).
 - **Verified:** `7/7` Vitest files / `34/34` tests pass (`inventory-ledger`, `cart-optimization`, `catalog-facets`, `recommendations-v3`, `currency-and-bases-regression`, `nav-cross-sell-samples`, `multi-category-filtering`); `npx tsc --noEmit` exit `0`.
 
+### M. P0 Inventory Reconciliation, Truthful Availability States & Image Completion
+- **Ledger hardening (`src/lib/inventory-ledger.ts`):**
+  - Deducted `crossDemandMl` on direct `lotCode` and `formulationCode` stock syncs (previously only `conversionSourceCode` subtracted cross-demand).
+  - Enforced strict packaging availability in `reserveInventoryForOrderInTx` (throws `InsufficientInventoryError` when `completeSetsCount < qty` instead of silently skipping decrement).
+  - Guarded `releaseInventoryForOrderInTx` to verify an `ORDER_PACKAGING_RESERVE` `StockLedgerEntry` exists before incrementing `PackagingSpec.completeSetsCount` (prevents fabricating packaging stock on cancel).
+- **5-State Customer-Facing Availability (`src/lib/availability.ts`):**
+  - Added single source of truth distinguishing `IN_STOCK`, `MADE_TO_ORDER`, `TEMPORARILY_UNAVAILABLE` (QC Hold), `QUOTE_ONLY` (Available on Quotation), and `OUT_OF_STOCK`.
+  - Wired across `src/app/products/[id]/page.tsx`, `src/app/shop/ShopClient.tsx`, `src/components/PricingWidget.tsx`, `src/lib/seo.ts` (`schema.org`), and `scripts/export-catalog-json.ts` (stopped conflating `stock <= 0` with `isQuoteOnly: true` for QC-held readymade bases; emits `availabilityStatus` + `availabilityReason`).
+- **Live PostgreSQL P0 reconciliation (`scripts/reconcile-p0-inventory-and-images.ts`):**
+  - Backup saved to `backups/checkpoint_2026-12-27/pre_p0_inventory_images_backup.json`.
+  - Wired missing `VariantFormulaLink` rows for **`8075`** (`Golden Hour Nectar — Car Diffuser Base`, `CAR-09` / `INV-009`, `3` rows: `100 ml` / `500 ml` / `1 Litre`, `isSellable: false` pending QC release & packaging count) → **`64`** total VFL rows covering **`17/17`** kept readymade bases.
+  - Applied **`23`** approved image replacements directly in PostgreSQL: **`8075`** → `/images/products/readymade-bases/car/golden-hour-nectar-car-diffuser-base.webp` (primary, gallery & all 3 variants), **`e7132da1-8252-4cd1-9b08-c10cb035dc12`** (Palmarosa EO) → `/images/products/essential oils/ekora-bazaar-palmarosa-essential-oil.webp`, **`d75a338f-acad-40f4-8dca-5558917d59a0`** (Palmarosa Hydrosol, removed third-party `TheArtConnect` Jindeal image) → `/images/products/hydrosols/palmarosa-hydrosol.webp`, plus **`20`** local Wax `.jpg` → optimized `.webp` upgrades.
+  - Locked `imageUrl` + `images` in `lockedFields` on **`537`** unlocked local-image products → **`979 / 979` (100%)** of active local `/images/` assets are now protected against scraper overwrite (`0` broken local refs).
+  - Re-exported `src/lib/data/products.json` (`6,234` active products).
+  - Generated full SKU-level reports: `backups/checkpoint_2026-12-27/p0_base_inventory_report.json` (`17` `TEMPORARILY_UNAVAILABLE`, `9` `IN_STOCK`, `1` `OUT_OF_STOCK` = `2782`) and `backups/checkpoint_2026-12-27/p0_image_reconciliation_report.json` (`5,255` remaining external supplier images).
+- **Live production probe:** `https://ekorabazaar.in/products/8080` returned `200` with `readymade-bases/car/canopy-emerald-car-diffuser-base.webp` and `OutOfStock: true` (deploy required to ship the new `TEMPORARILY_UNAVAILABLE · QC Hold` UI & JSON-LD).
+
 ---
 
 ## 4. Next Implementation Steps

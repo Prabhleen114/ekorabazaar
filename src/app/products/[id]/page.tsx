@@ -16,6 +16,7 @@ import { isNonPublicDevSeller } from "@/lib/storefront-visibility";
 import { getCategoryFaqs } from "@/lib/faqs";
 import { getDepartmentForCategory } from "@/lib/taxonomy";
 import { resolveCategoryBreadcrumbSlug, isPerfumeBaseCategoryName } from "@/lib/fragrance-collections";
+import { resolveAvailabilityMeta } from "@/lib/availability";
 import { getProductApplicationSubtext } from "@/lib/catalog-subtext";
 import ProductKeySpecs from "@/components/ProductKeySpecs";
 import ResellerCrossSellPanel from "@/components/ResellerCrossSellPanel";
@@ -547,11 +548,21 @@ export default async function ProductDetailsPage({ params }: Props) {
               <span className="text-[10px] uppercase tracking-[0.2em] text-[#8C734B] font-sans font-semibold">
                 {displayProduct.category}
               </span>
-              {(!displayProduct.inStock || displayProduct.isQuoteOnly) && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-sans font-bold bg-red-600 text-white px-2.5 py-0.5 uppercase tracking-wider shadow-xs">
-                  Out of Stock
-                </span>
-              )}
+              {(() => {
+                const avail = resolveAvailabilityMeta({
+                  id: displayProduct.id,
+                  category: displayProduct.category,
+                  inStock: displayProduct.inStock,
+                  isQuoteOnly: displayProduct.isQuoteOnly,
+                  price: displayProduct.price,
+                });
+                if (avail.status === "IN_STOCK") return null;
+                return (
+                  <span className={`inline-flex items-center gap-1 text-[10px] font-sans font-bold border px-2.5 py-0.5 uppercase tracking-wider shadow-xs ${avail.badgeClass}`}>
+                    {avail.label}
+                  </span>
+                );
+              })()}
               <span className="inline-flex items-center gap-1 text-[10px] font-sans font-semibold bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-xs">
                 Direct B2B Supply
               </span>
