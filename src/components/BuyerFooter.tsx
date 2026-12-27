@@ -36,6 +36,11 @@ export default function BuyerFooter() {
               <li><Link href="/wholesale/fragrance-oils" className="hover:text-brand-charcoal transition-colors">Wholesale Fragrance Oils</Link></li>
               <li><Link href="/wholesale/essential-oils" className="hover:text-brand-charcoal transition-colors">Pure Essential Oils</Link></li>
               <li><Link href="/wholesale/artisan-soap-bases" className="hover:text-brand-charcoal transition-colors">Artisan Soap Bases</Link></li>
+              <li><Link href="/wholesale/urli-diya-decor" className="hover:text-brand-charcoal transition-colors">Urli Bowls &amp; Diyas</Link></li>
+              <li><Link href="/wholesale/devotional-idol-moulds" className="hover:text-brand-charcoal transition-colors">Devotional Idol Moulds</Link></li>
+              <li><Link href="/wholesale/tray-coaster-moulds" className="hover:text-brand-charcoal transition-colors">Tray &amp; Coaster Moulds</Link></li>
+              <li><Link href="/wholesale/vase-planter-holder-moulds" className="hover:text-brand-charcoal transition-colors">Vase &amp; Planter Moulds</Link></li>
+              <li><Link href="/wholesale/herbal-powders-botanicals" className="hover:text-brand-charcoal transition-colors">Herbal Powders &amp; Herbs</Link></li>
               <li><Link href="/sell/categories" className="hover:text-brand-charcoal transition-colors">All Wholesale Categories</Link></li>
             </ul>
           </div>
@@ -47,6 +52,9 @@ export default function BuyerFooter() {
               <li><Link href="/guides" className="hover:text-brand-charcoal transition-colors">Sourcing Guides Hub</Link></li>
               <li><Link href="/formulations" className="hover:text-brand-charcoal transition-colors">Formulation Recipes</Link></li>
               <li><Link href="/tools/fragrance-load-calculator" className="hover:text-brand-charcoal transition-colors">Fragrance Calculator</Link></li>
+              <li><Link href="/tools/soap-lye-calculator" className="hover:text-brand-charcoal transition-colors">Soap Lye Calculator</Link></li>
+              <li><Link href="/tools/batch-cost-and-test-log" className="hover:text-brand-charcoal transition-colors">Batch Cost &amp; Test Log</Link></li>
+              <li><Link href="/samples" className="hover:text-brand-charcoal transition-colors">Fragrance Sample Packs</Link></li>
               <li><Link href="/classes" className="hover:text-brand-charcoal transition-colors">Workshops &amp; Classes</Link></li>
               <li><Link href="/blog" className="hover:text-brand-charcoal transition-colors text-brand-orange font-semibold">Maker Tutorial Blog</Link></li>
               <li><Link href="/faq" className="hover:text-brand-charcoal transition-colors">Buyer FAQ</Link></li>

@@ -176,5 +176,5 @@ export const DISCOVERY_CUES: string[] = [
   "Lip care",
   "Resin art",
   "Concrete & gypsum",
-  "Home fragrance",
+  "Home & car fragrance",
 ];

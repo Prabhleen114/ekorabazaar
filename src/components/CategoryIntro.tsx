@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
 
@@ -1005,7 +1003,7 @@ const INTROS: Record<string, React.ReactNode> = {
         Related categories:{" "}
         <Link href="/wholesale/skincare-body-bases" className="underline hover:text-brand-orange">Skincare &amp; Body Bases</Link>
         {" · "}
-        <Link href="/wholesale/cosmetic-jars-bottles" className="underline hover:text-brand-orange">Cosmetic Jars &amp; Bottles</Link>
+        <Link href="/wholesale/lids-caps-closures" className="underline hover:text-brand-orange">Lids, Caps &amp; Closures</Link>
         {" · "}
         <Link href="/wholesale/packaging-boxes-mailers" className="underline hover:text-brand-orange">Packaging Boxes</Link>
       </p>
@@ -1156,6 +1154,683 @@ const INTROS: Record<string, React.ReactNode> = {
         <Link href="/wholesale/candle-waxes-additives" className="underline hover:text-brand-orange">Candle Waxes</Link>
         {" · "}
         <Link href="/wholesale/gift-bags-pouches" className="underline hover:text-brand-orange">Gift Bags &amp; Pouches</Link>
+      </p>
+    </>
+  ),
+
+  "Urli Bowls & Diya Decor": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Sourcing Wholesale Urli Bowls &amp; Diyas for Festive &amp; Corporate Gifting
+      </h2>
+      <p className="mb-4">
+        Metal urli bowls, lotus diyas, and floating tea-light holders anchor high-value Diwali hampers,
+        wedding welcome kits, and hospitality table styling across India. Buying directly from wholesale
+        stock lets gifting brands, event planners, and candle studios pair decorative vessels cleanly with
+        scented wax fills, floral petals, and rigid gift boxes without distributor mark-ups.
+      </p>
+      <p className="mb-4">
+        Before placing bulk seasonal orders, confirm bowl diameter, finish durability, and base stability
+        with a single trial piece. If pouring wax directly into metal vessels, perform a full burn test
+        to verify heat transfer across the resting surface and specify wick sizes calibrated to wide
+        openings.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/metal-containers-tins" className="underline hover:text-brand-orange">Metal Containers &amp; Tins</Link>
+        {" · "}
+        <Link href="/wholesale/candle-jars-containers" className="underline hover:text-brand-orange">Candle Jars &amp; Containers</Link>
+        {" · "}
+        <Link href="/wholesale/gift-bags-pouches" className="underline hover:text-brand-orange">Gift Bags &amp; Pouches</Link>
+        {" · "}
+        <Link href="/wholesale/packaging-boxes-mailers" className="underline hover:text-brand-orange">Packaging Boxes &amp; Mailers</Link>
+      </p>
+    </>
+  ),
+
+  "Devotional & Idol Moulds": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Casting Devotional Idols &amp; Temple Decor with Silicone Moulds
+      </h2>
+      <p className="mb-4">
+        Devotional motifs—including Ganesh, Lakshmi, Buddha, Shivling, and carved diya forms—experience
+        strong year-round demand for festive gifting, pooja hampers, and home-altar decor. Fine relief
+        detail requires flexible silicone moulds capable of releasing intricate undercuts cleanly without
+        tearing edges or losing facial crispness.
+      </p>
+      <p className="mb-4">
+        For dense plaster, gypsum, or cement idols, vibrate or tap filled moulds gently to purge trapped
+        air bubbles around crowns and hands, and let pieces reach green strength before demoulding. For
+        decorative wax idols, keep pour temperatures moderate to avoid frosting and shrinkage cavities.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/eco-resin-stone-moulds" className="underline hover:text-brand-orange">Eco-Resin &amp; Stone Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/festive-holiday-molds" className="underline hover:text-brand-orange">Festive &amp; Holiday Molds</Link>
+        {" · "}
+        <Link href="/wholesale/micas-pigments" className="underline hover:text-brand-orange">Micas &amp; Pigments</Link>
+      </p>
+    </>
+  ),
+
+  "Tray, Dish & Coaster Moulds": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Choosing Tray, Trinket Dish &amp; Coaster Moulds for Eco-Resin &amp; Stoneware
+      </h2>
+      <p className="mb-4">
+        Oval ripple trays, scalloped vanity dishes, and interlocking coaster moulds are among the fastest-moving
+        homeware SKUs for Jesmonite, mineral casting powder, cement, and epoxy resin brands. Because flat
+        bases expose warping immediately, choose moulds resting on a level workbench with uniform wall
+        thickness so cured sets sit flush without rocking.
+      </p>
+      <p className="mb-4">
+        Pair matte silicone cavities with mineral pigments and stone chips for terrazzo finishes, or use
+        high-gloss casting moulds when aiming for glass-like epoxy coasters. Rinse with mild soap and air
+        dry flat to extend cavity service life across repeated production runs.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/storage-trays" className="underline hover:text-brand-orange">Storage &amp; Trays</Link>
+        {" · "}
+        <Link href="/wholesale/vase-planter-holder-moulds" className="underline hover:text-brand-orange">Vase &amp; Planter Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/resin-concrete-craft" className="underline hover:text-brand-orange">Resin &amp; Concrete Craft</Link>
+      </p>
+    </>
+  ),
+
+  "Vase, Planter & Holder Moulds": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Scaling Vessel, Planter &amp; Candle Holder Production with Silicone Moulds
+      </h2>
+      <p className="mb-4">
+        Architectural vases, fluted planters, lidded trinket jars, and tea-light holders command higher
+        retail price points than flat embeds. Thick-walled casting moulds preserve cylindrical symmetry
+        under the heavier weight of wet concrete, gypsum, or Jesmonite, while letting makers launch
+        cohesive tabletop collections with minimal tooling investment.
+      </p>
+      <p className="mb-4">
+        For cement and plaster candle holders, seal cured interiors with a heat-appropriate mineral sealer
+        before pouring wax, and test-burn finished vessels thoroughly. Support tall narrow moulds upright
+        in a tray or rice bed during pours to prevent leaning rims.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/tray-coaster-moulds" className="underline hover:text-brand-orange">Tray &amp; Coaster Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/eco-resin-stone-moulds" className="underline hover:text-brand-orange">Eco-Resin &amp; Stone Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/candle-waxes-additives" className="underline hover:text-brand-orange">Candle Waxes &amp; Additives</Link>
+      </p>
+    </>
+  ),
+
+  "Floral & Botanical Moulds": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Flower, Peony, Rose &amp; Botanical Silicone Moulds
+      </h2>
+      <p className="mb-4">
+        Floral silhouettes—peonies, roses, lotus blossoms, daisies, tulips, and botanical leaves—are
+        cornerstones of bouquet candles, scented wax sachets, wedding favours, and decorative soap bars.
+        Deep petal undercuts demand soft yet tear-resistant silicone so finished petals pop out intact
+        without snapping delicate tips.
+      </p>
+      <p className="mb-4">
+        When pouring wax bouquets, allow castings to cool completely at ambient room temperature before
+        unmoulding; chilling thin petals too rapidly can cause surface fractures or frosting. Keep moulds
+        stored unstacked in dust-free bins so petal rims retain their circular profile.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/candle-pillar-moulds" className="underline hover:text-brand-orange">Candle &amp; Pillar Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/heart-wedding-moulds" className="underline hover:text-brand-orange">Heart &amp; Wedding Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/fragrance-oils" className="underline hover:text-brand-orange">Fragrance Oils</Link>
+      </p>
+    </>
+  ),
+
+  "Jewellery & Keychain Moulds": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Precision Moulds for Epoxy Resin Jewellery, Charms &amp; Keychains
+      </h2>
+      <p className="mb-4">
+        Small-format jewellery moulds—earrings, pendants, alphabet keychains, rings, and bezel charms—let
+        independent accessory brands turn modest resin volumes into high-margin retail lines. Glossy
+        interior finishes reduce post-cure sanding and buffing so pieces emerge ready for hardware drilling,
+        jump rings, and tassel assembly.
+      </p>
+      <p className="mb-4">
+        Work in a low-humidity space, measure resin and hardener strictly by the supplier&apos;s weight
+        or volume ratio, and degas micro-bubbles before filling shallow cavities. Replace heavily etched
+        moulds periodically once resin gloss begins to cloud.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/resin-art-casting-moulds" className="underline hover:text-brand-orange">Resin Art &amp; Casting Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/micas-pigments" className="underline hover:text-brand-orange">Micas &amp; Pigments</Link>
+        {" · "}
+        <Link href="/wholesale/dry-flowers-and-clays" className="underline hover:text-brand-orange">Dry Flowers and Clays</Link>
+      </p>
+    </>
+  ),
+
+  "Chocolate & Candy Moulds": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Sourcing Wholesale Chocolate Bar, Bonbon &amp; Confectionery Moulds
+      </h2>
+      <p className="mb-4">
+        Boutique chocolatiers, dessert studios, and festival hamper makers depend on clean cavity geometry
+        for uniform piece weights, snap, and box fit. Rigid polycarbonate moulds excel at glossy tempered
+        chocolate shells, while flexible silicone sheets streamline release for caramels, gummies, fondant
+        toppers, and sculpted bars.
+      </p>
+      <p className="mb-4">
+        Confirm food-contact suitability and temperature tolerance per individual SKU before commercial
+        kitchen deployment, and avoid abrasive scrubbers that dull shiny interior walls. Store cleaned
+        moulds fully dry inside lidded food-safe trays.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/culinary-fondant-moulds" className="underline hover:text-brand-orange">Culinary &amp; Fondant Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/cake-chocolate-decorating" className="underline hover:text-brand-orange">Cake &amp; Chocolate Decorating</Link>
+        {" · "}
+        <Link href="/wholesale/food-grade-flavor-oils" className="underline hover:text-brand-orange">Food-Grade Flavor Oils</Link>
+      </p>
+    </>
+  ),
+
+  "Herbal Powders & Plant Botanicals": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Herbal Powders &amp; Dried Botanicals for Formulation Studios
+      </h2>
+      <p className="mb-4">
+        Finely milled plant powders—sandalwood, rose petal, hibiscus, neem, multani mitti, orange peel,
+        and ubtan blends—bring natural texture, gentle cleansing, and distinctive regional identity to
+        artisan soaps, clay masks, hair cleansers, and bath soaks. Consistent mesh size prevents gritty
+        streaking in facial formulations and reduces clumping in dry sachets.
+      </p>
+      <p className="mb-4">
+        Keep botanical powders tightly sealed in moisture-barrier pouches away from steam and direct
+        sunlight, and request batch documentation (COA or specification sheet) when formulating regulated
+        cosmetic products for retail sale in India.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/dry-flowers-and-clays" className="underline hover:text-brand-orange">Dry Flowers and Clays</Link>
+        {" · "}
+        <Link href="/wholesale/botanical-extracts" className="underline hover:text-brand-orange">Botanical Extracts</Link>
+        {" · "}
+        <Link href="/wholesale/artisan-soap-bases" className="underline hover:text-brand-orange">Artisan Soap Bases</Link>
+      </p>
+    </>
+  ),
+
+  "Botanical Extracts Wholesale": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Formulating Skincare &amp; Haircare with Wholesale Botanical Extracts
+      </h2>
+      <p className="mb-4">
+        Concentrated botanical extracts let skincare, haircare, and body-wash brands add plant-derived
+        positioning to serums, creams, shampoos, and cleansers without brewing unstable whole-plant
+        infusions in-house. Confirm solubility (water-soluble versus oil-soluble), recommended usage
+        percentage, and pH stability window before blending into an emulsion or surfactant base.
+      </p>
+      <p className="mb-4">
+        Any aqueous finished product incorporating extracts requires an appropriate broad-spectrum
+        preservative system and stability check prior to commercial launch. Avoid making therapeutic or
+        drug claims unless separately licensed under Indian regulations.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/skincare-body-bases" className="underline hover:text-brand-orange">Skincare &amp; Body Bases</Link>
+        {" · "}
+        <Link href="/wholesale/haircare-wash-bases" className="underline hover:text-brand-orange">Haircare &amp; Wash Bases</Link>
+        {" · "}
+        <Link href="/wholesale/cosmetic-preservatives-chemicals" className="underline hover:text-brand-orange">Cosmetic Preservatives</Link>
+      </p>
+    </>
+  ),
+
+  "Mixing, Filling & Pouring Tools": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Studio Mixing, Measuring &amp; Pouring Tools for Repeatable Batches
+      </h2>
+      <p className="mb-4">
+        Clean batch reproducibility starts with accurate volumetric and gravimetric handling tools.
+        Graduated silicone measuring cups, narrow-spout pouring pitchers, funnels, and pipettes cut
+        spillage, simplify colour and fragrance dosing, and speed up line changeovers between candle,
+        soap, fragrance, and epoxy resin runs.
+      </p>
+      <p className="mb-4">
+        Dedicate separate pouring jugs for food, cosmetic, fragrance, and resin workflows to prevent
+        cross-contamination. Pair measuring vessels with our free{" "}
+        <Link href="/tools/fragrance-load-calculator" className="underline hover:text-brand-orange">Fragrance Load Calculator</Link>{" "}
+        and{" "}
+        <Link href="/tools/batch-cost-and-test-log" className="underline hover:text-brand-orange">Batch Cost &amp; Test Log</Link>{" "}
+        to track exact gram yields.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/studio-equipment" className="underline hover:text-brand-orange">Studio Equipment</Link>
+        {" · "}
+        <Link href="/wholesale/soap-making-tools" className="underline hover:text-brand-orange">Soap Making Tools</Link>
+        {" · "}
+        <Link href="/wholesale/candle-waxes-additives" className="underline hover:text-brand-orange">Candle Waxes &amp; Additives</Link>
+      </p>
+    </>
+  ),
+
+  "Heart & Wedding Favour Moulds": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Heart, Bridal &amp; Wedding Return-Gift Silicone Moulds
+      </h2>
+      <p className="mb-4">
+        Heart clusters, bow ornaments, bridal silhouettes, and romantic relief plaques fuel high-volume
+        orders for Indian weddings, engagement hampers, baby announcements, and Valentine collections.
+        Multi-cavity layouts cut per-piece pouring time dramatically when fulfilling 100 to 1,000+
+        return gifts on tight event timelines.
+      </p>
+      <p className="mb-4">
+        Pair finished wax or soap favours with organza pouches, jute potli bags, and custom printed
+        thank-you stickers to increase average gift-box value without sourcing from multiple vendors.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/floral-botanical-moulds" className="underline hover:text-brand-orange">Floral &amp; Botanical Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/gift-bags-pouches" className="underline hover:text-brand-orange">Gift Bags &amp; Pouches</Link>
+        {" · "}
+        <Link href="/wholesale/stickers-labels" className="underline hover:text-brand-orange">Stickers &amp; Labels</Link>
+      </p>
+    </>
+  ),
+
+  "Animal & Nature Moulds": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Animal, Teddy &amp; Butterfly Casting Moulds
+      </h2>
+      <p className="mb-4">
+        Sculpted teddy bears, butterflies, bees, owls, bunnies, and marine creatures perform strongly
+        across baby-shower hampers, kids&apos; party favours, seasonal gifting, and decorative tabletop
+        candles. Rounded multi-angle cavities require flexible demoulding so ears, wings, and whiskers
+        release cleanly from wax, glycerin soap, plaster, or resin.
+      </p>
+      <p className="mb-4">
+        For intricate standing figurines, tap filled cavities lightly and allow extra cure time before
+        peeling sidewalls outward gradually. Keep finished gift sets packed in cushioned boxes to protect
+        fine extremities during courier transit.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/soap-bar-moulds" className="underline hover:text-brand-orange">Soap &amp; Bar Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/candle-pillar-moulds" className="underline hover:text-brand-orange">Candle &amp; Pillar Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/packaging-boxes-mailers" className="underline hover:text-brand-orange">Packaging Boxes &amp; Mailers</Link>
+      </p>
+    </>
+  ),
+
+  "Fine Fragrances": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Sourcing Concentrated Fine Fragrance Oils for Perfume Brands in India
+      </h2>
+      <p className="mb-4">
+        Concentrated fine fragrance oils let indie perfume labels, attar houses, and personal-care brands
+        build Masculine, Feminine, and Unisex Eau de Parfum (EDP), Eau de Toilette (EDT), and roll-on
+        lines without maintaining a full compounding laboratory. Compare olfactory families across seasonal
+        editions, designer-inspired references, and Oriental or Oud profiles before committing to 1 Kg packs.
+      </p>
+      <p className="mb-4">
+        Always macerate test batches in sealed amber or clear glass vials alongside your chosen denatured
+        ethanol or DPG carrier, and review IFRA Category 4 concentration limits on commercial batches.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/perfume-bases" className="underline hover:text-brand-orange">Perfume Bases</Link>
+        {" · "}
+        <Link href="/wholesale/attar-perfume-bottles" className="underline hover:text-brand-orange">Attar &amp; Perfume Bottles</Link>
+        {" · "}
+        <Link href="/wholesale/perfume-fragrance-oils" className="underline hover:text-brand-orange">Perfume Fragrance Oils</Link>
+      </p>
+    </>
+  ),
+
+  "Perfume Bases": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Unscented Perfume Bases, Diffuser Carriers &amp; Perfumery Solvents
+      </h2>
+      <p className="mb-4">
+        Unscented carrier bases govern fragrance lift, evaporation speed, skin feel, and clarity across
+        fine perfumes, non-alcoholic attars, reed diffusers, and hanging car fresheners. Source Dipropylene
+        Glycol (DPG), perfumer&apos;s alcohol with fixatives, pure natural attar bases, and ready-to-blend
+        diffuser bases in studio and bulk sizes.
+      </p>
+      <p className="mb-4">
+        Run small solubility trials whenever pairing heavy resinous or vanilla oils with alcohol-based or
+        diffuser carriers, and store tightly capped in cool dark cabinets to limit solvent evaporation.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/fine-fragrances" className="underline hover:text-brand-orange">Fine Fragrances</Link>
+        {" · "}
+        <Link href="/wholesale/scented-reed-diffuser-bases" className="underline hover:text-brand-orange">Scented Reed Diffuser Bases</Link>
+        {" · "}
+        <Link href="/wholesale/car-diffuser-bases" className="underline hover:text-brand-orange">Car Diffuser Bases</Link>
+      </p>
+    </>
+  ),
+
+  "Scented Reed Diffuser Bases": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        House of Ekora Ready-to-Pour Scented Reed Diffuser Bases
+      </h2>
+      <p className="mb-4">
+        Pre-formulated scented reed diffuser bases streamline production for boutique gifting and home
+        fragrance brands: verify lot release status, decant into heavy-base glass bottles, insert porous
+        rattan or fibre reeds, and apply your brand label. Inventory is strictly tied to physical studio
+        lots so held batches are transparently labeled until QC release.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/diffuser-bottles-reed-sticks" className="underline hover:text-brand-orange">Diffuser Bottles &amp; Reed Sticks</Link>
+        {" · "}
+        <Link href="/wholesale/perfume-bases" className="underline hover:text-brand-orange">Perfume Bases</Link>
+      </p>
+    </>
+  ),
+
+  "Car Diffuser Bases": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        House of Ekora Ready-to-Fill Car Diffuser Bases
+      </h2>
+      <p className="mb-4">
+        Engineered for refillable wooden-cap hanging glass car perfume bottles, ready-to-fill car diffuser
+        blends deliver controlled cap saturation and balanced cabin projection without manual compounding.
+        Available lots follow strict physical QC gating before dispatch across India.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/car-hanging-diffusers" className="underline hover:text-brand-orange">Car Hanging Diffusers</Link>
+        {" · "}
+        <Link href="/wholesale/perfume-bases" className="underline hover:text-brand-orange">Perfume Bases</Link>
+      </p>
+    </>
+  ),
+
+  "Ready-to-Use Attars": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        House of Ekora Ready-to-Use Non-Alcoholic Fine Attars
+      </h2>
+      <p className="mb-4">
+        Pre-blended alcohol-free attars help fragrance entrepreneurs launch traditional and modern roll-on
+        lines quickly. Match blends directly with 6 ml to 12 ml roll-on glass vials and decorative potli
+        pouches for gifting readiness. All active lots are reconciled against studio QC release records.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/attar-perfume-bottles" className="underline hover:text-brand-orange">Attar &amp; Perfume Bottles</Link>
+        {" · "}
+        <Link href="/wholesale/gift-bags-pouches" className="underline hover:text-brand-orange">Gift Bags &amp; Pouches</Link>
+      </p>
+    </>
+  ),
+
+  "Packaging Boxes & Mailers": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Packaging Boxes &amp; Mailers for Safe Pan-India Shipping
+      </h2>
+      <p className="mb-4">
+        Rigid mono-cartons, corrugated mailers, and windowed gift boxes protect glass candle jars,
+        perfume flacons, and handmade soaps from transit crushing while elevating unboxing presentation.
+        Verify interior length, width, and height tolerances with your filled jars plus cushioning inserts
+        before ordering high-volume cartons.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/stickers-labels" className="underline hover:text-brand-orange">Stickers &amp; Labels</Link>
+        {" · "}
+        <Link href="/wholesale/gift-bags-pouches" className="underline hover:text-brand-orange">Gift Bags &amp; Pouches</Link>
+        {" · "}
+        <Link href="/wholesale/candle-jars-containers" className="underline hover:text-brand-orange">Candle Jars &amp; Containers</Link>
+      </p>
+    </>
+  ),
+
+  "Gift Bags & Pouches": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Gift Bags, Organza &amp; Jute Potli Pouches
+      </h2>
+      <p className="mb-4">
+        Drawstring jute potli pouches, cotton bags, and organza sachets provide reusable, low-weight
+        retail packaging for attar roll-ons, car hanging diffusers, wax sachets, jewellery, and wedding
+        favours. Compare usable inner dimensions (excluding drawstring seam allowance) to ensure bottles
+        close effortlessly.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/attar-perfume-bottles" className="underline hover:text-brand-orange">Attar &amp; Perfume Bottles</Link>
+        {" · "}
+        <Link href="/wholesale/car-hanging-diffusers" className="underline hover:text-brand-orange">Car Hanging Diffusers</Link>
+        {" · "}
+        <Link href="/wholesale/heart-wedding-moulds" className="underline hover:text-brand-orange">Heart &amp; Wedding Moulds</Link>
+      </p>
+    </>
+  ),
+
+  "Stickers & Labels": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Product Stickers, Thank-You Seals &amp; Caution Labels
+      </h2>
+      <p className="mb-4">
+        Tamper-evident seals, thank-you stickers, candle warning labels, and decorative brand tags give
+        small-batch products retail polish straight out of the studio. Check adhesive compatibility on
+        matte frosted glass, tinplate lids, and kraft boxes before bulk application.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/packaging-boxes-mailers" className="underline hover:text-brand-orange">Packaging Boxes &amp; Mailers</Link>
+        {" · "}
+        <Link href="/wholesale/candle-jars-containers" className="underline hover:text-brand-orange">Candle Jars &amp; Containers</Link>
+      </p>
+    </>
+  ),
+
+  "Studio Equipment": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Essential Workshop &amp; Production Equipment for Craft Studios
+      </h2>
+      <p className="mb-4">
+        Reliable studio tools—pouring jugs, wax melters, thermometers, heat guns, scales, and silicone
+        mats—improve temperature control, batch speed, and workplace safety across candle, soap, resin,
+        and fragrance production. Source durable tools sized to your actual weekly output before scaling
+        into automated machinery.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/mixing-pouring-tools" className="underline hover:text-brand-orange">Mixing &amp; Pouring Tools</Link>
+        {" · "}
+        <Link href="/wholesale/soap-making-tools" className="underline hover:text-brand-orange">Soap Making Tools</Link>
+      </p>
+    </>
+  ),
+
+  "Festive & Holiday Molds": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Festive, Diwali, Christmas &amp; Seasonal Silicone Moulds
+      </h2>
+      <p className="mb-4">
+        Plan seasonal drops early with Diwali diya moulds, Christmas tree and Santa forms, Easter eggs,
+        Rakhi silhouettes, and Valentine hearts. Stocking flexible multi-cavity silicone moulds ahead of
+        peak gifting windows protects dispatch timelines and unit margins during festive demand spikes.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/devotional-idol-moulds" className="underline hover:text-brand-orange">Devotional &amp; Idol Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/urli-diya-decor" className="underline hover:text-brand-orange">Urli Bowls &amp; Diyas</Link>
+        {" · "}
+        <Link href="/wholesale/heart-wedding-moulds" className="underline hover:text-brand-orange">Heart &amp; Wedding Moulds</Link>
+      </p>
+    </>
+  ),
+
+  "Storage & Trays": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Storage Box, Trinket Jar &amp; Tray Casting Moulds
+      </h2>
+      <p className="mb-4">
+        Stackable trinket boxes, ribbed storage jars with lids, and shallow catch-all trays are staple
+        products for Jesmonite, cement, gypsum, and epoxy resin decor brands. Always verify lid-to-base
+        dimensional fit across your first test cast before ramping up multi-piece gift sets.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/tray-coaster-moulds" className="underline hover:text-brand-orange">Tray &amp; Coaster Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/vase-planter-holder-moulds" className="underline hover:text-brand-orange">Vase &amp; Planter Moulds</Link>
+      </p>
+    </>
+  ),
+
+  "Cake & Chocolate Decorating": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Cake, Fondant &amp; Chocolate Decorating Supplies
+      </h2>
+      <p className="mb-4">
+        Lace texture mats, fondant embossing moulds, and decorative toppers help bakeries and home pastry
+        creators standardize intricate finishing details quickly. Confirm food-contact documentation and
+        care temperature limits per SKU before commercial baking use.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/chocolate-candy-moulds" className="underline hover:text-brand-orange">Chocolate &amp; Candy Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/culinary-fondant-moulds" className="underline hover:text-brand-orange">Culinary &amp; Fondant Moulds</Link>
+      </p>
+    </>
+  ),
+
+  "Silicone & Baking Molds": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Versatile Silicone Moulds for Craft Casting &amp; Studio Work
+      </h2>
+      <p className="mb-4">
+        Flexible multi-cavity silicone moulds simplify repeatable casting across waxes, soaps, plaster,
+        resin, and decorative toppers. Keep dedicated moulds assigned per medium—never share moulds used
+        for wax, fragrance, or resin with kitchen or edible preparations.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/floral-botanical-moulds" className="underline hover:text-brand-orange">Floral &amp; Botanical Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/animal-nature-moulds" className="underline hover:text-brand-orange">Animal &amp; Nature Moulds</Link>
+      </p>
+    </>
+  ),
+
+  "Lids, Caps & Closures": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Bottle Caps, Droppers, Mist Pumps &amp; Jar Lids
+      </h2>
+      <p className="mb-4">
+        Proper neck-finish compatibility prevents leakage during courier transit and preserves volatile
+        fragrances and skincare actives. Match neck diameters (e.g., 18/410, 20/410, 24/410) against your
+        bottle specs before ordering pumps, sprayers, droppers, wooden lids, or screw closures in bulk.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/cosmetic-jars-bottles" className="underline hover:text-brand-orange">Cosmetic Jars &amp; Bottles</Link>
+        {" · "}
+        <Link href="/wholesale/attar-perfume-bottles" className="underline hover:text-brand-orange">Attar &amp; Perfume Bottles</Link>
+      </p>
+    </>
+  ),
+
+  "Packaging & Containers": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Packaging Vessels &amp; Protective Studio Containers
+      </h2>
+      <p className="mb-4">
+        Consolidate jars, tins, outer boxes, and accessories in one pan-India wholesale supply chain to
+        keep brand finishes consistent and lower inbound freight spend across small-batch launches.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/packaging-boxes-mailers" className="underline hover:text-brand-orange">Packaging Boxes &amp; Mailers</Link>
+        {" · "}
+        <Link href="/wholesale/metal-containers-tins" className="underline hover:text-brand-orange">Metal Containers &amp; Tins</Link>
+      </p>
+    </>
+  ),
+
+  "Candle & Soap Making": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Multi-Use Candle &amp; Soap Making Supplies Wholesale India
+      </h2>
+      <p className="mb-4">
+        Source cross-studio essentials—decorative vessels, embeds, fragrance blends, and shaping tools—that
+        support both handmade candle pouring and melt-and-pour soap ateliers with transparent INR pricing
+        and GST billing.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/candle-waxes-additives" className="underline hover:text-brand-orange">Candle Waxes &amp; Additives</Link>
+        {" · "}
+        <Link href="/wholesale/artisan-soap-bases" className="underline hover:text-brand-orange">Artisan Soap Bases</Link>
+      </p>
+    </>
+  ),
+
+  "Resin & Concrete Craft": (
+    <>
+      <h2 className="text-2xl font-bold font-serif text-brand-charcoal mb-4">
+        Wholesale Resin Art, Jesmonite &amp; Concrete Casting Supplies
+      </h2>
+      <p className="mb-4">
+        Build modern home decor lines with mineral casting accessories, shells, terrazzo aggregates,
+        pigments, and casting forms tailored for epoxy resin, Jesmonite, plaster of Paris, and cement
+        studios across India.
+      </p>
+      <p className="text-sm text-brand-charcoal/60">
+        Related categories:{" "}
+        <Link href="/wholesale/eco-resin-stone-moulds" className="underline hover:text-brand-orange">Eco-Resin &amp; Stone Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/tray-coaster-moulds" className="underline hover:text-brand-orange">Tray &amp; Coaster Moulds</Link>
+        {" · "}
+        <Link href="/wholesale/vase-planter-holder-moulds" className="underline hover:text-brand-orange">Vase &amp; Planter Moulds</Link>
       </p>
     </>
   ),

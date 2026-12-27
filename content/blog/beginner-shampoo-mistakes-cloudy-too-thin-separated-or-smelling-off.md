@@ -17,7 +17,7 @@ Most beginner shampoo failures—cloudy gels, watery runoff, floating oil rings,
 
 ## Six Common Shampoo Flaws: Causes and Exact Fixes
 
-Before modifying any base, inspect your supplier's **TDS** (Technical Data Sheet — the specification file listing target pH, active surfactant level, and additive limits) and review our [Cosmetic Preservatives & Chemicals Guide](/guides/cosmetic-preservatives-chemicals). Use this troubleshooting table to diagnose what went wrong and apply the exact fix.
+Before modifying any base, inspect your supplier's **TDS** (Technical Data Sheet — the specification file listing target pH, active surfactant level, and additive limits) and review our [Haircare Wash Bases Guide](/guides/haircare-wash-bases) and browse [cosmetic preservatives & chemicals](/wholesale/cosmetic-preservatives-chemicals). Use this troubleshooting table to diagnose what went wrong and apply the exact fix.
 
 | Problem Observed | Root Formulation Cause | Exact Correction & Target Range |
 | :--- | :--- | :--- |

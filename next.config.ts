@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
     imgOptTimeoutInSeconds: 7,
   },
   outputFileTracingIncludes: {
-    '*': ['./src/lib/data/products.json'],
+    '*': ['./src/lib/data/products.json', './src/lib/data/product-seo-metadata.json'],
   },
   outputFileTracingExcludes: {
     '*': [

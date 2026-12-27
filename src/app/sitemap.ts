@@ -5,8 +5,10 @@ import { getAllWholesaleDefinitions, WholesaleCategoryDefinition } from '@/lib/f
 import { getCatalogJsonProducts } from '@/lib/catalog-json';
 import { isDeprecatedProductId } from '@/lib/product-redirects';
 import { getDeletedProductIds } from '@/lib/deleted-products';
+import { getAuditMetaForProduct, isHeldOrRestrictedAuditItem } from '@/lib/catalogue-audit';
 import { normalizeProductBasePriceToINR } from '@/lib/pricing';
-import { normalizeProductTitle } from '@/lib/product-title';
+import fs from 'fs';
+import path from 'path';
 
 const BASE_URL = 'https://ekorabazaar.in';
 export const revalidate = 3600;
@@ -30,17 +32,29 @@ async function getCategoriesWithProducts() {
   const finalCategories: { cat: WholesaleCategoryDefinition; lastModified?: Date }[] = [];
 
   const dbCategoryLatest = new Map<string, Date>();
+  const dbProductLastMod = new Map<string, Date>();
   try {
-    const grouped = await prisma.product.groupBy({
-      by: ['category'],
-      where: {
-        status: ProductStatus.PUBLISHED,
-        isActive: true,
-        category: { not: null },
-        OR: [{ sellerId: null }, { seller: { accountStatus: 'ACTIVE' } }],
-      },
-      _max: { updatedAt: true },
-    });
+    const [grouped, latestRows] = await Promise.all([
+      prisma.product.groupBy({
+        by: ['category'],
+        where: {
+          status: ProductStatus.PUBLISHED,
+          isActive: true,
+          category: { not: null },
+          OR: [{ sellerId: null }, { seller: { accountStatus: 'ACTIVE' } }],
+        },
+        _max: { updatedAt: true },
+      }),
+      prisma.product.findMany({
+        where: {
+          status: ProductStatus.PUBLISHED,
+          isActive: true,
+          price: { gt: 0 },
+          OR: [{ sellerId: null }, { seller: { accountStatus: 'ACTIVE' } }],
+        },
+        select: { id: true, updatedAt: true },
+      }),
+    ]);
     for (const row of grouped) {
       if (row.category && row._max?.updatedAt) {
         const key = row.category.toLowerCase();
@@ -50,18 +64,53 @@ async function getCategoriesWithProducts() {
         }
       }
     }
+    for (const row of latestRows) {
+      const pid = String(row.id);
+      if (!isDeprecatedProductId(pid) && !isHeldOrRestrictedAuditItem(pid)) {
+        dbProductLastMod.set(pid, row.updatedAt);
+      }
+    }
   } catch (err) {
     console.warn("Could not batch-load sitemap categories from DB:", err);
   }
 
+  const jsonProducts = getCatalogJsonProducts() as Array<{ id?: unknown; category?: unknown; price?: unknown }>;
   const jsonCategorySet = new Set<string>();
-  for (const p of getCatalogJsonProducts() as Array<{ category?: unknown }>) {
+  const auditScopeLatest = new Map<string, Date>();
+  const auditScopeHasItem = new Set<string>();
+
+  for (const p of jsonProducts) {
+    const pid = p.id !== undefined && p.id !== null ? String(p.id) : '';
     if (typeof p.category === 'string' && p.category.trim()) {
       jsonCategorySet.add(p.category.toLowerCase());
+    }
+    if (!pid || isDeprecatedProductId(pid) || isHeldOrRestrictedAuditItem(pid)) continue;
+    const meta = getAuditMetaForProduct(pid);
+    if (!meta) continue;
+    const domKey = `dom:${meta.domain.toLowerCase()}`;
+    const subKey = `sub:${meta.domain.toLowerCase()}::${meta.subdomain.toLowerCase()}`;
+    auditScopeHasItem.add(domKey);
+    auditScopeHasItem.add(subKey);
+    const dt = dbProductLastMod.get(pid);
+    if (dt) {
+      const prevD = auditScopeLatest.get(domKey);
+      if (!prevD || dt > prevD) auditScopeLatest.set(domKey, dt);
+      const prevS = auditScopeLatest.get(subKey);
+      if (!prevS || dt > prevS) auditScopeLatest.set(subKey, dt);
     }
   }
 
   for (const cat of definitions) {
+    if (cat.auditDomain || cat.auditSubdomain) {
+      const scopeKey = cat.auditSubdomain
+        ? `sub:${(cat.auditDomain || '').toLowerCase()}::${cat.auditSubdomain.toLowerCase()}`
+        : `dom:${(cat.auditDomain || '').toLowerCase()}`;
+      if (auditScopeHasItem.has(scopeKey)) {
+        finalCategories.push({ cat, lastModified: auditScopeLatest.get(scopeKey) });
+      }
+      continue;
+    }
+
     const categoryNames = cat.includeCategories && cat.includeCategories.length > 0
       ? cat.includeCategories
       : [cat.id];
@@ -101,6 +150,7 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
     }[] = [
       { path: '', priority: 1.0, changeFrequency: 'daily' },
       { path: '/shop', priority: 0.9, changeFrequency: 'daily' },
+      { path: '/samples', priority: 0.85, changeFrequency: 'weekly' },
       { path: '/guides', priority: 0.8, changeFrequency: 'weekly' },
       { path: '/blog', priority: 0.8, changeFrequency: 'weekly' },
       { path: '/about', priority: 0.8, changeFrequency: 'monthly' },
@@ -181,14 +231,53 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
   }
 
   if (id === 'products') {
-    const { getUnifiedCatalog } = await import('@/lib/catalog');
-    const { catalog } = await getUnifiedCatalog();
+    const deletedIds = await getDeletedProductIds();
     const seen = new Set<string>();
     const routes: MetadataRoute.Sitemap = [];
 
-    for (const p of catalog) {
-      const pid = String(p.id);
-      if (seen.has(pid) || isDeprecatedProductId(pid)) continue;
+    // Query ALL canonical published active products directly from PostgreSQL so
+    // normalizeProductCore() storefront dedup never drops valid HTTP-200 product URLs.
+    try {
+      const dbRows = await prisma.product.findMany({
+        where: {
+          status: ProductStatus.PUBLISHED,
+          isActive: true,
+          price: { gt: 0 },
+          OR: [{ sellerId: null }, { seller: { accountStatus: 'ACTIVE' } }],
+        },
+        select: {
+          id: true,
+          price: true,
+          customerPrice: true,
+          source: true,
+          updatedAt: true,
+        },
+      });
+      for (const row of dbRows) {
+        const pid = String(row.id);
+        if (seen.has(pid) || isDeprecatedProductId(pid) || deletedIds.has(pid)) continue;
+        if (isHeldOrRestrictedAuditItem(pid)) continue;
+        const priceInr = normalizeProductBasePriceToINR(row);
+        if (priceInr <= 0) continue;
+        seen.add(pid);
+        routes.push({
+          url: `${BASE_URL}/products/${pid}`,
+          lastModified: row.updatedAt,
+          changeFrequency: 'weekly',
+          priority: 0.8,
+        });
+      }
+      if (routes.length > 0) {
+        return routes;
+      }
+    } catch (err) {
+      console.warn("Could not load products sitemap from DB, falling back to products.json:", err);
+    }
+
+    for (const p of getCatalogJsonProducts() as Array<{ id?: unknown; price?: unknown }>) {
+      const pid = p?.id !== undefined && p?.id !== null ? String(p.id) : '';
+      if (!pid || seen.has(pid) || isDeprecatedProductId(pid) || deletedIds.has(pid)) continue;
+      if (isHeldOrRestrictedAuditItem(pid)) continue;
       if (Number(p.price || 0) <= 0) continue;
       seen.add(pid);
       routes.push({
@@ -257,9 +346,20 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
 
   if (id === 'formulations') {
     const rawFormulations = (await import('@/lib/data/formulations.json')).default;
+    let formulationsMtime: Date | undefined;
+    try {
+      const fPath = path.join(/*turbopackIgnore: true*/ process.cwd(), 'src', 'lib', 'data', 'formulations.json');
+      if (fs.existsSync(/*turbopackIgnore: true*/ fPath)) {
+        formulationsMtime = fs.statSync(fPath).mtime;
+      }
+    } catch {
+      formulationsMtime = undefined;
+    }
+
     const routes: MetadataRoute.Sitemap = [
       {
         url: `${BASE_URL}/formulations`,
+        ...(formulationsMtime ? { lastModified: formulationsMtime } : {}),
         changeFrequency: 'weekly',
         priority: 0.8,
       },
@@ -270,6 +370,7 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
       if (slug) {
         routes.push({
           url: `${BASE_URL}/formulations/${slug}`,
+          ...(formulationsMtime ? { lastModified: formulationsMtime } : {}),
           changeFrequency: 'monthly',
           priority: 0.7,
         });

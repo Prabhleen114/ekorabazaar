@@ -37,7 +37,7 @@ Printing "Inspired by [Brand Name]" prominently on your front label, imitating s
 
 ## How to Write Honest, Compliant Descriptions
 
-Instead of leaning on borrowed trademarks, anchor your product page in transparent olfactory notes, concentration percentage, and realistic wear times. Explore Ekora Bazaar's [perfume fragrance oil guides](/guides/perfume-fragrance-oils) and [Pricing a Perfume Line: Cost per ml, Margins and Retail Positioning](/blog/pricing-a-perfume-line-cost-per-ml-margins-and-retail-positioning) to see how original note-led positioning supports stronger margins than pure dupe discounting.
+Instead of leaning on borrowed trademarks, anchor your product page in transparent olfactory notes, concentration percentage, and realistic wear times. Explore Ekora Bazaar's [fragrance oils guide](/guides/fragrance-oils) and [Pricing a Perfume Line: Cost per ml, Margins and Retail Positioning](/blog/pricing-a-perfume-line-cost-per-ml-margins-and-retail-positioning) to see how original note-led positioning supports stronger margins than pure dupe discounting.
 
 | High-Risk Copy (Avoid) | Compliant Note-Led Copy (Use) | Legal & Commercial Benefit |
 |---|---|---|

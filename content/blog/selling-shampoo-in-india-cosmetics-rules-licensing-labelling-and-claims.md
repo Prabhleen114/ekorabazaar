@@ -27,7 +27,7 @@ India regulates ingredients via **BIS** (Bureau of Indian Standards) **IS 4707**
 
 Labels must use **INCI** (International Nomenclature of Cosmetic Ingredients) names such as *Aqua*, *Cocamidopropyl Betaine*, and *Phenoxyethanol*. Ingredients above 1% appear in descending order of weight, followed by those at 1% or below, then CI colourants. <!-- VERIFY: Exact Indian INCI order thresholds and fragrance ("Parfum") declaration rules under Cosmetics Rules, 2020. -->
 
-Check your supplier's **Technical Data Sheet (TDS)** before adding extra preservative, because bases already contain a calibrated system. Review our [preservative compliance guide](/guides/cosmetic-preservatives-chemicals) before blending.
+Check your supplier's **Technical Data Sheet (TDS)** before adding extra preservative, because bases already contain a calibrated system. Review our [haircare formulation guide](/guides/haircare-wash-bases) and [cosmetic preservatives & chemicals](/wholesale/cosmetic-preservatives-chemicals) before blending.
 
 > **Safety Warning:** Never eyeball concentrated preservatives, acids, or dyes, and wear nitrile gloves and goggles while weighing. Before any external trial, dilute finished shampoo to 1% in water and run a 24-hour closed skin patch test on healthy adult volunteers.
 

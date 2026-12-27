@@ -230098,7 +230098,7 @@
     "inStock": true,
     "availabilityStatus": "IN_STOCK",
     "availabilityReason": "Ready to ship",
-    "weightKg": 1.0
+    "weightKg": 1
   },
   {
     "id": "7535",
@@ -288751,7 +288751,7 @@
     "inStock": true,
     "availabilityStatus": "IN_STOCK",
     "availabilityReason": "Ready to ship",
-    "weightKg": 1.0
+    "weightKg": 1
   },
   {
     "id": "4466",
@@ -352419,7 +352419,7 @@
     "id": "617",
     "name": "Dipropylene Glycol High Purity Solvent for Fragrance Oil (Candle & Wax Melt Grade)",
     "category": "Perfume Bases",
-    "description": "Premium quality dipropylene glycol high purity solvent for f o sourced directly for creators. Perfect for your next creative project with batch-tested reliability.",
+    "description": "High-purity Dipropylene Glycol (DPG) solvent suited for fragrance oil dilution, reed diffusers, wax melts, and candle formulations. Commercial 215 Kg drum pricing available on quotation.",
     "price": 109,
     "bulkDiscountAvailable": false,
     "maxDiscount": 0,
@@ -352456,12 +352456,6 @@
         "price": 10080,
         "tiers": [],
         "weightKg": 20
-      },
-      {
-        "size": "215 Kg (Commercial Drum)",
-        "price": 109,
-        "tiers": [],
-        "weightKg": 215
       }
     ],
     "tags": [

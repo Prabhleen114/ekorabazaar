@@ -49,7 +49,7 @@ This 1,000 g clear 0.5% Piroctone Olamine shampoo builds on Ekora Bazaar's **Sul
 1. Pre-blend **Piroctone Olamine 99% (5.0 g, 0.5%; illustrative ₹60.00 at ₹12,000/kg)**, **Glycerin (10.0 g, 1.0%; illustrative ₹1.80 at ₹180/kg)**, **Polysorbate 20 (15.0 g, 1.5%; illustrative ₹15.00 share from Ekora ₹97 pack)**, and **Fragrance Oil (3.0 g, 0.3%; illustrative ₹7.50 at ₹2,500/kg)** at 45 °C until fully clear, then cool below 35 °C.
 2. Separately slurry **Xanthan Gum (4.0 g, 0.4%; Ekora verified ₹813/500g = ₹1.63/g -> ₹6.50)** into the **Tetrasodium Glutamate Diacetate 47% (1.0 g, 0.1%; illustrative ₹0.65 at ₹650/kg)** and fold into **Sulfate Free Shampoo Base Transparent (958.0 g, 95.8%; ₹361.17 at ₹377/kg)**.
 3. Stir in the cooled Piroctone Olamine premix slowly at 100 rpm.
-4. Adjust pH to 5.2–5.5 with **50% Citric Acid solution (4.0 g, 0.4%; 2.0 g dry acid = ₹1.02 at Ekora ₹508/kg)**, and check the base TDS via our [cosmetic preservatives guide](/guides/cosmetic-preservatives-chemicals) to confirm whether extra **Phenoxyethanol** (Ekora ₹69 pack) is required.
+4. Adjust pH to 5.2–5.5 with **50% Citric Acid solution (4.0 g, 0.4%; 2.0 g dry acid = ₹1.02 at Ekora ₹508/kg)**, and check the base TDS via our [haircare wash bases guide](/guides/haircare-wash-bases) and browse [cosmetic preservatives & chemicals](/wholesale/cosmetic-preservatives-chemicals) to confirm whether extra **Phenoxyethanol** (Ekora ₹69 pack) is required.
 
 **Total batch cost:** **₹453.64 for 1,000 g**, or **₹45.36 per 100 g** before packaging.
 

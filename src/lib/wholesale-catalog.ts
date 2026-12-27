@@ -7,6 +7,8 @@ export interface WholesaleCategoryFilterSpec {
   label: string;
   includeCategories?: string[];
   titleMatchPatterns?: string[];
+  auditDomain?: string;
+  auditSubdomain?: string;
 }
 
 export interface ReconciledWholesaleProduct {
@@ -45,6 +47,7 @@ export function reconcileWholesaleCategoryProducts(params: {
   catalogJsonById: Map<string, any>;
   deletedIds: Set<string>;
   isDeprecatedId: (id: string) => boolean;
+  getAuditMeta?: (id: string) => { domain: string; subdomain: string } | null;
   searchQuery?: string;
   page?: number;
   pageSize?: number;
@@ -62,10 +65,26 @@ export function reconcileWholesaleCategoryProducts(params: {
     catalogJsonById,
     deletedIds,
     isDeprecatedId,
+    getAuditMeta,
     searchQuery,
     page = 1,
     pageSize = 36,
   } = params;
+
+  const isAuditScoped = Boolean(categoryObj.auditDomain || categoryObj.auditSubdomain);
+  const matchesAuditScope = (pid: string): boolean => {
+    if (!isAuditScoped) return true;
+    if (!getAuditMeta) return false;
+    const meta = getAuditMeta(pid);
+    if (!meta) return false;
+    if (categoryObj.auditDomain && meta.domain.toLowerCase() !== categoryObj.auditDomain.toLowerCase()) {
+      return false;
+    }
+    if (categoryObj.auditSubdomain && meta.subdomain.toLowerCase() !== categoryObj.auditSubdomain.toLowerCase()) {
+      return false;
+    }
+    return true;
+  };
 
   const canonicalCategory = normalizeWholesaleCategoryKey(categoryObj.id);
   const categoryList =
@@ -83,6 +102,7 @@ export function reconcileWholesaleCategoryProducts(params: {
   for (const p of eligibleDbRows) {
     const pid = String(p.id);
     if (isDeprecatedId(pid) || deletedIds.has(pid) || dbSeenIds.has(pid)) continue;
+    if (!matchesAuditScope(pid)) continue;
     dbSeenIds.add(pid);
 
     const effectivePrice = p.customerPrice ?? p.price;
@@ -131,7 +151,9 @@ export function reconcileWholesaleCategoryProducts(params: {
     }
 
     const pCat = normalizeWholesaleCategoryKey(p.category);
-    if (!categorySetLower.has(pCat) && pCat !== canonicalCategory && p.category !== categoryObj.label) {
+    if (isAuditScoped) {
+      if (!matchesAuditScope(pid)) continue;
+    } else if (!categorySetLower.has(pCat) && pCat !== canonicalCategory && p.category !== categoryObj.label) {
       continue;
     }
 

@@ -46,8 +46,8 @@ describe('Unique Meta Tags, Olfactory Notes & Priority 1-5 SEO Guarantees', () =
       ].includes(String(p.category || ''))
     );
 
-    // All 64 House of Ekora readymade base SKUs preserved (48 restored at stock=0 per Ekora_Formulations_v6.xlsx)
-    expect(readymadeProducts.length).toBe(64);
+    // 17 backed House of Ekora readymade base SKUs preserved (47 unmatched zero-stock bases deleted per reconcile-live-bases-v6)
+    expect(readymadeProducts.length).toBe(17);
     let topNotesMetaCount = 0;
 
     for (const p of readymadeProducts) {

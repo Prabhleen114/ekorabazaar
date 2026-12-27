@@ -42,7 +42,7 @@ Traditional cold **enfleurage** presses freshly picked blossoms onto purified fa
 | Supercritical CO2 | CO2 Select / CO2 Total | 31–45 °C, 90–300+ bar | 1–5% (spices/roots) | Very low: high CAPEX (often ₹40 lakh to ₹2 crore+) |
 | Cold Enfleurage | Pomade → Extrait | 20–25 °C, ambient | Extremely low | Niche boutique: viable only for tiny luxury runs |
 
-For most independent Indian brands, buying verified absolutes, CO2 extracts, and [perfume fragrance oils](/wholesale/perfume-fragrance-oils) beats building hazardous extraction labs. As outlined in our guide to [perfume and fragrance oils](/guides/perfume-fragrance-oils) and [Roll-On and Attar-Style Perfumes With Carrier Oils](/blog/roll-on-and-attar-style-perfumes-with-carrier-oils), smart blending delivers complex floral-woody depth without six-figure equipment debt.
+For most independent Indian brands, buying verified absolutes, CO2 extracts, and [perfume fragrance oils](/wholesale/perfume-fragrance-oils) beats building hazardous extraction labs. As outlined in our guide to [fragrance oils](/guides/fragrance-oils) and [Roll-On and Attar-Style Perfumes With Carrier Oils](/blog/roll-on-and-attar-style-perfumes-with-carrier-oils), smart blending delivers complex floral-woody depth without six-figure equipment debt.
 
 ## Worked Example: 50 g Luxury Jasmine-Wood Roll-On Using Bought Extracts
 

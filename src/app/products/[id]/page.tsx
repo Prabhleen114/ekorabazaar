@@ -34,6 +34,7 @@ import { normalizeProductBasePriceToINR, normalizeProductMrpToINR } from "@/lib/
 import { extractPackagingUnitFromProduct, resolveProductVariantsAndUnit, type ProductVariantNormalized } from "@/lib/variants";
 import { normalizeProductTitle } from "@/lib/product-title";
 import { resolveCleanProductDescription } from "@/lib/product-description";
+import { getPersistedProductSeoMeta } from "@/lib/product-seo-metadata";
 
 // On-demand revalidation via revalidatePath on product updates, approvals, price changes & stock mutations
 export const revalidate = 1800;
@@ -488,6 +489,8 @@ export default async function ProductDetailsPage({ params }: Props) {
 
   const structuredSchemas = [jsonLd, ...(productGroupSchema ? [productGroupSchema] : []), breadcrumbSchema, faqSchema];
 
+  const persistedSeo = getPersistedProductSeoMeta(canonicalId);
+
   return (
     <main className="min-h-screen bg-brand-bg flex flex-col">
       <BuyerNavbar />
@@ -512,6 +515,7 @@ export default async function ProductDetailsPage({ params }: Props) {
             images={displayProduct.images}
             productName={displayProduct.name}
             category={displayProduct.category}
+            primaryAlt={persistedSeo?.imageAlt}
           />
           <p className="mt-2.5 text-[12px] leading-snug text-stone-500 font-sans">
             * Images are for illustration purposes only. Actual product size may vary.

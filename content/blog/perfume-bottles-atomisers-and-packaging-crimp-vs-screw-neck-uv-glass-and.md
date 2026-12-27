@@ -41,7 +41,7 @@ Before launching any SKU, run a **48-Hour Thermal Leak Test**:
 
 ## UV Glass Colours, 10 ml Roll-Ons, and Labels
 
-Sunlight triggers **photo-oxidation**—UV and blue-violet rays (290–450 nm) break down limonene, linalool, and aldehydes into flat, skin-sensitising peroxides. Clear flint glass transmits nearly 90% of UV-A light (315–400 nm) and must live inside an opaque carton. **Amber glass** blocks nearly all light below 450 nm, cobalt blue blocks less UV-A, and **UV-lacquered opaque bottles** block over 95% of light while allowing custom branding. See our [perfume fragrance oils guide](/guides/perfume-fragrance-oils) for storage tips.
+Sunlight triggers **photo-oxidation**—UV and blue-violet rays (290–450 nm) break down limonene, linalool, and aldehydes into flat, skin-sensitising peroxides. Clear flint glass transmits nearly 90% of UV-A light (315–400 nm) and must live inside an opaque carton. **Amber glass** blocks nearly all light below 450 nm, cobalt blue blocks less UV-A, and **UV-lacquered opaque bottles** block over 95% of light while allowing custom branding. See our [fragrance oils guide](/guides/fragrance-oils) for storage tips.
 
 For oil-based lines, **10 ml roll-on vials** ([attar and perfume bottles](/wholesale/attar-perfume-bottles), ₹10–₹49+) offer an affordable entry format. Choose **304 or 316 stainless steel rollerballs** instead of plain plastic balls, which can swell and seize at 15–30% fragrance oil concentrations.
 

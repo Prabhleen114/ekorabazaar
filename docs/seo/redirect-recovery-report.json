@@ -1,0 +1,585 @@
+{
+  "generatedAt": "2026-12-27T17:41:41.920Z",
+  "stats": {
+    "beforeJsonEntries": 4067,
+    "beforeValidTarget": 2085,
+    "beforeBrokenTarget": 1982,
+    "repointedVariantParent": 1419,
+    "repointedUniqueTitleBase": 221,
+    "removedDeadHardMissing": 69,
+    "removedDeadDraftNoEquiv": 273,
+    "removedSelfLoop": 0,
+    "afterJsonEntries": 3725,
+    "afterValidTarget": 3725,
+    "afterBrokenTarget": 0
+  },
+  "deadTsMappings": [
+    {
+      "list": "MOULD",
+      "deprecatedId": "2339",
+      "canonicalId": "2254",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2340",
+      "canonicalId": "2255",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2341",
+      "canonicalId": "2256",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2342",
+      "canonicalId": "2257",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2343",
+      "canonicalId": "2258",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2344",
+      "canonicalId": "2259",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2345",
+      "canonicalId": "2260",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2346",
+      "canonicalId": "2261",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2347",
+      "canonicalId": "2262",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2348",
+      "canonicalId": "2263",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2349",
+      "canonicalId": "2264",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2350",
+      "canonicalId": "2265",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2351",
+      "canonicalId": "2266",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2353",
+      "canonicalId": "2268",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2354",
+      "canonicalId": "2269",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2355",
+      "canonicalId": "2270",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2356",
+      "canonicalId": "2271",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2357",
+      "canonicalId": "2272",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2358",
+      "canonicalId": "2273",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2359",
+      "canonicalId": "2274",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2360",
+      "canonicalId": "2275",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2361",
+      "canonicalId": "2276",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2362",
+      "canonicalId": "2277",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2364",
+      "canonicalId": "2279",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2365",
+      "canonicalId": "2280",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2366",
+      "canonicalId": "2281",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2369",
+      "canonicalId": "2284",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2371",
+      "canonicalId": "2286",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2372",
+      "canonicalId": "2287",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2373",
+      "canonicalId": "2288",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2305",
+      "canonicalId": "2020",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2306",
+      "canonicalId": "2022",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2328",
+      "canonicalId": "2097",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1318",
+      "canonicalId": "142",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2207",
+      "canonicalId": "335",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1430",
+      "canonicalId": "822",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2172",
+      "canonicalId": "1158",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2173",
+      "canonicalId": "1163",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2174",
+      "canonicalId": "1164",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "2167",
+      "canonicalId": "275",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "208",
+      "canonicalId": "823",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1221",
+      "canonicalId": "2185",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1222",
+      "canonicalId": "2186",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1236",
+      "canonicalId": "2193",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1237",
+      "canonicalId": "2194",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1243",
+      "canonicalId": "2198",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1244",
+      "canonicalId": "2199",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1245",
+      "canonicalId": "2200",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1247",
+      "canonicalId": "2202",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1248",
+      "canonicalId": "2203",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1251",
+      "canonicalId": "2205",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1255",
+      "canonicalId": "2206",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1175",
+      "canonicalId": "2175",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1201",
+      "canonicalId": "2176",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1205",
+      "canonicalId": "2177",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1208",
+      "canonicalId": "2178",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1209",
+      "canonicalId": "2179",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1213",
+      "canonicalId": "2181",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1217",
+      "canonicalId": "2183",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1219",
+      "canonicalId": "2184",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1224",
+      "canonicalId": "2187",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1225",
+      "canonicalId": "2188",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1226",
+      "canonicalId": "2189",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1227",
+      "canonicalId": "2190",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1230",
+      "canonicalId": "2191",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1231",
+      "canonicalId": "2192",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1238",
+      "canonicalId": "2195",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1239",
+      "canonicalId": "2196",
+      "status": "HARD_MISSING"
+    },
+    {
+      "list": "MOULD",
+      "deprecatedId": "1240",
+      "canonicalId": "2197",
+      "status": "HARD_MISSING"
+    }
+  ],
+  "removedDeadCount": 342,
+  "repointedSamples": [
+    {
+      "src": "5291",
+      "oldTgt": "5288",
+      "newTgt": "5287",
+      "method": "unique_title_base"
+    },
+    {
+      "src": "2d666a6b-7e5e-4db6-98a8-a2acafd41f9b",
+      "oldTgt": "4285",
+      "newTgt": "4283",
+      "method": "variant_parent"
+    },
+    {
+      "src": "47b504cf-f367-4527-b0ec-71cd03a81d2f",
+      "oldTgt": "4156",
+      "newTgt": "4111",
+      "method": "variant_parent"
+    },
+    {
+      "src": "6f39efae-5f3c-44ce-a3e3-b1ab2076d168",
+      "oldTgt": "4288",
+      "newTgt": "4283",
+      "method": "variant_parent"
+    },
+    {
+      "src": "54efe82d-b1e4-414e-b309-6415e62a953a",
+      "oldTgt": "4291",
+      "newTgt": "4283",
+      "method": "variant_parent"
+    },
+    {
+      "src": "3bcfc9b5-8b9e-4b90-9d49-95a5bd9aa9d7",
+      "oldTgt": "4016",
+      "newTgt": "4001",
+      "method": "variant_parent"
+    },
+    {
+      "src": "3926d323-e827-4713-8702-c53a73378022",
+      "oldTgt": "4294",
+      "newTgt": "4283",
+      "method": "variant_parent"
+    },
+    {
+      "src": "377b3d53-8c6a-437b-bf30-64c6827eba70",
+      "oldTgt": "4296",
+      "newTgt": "4283",
+      "method": "variant_parent"
+    },
+    {
+      "src": "9476b0c1-0a19-41a6-84ac-f3683a691d30",
+      "oldTgt": "5875",
+      "newTgt": "ed8b1494-0be9-40f4-8f8d-13de1ddfac1b",
+      "method": "variant_parent"
+    },
+    {
+      "src": "95a1afc5-4a82-4464-96c6-330bd4203165",
+      "oldTgt": "5876",
+      "newTgt": "ed8b1494-0be9-40f4-8f8d-13de1ddfac1b",
+      "method": "variant_parent"
+    },
+    {
+      "src": "2c73be1b-bee8-4b9b-adbf-ddb4217acc79",
+      "oldTgt": "5877",
+      "newTgt": "ed8b1494-0be9-40f4-8f8d-13de1ddfac1b",
+      "method": "variant_parent"
+    },
+    {
+      "src": "60f5fbc7-c35e-4ae3-a7e9-e4210ecd2541",
+      "oldTgt": "5878",
+      "newTgt": "ed8b1494-0be9-40f4-8f8d-13de1ddfac1b",
+      "method": "variant_parent"
+    },
+    {
+      "src": "480d1c78-84b5-41ca-8403-bb4d647bfb3c",
+      "oldTgt": "4286",
+      "newTgt": "4283",
+      "method": "variant_parent"
+    },
+    {
+      "src": "2be29e1e-8468-40ff-bb06-ebaeea3465df",
+      "oldTgt": "5879",
+      "newTgt": "ed8b1494-0be9-40f4-8f8d-13de1ddfac1b",
+      "method": "variant_parent"
+    },
+    {
+      "src": "379554c0-adc0-4ffa-995e-3dfe93e35b33",
+      "oldTgt": "5880",
+      "newTgt": "ed8b1494-0be9-40f4-8f8d-13de1ddfac1b",
+      "method": "variant_parent"
+    },
+    {
+      "src": "86c10a2d-bcd2-4712-81f8-71e18f65cfad",
+      "oldTgt": "5881",
+      "newTgt": "ed8b1494-0be9-40f4-8f8d-13de1ddfac1b",
+      "method": "variant_parent"
+    },
+    {
+      "src": "e243887c-0b46-461c-bdda-627dd61cbe48",
+      "oldTgt": "5882",
+      "newTgt": "ed8b1494-0be9-40f4-8f8d-13de1ddfac1b",
+      "method": "variant_parent"
+    },
+    {
+      "src": "0cef9330-ef6f-4c65-b8c3-a8b68a594ff4",
+      "oldTgt": "5883",
+      "newTgt": "ed8b1494-0be9-40f4-8f8d-13de1ddfac1b",
+      "method": "variant_parent"
+    },
+    {
+      "src": "1575a822-3901-4a78-bf2e-9399e3d61784",
+      "oldTgt": "5884",
+      "newTgt": "ed8b1494-0be9-40f4-8f8d-13de1ddfac1b",
+      "method": "variant_parent"
+    },
+    {
+      "src": "40787a34-c66e-4f88-9589-4c8cb54bf240",
+      "oldTgt": "5885",
+      "newTgt": "ed8b1494-0be9-40f4-8f8d-13de1ddfac1b",
+      "method": "variant_parent"
+    },
+    {
+      "src": "d81bb61b-b17e-45f8-8776-df688f9b5508",
+      "oldTgt": "6338",
+      "newTgt": "6337",
+      "method": "variant_parent"
+    },
+    {
+      "src": "f7c4980b-ac39-4d3d-9b09-db890ee84ca5",
+      "oldTgt": "5886",
+      "newTgt": "ed8b1494-0be9-40f4-8f8d-13de1ddfac1b",
+      "method": "variant_parent"
+    },
+    {
+      "src": "aa469d86-854b-41c9-9049-570947e431c0",
+      "oldTgt": "5887",
+      "newTgt": "ed8b1494-0be9-40f4-8f8d-13de1ddfac1b",
+      "method": "variant_parent"
+    },
+    {
+      "src": "bf2a97b2-b420-4e3d-b082-3beb975098a6",
+      "oldTgt": "5888",
+      "newTgt": "ed8b1494-0be9-40f4-8f8d-13de1ddfac1b",
+      "method": "variant_parent"
+    },
+    {
+      "src": "7275615b-e751-4a01-8fff-002c12980334",
+      "oldTgt": "5889",
+      "newTgt": "ed8b1494-0be9-40f4-8f8d-13de1ddfac1b",
+      "method": "variant_parent"
+    }
+  ]
+}

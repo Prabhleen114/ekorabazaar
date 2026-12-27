@@ -500,6 +500,29 @@ export function resolveProductVariantsAndUnit(params: {
 
   resolvedVariants = dedupeResolvedVariants(resolvedVariants);
 
+  // Safeguard against severely inverted bulk-drum pricing (e.g. a 215 Kg drum priced <= 20 Kg pack)
+  if (resolvedVariants.length > 1) {
+    const parseWeightKg = (v: ProductVariantNormalized): number | null => {
+      if (typeof v.weightKg === 'number' && v.weightKg > 0) return v.weightKg;
+      const m = v.size.match(/(\d+(?:\.\d+)?)\s*(kg|kgs|l|ltr|litre|litres|liter|liters)\b/i);
+      return m ? Number(m[1]) : null;
+    };
+    const maxNonDrumKgPrice = resolvedVariants.reduce((max, v) => {
+      if (/drum/i.test(v.size)) return max;
+      const kg = parseWeightKg(v);
+      if (kg !== null && kg >= 5 && v.price > max) return v.price;
+      return max;
+    }, 0);
+    if (maxNonDrumKgPrice > 0) {
+      resolvedVariants = resolvedVariants.map((v) => {
+        const kg = parseWeightKg(v);
+        return /drum/i.test(v.size) && kg !== null && kg >= 50 && v.price <= maxNonDrumKgPrice
+          ? { ...v, inStock: false, stock: 0 }
+          : v;
+      });
+    }
+  }
+
   const effectiveBaseTiers =
     dbTiers.length > 0
       ? dbTiers

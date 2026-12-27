@@ -57,7 +57,7 @@ Because perfumer's alcohol weighs roughly 0.81 g/ml and fragrance oil weighs rou
 | Distilled water | 5.0% | 1.25 g | Optional edge-softener |
 | **Total Batch (~30 ml)** | **100.0%** | **25.00 g** | Fills one 30 ml spray bottle |
 
-At verified Ekora Bazaar catalog rates, 4.50 g (about 4.7 ml) of fragrance oil costs **₹15–₹31** when poured from a 50 ml bottle (₹150–₹325), or roughly **₹34** from a 15 ml starter bottle (₹109). Adding perfumer's alcohol and a 30 ml glass atomiser from external packaging suppliers typically brings the complete bottle to ₹85–₹165—or browse our [perfume fragrance oils guide](/guides/perfume-fragrance-oils) if you prefer oil-only traditions explored in [Attar Making in India: Kannauj Tradition, Sandalwood Base and Adulteration](/blog/attar-making-in-india-kannauj-tradition-sandalwood-base-and-adulteration).
+At verified Ekora Bazaar catalog rates, 4.50 g (about 4.7 ml) of fragrance oil costs **₹15–₹31** when poured from a 50 ml bottle (₹150–₹325), or roughly **₹34** from a 15 ml starter bottle (₹109). Adding perfumer's alcohol and a 30 ml glass atomiser from external packaging suppliers typically brings the complete bottle to ₹85–₹165—or browse our [fragrance oils guide](/guides/fragrance-oils) if you prefer oil-only traditions explored in [Attar Making in India: Kannauj Tradition, Sandalwood Base and Adulteration](/blog/attar-making-in-india-kannauj-tradition-sandalwood-base-and-adulteration).
 
 ## Frequently Asked Questions
 

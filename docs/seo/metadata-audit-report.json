@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-12-27T17:43:27.325Z",
+  "totalProductsProcessed": 6234,
+  "batchSize": 500,
+  "outputPath": "src/lib/data/product-seo-metadata.json",
+  "outputBytes": 2008621,
+  "outputKB": 1961.5,
+  "before": {
+    "duplicateTitles": 326,
+    "duplicateDescriptions": 1602,
+    "boilerplateDescriptions": 1938,
+    "unsupportedFoodGradeClaims": 626
+  },
+  "after": {
+    "uniqueTitles": 6234,
+    "duplicateTitles": 0,
+    "uniqueDescriptions": 6234,
+    "duplicateDescriptions": 0,
+    "boilerplateReplaced": 1938,
+    "unsupportedFoodGradeClaimsRemoved": 626,
+    "olfactoryNotesEmbedded": 17,
+    "verifiedPackAttributesUsed": 767
+  }
+}

@@ -13,7 +13,9 @@
     "lint": "eslint",
     "postinstall": "prisma generate",
     "test": "vitest run",
-    "check-catalog": "tsx scripts/check-catalog-counts.ts"
+    "check-catalog": "tsx scripts/check-catalog-counts.ts",
+    "seo:guard": "npx --yes tsx scripts/seo-guard.ts",
+    "seo:metadata": "npx --yes tsx scripts/generate-catalog-seo-metadata.ts"
   },
   "dependencies": {
     "@google-analytics/data": "^7.1.0",

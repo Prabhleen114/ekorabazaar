@@ -9,9 +9,12 @@ import {
   getAllWholesaleDefinitions,
   resolveWholesaleCategoryBySlug,
   FRAGRANCE_RELATED_CROSS_LINKS,
+  TAXONOMY_GROWTH_CROSS_LINKS,
   PERFUME_BASE_CATEGORY_SLUGS,
   WholesaleCategoryDefinition,
 } from "@/lib/fragrance-collections";
+import { getAuditMetaForProduct } from "@/lib/catalogue-audit";
+import { resolveAvailabilityMeta } from "@/lib/availability";
 import { normalizeProductBasePriceToINR } from "@/lib/pricing";
 import {
   normalizeWholesaleCategoryKey,
@@ -58,6 +61,7 @@ async function getWholesaleProducts(
   const categorySetLower = new Set(categoryList.map((c) => c.toLowerCase()));
   const requestedPage = Math.max(1, Number(searchParamsObj?.page) || 1);
 
+  const isAuditScoped = Boolean(categoryObj.auditDomain || categoryObj.auditSubdomain);
   const catalogJsonProducts = getCatalogJsonProducts() as any[];
   const catalogJsonById = new Map<string, any>();
   const candidateJsonIds: string[] = [];
@@ -65,6 +69,17 @@ async function getWholesaleProducts(
     const pid = String(p?.id ?? "");
     if (!pid) continue;
     catalogJsonById.set(pid, p);
+    if (isAuditScoped) {
+      const meta = getAuditMetaForProduct(pid);
+      if (
+        meta &&
+        (!categoryObj.auditDomain || meta.domain.toLowerCase() === categoryObj.auditDomain.toLowerCase()) &&
+        (!categoryObj.auditSubdomain || meta.subdomain.toLowerCase() === categoryObj.auditSubdomain.toLowerCase())
+      ) {
+        candidateJsonIds.push(pid);
+      }
+      continue;
+    }
     const pCat = normalizeWholesaleCategoryKey(p.category);
     if (categorySetLower.has(pCat) || pCat === canonicalCategory || p.category === categoryObj.label) {
       candidateJsonIds.push(pid);
@@ -74,22 +89,39 @@ async function getWholesaleProducts(
   let eligibleDbRows: any[] = [];
   const suppressedOrMovedDbIds = new Set<string>();
   try {
-    const whereClause = {
-      OR: categoryList.map((c) => ({ category: { equals: c, mode: "insensitive" as const } })),
-      status: ProductStatus.PUBLISHED,
-      isActive: true,
-      AND: [
-        {
-          OR: [
-            { sellerId: null },
-            { seller: { accountStatus: SellerAccountStatus.ACTIVE } },
+    const whereClause = isAuditScoped
+      ? {
+          id: { in: candidateJsonIds.length > 0 ? candidateJsonIds : ["__none__"] },
+          status: ProductStatus.PUBLISHED,
+          isActive: true,
+          AND: [
+            {
+              OR: [
+                { sellerId: null },
+                { seller: { accountStatus: SellerAccountStatus.ACTIVE } },
+              ],
+            },
+            ...(searchParamsObj?.q
+              ? [{ title: { contains: String(searchParamsObj.q), mode: "insensitive" as const } }]
+              : []),
           ],
-        },
-        ...(searchParamsObj?.q
-          ? [{ title: { contains: String(searchParamsObj.q), mode: "insensitive" as const } }]
-          : []),
-      ],
-    };
+        }
+      : {
+          OR: categoryList.map((c) => ({ category: { equals: c, mode: "insensitive" as const } })),
+          status: ProductStatus.PUBLISHED,
+          isActive: true,
+          AND: [
+            {
+              OR: [
+                { sellerId: null },
+                { seller: { accountStatus: SellerAccountStatus.ACTIVE } },
+              ],
+            },
+            ...(searchParamsObj?.q
+              ? [{ title: { contains: String(searchParamsObj.q), mode: "insensitive" as const } }]
+              : []),
+          ],
+        };
 
     const [rows, overrideRows] = await Promise.all([
       prisma.product.findMany({
@@ -134,7 +166,7 @@ async function getWholesaleProducts(
         row.status !== ProductStatus.PUBLISHED ||
         row.isActive === false ||
         Boolean(row.sellerId && row.seller?.accountStatus !== SellerAccountStatus.ACTIVE) ||
-        (dbCat !== "" && !categorySetLower.has(dbCat) && dbCat !== canonicalCategory);
+        (!isAuditScoped && dbCat !== "" && !categorySetLower.has(dbCat) && dbCat !== canonicalCategory);
       if (isSuppressed) {
         suppressedOrMovedDbIds.add(String(row.id));
       }
@@ -153,6 +185,7 @@ async function getWholesaleProducts(
     catalogJsonById,
     deletedIds,
     isDeprecatedId: isDeprecatedProductId,
+    getAuditMeta: getAuditMetaForProduct,
     searchQuery: searchParamsObj?.q,
     page: requestedPage,
     pageSize: WHOLESALE_PAGE_SIZE,
@@ -224,22 +257,34 @@ export default async function WholesaleCategoryPage({ params, searchParams }: Pr
     categoryObj.includeCategories?.[0] || categoryObj.label
   ).slice(0, 3);
 
+  const canonicalPageUrl =
+    currentPage > 1
+      ? `https://ekorabazaar.in/wholesale/${slug}?page=${currentPage}`
+      : `https://ekorabazaar.in/wholesale/${slug}`;
+
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "name": categoryObj.h1 || `Wholesale ${categoryObj.label}`,
     "description": categoryObj.seoDescription || `B2B Marketplace for wholesale ${categoryObj.label} in India.`,
-    "url": `https://ekorabazaar.in/wholesale/${slug}`,
+    "url": canonicalPageUrl,
     "mainEntity": {
       "@type": "ItemList",
       "numberOfItems": totalProductsCount,
       "itemListElement": products.map((p, idx) => {
         const img = p.imageUrl || "https://ekorabazaar.in/og-image.jpg";
         const absImg = img.startsWith("http") ? img : `https://ekorabazaar.in${img}`;
-        const priceInr = p.isQuoteOnly ? 0 : normalizeProductBasePriceToINR(p);
+        const priceInr = normalizeProductBasePriceToINR(p);
+        const avail = resolveAvailabilityMeta({
+          id: p.id,
+          category: p.category,
+          inStock: !p.isQuoteOnly,
+          isQuoteOnly: p.isQuoteOnly,
+          price: priceInr,
+        });
         return {
           "@type": "ListItem",
-          "position": idx + 1,
+          "position": (currentPage - 1) * WHOLESALE_PAGE_SIZE + idx + 1,
           "item": {
             "@type": "Product",
             "url": `https://ekorabazaar.in/products/${p.id}`,
@@ -251,7 +296,7 @@ export default async function WholesaleCategoryPage({ params, searchParams }: Pr
                     "@type": "Offer",
                     "priceCurrency": "INR",
                     "price": priceInr,
-                    "availability": "https://schema.org/InStock",
+                    "availability": avail.schemaAvailability,
                   },
                 }
               : {}),
@@ -269,7 +314,11 @@ export default async function WholesaleCategoryPage({ params, searchParams }: Pr
 
   const categoryFaqs = getWholesaleCategoryFaqs(categoryObj.label);
   const faqSchema = generateFaqSchema(categoryFaqs);
-  const shopFilterUrl = categoryObj.includeCategories?.[0]
+  const shopFilterUrl = categoryObj.auditDomain
+    ? categoryObj.auditSubdomain
+      ? `/shop?auditDomain=${encodeURIComponent(categoryObj.auditDomain)}&subdomain=${encodeURIComponent(categoryObj.auditSubdomain)}`
+      : `/shop?auditDomain=${encodeURIComponent(categoryObj.auditDomain)}`
+    : categoryObj.includeCategories?.[0]
     ? `/shop?category=${encodeURIComponent(categoryObj.includeCategories[0])}`
     : `/shop?category=${encodeURIComponent(categoryObj.label)}`;
 
@@ -382,6 +431,33 @@ export default async function WholesaleCategoryPage({ params, searchParams }: Pr
             </p>
             <div className="flex flex-wrap gap-2">
               {FRAGRANCE_RELATED_CROSS_LINKS.map((item) => {
+                const isCurrent = item.href.endsWith(`/${slug}`);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                      isCurrent
+                        ? "bg-brand-charcoal text-white border-brand-charcoal"
+                        : "bg-stone-50 text-brand-charcoal border-stone-200 hover:border-brand-orange hover:text-brand-orange"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Taxonomy Growth Cross-Links for Moulds, Decor, Botanicals & Tools */}
+        {categoryObj.isTaxonomyGrowth && (
+          <div className="mt-6 bg-white p-4 rounded-2xl border border-brand-linen">
+            <p className="text-[11px] font-mono uppercase tracking-wider text-brand-charcoal/60 mb-2.5">
+              Explore More Wholesale Collections
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {TAXONOMY_GROWTH_CROSS_LINKS.map((item) => {
                 const isCurrent = item.href.endsWith(`/${slug}`);
                 return (
                   <Link

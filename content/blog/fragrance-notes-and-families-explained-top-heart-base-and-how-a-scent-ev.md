@@ -42,7 +42,7 @@ To describe and organize scents consistently, perfumers classify formulas into s
 5. **Fougère:** French for "fern-like," traditionally pairing Lavender top/heart notes with herbaceous Geranium, sweet Coumarin (hay-like), and mossy or woody bases—classic in men's grooming.
 6. **Chypre:** Structured contrast between bright Bergamot on top, a floral heart (Rose or Jasmine), and an earthy base of Labdanum, Patchouli, or Oakmoss.
 
-You can explore single botanicals in [Wholesale Essential Oils](/wholesale/essential-oils) or pre-balanced compounds in [Wholesale Perfume Fragrance Oils](/wholesale/perfume-fragrance-oils), and review blending fundamentals in our [Perfume & Fragrance Oils Guide](/guides/perfume-fragrance-oils).
+You can explore single botanicals in [Wholesale Essential Oils](/wholesale/essential-oils) or pre-balanced compounds in [Wholesale Perfume Fragrance Oils](/wholesale/perfume-fragrance-oils), and review blending fundamentals in our [Fragrance Oils Guide](/guides/fragrance-oils).
 
 ## Beginner 6-Oil Blotter Exercise
 

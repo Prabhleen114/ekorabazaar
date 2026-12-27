@@ -9,9 +9,10 @@ interface Props {
   images?: string[];
   productName: string;
   category?: string;
+  primaryAlt?: string;
 }
 
-export default function ProductGallery({ mainImage, images: propImages, productName, category = "" }: Props) {
+export default function ProductGallery({ mainImage, images: propImages, productName, category = "", primaryAlt }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectedDesktopIndex, setSelectedDesktopIndex] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -129,7 +130,7 @@ export default function ProductGallery({ mainImage, images: propImages, productN
               >
                 <ProductImageClient
                   src={img.src}
-                  alt={`${productName} - ${img.label}`}
+                  alt={idx === 0 && primaryAlt ? primaryAlt : `${productName} - ${img.label}`}
                   priority={idx === 0}
                   quality={90}
                   sizes="(max-width: 768px) 100vw, 800px"
@@ -210,7 +211,7 @@ export default function ProductGallery({ mainImage, images: propImages, productN
         <div className="aspect-[4/5] w-full bg-stone-50/50 border border-stone-200/80 flex items-center justify-center p-8 overflow-hidden relative group">
           <ProductImageClient
             src={slideImages[safeDesktopIndex]?.src || mainImage}
-            alt={`${productName} - ${slideImages[safeDesktopIndex]?.label || "Product"}`}
+            alt={safeDesktopIndex === 0 && primaryAlt ? primaryAlt : `${productName} - ${slideImages[safeDesktopIndex]?.label || "Product"}`}
             priority={true}
             quality={95}
             sizes="50vw"

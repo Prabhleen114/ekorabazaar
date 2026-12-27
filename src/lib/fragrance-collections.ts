@@ -8,6 +8,9 @@ export interface WholesaleCategoryDefinition {
   includeCategories?: string[];
   /** Optional title/keyword filter tokens to curate intent-specific landing pages */
   titleMatchPatterns?: string[];
+  /** Optional verified taxonomy audit filter (server-side via catalogue-audit-map.json) */
+  auditDomain?: string;
+  auditSubdomain?: string;
   /** Custom SEO title (used directly without overwriting, or trimmed cleanly for layout template) */
   seoTitle?: string;
   seoDescription?: string;
@@ -15,6 +18,7 @@ export interface WholesaleCategoryDefinition {
   heroIntro?: string;
   isVirtualIntent?: boolean;
   isFragranceRelated?: boolean;
+  isTaxonomyGrowth?: boolean;
 }
 
 export const FRAGRANCE_PRIORITY_SLUGS = [
@@ -248,6 +252,197 @@ export const EXTENDED_TAXONOMY_CATEGORIES: WholesaleCategoryDefinition[] = [
   { slug: "cake-chocolate-decorating", label: "Cake & Chocolate Decorating", id: "Cake & Chocolate Decorating" },
 ];
 
+/**
+ * Phase 4 — High-intent commercial B2B wholesale landing pages derived from the
+ * 23-domain / 206 domain–subdomain SKU audit (beyond candles, soaps & perfumery).
+ * Excludes held internal domains (Industrial chemicals, Pet grooming, Identity review).
+ */
+export const TAXONOMY_GROWTH_COLLECTIONS: WholesaleCategoryDefinition[] = [
+  {
+    slug: "urli-diya-decor",
+    label: "Urli Bowls & Diya Decor",
+    id: "Urli Bowls & Diya Decor",
+    auditDomain: "Decor & accessories",
+    auditSubdomain: "Urlis & diyas",
+    seoTitle: "Wholesale Urli Bowls & Diyas India | Festive & Wedding Decor Bulk",
+    seoDescription:
+      "Source wholesale brass-finish urli bowls, lotus diyas, floating tea-light vessels & festive candle holders for Diwali hampers, weddings & corporate gifting across India.",
+    h1: "Wholesale Urli Bowls, Diyas & Festive Decor Vessels",
+    heroIntro:
+      "Stock metal urli bowls, decorative lotus diyas, and tea-light holders tailored for Indian festive hampers, wedding return gifts, hospitality styling, and candle studios with transparent INR pricing and GST invoicing.",
+    isTaxonomyGrowth: true,
+  },
+  {
+    slug: "devotional-idol-moulds",
+    label: "Devotional & Idol Moulds",
+    id: "Devotional & Idol Moulds",
+    auditDomain: "Moulds",
+    auditSubdomain: "Devotional figures",
+    seoTitle: "Devotional & Idol Silicone Moulds Wholesale India | Ganesh, Lakshmi & Diya",
+    seoDescription:
+      "Buy wholesale silicone moulds for Ganesh, Lakshmi, Shiva, Buddha & temple diya casting in wax, plaster, gypsum & resin. Studio packs & GST billing on Ekora Bazaar.",
+    h1: "Devotional Idol & Temple Figurine Silicone Moulds Wholesale",
+    heroIntro:
+      "Explore flexible casting moulds shaped for Ganesh, Lakshmi, Buddha, Shivling, and festive temple motifs—built for wax, eco-resin, plaster of Paris, and cement decor studios preparing Diwali and gifting collections.",
+    isTaxonomyGrowth: true,
+  },
+  {
+    slug: "tray-coaster-moulds",
+    label: "Tray, Dish & Coaster Moulds",
+    id: "Tray, Dish & Coaster Moulds",
+    auditDomain: "Moulds",
+    auditSubdomain: "Trays, dishes & coasters",
+    seoTitle: "Tray & Coaster Silicone Moulds Wholesale India | Jesmonite & Resin",
+    seoDescription:
+      "Shop 200+ wholesale silicone tray, oval trinket dish & coaster moulds for epoxy resin, Jesmonite, concrete & gypsum homeware studios in India.",
+    h1: "Wholesale Tray, Trinket Dish & Coaster Moulds",
+    heroIntro:
+      "Source ribbed oval dishes, scalloped bowls, terrazzo coaster sets, and vanity tray moulds suited for Jesmonite, eco-casting powder, concrete, and glossy epoxy resin homeware brands.",
+    isTaxonomyGrowth: true,
+  },
+  {
+    slug: "vase-planter-holder-moulds",
+    label: "Vase, Planter & Holder Moulds",
+    id: "Vase, Planter & Holder Moulds",
+    auditDomain: "Moulds",
+    auditSubdomain: "Vessels & holders",
+    seoTitle: "Vase, Planter & Candle Holder Moulds Wholesale India | Bulk Casting",
+    seoDescription:
+      "Browse 490+ wholesale silicone moulds for vases, planters, tealight holders & lidded trinket jars. Built for eco-resin, concrete, gypsum & candle studios.",
+    h1: "Wholesale Vase, Planter, Jar & Candle Holder Moulds",
+    heroIntro:
+      "Scale home-decor and vessel production with nearly 500 vase, planter, fluted jar, and candle holder moulds suited for gypsum, cement, eco-resin, and wax casting lines across India.",
+    isTaxonomyGrowth: true,
+  },
+  {
+    slug: "floral-botanical-moulds",
+    label: "Floral & Botanical Moulds",
+    id: "Floral & Botanical Moulds",
+    auditDomain: "Moulds",
+    auditSubdomain: "Flowers & foliage",
+    seoTitle: "Flower & Botanical Silicone Moulds Wholesale India | Peony, Rose & Lotus",
+    seoDescription:
+      "Shop 760+ wholesale flower silicone moulds including peony, rose, lotus, sunflower, daisy & leaf embeds for candles, wax melts, soaps & resin art.",
+    h1: "Wholesale Flower, Peony, Rose & Botanical Silicone Moulds",
+    heroIntro:
+      "Discover Ekora Bazaar's largest sculptural mould library—peonies, roses, lotus blooms, succulents, and botanical leaves for bouquet candles, wax sachets, artisan soaps, and casting studios.",
+    isTaxonomyGrowth: true,
+  },
+  {
+    slug: "jewellery-keychain-moulds",
+    label: "Jewellery & Keychain Moulds",
+    id: "Jewellery & Keychain Moulds",
+    auditDomain: "Moulds",
+    auditSubdomain: "Jewellery & charms",
+    seoTitle: "Resin Jewellery & Keychain Moulds Wholesale India | Earrings & Charms",
+    seoDescription:
+      "Buy wholesale epoxy resin jewellery, pendant, bangle, earring & keychain silicone moulds for handmade accessory brands and craft studios in India.",
+    h1: "Wholesale Resin Jewellery, Pendant & Keychain Moulds",
+    heroIntro:
+      "Source compact multi-cavity silicone moulds for earrings, pendants, charms, beads, and custom resin keychains—designed for glossy demoulding and small-batch gifting brands.",
+    isTaxonomyGrowth: true,
+  },
+  {
+    slug: "chocolate-candy-moulds",
+    label: "Chocolate & Candy Moulds",
+    id: "Chocolate & Candy Moulds",
+    auditDomain: "Moulds",
+    auditSubdomain: "Chocolate & candy designs",
+    seoTitle: "Chocolate & Candy Moulds Wholesale India | Bars, Bonbons & Confectionery",
+    seoDescription:
+      "Source wholesale chocolate bar, bonbon, truffle & candy moulds for bakeries, chocolatiers & dessert studios in India. Transparent INR pricing & GST invoice.",
+    h1: "Wholesale Chocolate Bar, Bonbon & Candy Moulds",
+    heroIntro:
+      "Browse chocolate bar, praline, truffle, and confectionery cavity moulds suited for boutique bakeries and home chocolatiers. Confirm food-contact documentation per SKU before commercial production.",
+    isTaxonomyGrowth: true,
+  },
+  {
+    slug: "herbal-powders-botanicals",
+    label: "Herbal Powders & Plant Botanicals",
+    id: "Herbal Powders & Plant Botanicals",
+    auditDomain: "Botanicals & natural oils",
+    auditSubdomain: "Plant powders & herbs",
+    seoTitle: "Herbal & Botanical Powders Wholesale India | Cosmetic & Soap Grade",
+    seoDescription:
+      "Buy wholesale herbal powders, natural clays, ubtan botanicals & dried plant herbs for handmade soaps, face packs, hair masks & clean beauty formulation in India.",
+    h1: "Wholesale Herbal Powders, Botanicals & Natural Formulating Herbs",
+    heroIntro:
+      "Source cosmetic-grade plant powders and dried botanicals used in artisan soaps, clay masks, hair ubtans, and herbal personal-care blends—in stock with low MOQ and pan-India GST dispatch.",
+    isTaxonomyGrowth: true,
+  },
+  {
+    slug: "botanical-extracts",
+    label: "Botanical Extracts Wholesale",
+    id: "Botanical Extracts Wholesale",
+    auditDomain: "Botanicals & natural oils",
+    auditSubdomain: "Botanical extracts",
+    seoTitle: "Cosmetic Botanical Extracts Wholesale India | Skincare & Haircare Actives",
+    seoDescription:
+      "Source bulk botanical extracts for serums, creams, shampoos, body washes & herbal cosmetic formulations across India. Request COA/TDS & GST invoice.",
+    h1: "Wholesale Botanical Extracts for Skincare & Haircare Formulation",
+    heroIntro:
+      "Formulate face washes, serums, hair tonics, and lotions with water- and oil-compatible botanical extracts available in studio trial packs and bulk cosmetic manufacturing quantities.",
+    isTaxonomyGrowth: true,
+  },
+  {
+    slug: "mixing-pouring-tools",
+    label: "Mixing, Filling & Pouring Tools",
+    id: "Mixing, Filling & Pouring Tools",
+    auditDomain: "Tools & equipment",
+    auditSubdomain: "Mixing, filling & pouring",
+    seoTitle: "Wax Pouring Jugs, Beakers & Studio Mixing Tools Wholesale India",
+    seoDescription:
+      "Buy wholesale silicone measuring cups, stainless pouring pitchers, funnels & studio mixing equipment for candle, soap, resin & skincare batch production.",
+    h1: "Wholesale Mixing, Measuring, Filling & Pouring Equipment",
+    heroIntro:
+      "Equip your production table with graduated silicone measuring jugs, heat-ready pouring pitchers, pipettes, and funnels built for repeatable candle, soap, fragrance, and cosmetic batching.",
+    isTaxonomyGrowth: true,
+  },
+  {
+    slug: "heart-wedding-moulds",
+    label: "Heart & Wedding Favour Moulds",
+    id: "Heart & Wedding Favour Moulds",
+    auditDomain: "Moulds",
+    auditSubdomain: "Hearts & weddings",
+    seoTitle: "Heart & Wedding Favour Moulds Wholesale India | Return Gift Casting",
+    seoDescription:
+      "Shop 240+ wholesale heart, rose-heart, bow & bridal silicone moulds for wedding return gifts, Valentine collections, scented candles & soaps in India.",
+    h1: "Wholesale Heart, Bridal & Wedding Favour Silicone Moulds",
+    heroIntro:
+      "Create custom wedding hampers, engagement favours, and Valentine launches with over 240 heart, couple, bow, and floral emblem moulds ready for wax, soap, plaster, and resin studios.",
+    isTaxonomyGrowth: true,
+  },
+  {
+    slug: "animal-nature-moulds",
+    label: "Animal & Nature Moulds",
+    id: "Animal & Nature Moulds",
+    auditDomain: "Moulds",
+    auditSubdomain: "Animals & insects",
+    seoTitle: "Animal & Nature Silicone Moulds Wholesale India | Teddy, Butterfly & More",
+    seoDescription:
+      "Explore 250+ wholesale teddy bear, butterfly, bee, bird & wildlife silicone moulds for baby shower favours, novelty candles, soaps & craft casting.",
+    h1: "Wholesale Animal, Butterfly & Wildlife Silicone Moulds",
+    heroIntro:
+      "Produce baby shower favours, nursery decor, and novelty gifting lines with 250+ bear, butterfly, owl, bee, and animal-themed silicone moulds designed for easy studio demoulding.",
+    isTaxonomyGrowth: true,
+  },
+];
+
+export const TAXONOMY_GROWTH_CROSS_LINKS = [
+  { label: "Urli Bowls & Diyas", href: "/wholesale/urli-diya-decor" },
+  { label: "Devotional Idol Moulds", href: "/wholesale/devotional-idol-moulds" },
+  { label: "Tray & Coaster Moulds", href: "/wholesale/tray-coaster-moulds" },
+  { label: "Vase & Planter Moulds", href: "/wholesale/vase-planter-holder-moulds" },
+  { label: "Floral & Botanical Moulds", href: "/wholesale/floral-botanical-moulds" },
+  { label: "Jewellery & Keychain Moulds", href: "/wholesale/jewellery-keychain-moulds" },
+  { label: "Chocolate & Candy Moulds", href: "/wholesale/chocolate-candy-moulds" },
+  { label: "Herbal Powders & Herbs", href: "/wholesale/herbal-powders-botanicals" },
+  { label: "Botanical Extracts", href: "/wholesale/botanical-extracts" },
+  { label: "Mixing & Pouring Tools", href: "/wholesale/mixing-pouring-tools" },
+  { label: "Heart & Wedding Moulds", href: "/wholesale/heart-wedding-moulds" },
+  { label: "Animal & Nature Moulds", href: "/wholesale/animal-nature-moulds" },
+];
+
 export function slugifyCategory(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
@@ -278,6 +473,13 @@ export function getAllWholesaleDefinitions(): WholesaleCategoryDefinition[] {
     if (!existingSlugs.has(ext.slug)) {
       existingSlugs.add(ext.slug);
       merged.push(ext);
+    }
+  }
+
+  for (const growth of TAXONOMY_GROWTH_COLLECTIONS) {
+    if (!existingSlugs.has(growth.slug)) {
+      existingSlugs.add(growth.slug);
+      merged.push(growth);
     }
   }
 

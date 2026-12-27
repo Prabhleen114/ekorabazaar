@@ -1,0 +1,42 @@
+name: Continuous SEO Protection
+
+on:
+  pull_request:
+    paths:
+      - "src/lib/data/**"
+      - "src/lib/seo.ts"
+      - "src/lib/product-redirects.ts"
+      - "src/lib/fragrance-collections.ts"
+      - "src/lib/product-description.ts"
+      - "src/lib/catalogue-taxonomy-config.ts"
+      - "src/components/CategoryIntro.tsx"
+      - "src/components/BuyerFooter.tsx"
+      - "src/app/sitemap.ts"
+      - "public/robots.txt"
+      - "public/llms.txt"
+      - "content/**"
+      - "scripts/seo-guard.ts"
+  push:
+    branches: [main]
+    paths:
+      - "src/lib/data/**"
+      - "src/lib/seo.ts"
+      - "src/lib/product-redirects.ts"
+      - "src/lib/fragrance-collections.ts"
+      - "src/app/sitemap.ts"
+      - "public/robots.txt"
+      - "scripts/seo-guard.ts"
+  workflow_dispatch:
+
+jobs:
+  seo-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run seo:guard
+      - run: npx vitest run tests/seo-protection.test.ts tests/seo-master-execution.test.ts tests/seo-fragrance-discoverability.test.ts

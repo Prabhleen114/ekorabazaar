@@ -53,6 +53,8 @@ import { getCanonicalProductId } from '@/lib/product-redirects';
 import { normalizeProductTitle } from '@/lib/product-title';
 import { resolveCleanProductDescription, isWrongMoldBoilerplate } from '@/lib/product-description';
 import { normalizeImageSrc } from '@/lib/image-optimization';
+import { getPersistedProductSeoMeta } from '@/lib/product-seo-metadata';
+import { isHeldOrRestrictedAuditItem } from '@/lib/catalogue-audit';
 
 let _duplicateProductTitleKeys: Set<string> | null = null;
 function truncateSeoTitleKey(raw: string): string {
@@ -130,18 +132,31 @@ export function generateProductMetadata(product: any): Metadata {
   const canonicalId = getCanonicalProductId(String(product.id));
   const rawTitle = normalizeProductTitle(String(product.title || product.name || 'Wholesale Supply'), 'Wholesale Supply');
   const category = product.category ? String(product.category).trim() : '';
-  const dupKeys = getDuplicateProductTitleKeys();
-  const isDuplicateTitle = dupKeys.has(rawTitle.toLowerCase()) || dupKeys.has(truncateSeoTitleKey(rawTitle));
+  const rawPersistedMeta = getPersistedProductSeoMeta(canonicalId);
+  const persistedMeta =
+    rawPersistedMeta &&
+    (!category ||
+      rawPersistedMeta.description.toLowerCase().includes(category.toLowerCase()) ||
+      rawPersistedMeta.imageAlt.toLowerCase().includes(category.toLowerCase()))
+      ? rawPersistedMeta
+      : null;
+  const dupKeys = persistedMeta ? null : getDuplicateProductTitleKeys();
+  const isDuplicateTitle = dupKeys ? dupKeys.has(rawTitle.toLowerCase()) || dupKeys.has(truncateSeoTitleKey(rawTitle)) : false;
   const shortRef = /^[0-9]+$/.test(canonicalId) ? canonicalId : canonicalId.slice(0, 6);
 
-  let qualifiedTitle = rawTitle;
-  if (isDuplicateTitle) {
-    const suffix = `(#${shortRef})`;
-    const maxBaseLen = Math.max(24, 60 - suffix.length - 1);
-    const trimmedBase = rawTitle.length > maxBaseLen ? `${rawTitle.slice(0, maxBaseLen - 3).trimEnd()}...` : rawTitle;
-    qualifiedTitle = `${trimmedBase} ${suffix}`;
+  let title: string;
+  if (persistedMeta && persistedMeta.title) {
+    title = persistedMeta.title;
+  } else {
+    let qualifiedTitle = rawTitle;
+    if (isDuplicateTitle) {
+      const suffix = `(#${shortRef})`;
+      const maxBaseLen = Math.max(24, 60 - suffix.length - 1);
+      const trimmedBase = rawTitle.length > maxBaseLen ? `${rawTitle.slice(0, maxBaseLen - 3).trimEnd()}...` : rawTitle;
+      qualifiedTitle = `${trimmedBase} ${suffix}`;
+    }
+    title = qualifiedTitle.length > 60 ? `${qualifiedTitle.slice(0, 57).trimEnd()}...` : qualifiedTitle;
   }
-  const title = qualifiedTitle.length > 60 ? `${qualifiedTitle.slice(0, 57).trimEnd()}...` : qualifiedTitle;
   const basePrice = normalizeProductBasePriceToINR(product);
 
   const rawCleanDesc = resolveCleanProductDescription({
@@ -162,7 +177,9 @@ export function generateProductMetadata(product: any): Metadata {
   const hasValidRawDesc =
     rawCleanDesc.length >= 40 && !isWrongMoldBoilerplate(rawCleanDesc, rawTitle, category);
   let description: string;
-  if (notesSnippet) {
+  if (persistedMeta && persistedMeta.description) {
+    description = persistedMeta.description;
+  } else if (notesSnippet) {
     const head = `${catSnippet}${brandSnippet}${refSnippet}${priceSnippet}`;
     const remainingForNotes = Math.max(55, 165 - head.length);
     const cleanNotes = notesSnippet.length > remainingForNotes
@@ -206,13 +223,14 @@ export function generateProductMetadata(product: any): Metadata {
       )
     : undefined;
   // Keep valid priced/RFQ/temporarily out-of-stock SKUs indexable (index, follow) with accurate Offer availability.
-  // Only mark truly unpriced placeholder records (basePrice <= 0) as noindex so refactors passing isQuoteOnly cannot deindex the catalog.
+  // Only mark truly unpriced placeholder records (basePrice <= 0) or held/restricted internal audit SKUs as noindex.
   const isUnpriced = basePrice <= 0;
+  const isRestrictedHold = isHeldOrRestrictedAuditItem(canonicalId);
 
   return {
     ...baseMeta,
     ...(metaKeywords && metaKeywords.length > 0 ? { keywords: metaKeywords } : {}),
-    ...(isUnpriced ? { robots: { index: false, follow: true } } : {}),
+    ...(isUnpriced || isRestrictedHold ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -440,17 +458,20 @@ export interface ProductGroupVariantInput {
 }
 
 export function generateProductGroupSchema(
-  product: { id: string | number; title?: string; name?: string; imageUrl?: string | null; image?: string | null; description?: string | null; stock?: number; inStock?: boolean; seller?: { businessName?: string } | null },
+  product: { id: string | number; title?: string; name?: string; category?: string | null; imageUrl?: string | null; image?: string | null; description?: string | null; tags?: string[] | null; stock?: number; inStock?: boolean; isQuoteOnly?: boolean; availabilityStatus?: string | null; seller?: { businessName?: string } | null },
   variants: ProductGroupVariantInput[],
   sellerName?: string
 ) {
   if (!Array.isArray(variants) || variants.length <= 1) return null;
   const canonicalId = getCanonicalProductId(String(product.id));
   const baseName = normalizeProductTitle(product.title || product.name, 'Wholesale Craft Supply');
-  const rawImg = product.imageUrl || product.image || "/og-image.jpg";
-  const absImage = rawImg.startsWith("http") ? rawImg : `${BASE_URL}${rawImg}`;
+  const normMainImg = normalizeImageSrc(product.imageUrl || product.image || "/og-image.jpg", "/og-image.jpg");
+  const absImage = normMainImg.startsWith("http")
+    ? normMainImg
+    : `${BASE_URL}${normMainImg.startsWith("/") ? normMainImg : `/${normMainImg}`}`;
   const hasExplicitStock = typeof product.stock === 'number';
   const isAvailable = hasExplicitStock ? product.stock! > 0 : product.inStock !== false;
+  const isHouseBrand = isHouseOfEkoraProduct(product, baseName, String(product.description || ''));
   let computedSeller = sellerName || (product.seller && product.seller.businessName) || "Ekora Bazaar";
   if (computedSeller === "Ekora Official Development" || computedSeller === "Ekora Official Supplier") {
     computedSeller = "Ekora Bazaar";
@@ -462,12 +483,24 @@ export function generateProductGroupSchema(
       const size = String(v?.size || "").trim();
       if (!size || rawPrice <= 0) return null;
       const variantSlug = size.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const normVarImg = v.image ? normalizeImageSrc(String(v.image), "/og-image.jpg") : "";
+      const absVarImg = normVarImg
+        ? (normVarImg.startsWith("http") ? normVarImg : `${BASE_URL}${normVarImg.startsWith("/") ? normVarImg : `/${normVarImg}`}`)
+        : absImage;
+      const varAvail = resolveAvailabilityMeta({
+        id: product.id,
+        category: product.category,
+        inStock: isAvailable && v.inStock !== false,
+        isQuoteOnly: product.isQuoteOnly,
+        price: rawPrice,
+        availabilityStatus: product.availabilityStatus,
+      });
       return {
         "@type": "Product",
         "name": `${baseName} (${size})`,
         "sku": `${canonicalId}-${variantSlug}`,
         "size": size,
-        "image": v.image ? (String(v.image).startsWith("http") ? v.image : `${BASE_URL}${v.image}`) : absImage,
+        "image": absVarImg,
         "offers": {
           "@type": "Offer",
           "url": `${BASE_URL}/products/${canonicalId}`,
@@ -475,7 +508,7 @@ export function generateProductGroupSchema(
           "price": rawPrice,
           "priceValidUntil": "2027-12-31",
           "itemCondition": "https://schema.org/NewCondition",
-          "availability": isAvailable && v.inStock !== false ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          "availability": varAvail.schemaAvailability,
           "seller": { "@type": "Organization", "name": computedSeller }
         }
       };
@@ -491,12 +524,13 @@ export function generateProductGroupSchema(
     "name": baseName,
     "description": resolveCleanProductDescription({
       title: baseName,
+      category: product.category,
       description: product.description,
     }),
     "url": `${BASE_URL}/products/${canonicalId}`,
     "productGroupID": canonicalId,
     "variesBy": ["https://schema.org/size"],
-    "brand": { "@type": "Brand", "name": "Ekora Bazaar", "url": BASE_URL },
+    "brand": { "@type": "Brand", "name": isHouseBrand ? "House of Ekora" : "Ekora Bazaar", "url": BASE_URL },
     "hasVariant": hasVariant,
   };
 }
@@ -532,7 +566,7 @@ export function generateItemListSchema(items: any[], listName: string, url: stri
     "itemListElement": items.map((item, index) => ({
       "@type": "ListItem",
       "position": index + 1,
-      "url": `${BASE_URL}/products/${item.id}`
+      "url": `${BASE_URL}/products/${getCanonicalProductId(String(item.id))}`
     }))
   };
 }
