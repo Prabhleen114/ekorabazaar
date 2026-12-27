@@ -10,7 +10,7 @@ import {
   type MaterialRecord,
 } from "@/lib/inventory-ledger";
 import seedData from "@/lib/data/operations-seed-data.json";
-import productsJson from "@/lib/data/products.json";
+import { getCatalogJsonProducts } from "@/lib/catalog-json";
 import {
   getAuditMetaForProduct,
   getCatalogueAuditSummary,
@@ -469,7 +469,7 @@ export async function handleGetAdminCeoDashboard(_req: NextRequest) {
 function buildCatalogueAuditPayload() {
   const summary = getCatalogueAuditSummary();
   const titleById = new Map<string, string>();
-  for (const row of productsJson as Array<{ id?: string | number; name?: string }>) {
+  for (const row of getCatalogJsonProducts() as Array<{ id?: string | number; name?: string }>) {
     if (row.id !== undefined && row.id !== null) {
       titleById.set(String(row.id), String(row.name || ""));
     }

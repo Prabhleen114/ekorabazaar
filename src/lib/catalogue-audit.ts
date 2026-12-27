@@ -1,4 +1,21 @@
 import auditMapData from "@/lib/data/catalogue-audit-map.json";
+import {
+  DISCOVERY_CUES,
+  HELD_INTERNAL_DOMAINS,
+  NAV_TAXONOMY_GROUPS,
+  PUBLIC_AUDIT_DOMAINS,
+  SUPPLY_GROUPS,
+  type SupplyGroupConfig,
+} from "@/lib/catalogue-taxonomy-config";
+
+export {
+  DISCOVERY_CUES,
+  HELD_INTERNAL_DOMAINS,
+  NAV_TAXONOMY_GROUPS,
+  PUBLIC_AUDIT_DOMAINS,
+  SUPPLY_GROUPS,
+  type SupplyGroupConfig,
+};
 
 export interface ProductAuditMeta {
   domain: string;
@@ -7,76 +24,6 @@ export interface ProductAuditMeta {
   reviewFlags: string[];
 }
 
-export interface SupplyGroupConfig {
-  id: string;
-  label: string;
-  href: string;
-  domains: string[];
-}
-
-/**
- * Compact 6-group "Shop by supply" top-level architecture from Ekora-Catalogue-Audit.html.
- * Excludes "Pet grooming" (internal hold until range verified) and "Identity review" (hold queue).
- */
-export const SUPPLY_GROUPS: SupplyGroupConfig[] = [
-  {
-    id: "moulds",
-    label: "Moulds",
-    href: "/shop?auditDomain=Moulds&sort=price_asc",
-    domains: ["Moulds"],
-  },
-  {
-    id: "scent",
-    label: "Scent",
-    href: "/shop?department=Scent%20%26%20Flavor%20Lab",
-    domains: ["Fragrance oils", "Perfume & attar", "Home & car fragrance"],
-  },
-  {
-    id: "personal-care",
-    label: "Personal Care",
-    href: "/shop?auditDomain=Soap%20%26%20bath",
-    domains: [
-      "Soap & bath",
-      "Skin & lip care",
-      "Hair & scalp care",
-      "Botanicals & natural oils",
-      "Formulation ingredients",
-    ],
-  },
-  {
-    id: "making",
-    label: "Making",
-    href: "/shop?auditDomain=Candle%20making",
-    domains: [
-      "Candle making",
-      "Resin & mineral casting",
-      "Colour & surface design",
-      "Tools & equipment",
-      "DIY kits",
-    ],
-  },
-  {
-    id: "containers-packing",
-    label: "Containers & Packing",
-    href: "/shop?auditDomain=Bottles%20%26%20containers",
-    domains: ["Bottles & containers", "Packaging & gifting"],
-  },
-  {
-    id: "decor",
-    label: "Decor & Accessories",
-    href: "/shop?auditDomain=Decor%20%26%20accessories",
-    domains: ["Decor & accessories"],
-  },
-];
-
-export const HELD_INTERNAL_DOMAINS = new Set(["Pet grooming", "Identity review"]);
-
-export const PUBLIC_AUDIT_DOMAINS: string[] = (auditMapData.domains as string[]).filter(
-  (d) => Boolean(d) && !HELD_INTERNAL_DOMAINS.has(d)
-);
-
-export const DISCOVERY_CUES: string[] = (auditMapData.cues as string[]) || [];
-
 type CompactEntry = [number, number, number[], number[]];
 
 const BY_ID = auditMapData.byId as unknown as Record<string, CompactEntry>;
@@ -84,6 +31,29 @@ const DOMAINS = auditMapData.domains as string[];
 const SUBDOMAINS = auditMapData.subdomains as string[];
 const CUES = auditMapData.cues as string[];
 const REVIEWS = auditMapData.reviews as string[];
+
+// Precomputed O(1) lookup cache for domain -> sorted subdomains
+const SUBDOMAINS_BY_DOMAIN_CACHE: Record<string, string[]> = (() => {
+  const buckets = new Map<string, Map<string, number>>();
+  for (const entry of Object.values(BY_ID)) {
+    const dom = (DOMAINS[entry[0]] || "").trim().toLowerCase();
+    const sub = SUBDOMAINS[entry[1]] || "";
+    if (!dom || !sub) continue;
+    let map = buckets.get(dom);
+    if (!map) {
+      map = new Map<string, number>();
+      buckets.set(dom, map);
+    }
+    map.set(sub, (map.get(sub) || 0) + 1);
+  }
+  const out: Record<string, string[]> = {};
+  for (const [dom, counts] of buckets.entries()) {
+    out[dom] = Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([s]) => s);
+  }
+  return out;
+})();
 
 export function getAuditMetaForProduct(productId: string | number | null | undefined): ProductAuditMeta | null {
   if (productId === null || productId === undefined) return null;
@@ -97,19 +67,17 @@ export function getAuditMetaForProduct(productId: string | number | null | undef
   };
 }
 
+export function isHeldOrRestrictedAuditItem(productId: string | number | null | undefined): boolean {
+  const meta = getAuditMetaForProduct(productId);
+  if (!meta) return false;
+  if (meta.domain && HELD_INTERNAL_DOMAINS.has(meta.domain)) return true;
+  if (meta.reviewFlags.some((f) => f === "Publication: HOLD")) return true;
+  return false;
+}
+
 export function getSubdomainsForAuditDomain(domain?: string | null): string[] {
   if (!domain) return [];
-  const target = domain.trim().toLowerCase();
-  const counts = new Map<string, number>();
-  for (const entry of Object.values(BY_ID)) {
-    const dom = DOMAINS[entry[0]] || "";
-    if (dom.toLowerCase() !== target) continue;
-    const sub = SUBDOMAINS[entry[1]] || "";
-    if (sub) counts.set(sub, (counts.get(sub) || 0) + 1);
-  }
-  return Array.from(counts.entries())
-    .sort((a, b) => b[1] - a[1])
-    .map(([s]) => s);
+  return SUBDOMAINS_BY_DOMAIN_CACHE[domain.trim().toLowerCase()] || [];
 }
 
 export interface CatalogueAuditAdminSummary {

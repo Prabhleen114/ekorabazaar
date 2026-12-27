@@ -26,8 +26,7 @@ import { normalizeProductTitle } from "@/lib/product-title";
 import {
   PUBLIC_AUDIT_DOMAINS,
   DISCOVERY_CUES,
-  getSubdomainsForAuditDomain,
-} from "@/lib/catalogue-audit";
+} from "@/lib/catalogue-taxonomy-config";
 
 type PriceOption = "all" | "under_500" | "500_1500" | "1500_3000" | "over_3000" | "custom";
 
@@ -61,10 +60,12 @@ export default function ShopClient({
   const selectedAuditDomain = searchParams.get("auditDomain") || searchParams.get("domain") || null;
   const selectedSubdomain = searchParams.get("subdomain") || null;
   const selectedCue = searchParams.get("cue") || null;
-  const auditSubdomains = useMemo(
-    () => getSubdomainsForAuditDomain(selectedAuditDomain),
-    [selectedAuditDomain]
-  );
+  const auditSubdomains = useMemo(() => {
+    if (!selectedAuditDomain || !initialFacets?.subdomains) return [];
+    return Object.entries(initialFacets.subdomains)
+      .sort((a, b) => b[1] - a[1])
+      .map(([name]) => name);
+  }, [selectedAuditDomain, initialFacets]);
   const isFineFragrances = (selectedCategory || "").trim().toLowerCase() === "fine fragrances";
   const isPerfumeBaseView = [
     "perfume & diffuser bases",

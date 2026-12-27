@@ -33,7 +33,7 @@ export interface NavCategoryItem {
   popularLinks?: NavLeafLink[];
 }
 
-import { DISCOVERY_CUES, SUPPLY_GROUPS } from "@/lib/catalogue-audit";
+import { DISCOVERY_CUES, NAV_TAXONOMY_GROUPS, SUPPLY_GROUPS } from "@/lib/catalogue-taxonomy-config";
 
 const FINE_FRAGRANCE_SUBGROUPS: NavNestedGroup[] = [
   {
@@ -236,6 +236,10 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
           { label: "Soap Making Tools", href: "/shop?category=Soap%20Making%20Tools" },
           { label: "Studio Equipment", href: "/shop?category=Studio%20Equipment" },
         ],
+      },
+      {
+        heading: "Shop by Supply (Final Taxonomy)",
+        links: NAV_TAXONOMY_GROUPS.map((g) => ({ label: g.label, href: g.href })),
       },
       {
         heading: "Shop by Supply (6 Groups)",

@@ -285,9 +285,13 @@ export interface CatalogFacetCounts {
   discoveryCues?: Record<string, number>;
 }
 
+const FACET_CACHE = new WeakMap<object, Map<string, CatalogFacetCounts>>();
+const MAX_FACET_CACHE_KEYS_PER_CATALOG = 64;
+
 /**
  * Computes accurate facet counts across the full catalog respecting active search,
  * price, and availability filters (never artificially zeroed by pagination or other facet tabs).
+ * Memoized per catalog array reference to avoid repeated O(N) scans across SSR/API calls.
  */
 export function computeCatalogFacets(
   rawProducts: any[],
@@ -300,6 +304,13 @@ export function computeCatalogFacets(
   const tokenGroups = normalizedQ ? expandQueryTokenGroups(normalizedQ) : [];
   const hasSearch = normalizedQ !== null && normalizedQ.length > 0 && tokenGroups.length > 0;
   const activeAuditDomain = (params.auditDomain || params.domain || "").trim().toLowerCase() || null;
+
+  const cacheKey = `${inStockOnly ? 1 : 0}|${bounds.min ?? ""}|${bounds.max ?? ""}|${normalizedQ ?? ""}|${activeAuditDomain ?? ""}`;
+  let bucket = FACET_CACHE.get(rawProducts);
+  if (bucket) {
+    const hit = bucket.get(cacheKey);
+    if (hit) return hit;
+  }
 
   const normalized: NormalizedProduct[] =
     rawProducts.length > 0 && rawProducts[0]?._isNormalized
@@ -365,7 +376,26 @@ export function computeCatalogFacets(
     }
   }
 
-  return { departments, categories, disciplines, auditDomains, subdomains, discoveryCues };
+  const result: CatalogFacetCounts = {
+    departments,
+    categories,
+    disciplines,
+    auditDomains,
+    subdomains,
+    discoveryCues,
+  };
+
+  if (!bucket) {
+    bucket = new Map<string, CatalogFacetCounts>();
+    FACET_CACHE.set(rawProducts, bucket);
+  }
+  if (bucket.size >= MAX_FACET_CACHE_KEYS_PER_CATALOG) {
+    const oldestKey = bucket.keys().next().value;
+    if (oldestKey !== undefined) bucket.delete(oldestKey);
+  }
+  bucket.set(cacheKey, result);
+
+  return result;
 }
 
 /**

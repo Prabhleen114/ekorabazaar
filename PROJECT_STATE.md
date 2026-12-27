@@ -114,6 +114,16 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
 - Hard-deleted `47` unmatched base SKUs (`15` Car, `17` Attar, `15` Reed — `0` ml finished lot, `0` Car-to-Reed source, `0 g` strict exact raw-oil capacity, `0` orders/carts) with `47` `ADMIN_DELETE_PRODUCT` tombstones in `AuditLog`. Kept `17` backed base SKUs (`6` Car, `6` Reed, `5` Attar, all `stock: 0` until QC release). `Fine Fragrances` (`404`), `Fragrance Oils` (`231`), and `Perfume Bases` (`617, 790, 8047..8050`) untouched.
 - Re-exported `src/lib/data/products.json` (`6,234` active published products, `0` leaked deleted IDs).
 
+### L. Performance-First Final SKU Audit, Client Bundle Trim, Facet Caching & Rec Hold Guards
+- Rebuilt `src/lib/data/catalogue-audit-map.json` from `Ekora_SKU_Audit_FINAL.xlsx` (`5,649` audited + `614` live-only reconciled = `6,263` total entries; `100%` of `6,234` live products mapped across `23` domains / `21` public domains). Prior map backed up to `backups/checkpoint_2026-12-27/pre_final_sku_audit_map.json`.
+- **Client bundle reduction (`-213.4 KB` raw JSON):** Extracted zero-JSON `src/lib/catalogue-taxonomy-config.ts` (`HELD_INTERNAL_DOMAINS`, `SUPPLY_GROUPS`, `NAV_TAXONOMY_GROUPS`, `PUBLIC_AUDIT_DOMAINS`, `DISCOVERY_CUES`). Switched `src/lib/nav-categories.ts` and `src/app/shop/ShopClient.tsx` off `src/lib/catalogue-audit.ts`, removing `catalogue-audit-map.json` (`218,540` bytes) from the global `BuyerNavbar` client bundle and `/shop` client bundle.
+- **Server RAM reduction (`-11.18 MB` duplicate JSON module):** Replaced static `import productsJson from "@/lib/data/products.json"` in `src/server/api/handlers/admin-operations.ts` with lazy cached `getCatalogJsonProducts()`.
+- **Facet & taxonomy caching:** Precomputed `SUBDOMAINS_BY_DOMAIN_CACHE` in `src/lib/catalogue-audit.ts` (O(1) lookup) and added `WeakMap`-backed caching (max `64` keys/catalog) in `computeCatalogFacets` (`src/lib/product-filters.ts`). Measured across `6,234` products: **cold `30.82 ms` -> warm `0.0199 ms` (`1,548×` faster)**.
+- **Compact navbar alignment:** Wired final `NAV_TAXONOMY_GROUPS` (10 public groups from `Navbar` sheet, excluding `Industrial chemicals`) inside `All products` mega-menu in `src/lib/nav-categories.ts` without disrupting existing SEO URLs or tab width.
+- **`QUOTE ONLY` revenue protection audit (`1,128` flagged SKUs):** `710` truly unpriced/quote-only in live DB, **`385` priced + in-stock + weighted** (do not blindly block; queued for unlock review), `21` missing `weightKg`, `12` not in live DB.
+- **Recommendation hold guard:** Added `isHeldOrRestrictedAuditItem` in `src/lib/catalogue-audit.ts` and enforced it in `isEligibleImpulseCandidate` (`src/lib/recommendations/impulse-engine.ts`), verified blocking `3814` (Barium Sulfide), `3027` (Bhimseni Kapoor HOLD), and `218` (Pet grooming).
+- **Verified:** `7/7` Vitest files / `34/34` tests pass (`inventory-ledger`, `cart-optimization`, `catalog-facets`, `recommendations-v3`, `currency-and-bases-regression`, `nav-cross-sell-samples`, `multi-category-filtering`); `npx tsc --noEmit` exit `0`.
+
 ---
 
 ## 4. Next Implementation Steps

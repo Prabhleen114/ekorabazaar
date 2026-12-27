@@ -1,6 +1,7 @@
 import { calculateItemPrice, normalizeProductBasePriceToINR, normalizeProductMrpToINR } from '@/lib/pricing';
 import { normalizeProductTitle } from '@/lib/product-title';
 import { resolveProductVariantsAndUnit } from '@/lib/variants';
+import { isHeldOrRestrictedAuditItem } from '@/lib/catalogue-audit';
 
 export const IMPULSE_MODEL_VERSION = 'v3_impulse_scored';
 export const MIN_IMPULSE_PRICE_INR = 15;
@@ -261,7 +262,7 @@ export function isEligibleImpulseCandidate(
   const { excludeProductIds, maxPriceINR = HARD_MAX_IMPULSE_PRICE_INR, minStock = 2 } = options;
   const pId = String(product.id || '');
 
-  if (!pId || excludeProductIds?.has(pId)) {
+  if (!pId || excludeProductIds?.has(pId) || isHeldOrRestrictedAuditItem(pId)) {
     return { eligible: false, priceINR: 0, cleanTitle: '' };
   }
   if (product.status && product.status !== 'PUBLISHED') {
