@@ -1,6 +1,13 @@
 import { normalizeCategoryName } from "./categories";
 import { DEPARTMENTS, getDepartmentForCategory } from "./taxonomy";
 import { getAuditMetaForProduct, HELD_INTERNAL_DOMAINS } from "./catalogue-audit";
+import {
+  extractFragranceFamilies,
+  extractReferenceHouse,
+  isNicheStyleFineFragrance,
+  matchesCompatibilityFilter,
+  normalizeReferenceHouseAlias,
+} from "./fine-fragrances";
 import { sanitizeSearchQuery, expandQueryTokens, expandQueryTokenGroups, scoreProduct } from "./search";
 import { normalizeProductBasePriceToINR } from "./pricing";
 import { normalizeProductTitle } from "./product-title";
@@ -22,6 +29,9 @@ export interface ProductFilterParams {
   style?: string | null;
   baseType?: string | null;
   scentFormat?: string | null;
+  house?: string | null;
+  scentFamily?: string | null;
+  compat?: string | null;
   priceOption?: string | null;
   minPrice?: string | number | null;
   maxPrice?: string | number | null;
@@ -286,6 +296,8 @@ export interface CatalogFacetCounts {
   auditDomains?: Record<string, number>;
   subdomains?: Record<string, number>;
   discoveryCues?: Record<string, number>;
+  referenceHouses?: Record<string, number>;
+  scentFamilies?: Record<string, number>;
 }
 
 const FACET_CACHE = new WeakMap<object, Map<string, CatalogFacetCounts>>();
@@ -326,6 +338,8 @@ export function computeCatalogFacets(
   const auditDomains: Record<string, number> = {};
   const subdomains: Record<string, number> = {};
   const discoveryCues: Record<string, number> = {};
+  const referenceHouses: Record<string, number> = {};
+  const scentFamilies: Record<string, number> = {};
 
   for (const p of normalized) {
     if (inStockOnly && !p.inStock) continue;
@@ -377,6 +391,14 @@ export function computeCatalogFacets(
         discoveryCues[cue] = (discoveryCues[cue] || 0) + 1;
       }
     }
+
+    const house = extractReferenceHouse(p);
+    if (house) {
+      referenceHouses[house] = (referenceHouses[house] || 0) + 1;
+    }
+    for (const fam of extractFragranceFamilies(p)) {
+      scentFamilies[fam] = (scentFamilies[fam] || 0) + 1;
+    }
   }
 
   const result: CatalogFacetCounts = {
@@ -386,6 +408,8 @@ export function computeCatalogFacets(
     auditDomains,
     subdomains,
     discoveryCues,
+    referenceHouses,
+    scentFamilies,
   };
 
   if (!bucket) {
@@ -421,6 +445,9 @@ export function filterAndSortCatalogProducts(
   const style = params.style ? String(params.style).trim().toLowerCase() : null;
   const baseType = params.baseType ? String(params.baseType).trim().toLowerCase() : null;
   const scentFormat = params.scentFormat ? String(params.scentFormat).trim().toLowerCase() : null;
+  const houseFilter = params.house ? normalizeReferenceHouseAlias(String(params.house)).toLowerCase() : null;
+  const scentFamilyFilter = params.scentFamily ? String(params.scentFamily).trim().toLowerCase() : null;
+  const compatFilter = params.compat ? String(params.compat).trim().toLowerCase() : null;
   const inStockOnly = params.inStockOnly === true || params.inStockOnly === "true";
   const bounds = parsePriceBounds(params.priceOption, params.minPrice, params.maxPrice);
 
@@ -438,21 +465,19 @@ export function filterAndSortCatalogProducts(
   const passesFacetFilters = (p: NormalizedProduct) => {
     const pCat = (p.category || "").toLowerCase();
     if (normalizedCategory) {
-      const targetCat = normalizedCategory.toLowerCase();
-      if (targetCat === "fragrance oils") {
-        if (pCat !== "fragrance oils" && pCat !== "skin safe fragrances") {
-          return false;
+      const catTokens = normalizedCategory.split(",").map((c) => normalizeCategoryName(c).toLowerCase()).filter(Boolean);
+      const matchesAnyCat = catTokens.some((targetCat) => {
+        if (targetCat === "fragrance oils") {
+          return pCat === "fragrance oils" || pCat === "skin safe fragrances";
         }
-      } else if (targetCat === "perfume & diffuser bases") {
-        if (!UNIFIED_BASE_CATEGORY_SET.has(pCat)) {
-          return false;
+        if (targetCat === "perfume & diffuser bases") {
+          return UNIFIED_BASE_CATEGORY_SET.has(pCat);
         }
-      } else if (pCat !== targetCat) {
+        if (pCat === targetCat) return true;
         const secondaryLower = getSecondaryCategories(p).map((c) => c.toLowerCase());
-        if (!secondaryLower.includes(targetCat)) {
-          return false;
-        }
-      }
+        return secondaryLower.includes(targetCat);
+      });
+      if (!matchesAnyCat) return false;
     }
 
     if (baseType || scentFormat) {
@@ -493,9 +518,37 @@ export function filterAndSortCatalogProducts(
       const pTags = Array.isArray((p as any).tags)
         ? (p as any).tags.map((t: string) => String(t).trim().toLowerCase())
         : [];
+      const auditLow = (getAuditMetaForProduct(p.id)?.subdomain || "").toLowerCase();
       if (audience && !pTags.includes(audience)) return false;
       if (season && !pTags.includes(season)) return false;
-      if (style && !pTags.includes(style)) return false;
+      if (style) {
+        const matchesStyleTag =
+          pTags.includes(style) ||
+          (style === "niche" && (auditLow.includes("niche") || isNicheStyleFineFragrance(p)));
+        if (!matchesStyleTag) return false;
+      }
+    }
+
+    if (houseFilter) {
+      const pHouse = extractReferenceHouse(p);
+      if (!pHouse || pHouse.toLowerCase() !== houseFilter) {
+        return false;
+      }
+    }
+
+    if (scentFamilyFilter) {
+      const famTokens = scentFamilyFilter.split(",").map((f) => f.trim().toLowerCase()).filter(Boolean);
+      const pFams = extractFragranceFamilies(p).map((f) => f.toLowerCase());
+      if (!famTokens.some((f) => pFams.includes(f))) {
+        return false;
+      }
+    }
+
+    if (compatFilter) {
+      const compatTokens = compatFilter.split(",").map((c) => c.trim()).filter(Boolean);
+      if (!compatTokens.every((c) => matchesCompatibilityFilter(p, c))) {
+        return false;
+      }
     }
 
     if (inStockOnly && !p.inStock) {

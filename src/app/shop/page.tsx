@@ -37,6 +37,9 @@ const getProductsData = cache(async (params: any): Promise<ResolvedShopData> => 
     style: params.style ? String(params.style) : undefined,
     baseType: params.baseType ? String(params.baseType) : undefined,
     scentFormat: params.scentFormat ? String(params.scentFormat) : undefined,
+    house: params.house ? String(params.house) : undefined,
+    scentFamily: params.scentFamily ? String(params.scentFamily) : (params.family ? String(params.family) : undefined),
+    compat: params.compat ? String(params.compat) : undefined,
     priceOption: params.priceOption ? String(params.priceOption) : undefined,
     minPrice: params.minPrice ? String(params.minPrice) : undefined,
     maxPrice: params.maxPrice ? String(params.maxPrice) : undefined,
@@ -72,7 +75,7 @@ export async function generateMetadata({
   const params = await searchParams;
   const data = await getProductsData(params);
 
-  const filterKeys = ["q", "category", "department", "discipline", "auditDomain", "domain", "subdomain", "cue", "audience", "season", "style", "baseType", "scentFormat", "priceOption", "minPrice", "maxPrice", "inStockOnly", "inStock", "sort", "sortBy", "order"];
+  const filterKeys = ["q", "category", "department", "discipline", "auditDomain", "domain", "subdomain", "cue", "audience", "season", "style", "baseType", "scentFormat", "house", "scentFamily", "family", "compat", "priceOption", "minPrice", "maxPrice", "inStockOnly", "inStock", "sort", "sortBy", "order"];
   const hasFilterOrSort = filterKeys.some(k => params[k] !== undefined && params[k] !== "");
 
   const canonicalUrl =

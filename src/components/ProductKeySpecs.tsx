@@ -2,6 +2,7 @@
 
 import { Droplet, Flame, Sparkles, ShieldCheck } from "lucide-react";
 import { formatPricePerStandardUnit } from "@/lib/variants";
+import { extractFragranceFamilies, extractReferenceHouse } from "@/lib/fine-fragrances";
 
 interface Props {
   product: {
@@ -148,6 +149,9 @@ export default function ProductKeySpecs({ product }: Props) {
       ? formatPricePerStandardUnit(product.price, product.packagingUnit)
       : null;
 
+  const refHouse = isFineFragrance ? extractReferenceHouse(product) : null;
+  const fragranceFamilies = isFineFragrance || isFragranceOrOil ? extractFragranceFamilies(product) : [];
+
   const rows = [
     ...(product.packagingUnit
       ? [
@@ -159,6 +163,12 @@ export default function ProductKeySpecs({ product }: Props) {
       : []),
     ...(Number(product.moq || 0) > 1
       ? [{ label: "Minimum Order (MOQ)", value: `${product.moq} units per order` }]
+      : []),
+    ...(refHouse
+      ? [{ label: "Reference Profile", value: `Inspired by ${refHouse} (Independent Concentrate — Non-Affiliated)` }]
+      : []),
+    ...(fragranceFamilies.length > 0
+      ? [{ label: "Olfactive Families", value: fragranceFamilies.join(" • ") }]
       : []),
     ...(appTags.length > 0
       ? [{ label: "Suitable Applications", value: appTags.join(" • ") }]

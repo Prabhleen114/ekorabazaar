@@ -59,6 +59,9 @@ export default function ShopClient({
   const selectedStyle = searchParams.get("style") || null;
   const selectedBaseType = searchParams.get("baseType") || null;
   const selectedScentFormat = searchParams.get("scentFormat") || null;
+  const selectedHouse = searchParams.get("house") || null;
+  const selectedScentFamily = searchParams.get("scentFamily") || searchParams.get("family") || null;
+  const selectedCompat = searchParams.get("compat") || null;
   const selectedAuditDomain = searchParams.get("auditDomain") || searchParams.get("domain") || null;
   const selectedSubdomain = searchParams.get("subdomain") || null;
   const selectedCue = searchParams.get("cue") || null;
@@ -273,6 +276,8 @@ export default function ShopClient({
         auditDomainCounts: initialFacets.auditDomains || {},
         subdomainCounts: initialFacets.subdomains || {},
         cueCounts: initialFacets.discoveryCues || {},
+        houseCounts: initialFacets.referenceHouses || {},
+        familyCounts: initialFacets.scentFamilies || {},
       };
     }
 
@@ -301,6 +306,8 @@ export default function ShopClient({
       auditDomainCounts: {} as Record<string, number>,
       subdomainCounts: {} as Record<string, number>,
       cueCounts: {} as Record<string, number>,
+      houseCounts: {} as Record<string, number>,
+      familyCounts: {} as Record<string, number>,
     };
   }, [initialFacets, products]);
 
@@ -321,6 +328,9 @@ export default function ShopClient({
     (selectedStyle ? 1 : 0) +
     (selectedBaseType ? 1 : 0) +
     (selectedScentFormat ? 1 : 0) +
+    (selectedHouse ? 1 : 0) +
+    (selectedScentFamily ? 1 : 0) +
+    (selectedCompat ? 1 : 0) +
     (priceOption !== "all" || minPrice || maxPrice ? 1 : 0) +
     (inStockOnly ? 1 : 0) +
     (searchQuery ? 1 : 0);
@@ -581,16 +591,66 @@ export default function ShopClient({
                     );
                   })}
                 </div>
-                {(selectedAudience || selectedSeason || selectedStyle) && (
+                {(selectedAudience || selectedSeason || selectedStyle || selectedHouse || selectedScentFamily) && (
                   <button
                     type="button"
-                    onClick={() => updateUrlParams({ audience: null, season: null, style: null })}
+                    onClick={() => updateUrlParams({ audience: null, season: null, style: null, house: null, scentFamily: null, family: null })}
                     className="ml-auto font-serif italic text-xs text-[#141312] underline underline-offset-4 hover:opacity-70 cursor-pointer bg-transparent border-0 p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141312]"
                   >
                     Clear selection
                   </button>
                 )}
               </div>
+            </div>
+
+            {/* Group 4: Fragrance Families & Dynamic Reference House Directory */}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 mt-1.5 border-t border-[#141312]/10">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[0.625rem] uppercase tracking-[0.2em] text-[#6B655D] font-sans">
+                  Family
+                </span>
+                {["Oriental", "Oud", "Floral", "Woody", "Fruity", "Gourmand", "Aquatic", "Musk", "Citrus", "Fresh"].map((fam) => {
+                  const active = (selectedScentFamily || "").toLowerCase() === fam.toLowerCase();
+                  return (
+                    <button
+                      key={fam}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => updateUrlParams({ scentFamily: active ? null : fam, family: null })}
+                      className={`px-2 py-0.5 text-xs font-serif border transition-colors cursor-pointer ${
+                        active
+                          ? "bg-[#141312] text-[#FAF8F4] border-[#141312] font-semibold"
+                          : "bg-white/80 text-[#555049] border-[#141312]/15 hover:border-[#141312]"
+                      }`}
+                    >
+                      {fam}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {Object.keys(taxonomyCounts.houseCounts).length > 0 && (
+                <div className="flex items-center gap-2 ml-auto">
+                  <label htmlFor="ff-reference-house" className="text-[0.625rem] uppercase tracking-[0.2em] text-[#6B655D] font-sans">
+                    Inspired By House
+                  </label>
+                  <select
+                    id="ff-reference-house"
+                    value={selectedHouse || ""}
+                    onChange={(e) => updateUrlParams({ house: e.target.value || null })}
+                    className="bg-white border border-[#141312]/25 px-2.5 py-1 text-xs font-serif text-[#141312] focus:outline-none focus:border-[#141312] cursor-pointer"
+                  >
+                    <option value="">All Reference Houses</option>
+                    {Object.entries(taxonomyCounts.houseCounts)
+                      .sort((a, b) => b[1] - a[1])
+                      .map(([houseName, count]) => (
+                        <option key={houseName} value={houseName}>
+                          {houseName} ({count})
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              )}
             </div>
           </nav>
         </div>
@@ -1234,6 +1294,45 @@ export default function ShopClient({
                           </button>
                         </span>
                       )}
+                      {selectedHouse && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium bg-amber-50 text-[#A8520F] border border-amber-200 px-2.5 py-1 rounded-lg">
+                          <span>House: {selectedHouse}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateUrlParams({ house: null })}
+                            className="hover:text-stone-900"
+                            title="Remove reference house filter"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      )}
+                      {selectedScentFamily && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium bg-stone-100 text-stone-800 border border-stone-200 px-2.5 py-1 rounded-lg">
+                          <span>Family: {selectedScentFamily}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateUrlParams({ scentFamily: null, family: null })}
+                            className="hover:text-stone-900"
+                            title="Remove fragrance family filter"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      )}
+                      {selectedCompat && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                          <span>Verified: {selectedCompat}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateUrlParams({ compat: null })}
+                            className="hover:text-stone-900"
+                            title="Remove compatibility filter"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      )}
                       {(priceOption !== "all" || minPrice || maxPrice) && (
                         <span className="inline-flex items-center gap-1 text-xs font-medium bg-stone-100 text-stone-800 border border-stone-200 px-2.5 py-1 rounded-lg">
                           <span>
@@ -1622,6 +1721,48 @@ export default function ShopClient({
                               {cnt}
                             </span>
                           )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 5b. Verified Compatibility & Format */}
+                <div className="pt-4 border-t border-stone-200">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <h4 className="font-bold text-xs uppercase tracking-wider text-stone-500">
+                      Compatibility &amp; Format
+                    </h4>
+                    {selectedCompat && (
+                      <button
+                        type="button"
+                        onClick={() => updateUrlParams({ compat: null })}
+                        className="text-xs text-[#A8520F] hover:underline font-semibold"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { id: "cp-tested", label: "CP-Tested" },
+                      { id: "food-contact", label: "Verified Food-Contact" },
+                      { id: "mini-bottle", label: "Mini Bottles (<30ml)" },
+                      { id: "full-bottle", label: "Full Bottles (30ml+)" },
+                    ].map((opt) => {
+                      const active = (selectedCompat || "").toLowerCase() === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => updateUrlParams({ compat: active ? null : opt.id })}
+                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-all ${
+                            active
+                              ? "bg-[#C2651A] text-white border-[#C2651A] shadow-xs"
+                              : "bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-400"
+                          }`}
+                        >
+                          {opt.label}
                         </button>
                       );
                     })}

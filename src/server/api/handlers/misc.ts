@@ -284,6 +284,31 @@ const CATEGORY_SUGGESTIONS: SuggestionItem[] = (() => {
       }
     }
   }
+  for (const [label, queryUrl, group] of [
+    ['Calvin Klein (CK) Inspired Fine Fragrances', '/shop?category=Fine%20Fragrances&house=Calvin%20Klein', 'Fine Fragrances'],
+    ['Bvlgari / Bulgari Inspired Fine Fragrances', '/shop?category=Fine%20Fragrances&house=Bvlgari', 'Fine Fragrances'],
+    ['Dior Inspired Fine Fragrances', '/shop?category=Fine%20Fragrances&house=Dior', 'Fine Fragrances'],
+    ['Chanel Inspired Fine Fragrances', '/shop?category=Fine%20Fragrances&house=Chanel', 'Fine Fragrances'],
+    ['Gucci Inspired Fine Fragrances', '/shop?category=Fine%20Fragrances&house=Gucci', 'Fine Fragrances'],
+    ['Burberry Inspired Fine Fragrances', '/shop?category=Fine%20Fragrances&house=Burberry', 'Fine Fragrances'],
+    ['Body Butter Bases & Raw Butters', '/shop?category=Raw%20Butters%20%26%20Carrier%20Oils,Skincare%20%26%20Body%20Bases&q=butter', 'Personal Care'],
+    ['Soap Cutters & Wire Slicers', '/wholesale/soap-making-tools', 'Tools & Machinery'],
+    ['Reed Diffuser Bases, Bottles & Sticks', '/wholesale/diffuser-bottles-reed-sticks', 'Fragrance & Perfumery'],
+    ['Cold Process Tested Fragrance Oils', '/shop?category=Fragrance%20Oils&compat=cp-tested', 'Fragrance & Perfumery'],
+    ['Verified Food-Contact Baking & Chocolate Moulds', '/shop?auditDomain=Moulds&compat=food-contact', 'Moulds & Casting'],
+  ] as const) {
+    if (!seenHrefs.has(queryUrl)) {
+      seenHrefs.add(queryUrl);
+      items.push({
+        type: 'category',
+        label,
+        href: queryUrl,
+        category: group,
+        badge: 'Collection',
+        score: 14,
+      });
+    }
+  }
   return items;
 })();
 
@@ -901,6 +926,9 @@ export async function handleProducts(req: NextRequest) {
     style: searchParams.get('style'),
     baseType: searchParams.get('baseType'),
     scentFormat: searchParams.get('scentFormat'),
+    house: searchParams.get('house'),
+    scentFamily: searchParams.get('scentFamily') || searchParams.get('family'),
+    compat: searchParams.get('compat'),
     priceOption: searchParams.get('priceOption'),
     minPrice: searchParams.get('minPrice'),
     maxPrice: searchParams.get('maxPrice'),

@@ -272,3 +272,25 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
   - `npx vitest run`: **`76/76` suites (`578/578` tests)** passed (including new `tests/final-sku-audit-integration.test.ts`).
   - `npm run build`: exit `0` (**`352/352`** static pages).
   - Live Browser QA (`http://localhost:3100` desktop `1280×800` & mobile `390×844`): verified homepage mega-menus, `15 Formulation Applications` expand toggle, search autocomplete & `"aretha"` synonym lookup, `/shop` audit domain/subdomain filtering & unit-price badges, populated `/wholesale/*` pages (`decor-accessories`, `cosmetic-formulation-actives`, `candle-soap-making`, `dried-botanicals-additives`), `/products/854` specs + complementary workflow pairings + add-to-cart drawer, and mobile drawer + `/samples` flow. Note: the final broken link (`/tools/candle-batch-calculator` -> `/tools/batch-cost-and-test-log` and CategoryIntro `/samples` link) was fixed right after the second browser pass and verified clean via `tsc`, `seo:guard`, `vitest`, and `next build`.
+
+---
+
+### Q. Ekorabazaar V3 Three-Layer Navbar, 45-Submenu Architecture & Multi-Facet Discovery (`feat/v3-navbar-reconciliation`)
+
+- **Data-Driven V3 Navigation (`src/lib/v3-navigation.ts`)**:
+  - Encoded the complete V3 header specification into a single source of truth shared across desktop navigation and mobile drill-down:
+    - **Layer 1 Utility Navigation (`V3_UTILITY_LINKS` + `V3_ACADEMY_SECTIONS`)**: `New Arrivals`, `Sample Packs`, `Starter Kits`, `Academy` (interactive 3-column studio dropdown linking `/guides`, `/tools/*`, `/formulations`, `/blog`, `/faq`), `Bulk Orders`, plus `All Catalogue` (`/shop`).
+    - **Layer 3 Primary Navigation (`V3_NAV_DEPARTMENTS`)**: Exact **8 departments in exact order** (`Candle Making`, `Soap Making`, `Personal Care`, `Ingredients`, `Fragrance & Perfumery`, `Moulds & Casting`, `Packaging`, `Tools & Machinery`) and **45 interactive second-level submenus** (`6 + 4 + 7 + 8 + 7 + 4 + 4 + 5`), governing **`352`** leaf definitions (`332` `live`, `8` `resource`, `2` `enquiry_only`, `10` `awaiting_stock` kept hidden publicly and documented in `docs/audit/v3-navigation-reconciliation.md`).
+- **Desktop Dynamic Mega-Menu & Mobile 3-Level Drill-Down (`src/components/BuyerNavbar.tsx`)**:
+  - Built desktop two-panel dynamic mega-menu with warm copper active highlight (`#C2651A` / `#A8520F`), left-panel second-level tab switching with hover intent (`35ms`) and keyboard `ArrowUp`/`ArrowDown` navigation, dynamic replacement of the right-hand panel (2–4 grouped link columns), Escape / outside-click / `150ms` close tolerance, preserved `#main-content` skip link, and crawlable Academy paths.
+  - Replaced the inline mobile menu with an independent `< md` 3-level drill-down drawer (`All Departments` -> `Second-Level Categories` -> `Grouped Destinations`) with sticky Back controls, scroll-reset, >=44px touch targets, and `0` horizontal overflow at `390×844`.
+- **Fine Fragrance House/Family/Style Intelligence & Safety Guards (`src/lib/fine-fragrances.ts`, `src/lib/product-filters.ts`, `src/lib/search.ts`, `src/server/api/handlers/misc.ts`, `src/app/shop/page.tsx`, `src/app/shop/ShopClient.tsx`, `src/components/ProductKeySpecs.tsx`)**:
+  - Implemented `normalizeReferenceHouseAlias` (`CK` -> `Calvin Klein`, `Bulgari` -> `Bvlgari`, `YSL` -> `Yves Saint Laurent`, plus 20+ documented houses), `extractFragranceFamilies` (including `\baqva\b` for Bvlgari Aqva concentrates), `isNicheStyleFineFragrance`, and `matchesCompatibilityFilter` (`cp-tested`, `hp-tested`, `vanillin-free`, `food-contact` restricted to culinary/food-safe products, `mini-bottle` `<30ml`, and `full-bottle` `30ml+` explicitly excluding car hanging diffusers).
+  - Updated `ShopClient` (House selector, Fragrance Families chips, Compatibility & Format filter section), autocomplete suggestions (`misc.ts`), and `ProductKeySpecs` (`Reference Profile` & `Olfactive Families` displayed cleanly as non-affiliated inspiration references).
+  - Added full verification suite `tests/v3-navigation-reconciliation.test.ts`.
+- **Verified**:
+  - `npx --yes tsc --noEmit`: exit `0`.
+  - `npm run seo:guard`: **`9/9` passed** (`0` failed; `0` lost baseline URLs, `0` thin growth collections).
+  - `npx vitest run`: **`77/77` suites (`585/585` tests)** passed.
+  - `npm run build`: exit `0` (**`352/352`** static pages).
+  - Live Browser QA (`http://localhost:3100/` at `1280×800` & `390×844`): verified 8 single-row desktop departments, interactive dynamic panel swaps across `Melt & Pour` / `Cold Process` / `Hot Process`, independent Personal Care / Ingredients (`Preservatives`) / Tools & Machinery panels, `Academy` zero-overlap dropdown, `Fine Fragrances` -> `Bvlgari` + `Masculine` + `Aquatic` multi-filter returning 2 unique Aqva concentrates + PDP specs, autocomplete recall (`bulgari`, `soap cutter`, `ck`), `0` console errors, `0` horizontal overflow at `390px`, and 3-level mobile drill-down with sticky Back navigation and clean destination routing.

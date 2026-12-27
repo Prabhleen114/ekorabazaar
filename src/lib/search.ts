@@ -109,6 +109,11 @@ export const SYNONYM_GROUPS: string[][] = [
   ['roll on', 'roll-on', 'rollon'],
   ['potli', 'pouch', 'gift bag'],
   ['uv transfer', 'transfer sticker', 'decal'],
+  ['calvin klein', 'ck'],
+  ['bvlgari', 'bulgari'],
+  ['yves saint laurent', 'ysl'],
+  ['soap cutter', 'wire cutter', 'beveler'],
+  ['vibrator', 'bubble remover', 'vacuum chamber'],
 ];
 
 /**
