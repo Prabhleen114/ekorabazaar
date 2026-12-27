@@ -160,6 +160,17 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
   - `/sitemap.xml` → `308 /sitemap_index.xml` (`200`, `758 ms`, `706 B`) | `/robots.txt` → `200`, `444 ms`, `2.5 KB`
   - Deleted base `/products/8051` → `404` | **Flagged stale deploy:** archived off-topic `/products/2753` still returned `200` on prod (confirming `f3d9608`..`654de00` need to be pushed/deployed to production).
 
+### O. Owner-Specified 14 SKU Weights, Jindeal +40% Variants & SKU 949 Studio Image
+- Executed `scripts/apply-owner-14-skus.ts` against live Railway PostgreSQL (backup: `backups/checkpoint_2026-12-27/pre_owner_14_skus_backup.json`) and locked all updated fields in `lockedFields`:
+  - Weights: `4253` (`0.55 kg`), `2075` (`0.05 kg`), `3605` (`1.0 kg`), `5859` (`1.5 kg`), `7053` (`0.1 kg`), `7` (`0.1 kg`), `6685` (`0.1 kg`), `4664` (`0.2 kg`), `5185` (`0.02 kg`, `stock=50`, `supplierAvailable=true`), `6165` (`0.25 kg`, `stock=50`, `supplierAvailable=true`).
+  - **`281` (`Moroccan Nila Powder`):** `weightKg=0.1`, 4 live Jindeal `+40%` variants (`PAISE`): `50 gm` ₹349 (`0.1 kg`), `200 gm` ₹1,189 (`0.4 kg`), `500 gm` ₹2,379 (`0.7 kg`), `1 kg` ₹4,199 (`1.1 kg`).
+  - **`949` (`Pure Sandalwood Botanical Powder`):** replaced mismatched essential oil photo with brand-new 1000×1000 studio `.webp` (`/images/products/pure-sandalwood-botanical-powder.webp`, `37 KB`, locked) + 5 live Jindeal `+40%` variants (`PAISE`): `50 gm` ₹69 (`0.15 kg`), `100 gm` ₹139 (`0.15 kg`), `200 gm` ₹251 (`0.5 kg`), `500 gm` ₹419 (`0.7 kg`), `1 kg` ₹699 (`1.5 kg`).
+  - **`3997` (`Brass Lotus 3 Inches Metal Urli`):** `weightKg=0.15`, added `Star` & `Round` variants at `₹136`.
+  - **`3675` (`Apple Green Agate`):** `weightKg=0.1`, added `100 gm` variant marked Out of Stock (`stock=0`, `supplierAvailable=false`, `inStock=false`).
+- Clarified **`10` brand-flagged SKUs** (`1178`, `2952`, `3051`, `3058`, `3065`, `3089`, `0f7d917b`, `ed45c97f`, `2674`, `ab6636e5`): all `10` are already `stock=50..500`, priced, weighted, and purchasable (Excel only flagged `vedini`/`jindeal` branding).
+- Clarified **`8111` (`INV-012`, `70 ml` logged, `14 ml` cross-demand = `56 ml` net) & `8112` (`INV-015`, `10 ml` logged, `2 ml` cross-demand = `8 ml` net < `10 ml` pack):** held solely because `Ekora_Formulations_v6.xlsx` `Lots` marks both `Hold / Free ml = 0` and `PackagingSpec` sets = `0`.
+- Re-exported `src/lib/data/products.json` (`6,234` active products).
+
 ### O. Post-Implementation Stability, Historical URL Recovery, Indexing, Metadata & Continuous SEO Protection (Phases 0–5)
 - **Phase 0 — Mandatory Stability Verification (`PASS` on local repo/DB integrity; `FAIL` P0 prod-vs-`.env` DB/deploy mismatch flagged):**
   - Inspected commits `cd949d5`, `80c84a3`, `f3d9608`, `9322f84`, `b7ac7e0`, plus concurrent `654de00` & `9f7dd00` (`origin/main` remains `9322f84`).
