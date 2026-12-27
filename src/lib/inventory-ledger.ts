@@ -291,7 +291,7 @@ export async function syncDependentProductStockInTx(
     const nextVars = existingVars.map((v: any) => {
       const lnk = linkBySize.get(v.size);
       if (!lnk) return v;
-      if (!lnk.isSellable) {
+      if (!lnk.isSellable || lnk.isPlanningOnly === true) {
         return { ...v, stock: 0, inStock: false };
       }
       let availMl = 0;
@@ -347,11 +347,13 @@ export async function syncDependentProductStockInTx(
 }
 
 /**
- * Atomic Checkout Reservation Hook:
- * - Resolves VariantFormulaLink rows for ordered items inside `tx`
- * - Uses deterministic sorted locking / conditional decrements on PhysicalLots + PackagingSpecs
- * - Appends InventoryReservation & StockLedgerEntry rows
- * - Automatically recomputes dependent Car/Reed/Attar website variant stock
+ * Atomic Checkout Reservation Hook (v6 Final Architecture):
+ * - Fetches ALL VariantFormulaLink rows for ordered productIds so missing mappings or
+ *   planning-only/non-sellable variants can NEVER bypass stock restrictions.
+ * - Atomically protects `crossDemandMl` inside PostgreSQL conditional updates so
+ *   customer checkout can NEVER consume R&D cross-blend reservations.
+ * - Records exact lot & packaging allocations in InventoryReservation + StockLedgerEntry.
+ * - Synchronizes every dependent SKU sharing the same physical resources.
  */
 export async function reserveInventoryForOrderInTx(
   tx: any,
@@ -364,16 +366,27 @@ export async function reserveInventoryForOrderInTx(
   if (!tx?.variantFormulaLink?.findMany) return 0;
 
   const productIds = Array.from(new Set(params.items.map((i) => String(i.productId))));
-  const links: any[] = await tx.variantFormulaLink.findMany({
-    where: { productId: { in: productIds }, isSellable: true },
+  // Fetch ALL links (including non-sellable / planning-only) to prevent bypass via missing mapping
+  const allLinks: any[] = await tx.variantFormulaLink.findMany({
+    where: { productId: { in: productIds } },
   });
-  if (links.length === 0) return 0;
+  if (allLinks.length === 0) return 0;
 
-  const linkMap = new Map<string, any>();
-  for (const l of links) {
-    linkMap.set(`${l.productId}:::${l.variantSize}`, l);
-    if (!linkMap.has(`${l.productId}:::DEFAULT`)) {
-      linkMap.set(`${l.productId}:::DEFAULT`, l);
+  const managedProductIds = new Set<string>(allLinks.map((l) => String(l.productId)));
+  const exactLinkMap = new Map<string, any>();
+  const singleLinkFallback = new Map<string, any>();
+  const countsByProduct = new Map<string, number>();
+
+  for (const l of allLinks) {
+    const pid = String(l.productId);
+    const normSize = String(l.variantSize || "").trim().toLowerCase();
+    exactLinkMap.set(`${pid}:::${normSize}`, l);
+    countsByProduct.set(pid, (countsByProduct.get(pid) || 0) + 1);
+  }
+  for (const l of allLinks) {
+    const pid = String(l.productId);
+    if (countsByProduct.get(pid) === 1) {
+      singleLinkFallback.set(pid, l);
     }
   }
 
@@ -386,20 +399,62 @@ export async function reserveInventoryForOrderInTx(
   const touchedFormulasOrProducts = new Set<string>();
 
   for (const item of sortedItems) {
-    const qty = Math.max(1, Number(item.quantity) || 1);
-    const key = `${item.productId}:::${item.variantSize || "DEFAULT"}`;
-    const lnk = linkMap.get(key) || linkMap.get(`${item.productId}:::DEFAULT`);
-    if (!lnk) continue;
+    const pid = String(item.productId);
+    if (!managedProductIds.has(pid)) continue;
 
-    const neededOutputMl = lnk.requiredMlPerUnit * qty;
+    const qty = Math.max(1, Number(item.quantity) || 1);
+    const normSize = String(item.variantSize || "").trim().toLowerCase();
+    // Require exact variant mapping for multi-variant managed SKUs (never silently bypass via DEFAULT)
+    const lnk = exactLinkMap.get(`${pid}:::${normSize}`) || (!normSize ? singleLinkFallback.get(pid) : undefined);
+
+    if (!lnk) {
+      throw new InsufficientInventoryError(
+        `Missing exact inventory variant mapping for product ${pid} (${item.variantSize || "unspecified"}).`
+      );
+    }
+    if (lnk.isPlanningOnly === true) {
+      throw new InsufficientInventoryError(
+        `Product ${pid} (${lnk.variantSize}) is a planning-only formulation pending approval and QC release.`
+      );
+    }
+    if (lnk.isSellable !== true) {
+      throw new InsufficientInventoryError(
+        `Product ${pid} (${lnk.variantSize}) is currently held and not eligible for direct checkout.`
+      );
+    }
+
+    const neededOutputMl = Math.round(Number(lnk.requiredMlPerUnit) * qty * 1000) / 1000;
 
     if (lnk.lotCode) {
+      // Read lot first (when findMany/findUnique available) to enforce crossDemandMl atomically
+      let lotCrossDemand = 0;
+      if (tx.physicalLot?.findUnique) {
+        const lotRow = await tx.physicalLot.findUnique({
+          where: { lotCode: lnk.lotCode },
+          select: { lotCode: true, lotClass: true, releaseStatus: true, isSellable: true, freeMl: true, crossDemandMl: true },
+        });
+        if (!lotRow || !lotRow.isSellable || lotRow.releaseStatus !== "RELEASED") {
+          throw new InsufficientInventoryError(`Lot ${lnk.lotCode} is not released for sale.`);
+        }
+        if (lotRow.lotClass === "Unknown" || lotRow.lotClass === "Sample") {
+          throw new InsufficientInventoryError(`Lot ${lnk.lotCode} is excluded (${lotRow.lotClass}).`);
+        }
+        lotCrossDemand = Math.max(0, Number(lotRow.crossDemandMl) || 0);
+      } else if (tx.physicalLot?.findMany) {
+        const matched = await tx.physicalLot.findMany({ where: { lotCode: lnk.lotCode } });
+        const lotRow = matched?.[0];
+        if (lotRow) {
+          lotCrossDemand = Math.max(0, Number(lotRow.crossDemandMl) || 0);
+        }
+      }
+
+      const requiredGrossFreeMl = Math.round((neededOutputMl + lotCrossDemand) * 1000) / 1000;
       const updated = await tx.physicalLot.updateMany({
         where: {
           lotCode: lnk.lotCode,
           isSellable: true,
           releaseStatus: "RELEASED",
-          freeMl: { gte: neededOutputMl },
+          freeMl: { gte: requiredGrossFreeMl },
         },
         data: {
           freeMl: { decrement: neededOutputMl },
@@ -408,16 +463,17 @@ export async function reserveInventoryForOrderInTx(
       });
       if (updated.count === 0) {
         throw new InsufficientInventoryError(
-          `Insufficient released lot stock in ${lnk.lotCode} for order.`
+          `Insufficient released lot stock in ${lnk.lotCode} (respecting ${lotCrossDemand} ml cross-demand reserve).`
         );
       }
 
       await tx.inventoryReservation.create({
         data: {
           orderId: params.orderId,
-          productId: item.productId,
+          productId: pid,
           variantSize: lnk.variantSize,
           quantity: qty,
+          allocationKind: "CUSTOMER_ORDER",
           lotCode: lnk.lotCode,
           amountReserved: neededOutputMl,
           unit: "ml",
@@ -454,16 +510,33 @@ export async function reserveInventoryForOrderInTx(
         orderBy: { lotCode: "asc" },
       });
 
+      // Pre-flight total net availability check avoids taking unnecessary row locks on doomed orders
+      const totalUsableMl = candidateLots.reduce((sum, lot) => {
+        if (lot.lotClass === "Unknown" || lot.lotClass === "Sample") return sum;
+        return sum + Math.max(0, (Number(lot.freeMl) || 0) - Math.max(0, Number(lot.crossDemandMl) || 0));
+      }, 0);
+      if (totalUsableMl + 0.001 < neededSourceMl) {
+        throw new InsufficientInventoryError(
+          `Insufficient net ${targetFormula} liquid (after cross-demand reserves) to fulfill ${neededOutputMl} ml.`
+        );
+      }
+
       let remaining = neededSourceMl;
       for (const lot of candidateLots) {
         if (remaining <= 0) break;
-        const take = Math.min(remaining, Math.max(0, Number(lot.freeMl) || 0));
+        if (lot.lotClass === "Unknown" || lot.lotClass === "Sample") continue;
+        const lotCrossDemand = Math.max(0, Number(lot.crossDemandMl) || 0);
+        const usableFreeMl = Math.max(0, (Number(lot.freeMl) || 0) - lotCrossDemand);
+        const take = Math.round(Math.min(remaining, usableFreeMl) * 1000) / 1000;
         if (take <= 0) continue;
 
+        const requiredGrossFreeMl = Math.round((take + lotCrossDemand) * 1000) / 1000;
         const upd = await tx.physicalLot.updateMany({
           where: {
             lotCode: lot.lotCode,
-            freeMl: { gte: take },
+            isSellable: true,
+            releaseStatus: "RELEASED",
+            freeMl: { gte: requiredGrossFreeMl },
           },
           data: {
             freeMl: { decrement: take },
@@ -479,9 +552,10 @@ export async function reserveInventoryForOrderInTx(
         await tx.inventoryReservation.create({
           data: {
             orderId: params.orderId,
-            productId: item.productId,
+            productId: pid,
             variantSize: lnk.variantSize,
             quantity: qty,
+            allocationKind: isConversion ? "CONVERSION_ORDER" : "CUSTOMER_ORDER",
             lotCode: lot.lotCode,
             amountReserved: take,
             unit: "ml",
@@ -505,7 +579,7 @@ export async function reserveInventoryForOrderInTx(
 
       if (remaining > 0.001) {
         throw new InsufficientInventoryError(
-          `Insufficient ${targetFormula} liquid to fulfill ${neededOutputMl} ml.`
+          `Insufficient net ${targetFormula} liquid (after cross-demand reserves) to fulfill ${neededOutputMl} ml.`
         );
       }
       touchedFormulasOrProducts.add(targetFormula);
@@ -526,6 +600,19 @@ export async function reserveInventoryForOrderInTx(
           `Insufficient packaging sets in ${lnk.packagingCode} for order.`
         );
       }
+      await tx.inventoryReservation.create({
+        data: {
+          orderId: params.orderId,
+          productId: pid,
+          variantSize: lnk.variantSize,
+          quantity: qty,
+          allocationKind: "PACKAGING",
+          packagingCode: lnk.packagingCode,
+          amountReserved: qty,
+          unit: "pcs",
+          status: "ACTIVE",
+        },
+      });
       await tx.stockLedgerEntry.create({
         data: {
           targetType: "PACKAGING",
@@ -590,6 +677,27 @@ export async function releaseInventoryForOrderInTx(
 
     touchedProductIds.add(res.productId);
 
+    if (res.allocationKind === "PACKAGING" && res.packagingCode && tx.packagingSpec?.updateMany) {
+      // Exact packaging allocation record -> restore exactly once
+      const restoreQty = Math.max(0, Number(res.amountReserved) || res.quantity);
+      await tx.packagingSpec.updateMany({
+        where: { code: res.packagingCode },
+        data: { completeSetsCount: { increment: restoreQty } },
+      });
+      await tx.stockLedgerEntry.create({
+        data: {
+          targetType: "PACKAGING",
+          targetCode: res.packagingCode,
+          delta: restoreQty,
+          unit: "pcs",
+          reason: params.reason || "ORDER_PACKAGING_RELEASED",
+          referenceId: params.orderId,
+          actorId: params.actorId || null,
+        },
+      });
+      continue;
+    }
+
     if (res.lotCode && tx.physicalLot?.updateMany) {
       await tx.physicalLot.updateMany({
         where: { lotCode: res.lotCode },
@@ -611,8 +719,15 @@ export async function releaseInventoryForOrderInTx(
       });
     }
 
+    // Backward-compatible legacy fallback only when no dedicated PACKAGING reservation exists
+    const hasDedicatedPkgRes = activeReservations.some(
+      (x) =>
+        x.allocationKind === "PACKAGING" &&
+        x.productId === res.productId &&
+        x.variantSize === res.variantSize
+    );
     const pkgKey = `${res.productId}:::${res.variantSize || ""}`;
-    if (!restoredPkgKeys.has(pkgKey) && res.variantSize) {
+    if (!hasDedicatedPkgRes && !restoredPkgKeys.has(pkgKey) && res.variantSize) {
       restoredPkgKeys.add(pkgKey);
       const lnk = await tx.variantFormulaLink.findFirst({
         where: { productId: res.productId, variantSize: res.variantSize },
@@ -679,5 +794,51 @@ export async function releaseInventoryForOrderInTx(
     );
   }
 
-  return activeReservations.length;
+  return activeReservations.filter((r) => r.allocationKind !== "PACKAGING").length;
+}
+
+export interface FeasibilitySummary {
+  code: string;
+  commercialName: string;
+  status: string;
+  maxWholeBatches: number;
+  bottleneckClass: string | null;
+  feasibleForPilot: boolean;
+  /** Strictly server-side: never serialize raw BOM ratios or unit costs into public storefront DTOs. */
+  isApprovedForCommercialSale: boolean;
+}
+
+/**
+ * Central BOM-based feasibility calculator (server-side only).
+ * Automatically identifies feasible trial / made-to-order formulations from real raw materials
+ * without exposing proprietary ratios or creating fake sellable stock.
+ */
+export function computeFeasibleFormulations(params: {
+  formulations: Array<{
+    code: string;
+    commercialName: string;
+    status: string;
+    components: BomComponentInput[];
+  }>;
+  materials: MaterialRecord[];
+}): FeasibilitySummary[] {
+  const matMap = new Map<string, MaterialRecord>();
+  for (const m of params.materials) {
+    matMap.set(m.id, m);
+    matMap.set(m.name.trim().toLowerCase(), m);
+  }
+
+  return params.formulations.map((f) => {
+    const cap = computeFormulationCapacity(f.components, matMap);
+    const isApproved = f.status === "ACTIVE" || f.status === "RELEASED";
+    return {
+      code: f.code,
+      commercialName: f.commercialName,
+      status: f.status,
+      maxWholeBatches: cap.maxWholeBatches,
+      bottleneckClass: cap.bottleneckMaterial,
+      feasibleForPilot: cap.maxWholeBatches >= 1,
+      isApprovedForCommercialSale: isApproved && cap.maxWholeBatches >= 1,
+    };
+  });
 }

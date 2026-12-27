@@ -171,6 +171,25 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
 - Clarified **`8111` (`INV-012`, `70 ml` logged, `14 ml` cross-demand = `56 ml` net) & `8112` (`INV-015`, `10 ml` logged, `2 ml` cross-demand = `8 ml` net < `10 ml` pack):** held solely because `Ekora_Formulations_v6.xlsx` `Lots` marks both `Hold / Free ml = 0` and `PackagingSpec` sets = `0`.
 - Re-exported `src/lib/data/products.json` (`6,234` active products).
 
+### P. Final Ekora v6 Inventory & Formulation Architecture (`Ekora_v6_inventory_import_manifest.json`)
+- **Additive Prisma Migration (`20261228000000_v6_inventory_architecture`) + `20261227010000_add_missing_fk_indexes`:** Deployed cleanly to confirmed authoritative database **`splendid-prosperity`** (`145 MB`, `8,981` pre-import `Product` rows); Prisma Client v7.10.1 regenerated.
+  - Added `Product.displayAlias` (preserves original inventory names, sticker names, IDs, URLs, and order history).
+  - Added `PhysicalLot.originalName`, `nominalContainerMl`, `densityGPerMl`, `toleranceMl` (default `10`).
+  - Added `VariantFormulaLink.densityGPerMl`, `toleranceMl` (default `10`), `isPlanningOnly` (default `false`).
+  - Added `InventoryReservation.allocationKind` (`CUSTOMER_ORDER` / `CONVERSION_ORDER` / `PACKAGING`), `packagingCode`, and composite index `[orderId, productId, variantSize, status]`.
+- **Ledger Hardening (`src/lib/inventory-ledger.ts`):**
+  - `reserveInventoryForOrderInTx` now fetches ALL `VariantFormulaLink` rows for ordered products (blocking unmapped variants, `isSellable=false`, and `isPlanningOnly=true` with zero `DEFAULT` bypass).
+  - Atomically enforces `crossDemandMl` protection (`freeMl >= needed + crossDemandMl`) inside PostgreSQL conditional updates across direct lots AND multi-lot conversions, with pre-flight total net availability check to avoid partial locks on doomed orders.
+  - Persists dedicated `PACKAGING` allocation rows in `InventoryReservation` and restores both liquid & packaging allocations **exactly once** on cancel / payment fail / expiry.
+  - Added server-side-only `computeFeasibleFormulations` (BOM ratios and unit costs never leave the server).
+- **Live DB Import (`scripts/apply-v6-final-architecture.ts`, backup `backups/checkpoint_2026-12-28/pre_v6_final_arch_backup.json`):**
+  - Reconciled **`40/40`** independent `PhysicalLot` rows (repeated container names preserved separately; `total_cross_demand_ml = 112`).
+  - Populated `Product.displayAlias` on **`16`** matched live base/attar products without overwriting titles, IDs, or URLs.
+  - Upserted **`23`** additional attar concepts (`HE-ATTAR-TR-01..15`, `HE-ATTAR-DS-01..08`) as `DRAFT` / `isActive = false` / `stock = 0` with **`92`** workbook-priced `PAISE` variants (`50 ml` ₹300, `100 ml` ₹520, `500 ml` ₹2,270, `1 Litre` ₹4,200) and **`92`** `VariantFormulaLink` rows (`isPlanningOnly = true`, `isSellable = false`).
+  - Integrity verified: `total_lots=40`, `distinct_lot_codes=40`, `total_cross_demand_ml=112`, `orphan_components=0`, `total_vfl=156` (`92` planning-only, `0` sellable), `additional_attar_products=23`, `published_active_products=6,234`.
+  - Feasibility report (`backups/checkpoint_2026-12-28/v6_feasibility_and_integrity_report.json`): **`26 / 167`** formulations feasible from raw materials (`0` commercial-approved pending QC release).
+- **Tests:** Added `tests/v6-final-architecture.test.ts` (`4/4` pass: cross-demand protection, exact variant rejection, planning-only block, repeated-container mixed draw + simultaneous checkout + idempotent once-only release, BOM privacy). `4/4` files / `17/17` tests pass + `npx tsc --noEmit` exit `0`.
+
 ### O. Post-Implementation Stability, Historical URL Recovery, Indexing, Metadata & Continuous SEO Protection (Phases 0–5)
 - **Phase 0 — Mandatory Stability Verification (`PASS` on local repo/DB integrity; `FAIL` P0 prod-vs-`.env` DB/deploy mismatch flagged):**
   - Inspected commits `cd949d5`, `80c84a3`, `f3d9608`, `9322f84`, `b7ac7e0`, plus concurrent `654de00` & `9f7dd00` (`origin/main` remains `9322f84`).

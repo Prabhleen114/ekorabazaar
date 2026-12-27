@@ -110,6 +110,7 @@ model Product {
   supplierAvailable        Boolean?
   lastSyncedAt             DateTime?
   excludedFromTiers        Boolean                  @default(false)
+  displayAlias             String?
   cartItems                CartItem[]
   priceChangeRequests      PriceChangeRequest[]
   adminCreator             User?                    @relation("AdminCreatedProducts", fields: [createdByAdminId], references: [id])
@@ -1129,23 +1130,27 @@ model InventoryMaterial {
 }
 
 model PhysicalLot {
-  id            String   @id @default(uuid())
-  lotCode       String   @unique
-  lotClass      String
-  recordedItem  String
-  formulaCode   String?
-  materialId    String?
-  loggedMl      Float?
-  recountMl     Float?
-  reservedMl    Float    @default(0)
-  crossDemandMl Float    @default(0)
-  freeMl        Float    @default(0)
-  precision     String   @default("Exact")
-  releaseStatus String   @default("HOLD")
-  isSellable    Boolean  @default(false)
-  actionNote    String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id                 String   @id @default(uuid())
+  lotCode            String   @unique
+  lotClass           String
+  recordedItem       String
+  originalName       String?
+  nominalContainerMl Float?
+  densityGPerMl      Float?
+  toleranceMl        Float    @default(10)
+  formulaCode        String?
+  materialId         String?
+  loggedMl           Float?
+  recountMl          Float?
+  reservedMl         Float    @default(0)
+  crossDemandMl      Float    @default(0)
+  freeMl             Float    @default(0)
+  precision          String   @default("Exact")
+  releaseStatus      String   @default("HOLD")
+  isSellable         Boolean  @default(false)
+  actionNote         String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
   material InventoryMaterial? @relation(fields: [materialId], references: [id], onDelete: SetNull)
 
@@ -1223,6 +1228,9 @@ model VariantFormulaLink {
   conversionMultiplier Float    @default(1)
   packagingCode        String?
   requiredMlPerUnit    Float
+  densityGPerMl        Float?
+  toleranceMl          Float    @default(10)
+  isPlanningOnly       Boolean  @default(false)
   bazaarPriceINR       Float
   isSellable           Boolean  @default(true)
   updatedAt            DateTime @updatedAt
@@ -1240,6 +1248,8 @@ model InventoryReservation {
   productId      String
   variantSize    String?
   quantity       Int
+  allocationKind String    @default("CUSTOMER_ORDER")
+  packagingCode  String?
   materialId     String?
   lotCode        String?
   amountReserved Float
@@ -1250,6 +1260,7 @@ model InventoryReservation {
   updatedAt      DateTime  @updatedAt
 
   @@index([orderId, status])
+  @@index([orderId, productId, variantSize, status])
   @@index([lotCode, status])
   @@index([materialId, status])
 }
