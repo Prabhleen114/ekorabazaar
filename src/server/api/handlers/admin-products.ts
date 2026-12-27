@@ -18,6 +18,7 @@ import {
   getLinkedVariantChildIdsForParent,
 } from '@/lib/catalog-json';
 import {
+  isPaiseProductSource,
   normalizeProductBasePriceToINR,
   normalizeProductMrpToINR,
   convertINRToProductStorageUnit,
@@ -242,7 +243,7 @@ function normalizeAdminTiersForStorage(
   return { tiers: out };
 }
 
-function buildStoredWholesaleTiersState(params: {
+export function buildStoredWholesaleTiersState(params: {
   existingRaw: unknown;
   wholesaleTiersInput?: AdminWholesaleTierInput[];
   unitInput?: string | null;
@@ -289,9 +290,19 @@ function buildStoredWholesaleTiersState(params: {
     }
   }
 
+  const existingObjCurrency =
+    existingRaw &&
+    typeof existingRaw === 'object' &&
+    !Array.isArray(existingRaw) &&
+    typeof (existingRaw as Record<string, unknown>).currency === 'string'
+      ? String((existingRaw as Record<string, unknown>).currency).trim()
+      : undefined;
+
   let nextStoredVariants: Array<Record<string, unknown>> | null = null;
+  let nextCurrency = existingObjCurrency;
   if (variantsInput !== undefined) {
     if (variantsInput.length > 0) {
+      nextCurrency = isPaiseProductSource(source) ? 'PAISE' : 'INR';
       nextStoredVariants = [];
       for (const v of variantsInput) {
         const cleanSize = normalizeAdminUnitValue(v.size) || v.size.trim();
@@ -319,6 +330,7 @@ function buildStoredWholesaleTiersState(params: {
   if (nextStoredVariants !== null || nextUnit !== null) {
     return {
       value: {
+        ...(nextCurrency ? { currency: nextCurrency } : {}),
         ...(nextUnit ? { unit: nextUnit } : {}),
         tiers: nextBaseTiers,
         ...(nextStoredVariants !== null ? { variants: nextStoredVariants } : {}),

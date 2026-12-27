@@ -1,0 +1,119 @@
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { resolveProductVariantsAndUnit, resolveLineItemPricing } from '@/lib/variants';
+import { convertINRToProductStorageUnit, isPaiseProductSource, normalizeProductBasePriceToINR } from '@/lib/pricing';
+import { buildStoredWholesaleTiersState } from '@/server/api/handlers/admin-products';
+
+describe('Currency & Base Inventory Regression Suite (Step 2)', () => {
+  it('buildStoredWholesaleTiersState never mixes PAISE numbers with stale currency="INR" on EKORA_OFFICIAL products', () => {
+    const built = buildStoredWholesaleTiersState({
+      existingRaw: {
+        currency: 'INR',
+        unit: 'Pack',
+        tiers: [],
+        variants: [{ size: '100 ml', price: 450, inStock: false, stock: 0 }],
+      },
+      variantsInput: [
+        { size: '10 ml', price: 30, inStock: false, stock: 0 },
+        { size: '100 ml', price: 450, inStock: false, stock: 0 },
+      ],
+      unitInput: 'Pack',
+      oldSellingPriceINR: 450,
+      newSellingPriceINR: 450,
+      source: 'EKORA_OFFICIAL',
+      productId: '8080',
+    });
+
+    expect(built.error).toBeUndefined();
+    const val = built.value as any;
+    expect(val.currency).toBe('PAISE');
+    expect(val.variants[0].price).toBe(3000);
+    expect(val.variants[1].price).toBe(45000);
+
+    // Resolving back to display/checkout INR must yield exact 30 and 450 (not 3000 / 45000)
+    const fakeProduct = {
+      id: '8080',
+      source: 'EKORA_OFFICIAL',
+      price: 45000,
+      customerPrice: 45000,
+      stock: 0,
+      moq: 1,
+      wholesaleTiers: val,
+    };
+    const resolved = resolveProductVariantsAndUnit({ product: fakeProduct, catalogItem: null });
+    expect(resolved.variants.map((v) => v.price)).toEqual([30, 450]);
+    expect(resolved.variants.every((v) => v.inStock === false && v.stock === 0)).toBe(true);
+    expect(
+      resolveLineItemPricing({ product: fakeProduct, catalogItem: null, quantity: 1, variantLabel: '10 ml' }).unitPriceINR
+    ).toBe(30);
+  });
+
+  it('preserves SELLER/SCRAPER INR currency tag via buildStoredWholesaleTiersState', () => {
+    const built = buildStoredWholesaleTiersState({
+      existingRaw: null,
+      variantsInput: [
+        { size: '10 pcs', price: 280, inStock: true, stock: 500 },
+        { size: '50 pcs', price: 1400, inStock: true, stock: 500 },
+      ],
+      oldSellingPriceINR: 280,
+      newSellingPriceINR: 280,
+      source: 'SCRAPER',
+      productId: '5108',
+    });
+    const val = built.value as any;
+    expect(val.currency).toBe('INR');
+    expect(val.variants.map((v: any) => v.price)).toEqual([280, 1400]);
+    expect(isPaiseProductSource('SCRAPER')).toBe(false);
+    expect(convertINRToProductStorageUnit(280, 'SCRAPER')).toBe(280);
+    expect(normalizeProductBasePriceToINR({ source: 'SCRAPER', price: 280 })).toBe(280);
+  });
+
+  it('verifies bulk KG SKUs (617, 932, 1283, 2377, 2382, 2398, 2404) are not divided by 100 in products.json', () => {
+    const pj: any[] = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), 'src/lib/data/products.json'), 'utf8')
+    );
+    const byId = new Map(pj.map((p) => [String(p.id), p]));
+
+    expect(byId.get('617')?.variants?.find((v: any) => v.size === '20 Kg')?.price).toBe(10080);
+    expect(byId.get('932')?.variants?.find((v: any) => v.size === '100 Kg')?.price).toBe(74500);
+    expect(byId.get('1283')?.variants?.find((v: any) => v.size === '25 Kg')?.price).toBe(13200);
+    expect(byId.get('2377')?.variants?.find((v: any) => v.size === '10 Kg')?.price).toBe(9300);
+    expect(byId.get('2382')?.variants?.find((v: any) => v.size === '100 Kg')?.price).toBe(27600);
+    expect(byId.get('2398')?.variants?.find((v: any) => v.size === '25 Kg')?.price).toBe(18200);
+    expect(byId.get('2404')?.variants?.find((v: any) => v.size === '25 Kg')?.price).toBe(12700);
+  });
+
+  it('verifies repaired SELLER/SCRAPER prices (2282, 5108, 768, 769, 772, 2939) & all 64 readymade bases in products.json', () => {
+    const pj: any[] = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), 'src/lib/data/products.json'), 'utf8')
+    );
+    const byId = new Map(pj.map((p) => [String(p.id), p]));
+
+    expect(byId.get('2282')?.price).toBe(650);
+    expect(byId.get('5108')?.price).toBe(280);
+    expect(byId.get('768')?.price).toBe(109);
+    expect(byId.get('769')?.price).toBe(109);
+    expect(byId.get('772')?.price).toBe(109);
+    expect(byId.get('2939')?.price).toBe(109);
+
+    // All 63 public IDs (8051..8113) + 8572 exist, use canonical INR prices <= 4200, and have stock 0 / HOLD until released
+    for (let id = 8051; id <= 8113; id++) {
+      const p = byId.get(String(id));
+      expect(p, `Product ${id} missing from products.json`).toBeDefined();
+      expect(p.inStock).toBe(false);
+      expect(p.isQuoteOnly).toBe(true);
+      expect(String(p.name)).not.toMatch(/Spiced\s+Cafe\s+Noir/i);
+      for (const v of p.variants || []) {
+        expect(v.price).toBeGreaterThanOrEqual(60);
+        expect(v.price).toBeLessThanOrEqual(4200);
+        expect(v.inStock).toBe(false);
+        expect(v.stock).toBe(0);
+      }
+    }
+    const p8572 = byId.get('8572');
+    expect(p8572).toBeDefined();
+    expect(p8572.inStock).toBe(false);
+    expect(p8572.price).toBe(180);
+  });
+});

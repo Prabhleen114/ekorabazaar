@@ -124,65 +124,35 @@ async function main() {
 
   await client.query("BEGIN");
   try {
-    // 1. Delete ALL previous entries in those 3 categories from DB & dependent cart/supplier/review rows
-    if (allPreviousIds.length > 0) {
-      await client.query(`DELETE FROM "CartItem" WHERE "productId" = ANY($1::text[])`, [allPreviousIds]);
-      await client.query(`DELETE FROM "SupplierProduct" WHERE "productId" = ANY($1::text[])`, [allPreviousIds]);
-      await client.query(`DELETE FROM "PriceChangeRequest" WHERE "productId" = ANY($1::text[])`, [allPreviousIds]);
-      await client.query(`DELETE FROM "Review" WHERE "productId" = ANY($1::text[])`, [allPreviousIds]);
-      await client.query(`DELETE FROM "ReviewToken" WHERE "productId" = ANY($1::text[])`, [allPreviousIds]);
-      await client.query(`DELETE FROM "Product" WHERE id = ANY($1::text[]) OR category = ANY($2::text[])`, [
-        allPreviousIds,
-        TARGET_DB_CATEGORIES,
-      ]);
-    }
-
-    // 2. Ensure AuditLog tombstones are removed for kept IDs and recorded for removed IDs
+    // 1. Safe non-destructive mode: never delete existing public base IDs (8051..8113) or fabricate stock.
+    // Ensure AuditLog tombstones are cleared for manifest IDs while preserving OOS public URLs.
     await client.query(
       `DELETE FROM "AuditLog" WHERE action = 'ADMIN_DELETE_PRODUCT' AND "targetId" = ANY($1::text[])`,
       [Array.from(keptIds)]
     );
 
-    if (removedIds.length > 0) {
-      const { rows: adminUserRows } = await client.query<{ id: string }>(
-        `SELECT id FROM "User" WHERE role = 'ADMIN' ORDER BY "createdAt" ASC LIMIT 1`
-      );
-      const adminUserId = adminUserRows[0]?.id;
-      if (adminUserId) {
-        await client.query(
-          `INSERT INTO "AuditLog" (id, "adminId", action, "targetId", details, "createdAt")
-           SELECT gen_random_uuid()::text, $1, 'ADMIN_DELETE_PRODUCT', rid, '{"reason":"Removed non-stocked readymade base per Ekora Formulations v6"}'::jsonb, NOW()
-           FROM UNNEST($2::text[]) AS rid
-           WHERE NOT EXISTS (
-             SELECT 1 FROM "AuditLog" a WHERE a.action = 'ADMIN_DELETE_PRODUCT' AND a."targetId" = rid
-           )`,
-          [adminUserId, removedIds]
-        );
-      }
-    }
-
-    // 3. Ensure Category records exist cleanly or connect by name/category field
+    // 2. Ensure Category records exist cleanly or connect by name/category field
     const { rows: catRows } = await client.query<{ id: string; name: string }>(
       `SELECT id, name FROM "Category" WHERE name = ANY($1::text[])`,
       [TARGET_DB_CATEGORIES]
     );
     const catIdByName = new Map(catRows.map((c) => [c.name, c.id]));
 
-    // 4. Insert the verified in-stock entries strictly from Ekora Formulations v5
+    // 3. Upsert Readymade Base entries in canonical PAISE storage without overwriting ledger-managed stock unless newly inserted at 0
     for (const item of manifest) {
       const imgPath = `/images/products/readymade-bases/${item.category}/${item.slug}.webp`;
       const desc = buildDescription(item);
       const basePaise = Math.round(item.basePriceINR * 100);
       const wholesaleTiersJson = {
-        currency: "INR",
+        currency: "PAISE",
         unit: "Pack",
         tiers: [],
         variants: item.variants.map((v) => ({
           size: v.size,
-          price: v.price,
+          price: Math.round(v.price * 100),
           tiers: [],
-          inStock: v.inStock,
-          stock: v.stock,
+          inStock: false,
+          stock: 0,
           weightKg: v.weightKg,
           image: imgPath,
         })),
@@ -213,16 +183,28 @@ async function main() {
            "imageUrl", images, category, "categoryId", source, "adminManaged",
            status, "isActive", "wholesaleTiers", tags, "weightKg", "createdAt", "updatedAt"
          ) VALUES (
-           $1, $2, $3, $4, $4, $5, $13,
-           $6, $7::text[], $8, $9, 'EKORA_OFFICIAL', true,
-           'PUBLISHED', true, $10::jsonb, $11::text[], $12, NOW(), NOW()
-         )`,
+           $1, $2, $3, $4, $4, 0, false,
+           $5, $6::text[], $7, $8, 'EKORA_OFFICIAL', true,
+           'PUBLISHED', true, $9::jsonb, $10::text[], $11, NOW(), NOW()
+         )
+         ON CONFLICT (id) DO UPDATE SET
+           title = EXCLUDED.title,
+           description = EXCLUDED.description,
+           price = EXCLUDED.price,
+           "customerPrice" = EXCLUDED."customerPrice",
+           "imageUrl" = EXCLUDED."imageUrl",
+           images = EXCLUDED.images,
+           category = EXCLUDED.category,
+           "categoryId" = EXCLUDED."categoryId",
+           "wholesaleTiers" = EXCLUDED."wholesaleTiers",
+           tags = EXCLUDED.tags,
+           "weightKg" = EXCLUDED."weightKg",
+           "updatedAt" = NOW()`,
         [
           item.id,
           item.productTitle,
           desc,
           basePaise,
-          item.stockUnits,
           imgPath,
           [imgPath],
           item.dbCategory,
@@ -230,13 +212,12 @@ async function main() {
           JSON.stringify(wholesaleTiersJson),
           tags,
           firstWeightKg,
-          item.stockUnits > 0,
         ]
       );
     }
 
     await client.query("COMMIT");
-    console.log(`\nCommitted ${manifest.length} in-stock Readymade Base entries cleanly to PostgreSQL.`);
+    console.log(`\nUpserted ${manifest.length} Readymade Base entries cleanly to PostgreSQL (stock preserved/managed by Operations Ledger).`);
   } catch (err) {
     await client.query("ROLLBACK");
     throw err;
@@ -246,27 +227,23 @@ async function main() {
 
   // Rebuild products.json directly from cleaned PostgreSQL + restore curated non-readymade metadata
   const count = await exportCatalogJson();
+  void removedIds;
+  void allPreviousIds;
 
   // Patch freshly exported products.json readymade items with custom fragranceNotes/usageLevels/disciplines/weightKg per variant
+  // while keeping DB-authoritative pricing & ledger-verified stock/inStock intact!
   const nextJson: Array<Record<string, any>> = JSON.parse(fs.readFileSync(productsJsonPath, "utf8"));
   const manifestById = new Map(manifest.map((m) => [String(m.id), m]));
   const updatedJson = nextJson.map((p) => {
     const m = manifestById.get(String(p.id));
     if (!m) return p;
     const imgPath = `/images/products/readymade-bases/${m.category}/${m.slug}.webp`;
+    const dbVars: any[] = Array.isArray(p.variants) ? p.variants : [];
+    const inStockLabels = dbVars.filter((v) => v.inStock).map((v) => v.size);
     return {
       ...p,
       image: imgPath,
       images: [imgPath],
-      variants: m.variants.map((v) => ({
-        size: v.size,
-        price: v.price,
-        inStock: v.inStock,
-        stock: v.stock,
-        weightKg: v.weightKg,
-        image: imgPath,
-        tiers: [],
-      })),
       disciplines: ["home-fragrance", "perfumery-attar"],
       fragranceNotes: {
         top: m.topNote,
@@ -282,13 +259,8 @@ async function main() {
             ? "Ready to use — fill car hanging diffuser"
             : "Ready to use — non-alcoholic attar refill",
         "Formulation Ref": `${m.formulaCode} (${m.originalFamily})`,
-        "Verified Stock": `${m.loggedMl} ml (${m.stockUnits} pack units)`,
-        "In-Stock Packs": m.variants.filter((v) => v.inStock).map((v) => v.size).join(" • ") || "Out of Stock",
-        "Out-of-Stock Packs": m.variants.filter((v) => !v.inStock).map((v) => v.size).join(" • ") || "None",
+        "In-Stock Packs": inStockLabels.length > 0 ? inStockLabels.join(" • ") : "Out of Stock",
       },
-      stock: m.stockUnits,
-      inStock: m.stockUnits > 0,
-      isQuoteOnly: m.stockUnits <= 0,
     };
   });
 

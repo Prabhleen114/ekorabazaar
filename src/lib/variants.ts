@@ -12,6 +12,7 @@ export interface ProductVariantNormalized {
   price: number;
   tiers: NormalizedWholesaleTier[];
   inStock: boolean;
+  stock?: number;
   image?: string;
   color?: string;
   hex?: string;
@@ -384,12 +385,20 @@ export function resolveProductVariantsAndUnit(params: {
           : idx === 0 && dbTiers.length > 0 && Math.abs(price - dbBaseInr) <= 1
           ? dbTiers
           : normalizeRawTierList(v?.tiers, price, moq, objVariantsInPaise);
+        const rawStock =
+          typeof v?.stock === 'number' && Number.isFinite(v.stock)
+            ? Math.max(0, Math.floor(v.stock))
+            : undefined;
         return {
           ...(v?.id ? { id: String(v.id) } : {}),
           size,
           price,
           tiers,
-          inStock: v?.inStock !== false && (product ? Number(product.stock ?? 0) > 0 : true),
+          inStock:
+            v?.inStock !== false &&
+            (rawStock !== undefined ? rawStock > 0 : true) &&
+            (product ? Number(product.stock ?? 0) > 0 : true),
+          ...(rawStock !== undefined ? { stock: rawStock } : {}),
           ...(typeof v?.image === 'string' ? { image: v.image } : {}),
           ...(typeof v?.color === 'string' ? { color: v.color } : {}),
           ...(typeof v?.hex === 'string' ? { hex: v.hex } : {}),
@@ -457,12 +466,20 @@ export function resolveProductVariantsAndUnit(params: {
             ? dbTiers
             : normalizeRawTierList(v?.tiers, price, moq, false);
 
+        const rawStock =
+          typeof v?.stock === 'number' && Number.isFinite(v.stock)
+            ? Math.max(0, Math.floor(v.stock))
+            : undefined;
         return {
           ...(vid ? { id: vid } : {}),
           size,
           price,
           tiers,
-          inStock: v?.inStock !== false && (product ? Number(product.stock ?? 0) > 0 : true),
+          inStock:
+            v?.inStock !== false &&
+            (rawStock !== undefined ? rawStock > 0 : true) &&
+            (product ? Number(product.stock ?? 0) > 0 : true),
+          ...(rawStock !== undefined ? { stock: rawStock } : {}),
           ...(typeof v?.image === 'string' ? { image: v.image } : {}),
           ...(typeof v?.color === 'string' ? { color: v.color } : {}),
           ...(typeof v?.hex === 'string' ? { hex: v.hex } : {}),

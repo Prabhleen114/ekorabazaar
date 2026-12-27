@@ -20,27 +20,22 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
   - Verified live row counts: `28` `InventoryMaterial`, `40` `PhysicalLot` (`INV-001`..`INV-040`, `14` `RELEASED` & `isSellable = true`), `167` `Formulation`, `252` `FormulationComponent`, `6` `PackagingSpec`, `61` `VariantFormulaLink`, `13` `GscDailySnapshot`.
 - **Guest Checkout `P2002` & Consent-Safe Analytics (`b3434ee`)**:
   - `tests/checkout-guest-phone.test.ts` (2/2) and `tests/consent-analytics.test.ts` (4/4) pass.
-- **Readymade Base DB Sync (`16` SKUs)**:
-  - `16` readymade base products exist in DB (`5` Car Diffuser Bases, `5` Ready-to-Use Attars, `6` Scented Reed Diffuser Bases) linked to `61` `VariantFormulaLink` rows.
+- **Readymade Base DB Sync (`64` SKUs — `8051..8113` + `8572`) & Step 2 Rupee/Paisa Reconciliation**:
+  - Audited all `6,284` active published products across PostgreSQL, `src/lib/data/products.json`, `export-catalog-json.ts`, `variants.ts`, `admin-products.ts`, `sync-readymade-bases.ts`, and `Ekora_Formulations_v6.xlsx` / `Ekora_Operations.xlsx`:
+    - Fixed `scripts/export-catalog-json.ts`: removed the destructive `/100` heuristic (`vp >= priceRupees * 50 && v?.price >= 5000`) that corrupted 7 bulk SKUs (`617`, `932`, `1283`, `2377`, `2382`, `2398`, `2404`), switched DB-variant resolution to normalize `resolveDbProductTiersToINR`, normalized `mrp` via `normalizeProductMrpToINR`, and preserved variant `id`, `stock`, and `inStock`.
+    - Fixed `src/lib/variants.ts`: preserved variant-level `stock` and `inStock` on `ProductVariantNormalized` across both DB `wholesaleTiers.variants` and JSON fallback paths.
+    - Fixed `src/server/api/handlers/admin-products.ts`: exported `buildStoredWholesaleTiersState` and enforced explicit `currency: isPaiseProductSource(source) ? 'PAISE' : 'INR'` whenever storing converted variant prices so admin edits can never mix `PAISE` prices with stale `currency: 'INR'`.
+    - Repaired `6` `SELLER`/`SCRAPER` rows storing paise (`×100`) in live PostgreSQL: `2282` (65000->650), `5108` (28000->280 + `INR`), `768`/`769`/`772` (10900->109), `2939` (10900->109).
+    - Tagged `wholesaleTiers` explicitly with `currency: 'PAISE'` & integer paise prices on `45`, `124`, `8047..8050`, and all `8051..8113, 8572`.
+    - Reconciled base inventory strictly to `Ekora_Formulations_v6.xlsx` (`Lots`: `Hold` / `Free ml = 0`, `Pack check` packaging blank -> `PackagingSpec.completeSetsCount = 0`, `Guide Step 05`: Reeds `isSellable = false`): restored the `48` deleted public `8051..8113` SKUs at `stock = 0` (`inStock: false`, `isQuoteOnly: true`) and synced `8054..8572` cleanly via `syncDependentProductStockInTx` (backup: `backups/checkpoint_2026-12-27/pre_step2_currency_bases_backup.json`; log: `backups/checkpoint_2026-12-27/step2_reconciliation_log.json`).
+  - Verified: `npx tsc --noEmit` exit `0`; `6` Vitest files / `84` tests pass (`currency-and-bases-regression.test.ts`, `admin-product-variants-and-status.test.ts`, `storewide-pricing-parity.test.ts`, `product-pricing-consistency.test.ts`, `inventory-ledger.test.ts`, `cart-pricing.test.ts`).
 
 ---
 
 ## 2. Partially Implemented / Incorrectly Implemented Features & Known Regressions
 
-### A. Rupee / Paisa Conversion & Variant Scaling Bugs (Critical)
-1. **Bulk-pack `/100` corruption in `scripts/export-catalog-json.ts` (lines 153–162)**:
-   - Heuristic `vp >= priceRupees * 50 && v?.price >= 5000` misclassified rupee-valued bulk variants in `existing.variants` as paise and divided them by `100` on 7 catalog SKUs:
-     - `617` (DPG 20 Kg: ₹10,080 -> ₹100.80)
-     - `932` (Natural Coconut Wax 100 Kg: ₹74,500 -> ₹745)
-     - `1283` (White Beeswax 10 Kg / 25 Kg: ₹5,400 / ₹13,200 -> ₹54 / ₹132)
-     - `2377` (Cocoa Butter 10 Kg: ₹9,300 -> ₹93)
-     - `2382` (Soy Wax Pearl 100 Kg: ₹27,600 -> ₹276)
-     - `2398` (Refined Shea Butter 10 Kg / 25 Kg: ₹7,400 / ₹18,200 -> ₹74 / ₹182)
-     - `2404` (Yellow Beeswax 10 Kg / 25 Kg: ₹5,300 / ₹12,700 -> ₹53 / ₹127)
-2. **Mixed DB Storage Units across Sources & Variants (`476` DB variant scale anomalies + `1` SELLER base anomaly)**:
-   - DB `Product.price` is paise for `CATALOG`/`EKORA_OFFICIAL` and rupees for `SELLER`/`SCRAPER`/`ADMIN` (except `2282` `SELLER` "Textured Jar Medium" has `price = 65000`).
-   - `476` `CATALOG`/`EKORA_OFFICIAL` products have paise-scaled prices in `wholesaleTiers.variants` without an explicit `currency` marker, whereas the 16 readymade bases store paise in `Product.price` and rupees in `wholesaleTiers.variants` with `currency: "INR"`.
-   - `scripts/sync-readymade-bases.ts` / `in-stock-manifest.json` / `operations-seed-data.json` / `VariantFormulaLink` need full reconciliation against `Ekora_Formulations_v6.xlsx` and `Ekora_Operations.xlsx` (including `INV-001..040` stock & reed conversion math).
+### A. Rupee / Paisa Conversion & Base Inventory (Resolved & Verified)
+- Root causes fixed across `export-catalog-json.ts`, `variants.ts`, `admin-products.ts`, `sync-readymade-bases.ts`, PostgreSQL, and `products.json` (`6,284` active published products, `0` currency/unit anomalies remaining). Regression suite added in `tests/currency-and-bases-regression.test.ts`.
 
 ### B. Cart Loading & Update Performance (Partially Implemented)
 - `src/app/cart/page.tsx`, `src/server/api/handlers/cart.ts`, and `src/components/checkout/RecommendationShelf.tsx` received initial debouncing and `select` trimming, **but major bottlenecks remain**:
@@ -100,9 +95,8 @@ Running `npx vitest run` (68 files, 538 tests) reported **64 files passed, 4 fai
 
 ## 4. Next Implementation Steps
 
-1. Fix rupee/paisa conversion & base inventory inconsistencies (`export-catalog-json.ts` bulk variant `/100` bug, DB variant currency audit, product `2282`, readymade base stock/price reconciliation against `v6` & `Ekora_Operations.xlsx`, and regression tests).
-2. Measure and optimize cart loading/update performance across `MiniCartDrawer`, `CartPage`, `BuyerNavbar`, `CartIcon`, `/api/cart*`, and `/api/checkout/quote`.
-3. Rebuild checkout impulse recommendations (`v3_impulse_scored`) using anonymized real order/lead/customer behavior, dynamic eligibility, and impression/conversion telemetry.
+1. Measure and optimize cart loading/update performance across `MiniCartDrawer`, `CartPage`, `BuyerNavbar`, `CartIcon`, `/api/cart*`, and `/api/checkout/quote`.
+2. Rebuild checkout impulse recommendations (`v3_impulse_scored`) using anonymized real order/lead/customer behavior, dynamic eligibility, and impression/conversion telemetry.
 4. Upgrade homepage Best Sellers showcase with persisted daily/weekly ranking, diversity caps, duplicate/outlier protection, and accurate copy.
 5. Correct product `0fe94d2f-db91-4437-b2f1-e5bd6e6e6f5a` (naming, verified stock, Natural & Cream studio imagery, gallery variant switching).
 6. Apply V6 fragrance `"Inspired by ..."` naming & stock/price verification across the catalog.

@@ -3,8 +3,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import prisma from '../src/lib/db';
 import { getDepartmentForCategory } from '../src/lib/taxonomy';
-import { isPaiseProductSource, normalizeProductBasePriceToINR, resolveDbProductTiersToINR } from '../src/lib/pricing';
-import { resolveProductVariantsAndUnit } from '../src/lib/variants';
+import { normalizeProductBasePriceToINR, normalizeProductMrpToINR, resolveDbProductTiersToINR } from '../src/lib/pricing';
+import { normalizeVariantOptionLabel, resolveProductVariantsAndUnit } from '../src/lib/variants';
 import { normalizeProductTitle } from '../src/lib/product-title';
 import { resolveCleanProductDescription } from '../src/lib/product-description';
 import { isDeprecatedProductId } from '../src/lib/product-redirects';
@@ -93,11 +93,7 @@ export async function exportCatalogJson(): Promise<number> {
     // Wholesale tiers normalized to Rupees from authoritative DB storage — never fabricate fake 5%/10% discounts
     const resolvedTiers = resolveDbProductTiersToINR(p);
     const hasExplicitEmptyTiers = Array.isArray(p.wholesaleTiers) && (p.wholesaleTiers as any[]).length === 0;
-    const tiers = hasExplicitEmptyTiers
-      ? []
-      : Array.isArray(p.wholesaleTiers) && (p.wholesaleTiers as any[]).length > 0
-        ? (p.wholesaleTiers as any[])
-        : resolvedTiers;
+    const tiers = hasExplicitEmptyTiers ? [] : resolvedTiers;
 
     const bulkDiscountAvailable = !isOutOfStock && tiers.length > 1;
     const maxDiscountPct = bulkDiscountAvailable
@@ -132,8 +128,8 @@ export async function exportCatalogJson(): Promise<number> {
               ? Array.from(new Set([finalImage, ...dbImages].filter(Boolean)))
               : (existingImages.length > 0 ? existingImages : [finalImage].filter(Boolean)));
 
-    // Variant Protection: Preserve existing variant options or DB-consolidated wholesaleTiers.variants,
-    // ALWAYS normalizing DB variant prices to canonical INR Rupees (never leaking paise into products.json)
+    // Variant Protection: Prefer normalized DB wholesaleTiers.variants when present (canonical source of truth),
+    // falling back to existing products.json variants (which are ALREADY in INR Rupees — never speculatively divide by 100).
     const dbObjVariants =
       p.wholesaleTiers &&
       !Array.isArray(p.wholesaleTiers) &&
@@ -144,22 +140,29 @@ export async function exportCatalogJson(): Promise<number> {
             catalogItem: existing || null,
           }).variants
         : undefined;
-    const rawVariants =
-      p.adminManaged && dbObjVariants
-        ? dbObjVariants
-        : Array.isArray(existing?.variants) && existing.variants.length > 0
-          ? existing.variants
-          : dbObjVariants;
-    const variants = Array.isArray(rawVariants)
-      ? rawVariants.map((v: any) => {
-          const vp = Number(v?.price || 0);
-          const normPrice =
-            vp > 0 && priceRupees > 0 && isPaiseProductSource(p.source) && vp >= priceRupees * 50 && v?.price >= 5000
-              ? Number((vp / 100).toFixed(2))
-              : vp;
-          return { ...v, price: normPrice };
+
+    const existingVars = Array.isArray(existing?.variants) && existing.variants.length > 0 ? existing.variants : undefined;
+    const existingVarByLabel = new Map<string, any>();
+    if (existingVars) {
+      for (const ev of existingVars) {
+        const key = (normalizeVariantOptionLabel(String(ev?.size || '')) || String(ev?.size || '')).toLowerCase();
+        if (key && !existingVarByLabel.has(key)) existingVarByLabel.set(key, ev);
+      }
+    }
+
+    const variants = dbObjVariants
+      ? dbObjVariants.map((v: any) => {
+          const ev = existingVarByLabel.get((v.size || '').toLowerCase());
+          return {
+            ...v,
+            ...(!v.id && ev?.id ? { id: ev.id } : {}),
+            ...(!v.weightKg && ev?.weightKg ? { weightKg: ev.weightKg } : {}),
+            ...(!v.image && ev?.image ? { image: ev.image } : {}),
+            ...(!v.color && ev?.color ? { color: ev.color } : {}),
+            ...(!v.hex && ev?.hex ? { hex: ev.hex } : {}),
+          };
         })
-      : rawVariants;
+      : existingVars;
 
     // Preserve DB 30 hyper-specific tags or existing curated tags
     const dbTags = Array.isArray((p as any).tags) ? ((p as any).tags as string[]).filter(Boolean) : [];
@@ -178,7 +181,7 @@ export async function exportCatalogJson(): Promise<number> {
     const resolvedLengthCm = positiveNum(p.lengthCm) ?? positiveNum(existing?.lengthCm);
     const resolvedBreadthCm = positiveNum(p.breadthCm) ?? positiveNum(existing?.breadthCm);
     const resolvedHeightCm = positiveNum(p.heightCm) ?? positiveNum(existing?.heightCm);
-    const resolvedMrp = positiveNum(p.mrp) ?? positiveNum(existing?.mrp);
+    const resolvedMrp = positiveNum(normalizeProductMrpToINR(p)) ?? positiveNum(existing?.mrp);
 
     return {
       id: p.id,
