@@ -105,7 +105,14 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
 
 - Existing migrations in `prisma/migrations/` end at `20261204000000_perf_catalog_order_indexes`.
 - Subsequent schema additions (`InventoryMaterial`, `PhysicalLot`, `Formulation`, `FormulationComponent`, `PackagingSpec`, `VariantFormulaLink`, `InventoryReservation`, `StockLedgerEntry`, `ProductionBatch`, `DailySiteMetric`, `GscDailySnapshot`, `WholesaleEnquiry`, etc.) were pushed via `prisma db push` without creating matching migration folders.
-- Live DB drift detected: `VariantFormulaLink.houseTransferINR` still exists in PostgreSQL despite removal from `prisma/schema.prisma`.
+- Live DB drift resolved: `VariantFormulaLink.houseTransferINR` dropped via `prisma/migrations/20261227000000_drop_house_transfer_inr/migration.sql`.
+
+### K. Live Base Inventory & Raw Material Reconciliation (`scripts/reconcile-live-bases-v6.ts`)
+- Full recoverable backup saved to `backups/checkpoint_2026-12-27/pre_reconcile_live_bases_2026-12-27.json` (`47` deleted + `17` kept base products, `28` `InventoryMaterial` rows, `61` `VariantFormulaLink` rows).
+- Merged `7` duplicate raw-oil `InventoryMaterial` rows (`MAT-017/018/024/025/026/027/028`) into canonical `MAT-001/002/003/005/007/013/015` (repointing `51` `FormulationComponent` FKs) and linked `INV-018..022` to distinct non-substitutable rows `MAT-019..023`. Result: `21` canonical rows (`3` running carriers + `12` physical raw oils totaling **940 g** under strict exact names + `6` unmatched exact-name oils at `0 g`), `12/12` raw oil `PhysicalLot` rows linked, `0` orphans.
+- Cleared all `9` prematurely sellable `VariantFormulaLink` rows (`61` total, `0` `isSellable: true` while physical lots remain `HOLD` / `freeMl: 0` and `PackagingSpec.completeSetsCount = 0`).
+- Hard-deleted `47` unmatched base SKUs (`15` Car, `17` Attar, `15` Reed — `0` ml finished lot, `0` Car-to-Reed source, `0 g` strict exact raw-oil capacity, `0` orders/carts) with `47` `ADMIN_DELETE_PRODUCT` tombstones in `AuditLog`. Kept `17` backed base SKUs (`6` Car, `6` Reed, `5` Attar, all `stock: 0` until QC release). `Fine Fragrances` (`404`), `Fragrance Oils` (`231`), and `Perfume Bases` (`617, 790, 8047..8050`) untouched.
+- Re-exported `src/lib/data/products.json` (`6,234` active published products, `0` leaked deleted IDs).
 
 ---
 

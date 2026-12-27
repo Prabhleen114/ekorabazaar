@@ -84,7 +84,7 @@ describe('Currency & Base Inventory Regression Suite (Step 2)', () => {
     expect(byId.get('2404')?.variants?.find((v: any) => v.size === '25 Kg')?.price).toBe(12700);
   });
 
-  it('verifies repaired SELLER/SCRAPER prices (2282, 5108, 768, 769, 772, 2939) & all 64 readymade bases in products.json', () => {
+  it('verifies repaired SELLER/SCRAPER prices (2282, 5108, 768, 769, 772, 2939) & reconciled 17 live-inventory-backed bases in products.json', () => {
     const pj: any[] = JSON.parse(
       fs.readFileSync(path.join(process.cwd(), 'src/lib/data/products.json'), 'utf8')
     );
@@ -97,10 +97,15 @@ describe('Currency & Base Inventory Regression Suite (Step 2)', () => {
     expect(byId.get('772')?.price).toBe(109);
     expect(byId.get('2939')?.price).toBe(109);
 
-    // All 63 public IDs (8051..8113) + 8572 exist, use canonical INR prices <= 4200, and have stock 0 / HOLD until released
-    for (let id = 8051; id <= 8113; id++) {
-      const p = byId.get(String(id));
-      expect(p, `Product ${id} missing from products.json`).toBeDefined();
+    // 17 live-inventory-backed base SKUs kept (11 direct finished lots + 6 Car-to-Reed conversions); 47 unmatched hard-deleted
+    const keptBaseIds = [
+      '8075', '8080', '8082', '8086', '8088', '8090',
+      '8099', '8102', '8111', '8112', '8572',
+      '8054', '8059', '8061', '8065', '8067', '8069',
+    ];
+    for (const id of keptBaseIds) {
+      const p = byId.get(id);
+      expect(p, `Kept base product ${id} missing from products.json`).toBeDefined();
       expect(p.inStock).toBe(false);
       expect(p.isQuoteOnly).toBe(true);
       expect(String(p.name)).not.toMatch(/Spiced\s+Cafe\s+Noir/i);
@@ -111,9 +116,9 @@ describe('Currency & Base Inventory Regression Suite (Step 2)', () => {
         expect(v.stock).toBe(0);
       }
     }
-    const p8572 = byId.get('8572');
-    expect(p8572).toBeDefined();
-    expect(p8572.inStock).toBe(false);
-    expect(p8572.price).toBe(180);
+    const baseCats = new Set(['Car Diffuser Bases', 'Scented Reed Diffuser Bases', 'Ready-to-Use Attars']);
+    const presentBases = pj.filter((p) => baseCats.has(p.category));
+    expect(presentBases.length).toBe(17);
+    expect(byId.get('8572')?.price).toBe(180);
   });
 });
