@@ -54,9 +54,7 @@ async function loadCatalogVariantDbMap(
         select: {
           id: true,
           title: true,
-          description: true,
           category: true,
-          tags: true,
           imageUrl: true,
           price: true,
           customerPrice: true,
@@ -105,9 +103,7 @@ export async function handleGetCart(req: NextRequest) {
               select: {
                 id: true,
                 title: true,
-                description: true,
                 category: true,
-                tags: true,
                 imageUrl: true,
                 price: true,
                 customerPrice: true,
@@ -410,7 +406,7 @@ export async function handleGuestCart(req: NextRequest) {
       return NextResponse.json({ items: [], totalAmount: 0 });
     }
 
-    const productIds = items.map((i: any) => String(i.productId)).filter(Boolean);
+    const productIds = Array.from(new Set(items.map((i: any) => String(i.productId)).filter(Boolean)));
     if (productIds.length === 0) {
       return NextResponse.json({ items: [], totalAmount: 0 });
     }
@@ -422,9 +418,7 @@ export async function handleGuestCart(req: NextRequest) {
         select: {
           id: true,
           title: true,
-          description: true,
           category: true,
-          tags: true,
           imageUrl: true,
           price: true,
           customerPrice: true,
@@ -711,7 +705,12 @@ export async function handlePatchCartItem(req: NextRequest, { params }: RouteCon
 
     const item = await prisma.cartItem.findUnique({
       where: { id: itemId },
-      include: { cart: true, product: true },
+      select: {
+        id: true,
+        productId: true,
+        cart: { select: { userId: true } },
+        product: { select: { stock: true } },
+      },
     });
     if (!item || item.cart.userId !== session.userId) {
       return NextResponse.json({ error: 'Item not found' }, { status: 404 });
@@ -725,7 +724,7 @@ export async function handlePatchCartItem(req: NextRequest, { params }: RouteCon
     }
 
     await prisma.cartItem.update({ where: { id: itemId }, data: { quantity } });
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, itemId, quantity });
   } catch (error: any) {
     if (error.message === 'UNAUTHORIZED')
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

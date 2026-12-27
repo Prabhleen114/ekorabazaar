@@ -23,6 +23,11 @@ import { ALL_CATEGORIES } from "@/lib/categories";
 import { normalizeSortKey, NormalizedProduct, SortKey } from "@/lib/product-types";
 import type { CatalogFacetCounts } from "@/lib/product-filters";
 import { normalizeProductTitle } from "@/lib/product-title";
+import {
+  PUBLIC_AUDIT_DOMAINS,
+  DISCOVERY_CUES,
+  getSubdomainsForAuditDomain,
+} from "@/lib/catalogue-audit";
 
 type PriceOption = "all" | "under_500" | "500_1500" | "1500_3000" | "over_3000" | "custom";
 
@@ -53,6 +58,13 @@ export default function ShopClient({
   const selectedStyle = searchParams.get("style") || null;
   const selectedBaseType = searchParams.get("baseType") || null;
   const selectedScentFormat = searchParams.get("scentFormat") || null;
+  const selectedAuditDomain = searchParams.get("auditDomain") || searchParams.get("domain") || null;
+  const selectedSubdomain = searchParams.get("subdomain") || null;
+  const selectedCue = searchParams.get("cue") || null;
+  const auditSubdomains = useMemo(
+    () => getSubdomainsForAuditDomain(selectedAuditDomain),
+    [selectedAuditDomain]
+  );
   const isFineFragrances = (selectedCategory || "").trim().toLowerCase() === "fine fragrances";
   const isPerfumeBaseView = [
     "perfume & diffuser bases",
@@ -288,6 +300,9 @@ export default function ShopClient({
     (selectedDiscipline ? 1 : 0) +
     (selectedDepartment ? 1 : 0) +
     (selectedCategory ? 1 : 0) +
+    (selectedAuditDomain ? 1 : 0) +
+    (selectedSubdomain ? 1 : 0) +
+    (selectedCue ? 1 : 0) +
     (selectedAudience ? 1 : 0) +
     (selectedSeason ? 1 : 0) +
     (selectedStyle ? 1 : 0) +
@@ -305,11 +320,22 @@ export default function ShopClient({
   // Active Page Title
   const activeTitle = useMemo(() => {
     if (activeDisciplineInfo) return activeDisciplineInfo.name;
+    if (selectedSubdomain) return selectedSubdomain;
     if (selectedCategory) return selectedCategory;
+    if (selectedAuditDomain) return selectedAuditDomain;
+    if (selectedCue) return selectedCue;
     if (selectedDepartment) return selectedDepartment;
     if (searchQuery) return `Search: "${searchQuery}"`;
     return "All Wholesale Products";
-  }, [activeDisciplineInfo, selectedCategory, selectedDepartment, searchQuery]);
+  }, [
+    activeDisciplineInfo,
+    selectedSubdomain,
+    selectedCategory,
+    selectedAuditDomain,
+    selectedCue,
+    selectedDepartment,
+    searchQuery,
+  ]);
 
   // Dynamic Grid Class generator based on column selection
   const getGridColsClass = () => {

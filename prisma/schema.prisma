@@ -1224,7 +1224,6 @@ model VariantFormulaLink {
   packagingCode        String?
   requiredMlPerUnit    Float
   bazaarPriceINR       Float
-  houseTransferINR     Float?
   isSellable           Boolean  @default(true)
   updatedAt            DateTime @updatedAt
 

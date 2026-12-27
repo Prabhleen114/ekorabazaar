@@ -9,7 +9,7 @@ import { getGuestCart } from "@/lib/guest-cart";
 import ProductImageClient from "@/components/ProductImageClient";
 import QuickAddButton from "@/components/QuickAddButton";
 import HomepageFaqAccordion from "@/components/HomepageFaqAccordion";
-import BestSellersSection from "@/components/BestSellersSection";
+import BestSellersSection, { type BestSellerProduct } from "@/components/BestSellersSection";
 import WhySourceFromEkora from "@/components/WhySourceFromEkora";
 import BuyerNavbar from "@/components/BuyerNavbar";
 import { X, Search, FlaskConical, BookOpen, Scale } from "lucide-react";
@@ -31,9 +31,10 @@ interface TrendingProduct {
 
 interface HomepageClientProps {
   trendingProducts: TrendingProduct[];
+  bestSellerProducts?: BestSellerProduct[];
 }
 
-export default function HomepageClient({ trendingProducts }: HomepageClientProps) {
+export default function HomepageClient({ trendingProducts, bestSellerProducts }: HomepageClientProps) {
   const router = useRouter();
   const coverTrackRef = useRef<HTMLDivElement>(null);
   const [craftWordIndex, setCraftWordIndex] = useState(0);
@@ -735,8 +736,8 @@ export default function HomepageClient({ trendingProducts }: HomepageClientProps
         </div>
       </div>
 
-      {/* ── 5.1 Best Sellers Section (Fragrance Oils & Moulds with Repeat Visit Auto-Shuffle) ── */}
-      <BestSellersSection />
+      {/* ── 5.1 Best Sellers Section (Daily Category-Diversified & Sandwich-Spaced Showcase) ── */}
+      <BestSellersSection initialItems={bestSellerProducts} />
 
       {/* ── 5.2 Why Source from Ekora? ── */}
       <WhySourceFromEkora />

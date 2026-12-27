@@ -325,12 +325,33 @@ export async function handleQuote(req: Request) {
 // ---------------------------------------------------------------------------
 // 2. GET /api/checkout/recommendations
 // ---------------------------------------------------------------------------
+const globalForRecs = globalThis as unknown as {
+  __ekoraRecsCache?: Map<string, { at: number; data: unknown[] }>;
+};
+
+const MAX_IMPULSE_PRICE_INR = 1200;
+const MIN_IMPULSE_PRICE_INR = 15;
+const BULK_CHEMICAL_RE = /\b(?:5\s*kg|10\s*kg|25\s*kg|50\s*kg|200\s*kg|5\s*l(?:tr|itre)?|10\s*l(?:tr|itre)?|drum|carboy|laboratory\s*bulk)\b/i;
+
 export async function handleRecommendations(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const cartIdsRaw = searchParams.get('cartProductIds') || '';
     const gap = parseFloat(searchParams.get('gap') || '0');
-    const cartProductIds = cartIdsRaw ? cartIdsRaw.split(',').filter(Boolean) : [];
+    const cartProductIds = Array.from(new Set(cartIdsRaw ? cartIdsRaw.split(',').filter(Boolean) : []));
+    const roundedGap = Math.round(Math.max(0, gap) / 50) * 50;
+    const cacheKey = `${[...cartProductIds].sort().join(',')}::${roundedGap}`;
+
+    if (!globalForRecs.__ekoraRecsCache) {
+      globalForRecs.__ekoraRecsCache = new Map();
+    }
+    const cached = globalForRecs.__ekoraRecsCache.get(cacheKey);
+    if (cached && Date.now() - cached.at < 60_000) {
+      return NextResponse.json(
+        { success: true, recommendations: cached.data },
+        { headers: { 'Cache-Control': 'private, max-age=30' } }
+      );
+    }
 
     // 1. Fetch active Apriori recommendation rules from DB (RecModelState + RecRule)
     const ruleScoreMap = new Map<string, number>();
@@ -400,7 +421,7 @@ export async function handleRecommendations(req: Request) {
       ...ruleMatchedDbProducts.map((p) => String(p.id)),
     ]);
 
-    // 2b. Only pull fallback catalog candidates if Apriori rules return fewer than targetCount
+    // 2b. Pull compact impulse add-on fallback candidates strictly capped <= ₹1,200 (never 13k drums)
     const targetCount = 12;
     let fallbackDbCandidates: typeof ruleMatchedDbProducts = [];
     if (ruleMatchedDbProducts.length < targetCount) {
@@ -410,37 +431,17 @@ export async function handleRecommendations(req: Request) {
         isActive: true,
         supplierAvailable: true,
         stock: { gt: 0 },
+        price: { gte: MIN_IMPULSE_PRICE_INR * 100, lte: MAX_IMPULSE_PRICE_INR * 100 },
         id: excludeIds.length > 0 ? { notIn: excludeIds } : undefined,
         NOT: { imageUrl: '/og-image.jpg' },
       };
 
-      const totalEligible = await prisma.product.count({ where: dbWhere }).catch(() => 0);
-      const poolSize = 200;
-      const maxSkip = Math.max(0, totalEligible - poolSize);
-      const randomSkip = maxSkip > 0 ? Math.floor(Math.random() * (maxSkip + 1)) : 0;
-
       fallbackDbCandidates = await prisma.product.findMany({
         where: dbWhere,
-        skip: randomSkip,
-        take: poolSize,
-        orderBy: { id: 'asc' },
+        take: 140,
+        orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
         select: productSelect,
       });
-
-      if (fallbackDbCandidates.length < 16) {
-        fallbackDbCandidates = await prisma.product.findMany({
-          where: {
-            status: 'PUBLISHED',
-            isActive: true,
-            supplierAvailable: true,
-            stock: { gt: 0 },
-            id: excludeIds.length > 0 ? { notIn: excludeIds } : undefined,
-          },
-          take: poolSize,
-          orderBy: { id: 'asc' },
-          select: productSelect,
-        });
-      }
     }
 
     const dbCandidates = [...ruleMatchedDbProducts, ...fallbackDbCandidates];
@@ -450,29 +451,30 @@ export async function handleRecommendations(req: Request) {
     for (const p of dbCandidates) {
       const pId = String(p.id);
       const priceINR = calculateItemPrice(p, 1);
-      if (priceINR <= 0) continue;
+      if (priceINR < MIN_IMPULSE_PRICE_INR || priceINR > MAX_IMPULSE_PRICE_INR) continue;
       if (!p.imageUrl || p.imageUrl.endsWith('/og-image.jpg')) continue;
 
       const cleanTitle = normalizeProductTitle(p.title || 'Product', 'Product');
+      if (BULK_CHEMICAL_RE.test(cleanTitle)) continue;
       const titleKey = cleanTitle.toLowerCase();
       if (seenTitles.has(titleKey)) continue;
       seenTitles.add(titleKey);
 
-      let tier = 0; // 0 = fallback discovery, 1 = tier-gap closer, 2 = Apriori rule match
-      let score = Math.random(); // tie-breaker strictly inside fallback / equal-lift tiers
+      let tier = 0; // 0 = impulse catalog discovery, 1 = tier-gap closer, 2 = Apriori rule match
+      let score = priceINR <= 350 ? 0.6 : priceINR <= 600 ? 0.35 : 0.15;
       const ruleScore = ruleScoreMap.get(pId);
       if (ruleScore !== undefined) {
         tier = 2;
-        score = ruleScore * 2.0; // strictly rank Apriori matches by lift × confidence
+        score = ruleScore * 2.0; // strictly rank Apriori matches by lift x confidence
       }
 
       let closesGap = false;
-      if (gap > 0 && priceINR >= gap && priceINR <= gap + 500) {
+      if (gap > 0 && gap <= MAX_IMPULSE_PRICE_INR && priceINR >= gap && priceINR <= Math.min(MAX_IMPULSE_PRICE_INR, gap + 400)) {
         tier = Math.max(tier, 1);
-        score += 2.5;
+        score += 2.0;
         closesGap = true;
-      } else if (gap > 0 && priceINR >= gap) {
-        score += 0.5;
+      } else if (gap > 0 && gap <= MAX_IMPULSE_PRICE_INR && priceINR >= gap) {
+        score += 0.4;
         closesGap = true;
       }
 
@@ -523,6 +525,14 @@ export async function handleRecommendations(req: Request) {
 
     const topRecs = picked.map(({ tier: _t, score: _s, ...rest }) => rest);
 
+    if (globalForRecs.__ekoraRecsCache) {
+      if (globalForRecs.__ekoraRecsCache.size >= 100) {
+        const oldestKey = globalForRecs.__ekoraRecsCache.keys().next().value;
+        if (oldestKey) globalForRecs.__ekoraRecsCache.delete(oldestKey);
+      }
+      globalForRecs.__ekoraRecsCache.set(cacheKey, { at: Date.now(), data: topRecs });
+    }
+
     return NextResponse.json(
       {
         success: true,
@@ -530,7 +540,7 @@ export async function handleRecommendations(req: Request) {
       },
       {
         headers: {
-          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          'Cache-Control': 'private, max-age=30',
         },
       }
     );

@@ -29,6 +29,9 @@ const getProductsData = cache(async (params: any): Promise<ResolvedShopData> => 
     category: params.category ? String(params.category) : undefined,
     department: params.department ? String(params.department) : undefined,
     discipline: params.discipline ? String(params.discipline) : undefined,
+    auditDomain: params.auditDomain ? String(params.auditDomain) : (params.domain ? String(params.domain) : undefined),
+    subdomain: params.subdomain ? String(params.subdomain) : undefined,
+    cue: params.cue ? String(params.cue) : undefined,
     audience: params.audience ? String(params.audience) : undefined,
     season: params.season ? String(params.season) : undefined,
     style: params.style ? String(params.style) : undefined,
@@ -69,7 +72,7 @@ export async function generateMetadata({
   const params = await searchParams;
   const data = await getProductsData(params);
 
-  const filterKeys = ["q", "category", "department", "discipline", "audience", "season", "style", "baseType", "scentFormat", "priceOption", "minPrice", "maxPrice", "inStockOnly", "inStock", "sort", "sortBy", "order"];
+  const filterKeys = ["q", "category", "department", "discipline", "auditDomain", "domain", "subdomain", "cue", "audience", "season", "style", "baseType", "scentFormat", "priceOption", "minPrice", "maxPrice", "inStockOnly", "inStock", "sort", "sortBy", "order"];
   const hasFilterOrSort = filterKeys.some(k => params[k] !== undefined && params[k] !== "");
 
   const canonicalUrl =

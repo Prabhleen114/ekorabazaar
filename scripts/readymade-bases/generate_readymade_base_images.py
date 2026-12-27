@@ -277,7 +277,7 @@ def main():
     for idx, job in enumerate(jobs):
         cat = job["category"]
         name = job["name"]
-        tpl_idx = int(job.get("template") or ((idx % 4) + 1))
+        tpl_idx = int(job.get("template") or 1)
         slug = job.get("slug") or slugify(name)
         sub_dir = out_root / cat
         sub_dir.mkdir(parents=True, exist_ok=True)

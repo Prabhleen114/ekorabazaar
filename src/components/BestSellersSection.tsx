@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { getAndIncrementVisitCount, seededShuffle } from "@/lib/visit-tracker";
 import { Flame, ChevronLeft, ChevronRight, Droplet, Layers } from "lucide-react";
 import QuickAddButton from "@/components/QuickAddButton";
 import ProductImageClient from "@/components/ProductImageClient";
@@ -10,7 +9,7 @@ import ProductImageClient from "@/components/ProductImageClient";
 export interface BestSellerProduct {
   id: string;
   name: string;
-  type: "fragrance" | "mould";
+  type: "fragrance" | "mould" | "studio";
   category: string;
   price: number;
   image: string;
@@ -92,25 +91,20 @@ const BEST_SELLERS_CATALOG: BestSellerProduct[] = [
   },
 ];
 
-export default function BestSellersSection() {
-  const [items, setItems] = useState<BestSellerProduct[]>(BEST_SELLERS_CATALOG);
+export default function BestSellersSection({
+  initialItems,
+}: {
+  initialItems?: BestSellerProduct[];
+}) {
+  const items =
+    initialItems && initialItems.length >= 10
+      ? initialItems.slice(0, 15)
+      : BEST_SELLERS_CATALOG;
   const [activeTab, setActiveTab] = useState<"all" | "fragrance" | "moulds">("all");
-  const [visitCount, setVisitCount] = useState<number>(1);
   const [isPaused, setIsPaused] = useState(false);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const autoRotateTimerRef = useRef<NodeJS.Timeout | null>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
-
-  // 1. Visit-Count tracking & deterministic shuffle on mount
-  useEffect(() => {
-    const visits = getAndIncrementVisitCount();
-    setVisitCount(visits);
-    if (visits > 1) {
-      // Re-order catalog items based on user's visit seed
-      const shuffled = seededShuffle(BEST_SELLERS_CATALOG, visits);
-      setItems(shuffled);
-    }
-  }, []);
 
   // 2. Filter by tab
   const displayedItems = items.filter((item) => {
@@ -284,6 +278,11 @@ export default function BestSellersSection() {
                   {item.type === "mould" && (
                     <span className="bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-semibold px-2 py-0.5 rounded">
                       Precision Silicone
+                    </span>
+                  )}
+                  {item.type === "studio" && (
+                    <span className="bg-stone-100 text-stone-800 border border-stone-200 text-[11px] font-semibold px-2 py-0.5 rounded">
+                      Trending Supply
                     </span>
                   )}
                 </div>

@@ -237,8 +237,9 @@ export async function syncDependentProductStockInTx(
   const lotMap = new Map<string, any>(allLots.map((l) => [l.lotCode, l]));
   const pkgMap = new Map<string, any>(packagingRows.map((p) => [p.code, p]));
 
-  // Aggregate sellable free ml per formula code
+  // Aggregate sellable free ml and cross-blend reserve ml per formula code
   const freeByFormula = new Map<string, number>();
+  const crossReserveByFormula = new Map<string, number>();
   for (const l of allLots) {
     if (!l.isSellable || l.releaseStatus !== "RELEASED") continue;
     if (l.lotClass === "Unknown" || l.lotClass === "Sample") continue;
@@ -246,6 +247,10 @@ export async function syncDependentProductStockInTx(
       freeByFormula.set(
         l.formulaCode,
         Math.round(((freeByFormula.get(l.formulaCode) || 0) + Math.max(0, l.freeMl)) * 1000) / 1000
+      );
+      crossReserveByFormula.set(
+        l.formulaCode,
+        Math.round(((crossReserveByFormula.get(l.formulaCode) || 0) + Math.max(0, l.crossDemandMl || 0)) * 1000) / 1000
       );
     }
   }
@@ -297,7 +302,8 @@ export async function syncDependentProductStockInTx(
         }
       } else if (lnk.conversionSourceCode) {
         const srcFree = freeByFormula.get(lnk.conversionSourceCode) || 0;
-        availMl = Math.max(0, srcFree * (lnk.conversionMultiplier || 2.2));
+        const srcCross = crossReserveByFormula.get(lnk.conversionSourceCode) || 0;
+        availMl = Math.max(0, srcFree - srcCross) * (lnk.conversionMultiplier || 2.2);
       } else if (lnk.formulationCode) {
         availMl = freeByFormula.get(lnk.formulationCode) || 0;
       }
@@ -428,14 +434,16 @@ export async function reserveInventoryForOrderInTx(
       });
       createdReservations++;
       touchedFormulasOrProducts.add(lnk.formulationCode || lnk.lotCode);
-    } else if (lnk.conversionSourceCode) {
-      // Reed conversion draws shared Car liquid proportionally: neededCarMl = outputReedMl / 2.2
-      const mult = lnk.conversionMultiplier && lnk.conversionMultiplier > 0 ? lnk.conversionMultiplier : 2.2;
-      const neededCarMl = Math.round((neededOutputMl / mult) * 1000) / 1000;
+    } else if (lnk.conversionSourceCode || lnk.formulationCode) {
+      // Reed conversions draw shared Car liquid proportionally (/2.2); direct formulas draw 1:1 across released lots
+      const targetFormula = lnk.conversionSourceCode || lnk.formulationCode;
+      const isConversion = Boolean(lnk.conversionSourceCode);
+      const mult = isConversion && lnk.conversionMultiplier && lnk.conversionMultiplier > 0 ? lnk.conversionMultiplier : 1;
+      const neededSourceMl = Math.round((neededOutputMl / mult) * 1000) / 1000;
 
       const candidateLots: any[] = await tx.physicalLot.findMany({
         where: {
-          formulaCode: lnk.conversionSourceCode,
+          formulaCode: targetFormula,
           isSellable: true,
           releaseStatus: "RELEASED",
           freeMl: { gt: 0 },
@@ -443,7 +451,7 @@ export async function reserveInventoryForOrderInTx(
         orderBy: { lotCode: "asc" },
       });
 
-      let remaining = neededCarMl;
+      let remaining = neededSourceMl;
       for (const lot of candidateLots) {
         if (remaining <= 0) break;
         const take = Math.min(remaining, Math.max(0, Number(lot.freeMl) || 0));
@@ -483,7 +491,7 @@ export async function reserveInventoryForOrderInTx(
             targetCode: lot.lotCode,
             delta: -take,
             unit: "ml",
-            reason: "REED_CONVERSION_RESERVE",
+            reason: isConversion ? "REED_CONVERSION_RESERVE" : "ORDER_CHECKOUT_RESERVE",
             referenceId: params.orderId,
             actorId: params.actorId || null,
           },
@@ -494,10 +502,10 @@ export async function reserveInventoryForOrderInTx(
 
       if (remaining > 0.001) {
         throw new InsufficientInventoryError(
-          `Insufficient ${lnk.conversionSourceCode} liquid to convert ${neededOutputMl} ml reed base.`
+          `Insufficient ${targetFormula} liquid to fulfill ${neededOutputMl} ml.`
         );
       }
-      touchedFormulasOrProducts.add(lnk.conversionSourceCode);
+      touchedFormulasOrProducts.add(targetFormula);
     }
 
     if (lnk.packagingCode && tx.packagingSpec?.updateMany) {

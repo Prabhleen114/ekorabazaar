@@ -79,6 +79,10 @@ function getColorHex(colorName: string): string {
     "emerald": "#059669",
     "emerald green": "#059669",
     "sunset coral": "#fb7185",
+    "cream": "#f4ede0",
+    "natural": "#c8a97e",
+    "ivory": "#f8f4e8",
+    "beige": "#e4d5b7",
   };
   const key = colorName.toLowerCase().trim();
   return map[key] || "#888888";
@@ -219,7 +223,7 @@ export default function PricingWidget({
       vals.some(v => /\b(\d+\s*(g|gm|gram|grams|kg|ml|l|liter|liters|cm|mm|inch|pcs|pc|pack|set))\b/i.test(v) || /^\d+$/.test(v.trim()));
 
     const isColorLike = (vals: string[]) => {
-      const knownColors = ["black", "white", "brown", "green", "orange", "red", "blue", "yellow", "pink", "purple", "gold", "silver", "peach", "gray", "grey", "violet", "teal", "rose", "coral", "amber", "golden", "ruby", "sapphire", "emerald"];
+      const knownColors = ["black", "white", "brown", "green", "orange", "red", "blue", "yellow", "pink", "purple", "gold", "silver", "peach", "gray", "grey", "violet", "teal", "rose", "coral", "amber", "golden", "ruby", "sapphire", "emerald", "cream", "natural", "ivory", "beige"];
       return vals.some(v => knownColors.some(c => v.toLowerCase().includes(c)));
     };
 

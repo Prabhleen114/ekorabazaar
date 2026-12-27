@@ -181,97 +181,16 @@ export default async function sitemap(props: { id: string | Promise<string> }): 
   }
 
   if (id === 'products') {
+    const { getUnifiedCatalog } = await import('@/lib/catalog');
+    const { catalog } = await getUnifiedCatalog();
+    const seen = new Set<string>();
     const routes: MetadataRoute.Sitemap = [];
-    const seenDbIds = new Set<string>();
-    const seenStrictSignatures = new Set<string>();
-    const deletedIds = await getDeletedProductIds();
-    const buildProductSignature = (
-      title: string,
-      rawImage: string | null | undefined,
-      price: number,
-      sellerId: string | null | undefined
-    ): string => {
-      const titleKey = normalizeProductTitle(title, '').trim().toLowerCase();
-      if (!titleKey) return '';
-      const sellerKey = sellerId || 'official';
-      const imgKey = String(rawImage || '').trim().toLowerCase();
-      if (imgKey && !imgKey.endsWith('/og-image.jpg')) {
-        return `${titleKey}||${imgKey}||${sellerKey}`;
-      }
-      return `${titleKey}||${price}||${sellerKey}`;
-    };
 
-    try {
-      const allDbProducts = await prisma.product.findMany({
-        select: {
-          id: true,
-          title: true,
-          imageUrl: true,
-          stock: true,
-          price: true,
-          customerPrice: true,
-          source: true,
-          wholesaleTiers: true,
-          status: true,
-          isActive: true,
-          sellerId: true,
-          seller: { select: { accountStatus: true } },
-          updatedAt: true,
-        },
-        orderBy: [{ stock: 'desc' }, { createdAt: 'asc' }],
-      });
-
-      for (const product of allDbProducts) {
-        seenDbIds.add(product.id);
-        const effectiveInrPrice = normalizeProductBasePriceToINR(product);
-        const isPublic =
-          product.status === ProductStatus.PUBLISHED &&
-          product.isActive !== false &&
-          effectiveInrPrice > 0 &&
-          (product.sellerId === null || product.seller?.accountStatus === 'ACTIVE');
-
-        if (!isPublic || isDeprecatedProductId(product.id) || deletedIds.has(String(product.id))) {
-          continue;
-        }
-        const sig = buildProductSignature(
-          String(product.title || ''),
-          product.imageUrl,
-          effectiveInrPrice,
-          product.sellerId
-        );
-        if (sig) {
-          if (seenStrictSignatures.has(sig)) continue;
-          seenStrictSignatures.add(sig);
-        }
-        routes.push({
-          url: `${BASE_URL}/products/${product.id}`,
-          lastModified: product.updatedAt,
-          changeFrequency: 'weekly',
-          priority: 0.8,
-        });
-      }
-    } catch (err) {
-      console.warn("Could not load dynamic products for sitemap:", err);
-    }
-
-    // Fallback: append valid, buyable, non-duplicate products from products.json
-    for (const p of getCatalogJsonProducts() as any[]) {
+    for (const p of catalog) {
       const pid = String(p.id);
-      if (seenDbIds.has(pid) || isDeprecatedProductId(pid) || deletedIds.has(pid)) continue;
-      const rawPrice = typeof p.price === 'number' ? p.price : parseFloat(p.price || '0');
-      if (p.isQuoteOnly === true || isNaN(rawPrice) || rawPrice <= 0) continue;
-
-      const sig = buildProductSignature(
-        String(p.name || p.title || ''),
-        p.image || p.imageUrl,
-        rawPrice,
-        null
-      );
-      if (sig) {
-        if (seenStrictSignatures.has(sig)) continue;
-        seenStrictSignatures.add(sig);
-      }
-
+      if (seen.has(pid) || isDeprecatedProductId(pid)) continue;
+      if (Number(p.price || 0) <= 0) continue;
+      seen.add(pid);
       routes.push({
         url: `${BASE_URL}/products/${pid}`,
         changeFrequency: 'weekly',

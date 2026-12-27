@@ -20,9 +20,27 @@
     "baseNote": "Cooling Forest Earth",
     "vibe": "House of Ekora R&D Formulation — A lush, humid botanical canopy. Sharp, deeply green, and cooling.",
     "variants": [
-      { "size": "100 ml", "price": 450, "stock": 2, "inStock": true, "weightKg": 0.1 },
-      { "size": "500 ml", "price": 1850, "stock": 0, "inStock": false, "weightKg": 0.5 },
-      { "size": "1 Litre", "price": 3500, "stock": 0, "inStock": false, "weightKg": 1.0 }
+      {
+        "size": "100 ml",
+        "price": 450,
+        "stock": 2,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3500,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1.0
+      }
     ]
   },
   {
@@ -30,7 +48,7 @@
     "category": "car",
     "dbCategory": "Car Diffuser Bases",
     "brand": "House of Ekora",
-    "template": 2,
+    "template": 1,
     "name": "Monsoon Petrichor",
     "productTitle": "Monsoon Petrichor — Car Diffuser Base by House of Ekora (Ready to Use)",
     "subtitle": "RAIN-SOAKED EARTH • CAR-06",
@@ -46,9 +64,27 @@
     "baseNote": "Deep Rich Petrichor & Damp Woods",
     "vibe": "House of Ekora R&D Formulation — Captures the grounding scent of first rain hitting warm summer soil.",
     "variants": [
-      { "size": "100 ml", "price": 450, "stock": 2, "inStock": true, "weightKg": 0.1 },
-      { "size": "500 ml", "price": 1850, "stock": 0, "inStock": false, "weightKg": 0.5 },
-      { "size": "1 Litre", "price": 3500, "stock": 0, "inStock": false, "weightKg": 1.0 }
+      {
+        "size": "100 ml",
+        "price": 450,
+        "stock": 2,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3500,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1.0
+      }
     ]
   },
   {
@@ -56,7 +92,7 @@
     "category": "car",
     "dbCategory": "Car Diffuser Bases",
     "brand": "House of Ekora",
-    "template": 3,
+    "template": 1,
     "name": "The Gilded Conservatory",
     "productTitle": "The Gilded Conservatory — Car Diffuser Base by House of Ekora (Ready to Use)",
     "subtitle": "OVERGROWN CONSERVATORY • CAR-03",
@@ -72,9 +108,27 @@
     "baseNote": "Hypnotic Vanilla Tonka",
     "vibe": "House of Ekora R&D Formulation — A luminous botanical floral gourmand crafted in small R&D batches.",
     "variants": [
-      { "size": "100 ml", "price": 450, "stock": 1, "inStock": true, "weightKg": 0.1 },
-      { "size": "500 ml", "price": 1850, "stock": 0, "inStock": false, "weightKg": 0.5 },
-      { "size": "1 Litre", "price": 3500, "stock": 0, "inStock": false, "weightKg": 1.0 }
+      {
+        "size": "100 ml",
+        "price": 450,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3500,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1.0
+      }
     ]
   },
   {
@@ -82,7 +136,7 @@
     "category": "car",
     "dbCategory": "Car Diffuser Bases",
     "brand": "House of Ekora",
-    "template": 4,
+    "template": 1,
     "name": "Urban Downpour",
     "productTitle": "Urban Downpour — Car Diffuser Base by House of Ekora (Ready to Use)",
     "subtitle": "SECTOR 17 DOWNPOUR • CAR-07",
@@ -98,9 +152,27 @@
     "baseNote": "Wet Concrete & Dark Woods",
     "vibe": "House of Ekora R&D Formulation — Hyper-modern atmospheric blend where aquatic lotus meets dark roasted espresso.",
     "variants": [
-      { "size": "100 ml", "price": 450, "stock": 1, "inStock": true, "weightKg": 0.1 },
-      { "size": "500 ml", "price": 1850, "stock": 0, "inStock": false, "weightKg": 0.5 },
-      { "size": "1 Litre", "price": 3500, "stock": 0, "inStock": false, "weightKg": 1.0 }
+      {
+        "size": "100 ml",
+        "price": 450,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3500,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1.0
+      }
     ]
   },
   {
@@ -124,9 +196,27 @@
     "baseNote": "Deep Meditative Woods",
     "vibe": "House of Ekora R&D Formulation — A calm, grounding woody sanctuary crafted for serene daily drives.",
     "variants": [
-      { "size": "100 ml", "price": 450, "stock": 1, "inStock": true, "weightKg": 0.1 },
-      { "size": "500 ml", "price": 1850, "stock": 0, "inStock": false, "weightKg": 0.5 },
-      { "size": "1 Litre", "price": 3500, "stock": 0, "inStock": false, "weightKg": 1.0 }
+      {
+        "size": "100 ml",
+        "price": 450,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 1850,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3500,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1.0
+      }
     ]
   },
   {
@@ -150,10 +240,34 @@
     "baseNote": "Warm Amber Woods",
     "vibe": "House of Ekora R&D Formulation — Sophisticated bitter orange peel layered over warm amber and boutique woods.",
     "variants": [
-      { "size": "50 ml", "price": 300, "stock": 1, "inStock": true, "weightKg": 0.05 },
-      { "size": "100 ml", "price": 520, "stock": 0, "inStock": false, "weightKg": 0.1 },
-      { "size": "500 ml", "price": 2270, "stock": 0, "inStock": false, "weightKg": 0.5 },
-      { "size": "1 Litre", "price": 4200, "stock": 0, "inStock": false, "weightKg": 1.0 }
+      {
+        "size": "50 ml",
+        "price": 300,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 520,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 2270,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1.0
+      }
     ]
   },
   {
@@ -161,7 +275,7 @@
     "category": "attar",
     "dbCategory": "Ready-to-Use Attars",
     "brand": "House of Ekora",
-    "template": 2,
+    "template": 1,
     "name": "Café Noir",
     "productTitle": "Café Noir — Ready-to-Use Attar by House of Ekora",
     "subtitle": "ROASTED COFFEE & TONKA • ATT-10",
@@ -177,10 +291,34 @@
     "baseNote": "Chic Vanilla Tonka",
     "vibe": "House of Ekora R&D Formulation — Dark roasted coffee and candied bitter orange peel grounded in smooth vanilla tonka.",
     "variants": [
-      { "size": "50 ml", "price": 300, "stock": 1, "inStock": true, "weightKg": 0.05 },
-      { "size": "100 ml", "price": 520, "stock": 0, "inStock": false, "weightKg": 0.1 },
-      { "size": "500 ml", "price": 2270, "stock": 0, "inStock": false, "weightKg": 0.5 },
-      { "size": "1 Litre", "price": 4200, "stock": 0, "inStock": false, "weightKg": 1.0 }
+      {
+        "size": "50 ml",
+        "price": 300,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 520,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 2270,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1.0
+      }
     ]
   },
   {
@@ -188,7 +326,7 @@
     "category": "attar",
     "dbCategory": "Ready-to-Use Attars",
     "brand": "House of Ekora",
-    "template": 3,
+    "template": 1,
     "name": "Chandigarh Downpour",
     "productTitle": "Chandigarh Downpour — Ready-to-Use Attar by House of Ekora",
     "subtitle": "SECTOR 17 DOWNPOUR • INV-012",
@@ -204,10 +342,34 @@
     "baseNote": "Wet Concrete & Dark Woods",
     "vibe": "House of Ekora R&D Formulation — Atmospheric aquatic lotus meets warm espresso on rain-washed stone.",
     "variants": [
-      { "size": "50 ml", "price": 300, "stock": 1, "inStock": true, "weightKg": 0.05 },
-      { "size": "100 ml", "price": 520, "stock": 0, "inStock": false, "weightKg": 0.1 },
-      { "size": "500 ml", "price": 2270, "stock": 0, "inStock": false, "weightKg": 0.5 },
-      { "size": "1 Litre", "price": 4200, "stock": 0, "inStock": false, "weightKg": 1.0 }
+      {
+        "size": "50 ml",
+        "price": 300,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 520,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 2270,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1.0
+      }
     ]
   },
   {
@@ -215,7 +377,7 @@
     "category": "attar",
     "dbCategory": "Ready-to-Use Attars",
     "brand": "House of Ekora",
-    "template": 4,
+    "template": 1,
     "name": "Alchemist of One",
     "productTitle": "Alchemist of One — Ready-to-Use Attar by House of Ekora",
     "subtitle": "SMALL-BATCH ATTAR • INV-013",
@@ -231,11 +393,41 @@
     "baseNote": "Warm Resinous Woods & Amber",
     "vibe": "House of Ekora R&D Formulation — Limited custom apothecary roll-on attar crafted in a single verified house lot.",
     "variants": [
-      { "size": "30 ml", "price": 180, "stock": 1, "inStock": true, "weightKg": 0.03 },
-      { "size": "50 ml", "price": 300, "stock": 0, "inStock": false, "weightKg": 0.05 },
-      { "size": "100 ml", "price": 520, "stock": 0, "inStock": false, "weightKg": 0.1 },
-      { "size": "500 ml", "price": 2270, "stock": 0, "inStock": false, "weightKg": 0.5 },
-      { "size": "1 Litre", "price": 4200, "stock": 0, "inStock": false, "weightKg": 1.0 }
+      {
+        "size": "30 ml",
+        "price": 180,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.03
+      },
+      {
+        "size": "50 ml",
+        "price": 300,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 520,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 2270,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1.0
+      }
     ]
   },
   {
@@ -251,19 +443,49 @@
     "slug": "himalayan-nectar-ready-to-use-attar",
     "originalFamily": "Shivalik Woods",
     "formulaCode": "ATT-06",
-    "loggedMl": 10,
-    "stockUnits": 1,
+    "loggedMl": 8,
+    "stockUnits": 0,
     "basePriceINR": 60,
     "topNote": "Bright Floral Nectar",
     "heartNote": "Wild Sweet Honeysuckle",
     "baseNote": "Deep Boutique Woods",
     "vibe": "House of Ekora R&D Formulation — Deep, sweet Himalayan honeysuckle nectar over warm boutique woods.",
     "variants": [
-      { "size": "10 ml", "price": 60, "stock": 1, "inStock": true, "weightKg": 0.01 },
-      { "size": "50 ml", "price": 300, "stock": 0, "inStock": false, "weightKg": 0.05 },
-      { "size": "100 ml", "price": 520, "stock": 0, "inStock": false, "weightKg": 0.1 },
-      { "size": "500 ml", "price": 2270, "stock": 0, "inStock": false, "weightKg": 0.5 },
-      { "size": "1 Litre", "price": 4200, "stock": 0, "inStock": false, "weightKg": 1.0 }
+      {
+        "size": "10 ml",
+        "price": 60,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.01
+      },
+      {
+        "size": "50 ml",
+        "price": 300,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.05
+      },
+      {
+        "size": "100 ml",
+        "price": 520,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.1
+      },
+      {
+        "size": "500 ml",
+        "price": 2270,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 4200,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1.0
+      }
     ]
   },
   {
@@ -287,10 +509,34 @@
     "baseNote": "Cooling Forest Earth",
     "vibe": "House of Ekora R&D Formulation — A lush, humid botanical canopy formulated at optimal 25% diffuser strength.",
     "variants": [
-      { "size": "100 ml", "price": 385, "stock": 4, "inStock": true, "weightKg": 0.1 },
-      { "size": "250 ml", "price": 950, "stock": 1, "inStock": true, "weightKg": 0.25 },
-      { "size": "500 ml", "price": 1730, "stock": 0, "inStock": false, "weightKg": 0.5 },
-      { "size": "1 Litre", "price": 3130, "stock": 0, "inStock": false, "weightKg": 1.0 }
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 4,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1.0
+      }
     ]
   },
   {
@@ -298,7 +544,7 @@
     "category": "reed",
     "dbCategory": "Scented Reed Diffuser Bases",
     "brand": "House of Ekora",
-    "template": 2,
+    "template": 1,
     "name": "Monsoon Petrichor",
     "productTitle": "Monsoon Petrichor — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
     "subtitle": "RAIN-SOAKED EARTH • 407 ML REED",
@@ -314,10 +560,34 @@
     "baseNote": "Deep Rich Petrichor & Damp Woods",
     "vibe": "House of Ekora R&D Formulation — Captures the grounding scent of first rain hitting warm summer soil.",
     "variants": [
-      { "size": "100 ml", "price": 385, "stock": 4, "inStock": true, "weightKg": 0.1 },
-      { "size": "250 ml", "price": 950, "stock": 1, "inStock": true, "weightKg": 0.25 },
-      { "size": "500 ml", "price": 1730, "stock": 0, "inStock": false, "weightKg": 0.5 },
-      { "size": "1 Litre", "price": 3130, "stock": 0, "inStock": false, "weightKg": 1.0 }
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 4,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1.0
+      }
     ]
   },
   {
@@ -325,7 +595,7 @@
     "category": "reed",
     "dbCategory": "Scented Reed Diffuser Bases",
     "brand": "House of Ekora",
-    "template": 3,
+    "template": 1,
     "name": "The Gilded Conservatory",
     "productTitle": "The Gilded Conservatory — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
     "subtitle": "OVERGROWN CONSERVATORY • 308 ML REED",
@@ -341,10 +611,34 @@
     "baseNote": "Hypnotic Vanilla Tonka",
     "vibe": "House of Ekora R&D Formulation — Vibrant blooming honeysuckle and sunlit citrus anchored in warm vanilla tonka.",
     "variants": [
-      { "size": "100 ml", "price": 385, "stock": 3, "inStock": true, "weightKg": 0.1 },
-      { "size": "250 ml", "price": 950, "stock": 1, "inStock": true, "weightKg": 0.25 },
-      { "size": "500 ml", "price": 1730, "stock": 0, "inStock": false, "weightKg": 0.5 },
-      { "size": "1 Litre", "price": 3130, "stock": 0, "inStock": false, "weightKg": 1.0 }
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 3,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1.0
+      }
     ]
   },
   {
@@ -352,7 +646,7 @@
     "category": "reed",
     "dbCategory": "Scented Reed Diffuser Bases",
     "brand": "House of Ekora",
-    "template": 4,
+    "template": 1,
     "name": "Urban Downpour",
     "productTitle": "Urban Downpour — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
     "subtitle": "SECTOR 17 DOWNPOUR • 314.6 ML REED",
@@ -368,10 +662,34 @@
     "baseNote": "Wet Concrete & Dark Woods",
     "vibe": "House of Ekora R&D Formulation — Aquatic lotus blooms balanced with rich roasted coffee for clean indoor diffusion.",
     "variants": [
-      { "size": "100 ml", "price": 385, "stock": 3, "inStock": true, "weightKg": 0.1 },
-      { "size": "250 ml", "price": 950, "stock": 1, "inStock": true, "weightKg": 0.25 },
-      { "size": "500 ml", "price": 1730, "stock": 0, "inStock": false, "weightKg": 0.5 },
-      { "size": "1 Litre", "price": 3130, "stock": 0, "inStock": false, "weightKg": 1.0 }
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 3,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1.0
+      }
     ]
   },
   {
@@ -395,10 +713,34 @@
     "baseNote": "Deep Meditative Woods",
     "vibe": "House of Ekora R&D Formulation — A heavy, calming woody atmosphere crafted for serene living spaces.",
     "variants": [
-      { "size": "100 ml", "price": 385, "stock": 2, "inStock": true, "weightKg": 0.1 },
-      { "size": "250 ml", "price": 950, "stock": 0, "inStock": false, "weightKg": 0.25 },
-      { "size": "500 ml", "price": 1730, "stock": 0, "inStock": false, "weightKg": 0.5 },
-      { "size": "1 Litre", "price": 3130, "stock": 0, "inStock": false, "weightKg": 1.0 }
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 2,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1.0
+      }
     ]
   },
   {
@@ -406,7 +748,7 @@
     "category": "reed",
     "dbCategory": "Scented Reed Diffuser Bases",
     "brand": "House of Ekora",
-    "template": 2,
+    "template": 1,
     "name": "Golden Hour Nectar",
     "productTitle": "Golden Hour Nectar — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
     "subtitle": "AUTUMN CLARITY • 154 ML REED",
@@ -422,10 +764,34 @@
     "baseNote": "Warm Floral Nectar",
     "vibe": "House of Ekora R&D Formulation — Uplifting sunlit citrus opening leading into lingering sweet wild honeysuckle nectar.",
     "variants": [
-      { "size": "100 ml", "price": 385, "stock": 1, "inStock": true, "weightKg": 0.1 },
-      { "size": "250 ml", "price": 950, "stock": 0, "inStock": false, "weightKg": 0.25 },
-      { "size": "500 ml", "price": 1730, "stock": 0, "inStock": false, "weightKg": 0.5 },
-      { "size": "1 Litre", "price": 3130, "stock": 0, "inStock": false, "weightKg": 1.0 }
+      {
+        "size": "100 ml",
+        "price": 385,
+        "stock": 1,
+        "inStock": true,
+        "weightKg": 0.1
+      },
+      {
+        "size": "250 ml",
+        "price": 950,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.25
+      },
+      {
+        "size": "500 ml",
+        "price": 1730,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 0.5
+      },
+      {
+        "size": "1 Litre",
+        "price": 3130,
+        "stock": 0,
+        "inStock": false,
+        "weightKg": 1.0
+      }
     ]
   }
 ]

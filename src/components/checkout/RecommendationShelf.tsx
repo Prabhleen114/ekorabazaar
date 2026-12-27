@@ -39,12 +39,13 @@ export default function RecommendationShelf({
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
+    const roundedGap = Math.round(Math.max(0, gap) / 50) * 50;
 
     const load = async () => {
       try {
         const res = await fetch(
-          `/api/checkout/recommendations?cartProductIds=${encodeURIComponent(cartIdsKey)}&gap=${gap}`,
-          { cache: "no-store", signal: controller.signal }
+          `/api/checkout/recommendations?cartProductIds=${encodeURIComponent(cartIdsKey)}&gap=${roundedGap}`,
+          { signal: controller.signal }
         );
         if (res.ok) {
           const data = await res.json();
@@ -61,9 +62,12 @@ export default function RecommendationShelf({
       }
     };
 
-    void load();
+    const timer = setTimeout(() => {
+      void load();
+    }, 300);
     return () => {
       active = false;
+      clearTimeout(timer);
       controller.abort();
     };
   }, [cartIdsKey, gap]);

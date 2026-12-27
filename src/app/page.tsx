@@ -1,5 +1,6 @@
 import HomepageClient from "@/components/HomepageClient";
 import { getCatalogProductsByIds } from "@/lib/catalog";
+import { getDailyDiversifiedBestSellers } from "@/lib/trending-showcase";
 import { HOMEPAGE_FAQS } from "@/lib/faqs";
 import type { Metadata } from "next";
 import { generateFaqSchema } from "@/lib/seo";
@@ -42,7 +43,10 @@ export default async function BuyerHomePage() {
   const faqSchema = generateFaqSchema(HOMEPAGE_FAQS);
 
   const trendingProductIds = ["790", "904", "907", "905"];
-  const resolvedTrending = await getCatalogProductsByIds(trendingProductIds);
+  const [resolvedTrending, bestSellerProducts] = await Promise.all([
+    getCatalogProductsByIds(trendingProductIds),
+    getDailyDiversifiedBestSellers(12),
+  ]);
   const trendingProducts = trendingProductIds
     .map((id) => resolvedTrending.find((p) => String(p.id) === id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p))
@@ -65,7 +69,7 @@ export default async function BuyerHomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serialize(faqSchema, { isJSON: true }) }}
       />
-      <HomepageClient trendingProducts={trendingProducts} />
+      <HomepageClient trendingProducts={trendingProducts} bestSellerProducts={bestSellerProducts} />
     </>
   );
 }

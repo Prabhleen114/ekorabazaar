@@ -10,6 +10,11 @@ import {
   type MaterialRecord,
 } from "@/lib/inventory-ledger";
 import seedData from "@/lib/data/operations-seed-data.json";
+import productsJson from "@/lib/data/products.json";
+import {
+  getAuditMetaForProduct,
+  getCatalogueAuditSummary,
+} from "@/lib/catalogue-audit";
 
 function handleAdminAuthError(error: any) {
   const msg = String(error?.message || "");
@@ -122,11 +127,21 @@ export async function handleGetAdminCeoDashboard(_req: NextRequest) {
         .catch(() => []),
       prisma.variantFormulaLink
         .findMany({
-          where: { houseTransferINR: { not: null } },
+          where: { isSellable: true },
           select: {
             productId: true,
             bazaarPriceINR: true,
-            houseTransferINR: true,
+            formulation: {
+              select: {
+                batchSizeG: true,
+                components: {
+                  select: {
+                    gramsPerBatch: true,
+                    material: { select: { costPerUnitINR: true } },
+                  },
+                },
+              },
+            },
           },
         })
         .catch(() => []),
@@ -173,49 +188,51 @@ export async function handleGetAdminCeoDashboard(_req: NextRequest) {
         ? Number((avgOrderValueINR / baselineAovINR).toFixed(2))
         : null;
 
-    // House of Ekora transfer spread / contribution coverage
-    const spreadByProduct = new Map<string, { avgBazaar: number; avgTransfer: number }>();
-    const linkAccumulator = new Map<string, { sumBazaar: number; sumTransfer: number; count: number }>();
-    for (const l of transferLinks) {
-      if (!l.bazaarPriceINR || !l.houseTransferINR) continue;
-      const cur = linkAccumulator.get(l.productId) || { sumBazaar: 0, sumTransfer: 0, count: 0 };
-      cur.sumBazaar += l.bazaarPriceINR;
-      cur.sumTransfer += l.houseTransferINR;
-      cur.count += 1;
-      linkAccumulator.set(l.productId, cur);
-    }
-    for (const [pid, acc] of linkAccumulator.entries()) {
-      spreadByProduct.set(pid, {
-        avgBazaar: acc.sumBazaar / acc.count,
-        avgTransfer: acc.sumTransfer / acc.count,
-      });
+    // Raw material BOM contribution coverage (zero transfer-price data stored)
+    const bomMarginByProduct = new Map<string, number>();
+    for (const l of transferLinks as any[]) {
+      const bazaar = Number(l.bazaarPriceINR || 0);
+      if (bazaar <= 0) continue;
+      const comps = Array.isArray(l.formulation?.components) ? l.formulation.components : [];
+      let rawCost = 0;
+      for (const c of comps) {
+        const unitCost = Number(c?.material?.costPerUnitINR || 0);
+        if (unitCost > 0) rawCost += unitCost * Number(c.gramsPerBatch || 0);
+      }
+      if (rawCost > 0) {
+        const batchG = Number(l.formulation?.batchSizeG || 100);
+        const estCostPerUnit = (rawCost / Math.max(1, batchG)) * 100;
+        const marginPct = Math.max(0, Math.min(92, ((bazaar - estCostPerUnit) / bazaar) * 100));
+        bomMarginByProduct.set(l.productId, marginPct);
+      }
     }
 
     let costedRevenueINR = 0;
-    let costedSpreadINR = 0;
+    let costedMarginINR = 0;
     for (const ord of paidOrders30d) {
       for (const item of ord.items) {
         const rev = item.subtotal / 100;
-        const linkInfo = spreadByProduct.get(item.productId);
-        if (linkInfo && linkInfo.avgBazaar > 0) {
+        const pct = bomMarginByProduct.get(item.productId);
+        if (pct !== undefined) {
           costedRevenueINR += rev;
-          const transferRatio = linkInfo.avgTransfer / linkInfo.avgBazaar;
-          costedSpreadINR += rev * (1 - transferRatio);
+          costedMarginINR += rev * (pct / 100);
         }
       }
     }
-    const houseTransferAvgMarginPct =
-      seedData.pricingSchedule.length > 0
+    const netOrderMarginPct =
+      paidOrders30d.length > 0 && totalPaidRevenueINR > 0
         ? Number(
             (
-              seedData.pricingSchedule.reduce((s, r) => s + Number(r.spreadPct || 0), 0) /
-              seedData.pricingSchedule.length
+              ((totalPaidRevenueINR -
+                paidOrders30d.reduce((s, o) => s + (o.discount + o.shipping) / 100, 0)) /
+                totalPaidRevenueINR) *
+              100
             ).toFixed(1)
           )
-        : 24.4;
+        : 0;
     const realizedContributionMarginPct =
       costedRevenueINR > 0
-        ? Number(((costedSpreadINR / costedRevenueINR) * 100).toFixed(1))
+        ? Number(((costedMarginINR / costedRevenueINR) * 100).toFixed(1))
         : null;
 
     // 3. Site Telemetry & Consent Reconciliation
@@ -382,15 +399,14 @@ export async function handleGetAdminCeoDashboard(_req: NextRequest) {
             : "429 weekly clicks (Dec 18–24, +16%)",
         },
         contributionMarginPct: {
-          value: realizedContributionMarginPct ?? houseTransferAvgMarginPct,
+          value: realizedContributionMarginPct ?? netOrderMarginPct,
           isRealizedOrders: realizedContributionMarginPct !== null,
-          houseScheduleAvgPct: houseTransferAvgMarginPct,
           target: "Maintain / Improve",
-          healthy: (realizedContributionMarginPct ?? houseTransferAvgMarginPct) >= 20,
+          healthy: (realizedContributionMarginPct ?? netOrderMarginPct) >= 20,
           detail:
             realizedContributionMarginPct !== null
-              ? `${realizedContributionMarginPct}% spread across ₹${Math.round(costedRevenueINR)} BOM-linked sales`
-              : `${houseTransferAvgMarginPct}% avg Bazaar–House spread across 16 price tiers`,
+              ? `${realizedContributionMarginPct}% est. margin across ₹${Math.round(costedRevenueINR)} BOM-linked sales`
+              : `${netOrderMarginPct}% net realization after shipping & discounts (${paidOrders30d.length} orders)`,
         },
       },
       consentReconciliation: {
@@ -415,6 +431,28 @@ export async function handleGetAdminCeoDashboard(_req: NextRequest) {
     if (authRes) return authRes;
     return NextResponse.json({ error: "Failed to load CEO morning KPIs" }, { status: 500 });
   }
+}
+
+function buildCatalogueAuditPayload() {
+  const summary = getCatalogueAuditSummary();
+  const titleById = new Map<string, string>();
+  for (const row of productsJson as Array<{ id?: string | number; name?: string }>) {
+    if (row.id !== undefined && row.id !== null) {
+      titleById.set(String(row.id), String(row.name || ""));
+    }
+  }
+  const mapIds = (ids: string[]) =>
+    ids.map((id) => ({
+      id,
+      title: titleById.get(id) || `Listing #${id}`,
+      meta: getAuditMetaForProduct(id),
+    }));
+
+  return {
+    ...summary,
+    identityReviewItems: mapIds(summary.identityReviewIds),
+    petGroomingItems: mapIds(summary.petGroomingIds),
+  };
 }
 
 export async function handleGetAdminOperations(_req: NextRequest) {
@@ -500,6 +538,7 @@ export async function handleGetAdminOperations(_req: NextRequest) {
       pricingSchedule: seedData.pricingSchedule,
       batchSlipOrders: seedData.batchSlipOrders,
       batchSlipLines: seedData.batchSlipLines,
+      catalogueAudit: buildCatalogueAuditPayload(),
     });
   } catch (error: any) {
     console.error("Admin Operations Error:", error);

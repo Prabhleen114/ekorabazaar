@@ -1,5 +1,6 @@
 import { normalizeCategoryName } from "./categories";
 import { DEPARTMENTS, getDepartmentForCategory } from "./taxonomy";
+import { getAuditMetaForProduct, HELD_INTERNAL_DOMAINS } from "./catalogue-audit";
 import { sanitizeSearchQuery, expandQueryTokens, expandQueryTokenGroups, scoreProduct } from "./search";
 import { normalizeProductBasePriceToINR } from "./pricing";
 import { normalizeProductTitle } from "./product-title";
@@ -12,6 +13,10 @@ export interface ProductFilterParams {
   category?: string | null;
   department?: string | null;
   discipline?: string | null;
+  auditDomain?: string | null;
+  domain?: string | null;
+  subdomain?: string | null;
+  cue?: string | null;
   audience?: string | null;
   season?: string | null;
   style?: string | null;
@@ -199,9 +204,15 @@ export const SORT_COMPARATORS: Record<SortKey, (a: NormalizedProduct, b: Normali
  * Normalizes a raw product from JSON or Prisma into a standard NormalizedProduct.
  */
 function getSearchableText(p: any): string {
-  if (p._searchText) return p._searchText;
+  const audit = p?.id ? getAuditMetaForProduct(p.id) : null;
+  const auditTerms = audit
+    ? `${HELD_INTERNAL_DOMAINS.has(audit.domain) ? "" : `${audit.domain} ${audit.subdomain}`} ${audit.discoveryCues.join(" ")}`
+    : "";
+  if (p._searchText) {
+    return auditTerms ? `${p._searchText} ${auditTerms}`.toLowerCase() : p._searchText;
+  }
   const tagsStr = Array.isArray(p.tags) ? p.tags.join(' ') : '';
-  p._searchText = `${p.name || ''} ${p.category || ''} ${p.department || ''} ${p.description || ''} ${tagsStr} ${p.id || ''}`.toLowerCase();
+  p._searchText = `${p.name || ''} ${p.category || ''} ${p.department || ''} ${auditTerms} ${p.description || ''} ${tagsStr} ${p.id || ''}`.toLowerCase();
   return p._searchText;
 }
 
@@ -215,12 +226,16 @@ export function normalizeProduct(p: any): NormalizedProduct {
   const category = normalizeCategoryName(p.category) || p.category || "General Silicone Moulds";
   const department = p.department || getDepartmentForCategory(category) || "Precision Studio Moulds";
   const disciplines = Array.isArray(p.disciplines) ? p.disciplines : [];
+  const audit = p?.id ? getAuditMetaForProduct(p.id) : null;
   const inStock = p.inStock !== false && (p.stock === undefined || p.stock > 0);
   const isQuoteOnly = p.isQuoteOnly === true || rawPrice === 0;
 
   const tags = Array.isArray(p.tags) ? p.tags : [];
   const tagsStr = tags.join(' ');
-  const searchText = `${rawName} ${category} ${department} ${p.description || ''} ${tagsStr} ${p.id || ''}`.toLowerCase();
+  const auditSearch = audit
+    ? `${HELD_INTERNAL_DOMAINS.has(audit.domain) ? "" : `${audit.domain} ${audit.subdomain}`} ${audit.discoveryCues.join(" ")}`
+    : "";
+  const searchText = `${rawName} ${category} ${department} ${auditSearch} ${p.description || ''} ${tagsStr} ${p.id || ''}`.toLowerCase();
 
   const normalized = {
     id: String(p.id),
@@ -228,6 +243,15 @@ export function normalizeProduct(p: any): NormalizedProduct {
     category,
     department,
     disciplines,
+    ...(audit?.domain && !HELD_INTERNAL_DOMAINS.has(audit.domain)
+      ? {
+          auditDomain: audit.domain,
+          auditSubdomain: audit.subdomain,
+          discoveryCues: audit.discoveryCues,
+        }
+      : audit?.discoveryCues?.length
+        ? { discoveryCues: audit.discoveryCues }
+        : {}),
     price: rawPrice,
     image: p.image || p.imageUrl || "/og-image.jpg",
     inStock: inStock && !isQuoteOnly,
@@ -256,6 +280,9 @@ export interface CatalogFacetCounts {
   departments: Record<string, number>;
   categories: Record<string, number>;
   disciplines: Record<string, number>;
+  auditDomains?: Record<string, number>;
+  subdomains?: Record<string, number>;
+  discoveryCues?: Record<string, number>;
 }
 
 /**
@@ -272,6 +299,7 @@ export function computeCatalogFacets(
   const normalizedQ = sanitizeSearchQuery(rawQ);
   const tokenGroups = normalizedQ ? expandQueryTokenGroups(normalizedQ) : [];
   const hasSearch = normalizedQ !== null && normalizedQ.length > 0 && tokenGroups.length > 0;
+  const activeAuditDomain = (params.auditDomain || params.domain || "").trim().toLowerCase() || null;
 
   const normalized: NormalizedProduct[] =
     rawProducts.length > 0 && rawProducts[0]?._isNormalized
@@ -281,6 +309,9 @@ export function computeCatalogFacets(
   const departments: Record<string, number> = {};
   const categories: Record<string, number> = {};
   const disciplines: Record<string, number> = {};
+  const auditDomains: Record<string, number> = {};
+  const subdomains: Record<string, number> = {};
+  const discoveryCues: Record<string, number> = {};
 
   for (const p of normalized) {
     if (inStockOnly && !p.inStock) continue;
@@ -316,9 +347,25 @@ export function computeCatalogFacets(
         disciplines[d] = (disciplines[d] || 0) + 1;
       }
     }
+
+    const audit = getAuditMetaForProduct(p.id);
+    if (audit) {
+      if (audit.domain && !HELD_INTERNAL_DOMAINS.has(audit.domain)) {
+        auditDomains[audit.domain] = (auditDomains[audit.domain] || 0) + 1;
+        if (
+          audit.subdomain &&
+          (!activeAuditDomain || audit.domain.toLowerCase() === activeAuditDomain)
+        ) {
+          subdomains[audit.subdomain] = (subdomains[audit.subdomain] || 0) + 1;
+        }
+      }
+      for (const cue of audit.discoveryCues) {
+        discoveryCues[cue] = (discoveryCues[cue] || 0) + 1;
+      }
+    }
   }
 
-  return { departments, categories, disciplines };
+  return { departments, categories, disciplines, auditDomains, subdomains, discoveryCues };
 }
 
 /**
@@ -333,6 +380,9 @@ export function filterAndSortCatalogProducts(
   const normalizedCategory = rawCategory ? normalizeCategoryName(rawCategory) : null;
   const department = params.department ? String(params.department).trim().toLowerCase() : null;
   const discipline = params.discipline ? String(params.discipline).trim() : null;
+  const auditDomain = (params.auditDomain || params.domain || "").trim().toLowerCase() || null;
+  const subdomain = params.subdomain ? String(params.subdomain).trim().toLowerCase() : null;
+  const cue = params.cue ? String(params.cue).trim().toLowerCase() : null;
   const audience = params.audience ? String(params.audience).trim().toLowerCase() : null;
   const season = params.season ? String(params.season).trim().toLowerCase() : null;
   const style = params.style ? String(params.style).trim().toLowerCase() : null;
@@ -388,6 +438,22 @@ export function filterAndSortCatalogProducts(
 
     if (discipline && (!p.disciplines || !p.disciplines.includes(discipline))) {
       return false;
+    }
+
+    if (auditDomain || subdomain || cue) {
+      const audit = getAuditMetaForProduct(p.id);
+      if (auditDomain) {
+        const pDom = (audit?.domain || "").toLowerCase();
+        if (pDom !== auditDomain) return false;
+      }
+      if (subdomain) {
+        const pSub = (audit?.subdomain || "").toLowerCase();
+        if (pSub !== subdomain) return false;
+      }
+      if (cue) {
+        const hasCue = (audit?.discoveryCues || []).some((c) => c.toLowerCase() === cue);
+        if (!hasCue) return false;
+      }
     }
 
     if (audience || season || style) {

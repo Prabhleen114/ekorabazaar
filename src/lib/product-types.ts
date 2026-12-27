@@ -11,6 +11,9 @@ export interface NormalizedProduct {
   category: string;
   department?: string;
   disciplines?: string[];
+  auditDomain?: string;
+  auditSubdomain?: string;
+  discoveryCues?: string[];
   price: number; // In Rupees
   mrp?: number | null; // Optional MRP in Rupees
   image: string;

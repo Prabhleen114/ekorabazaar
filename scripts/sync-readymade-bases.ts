@@ -174,10 +174,12 @@ async function main() {
       const desc = buildDescription(item);
       const basePaise = Math.round(item.basePriceINR * 100);
       const wholesaleTiersJson = {
+        currency: "INR",
+        unit: "Pack",
         tiers: [],
         variants: item.variants.map((v) => ({
           size: v.size,
-          price: Math.round(v.price * 100),
+          price: v.price,
           tiers: [],
           inStock: v.inStock,
           stock: v.stock,
@@ -211,7 +213,7 @@ async function main() {
            "imageUrl", images, category, "categoryId", source, "adminManaged",
            status, "isActive", "wholesaleTiers", tags, "weightKg", "createdAt", "updatedAt"
          ) VALUES (
-           $1, $2, $3, $4, $4, $5, true,
+           $1, $2, $3, $4, $4, $5, $13,
            $6, $7::text[], $8, $9, 'EKORA_OFFICIAL', true,
            'PUBLISHED', true, $10::jsonb, $11::text[], $12, NOW(), NOW()
          )`,
@@ -228,6 +230,7 @@ async function main() {
           JSON.stringify(wholesaleTiersJson),
           tags,
           firstWeightKg,
+          item.stockUnits > 0,
         ]
       );
     }
@@ -284,8 +287,8 @@ async function main() {
         "Out-of-Stock Packs": m.variants.filter((v) => !v.inStock).map((v) => v.size).join(" • ") || "None",
       },
       stock: m.stockUnits,
-      inStock: true,
-      isQuoteOnly: false,
+      inStock: m.stockUnits > 0,
+      isQuoteOnly: m.stockUnits <= 0,
     };
   });
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import BrandLogo from '@/components/BrandLogo'
@@ -36,6 +36,9 @@ export default function CartPage() {
   const [loading, setLoading] = useState(true)
   const [isGuest, setIsGuest] = useState(false)
   const router = useRouter()
+  const patchTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
+  const quoteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const skipSelfCartEventRef = useRef(false)
 
   const syncQuote = useCallback(async (currentItems: any[], couponCode?: string, methodOverride?: 'STANDARD' | 'EXPRESS') => {
     if (currentItems.length === 0) {
@@ -90,7 +93,14 @@ export default function CartPage() {
     }
   }, [])
 
-  // Re-validate coupon when total changes
+  const scheduleSyncQuote = useCallback((currentItems: any[], couponCode?: string) => {
+    if (quoteTimerRef.current) clearTimeout(quoteTimerRef.current)
+    quoteTimerRef.current = setTimeout(() => {
+      void syncQuote(currentItems, couponCode)
+    }, 150)
+  }, [syncQuote])
+
+  // Re-validate coupon ONLY when cart total or coupon code changes
   useEffect(() => {
     if (appliedCoupon && total > 0) {
       fetch('/api/coupons/validate', {
@@ -118,7 +128,8 @@ export default function CartPage() {
         })
         .catch(() => {})
     }
-  }, [total, syncQuote, items])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [total, appliedCoupon?.code])
 
   const handleApplyCoupon = (coupon: AppliedCoupon) => {
     setAppliedCoupon(coupon)
@@ -200,9 +211,15 @@ export default function CartPage() {
   useEffect(() => {
     fetchCart()
 
-    const handleCartUpdate = () => fetchCart()
+    const handleCartUpdate = () => {
+      if (skipSelfCartEventRef.current) {
+        skipSelfCartEventRef.current = false
+        return
+      }
+      void fetchCart()
+    }
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === 'ekora_guest_cart') fetchCart()
+      if (e.key === 'ekora_guest_cart') void fetchCart()
     }
 
     window.addEventListener('cart-updated', handleCartUpdate)
@@ -211,6 +228,8 @@ export default function CartPage() {
     return () => {
       window.removeEventListener('cart-updated', handleCartUpdate)
       window.removeEventListener('storage', handleStorage)
+      if (quoteTimerRef.current) clearTimeout(quoteTimerRef.current)
+      for (const t of Object.values(patchTimersRef.current)) clearTimeout(t)
     }
   }, [fetchCart])
 
@@ -232,7 +251,7 @@ export default function CartPage() {
       source: "cart",
     })
 
-    // Instant optimistic UI update
+    // Instant optimistic UI update + debounced quote & persistence (avoids redundant double full-cart fetches)
     setItems(prevItems => {
       const updated = prevItems.map(item => {
         if (matchesEntry(item)) {
@@ -252,28 +271,36 @@ export default function CartPage() {
         return sum
       }, 0)
       setTotal(newTotal)
-      syncQuote(updated, appliedCoupon?.code)
+      scheduleSyncQuote(updated, appliedCoupon?.code)
       return updated
     })
 
     try {
       if (isGuest) {
         const { updateGuestCartItemQty } = await import('@/lib/guest-cart')
+        skipSelfCartEventRef.current = true
         updateGuestCartItemQty(productId, newQty, variantLabel)
-        fetchCart()
       } else {
-        await fetch(`/api/cart/${itemId}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ quantity: newQty })
-        })
-        const { notifyCartUpdated } = await import('@/lib/guest-cart')
-        notifyCartUpdated()
-        fetchCart()
+        if (patchTimersRef.current[itemId]) clearTimeout(patchTimersRef.current[itemId])
+        patchTimersRef.current[itemId] = setTimeout(async () => {
+          try {
+            await fetch(`/api/cart/${itemId}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ quantity: newQty })
+            })
+            const { notifyCartUpdated } = await import('@/lib/guest-cart')
+            skipSelfCartEventRef.current = true
+            notifyCartUpdated()
+          } catch (err) {
+            console.error(err)
+            void fetchCart()
+          }
+        }, 220)
       }
     } catch (err) {
       console.error(err)
-      fetchCart()
+      void fetchCart()
     }
   }
 
@@ -282,6 +309,11 @@ export default function CartPage() {
       itemId && entry.id
         ? entry.id === itemId
         : entry.productId === productId && (entry.variantLabel || '') === (variantLabel || '')
+
+    if (patchTimersRef.current[itemId]) {
+      clearTimeout(patchTimersRef.current[itemId])
+      delete patchTimersRef.current[itemId]
+    }
 
     setItems(prevItems => {
       const updated = prevItems.filter(i => !matchesEntry(i))
@@ -292,30 +324,31 @@ export default function CartPage() {
         return sum
       }, 0)
       setTotal(newTotal)
-      syncQuote(updated, appliedCoupon?.code)
+      scheduleSyncQuote(updated, appliedCoupon?.code)
       return updated
     })
 
     try {
       if (isGuest) {
         const { removeGuestCartItem } = await import('@/lib/guest-cart')
+        skipSelfCartEventRef.current = true
         removeGuestCartItem(productId, variantLabel)
-        fetchCart()
       } else {
         await fetch(`/api/cart/${itemId}`, { method: 'DELETE' })
         const { notifyCartUpdated } = await import('@/lib/guest-cart')
+        skipSelfCartEventRef.current = true
         notifyCartUpdated()
-        fetchCart()
       }
     } catch (err) {
       console.error(err)
-      fetchCart()
+      void fetchCart()
     }
   }
 
   const handleAddRecommendation = async (rec: { id: string; title: string; price: number; image?: string }) => {
     const { addGuestCartItem, notifyCartUpdated } = await import('@/lib/guest-cart')
     if (isGuest) {
+      skipSelfCartEventRef.current = true
       addGuestCartItem({
         productId: rec.id,
         quantity: 1,
@@ -330,11 +363,12 @@ export default function CartPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ productId: rec.id, quantity: 1 }),
         })
+        skipSelfCartEventRef.current = true
+        notifyCartUpdated()
       } catch (_) {}
     }
 
-    notifyCartUpdated()
-    fetchCart()
+    void fetchCart()
   }
 
   if (loading) {

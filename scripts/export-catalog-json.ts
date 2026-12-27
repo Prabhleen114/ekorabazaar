@@ -3,7 +3,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import prisma from '../src/lib/db';
 import { getDepartmentForCategory } from '../src/lib/taxonomy';
-import { normalizeProductBasePriceToINR, resolveDbProductTiersToINR } from '../src/lib/pricing';
+import { isPaiseProductSource, normalizeProductBasePriceToINR, resolveDbProductTiersToINR } from '../src/lib/pricing';
+import { resolveProductVariantsAndUnit } from '../src/lib/variants';
 import { normalizeProductTitle } from '../src/lib/product-title';
 import { resolveCleanProductDescription } from '../src/lib/product-description';
 import { isDeprecatedProductId } from '../src/lib/product-redirects';
@@ -118,28 +119,47 @@ export async function exportCatalogJson(): Promise<number> {
       locked.includes('imageUrl') ||
       locked.includes('images');
 
-    const finalImages = hasProtectedMedia
-      ? (existingImages.length > 0
-          ? existingImages
-          : (dbImages.length > 0 ? Array.from(new Set([finalImage, ...dbImages].filter(Boolean))) : [finalImage].filter(Boolean)))
-      : (dbImages.length > 0
-          ? Array.from(new Set([finalImage, ...dbImages].filter(Boolean)))
-          : (existingImages.length > 0 ? existingImages : [finalImage].filter(Boolean)));
+    const finalImages =
+      p.adminManaged && locked.includes('images') && dbImages.length > 0
+        ? Array.from(new Set([finalImage, ...dbImages].filter(Boolean)))
+        : hasProtectedMedia
+          ? (dbImages.some((im) => isProtectedPhoto(im))
+              ? Array.from(new Set([finalImage, ...dbImages].filter(Boolean)))
+              : existingImages.length > 0
+                ? existingImages
+                : (dbImages.length > 0 ? Array.from(new Set([finalImage, ...dbImages].filter(Boolean))) : [finalImage].filter(Boolean)))
+          : (dbImages.length > 0
+              ? Array.from(new Set([finalImage, ...dbImages].filter(Boolean)))
+              : (existingImages.length > 0 ? existingImages : [finalImage].filter(Boolean)));
 
-    // Variant Protection: Preserve existing variant options or DB-consolidated wholesaleTiers.variants
+    // Variant Protection: Preserve existing variant options or DB-consolidated wholesaleTiers.variants,
+    // ALWAYS normalizing DB variant prices to canonical INR Rupees (never leaking paise into products.json)
     const dbObjVariants =
       p.wholesaleTiers &&
       !Array.isArray(p.wholesaleTiers) &&
       Array.isArray((p.wholesaleTiers as any).variants) &&
       (p.wholesaleTiers as any).variants.length > 0
-        ? (p.wholesaleTiers as any).variants
+        ? resolveProductVariantsAndUnit({
+            product: p as Record<string, unknown>,
+            catalogItem: existing || null,
+          }).variants
         : undefined;
-    const variants =
+    const rawVariants =
       p.adminManaged && dbObjVariants
         ? dbObjVariants
         : Array.isArray(existing?.variants) && existing.variants.length > 0
           ? existing.variants
           : dbObjVariants;
+    const variants = Array.isArray(rawVariants)
+      ? rawVariants.map((v: any) => {
+          const vp = Number(v?.price || 0);
+          const normPrice =
+            vp > 0 && priceRupees > 0 && isPaiseProductSource(p.source) && vp >= priceRupees * 50 && v?.price >= 5000
+              ? Number((vp / 100).toFixed(2))
+              : vp;
+          return { ...v, price: normPrice };
+        })
+      : rawVariants;
 
     // Preserve DB 30 hyper-specific tags or existing curated tags
     const dbTags = Array.isArray((p as any).tags) ? ((p as any).tags as string[]).filter(Boolean) : [];

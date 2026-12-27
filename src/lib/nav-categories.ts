@@ -33,6 +33,8 @@ export interface NavCategoryItem {
   popularLinks?: NavLeafLink[];
 }
 
+import { DISCOVERY_CUES, SUPPLY_GROUPS } from "@/lib/catalogue-audit";
+
 const FINE_FRAGRANCE_SUBGROUPS: NavNestedGroup[] = [
   {
     heading: "By Profile",
@@ -234,6 +236,17 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
           { label: "Soap Making Tools", href: "/shop?category=Soap%20Making%20Tools" },
           { label: "Studio Equipment", href: "/shop?category=Studio%20Equipment" },
         ],
+      },
+      {
+        heading: "Shop by Supply (6 Groups)",
+        links: SUPPLY_GROUPS.map((g) => ({ label: g.label, href: g.href })),
+      },
+      {
+        heading: "Shop by Project (13 Cues)",
+        links: DISCOVERY_CUES.map((cue) => ({
+          label: cue,
+          href: `/shop?cue=${encodeURIComponent(cue)}`,
+        })),
       },
     ],
     popularLinks: [
