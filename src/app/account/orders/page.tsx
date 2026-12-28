@@ -4,7 +4,14 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Package, LogOut, ChevronDown, ChevronUp, CheckCircle2, Circle } from 'lucide-react'
-import { getCustomerFacingOrderStatus } from '@/lib/orders'
+import {
+  getCustomerFacingOrderStatus,
+  getOrderSourceLabel,
+  getPaymentMethodLabel,
+  getPaymentStatusLabel,
+  getPaymentTypeLabel,
+  isManualPaymentProvider,
+} from '@/lib/orders'
 import CustomerOrderTracking from '@/components/CustomerOrderTracking'
 import { normalizeProductTitle } from '@/lib/product-title'
 
@@ -125,6 +132,11 @@ export default function OrdersPage() {
                 <div>
                   <p className="text-xs text-brand-charcoal/60 font-bold uppercase tracking-wider mb-1">Order #</p>
                   <p className="font-mono text-sm font-semibold">{order.id.split('-')[0]}</p>
+                  {String(order.source || '').toLowerCase() === 'whatsapp' && (
+                    <span className="inline-flex mt-1 px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                      {getOrderSourceLabel(order.source)}
+                    </span>
+                  )}
                 </div>
                 <div>
                   <p className="text-xs text-brand-charcoal/60 font-bold uppercase tracking-wider mb-1">Total</p>
@@ -203,7 +215,9 @@ export default function OrdersPage() {
                           <Link href={`/products/${item.productId}`} className="font-semibold hover:text-brand-orange block">
                             {normalizeProductTitle(item.productNameSnapshot)}
                           </Link>
-                          <p className="text-sm text-brand-charcoal/70 mt-1">Qty: {item.quantity}</p>
+                          <p className="text-sm text-brand-charcoal/70 mt-1">
+                            Qty: {item.quantity} &times; ₹{(Number(item.priceSnapshot || 0) / 100).toLocaleString('en-IN')}
+                          </p>
                           {item.productId && !String(item.productId).startsWith("sample-pack-") && !String(item.productId).startsWith("class-") && (
                             <div className="flex flex-wrap items-center gap-2 mt-1.5">
                               <Link
@@ -234,6 +248,72 @@ export default function OrdersPage() {
                     </div>
                   )}
 
+                  {/* Payment & Summary */}
+                  {(() => {
+                    const latestPayment = Array.isArray(order.payments) && order.payments.length > 0 ? order.payments[0] : null
+                    const isManual = isManualPaymentProvider(latestPayment?.provider)
+                    const paymentStatusDisplay = getPaymentStatusLabel(
+                      latestPayment?.status || order.paymentStatus,
+                      latestPayment?.provider
+                    )
+                    const paymentMethodDisplay = getPaymentMethodLabel(latestPayment?.provider, order.pricingSnapshot)
+                    const paymentTypeDisplay = getPaymentTypeLabel(latestPayment?.provider, order.pricingSnapshot)
+                    const paymentDateRaw = latestPayment?.createdAt || order.createdAt
+                    const paymentDateDisplay = paymentDateRaw
+                      ? new Date(paymentDateRaw).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'long',
+                          year: 'numeric',
+                          timeZone: 'Asia/Kolkata',
+                        })
+                      : null
+
+                    return (
+                      <div className="mt-6 pt-6 border-t border-brand-linen grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                        <div className="space-y-1.5">
+                          <h3 className="text-sm font-bold uppercase tracking-wider mb-2 text-brand-charcoal/70">Payment</h3>
+                          <p className="text-brand-charcoal/80">
+                            <span className="font-medium text-brand-charcoal">Status:</span>{' '}
+                            <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${
+                              paymentStatusDisplay === 'Paid' || paymentStatusDisplay === 'CAPTURED'
+                                ? 'bg-green-100 text-green-800'
+                                : 'bg-gray-100 text-gray-700'
+                            }`}>
+                              {paymentStatusDisplay}
+                            </span>
+                          </p>
+                          <p className="text-brand-charcoal/80">
+                            <span className="font-medium text-brand-charcoal">Method:</span> {paymentMethodDisplay}
+                          </p>
+                          {isManual && (
+                            <p className="text-brand-charcoal/80">
+                              <span className="font-medium text-brand-charcoal">Type:</span> {paymentTypeDisplay}
+                            </p>
+                          )}
+                          {String(order.source || '').toLowerCase() === 'whatsapp' && (
+                            <p className="text-brand-charcoal/80">
+                              <span className="font-medium text-brand-charcoal">Order Source:</span> {getOrderSourceLabel(order.source)}
+                            </p>
+                          )}
+                          {paymentDateDisplay && (
+                            <p className="text-brand-charcoal/80">
+                              <span className="font-medium text-brand-charcoal">Payment Date:</span> {paymentDateDisplay}
+                            </p>
+                          )}
+                        </div>
+                        <div className="space-y-1 sm:text-right self-end">
+                          <p className="text-brand-charcoal/70">Subtotal: ₹{(Number(order.subtotal || 0) / 100).toLocaleString('en-IN')}</p>
+                          {Number(order.shipping || 0) > 0 && (
+                            <p className="text-brand-charcoal/70">Shipping: ₹{(Number(order.shipping) / 100).toLocaleString('en-IN')}</p>
+                          )}
+                          <p className="text-base font-bold text-brand-charcoal pt-1">
+                            Grand Total: ₹{(Number(order.total || 0) / 100).toLocaleString('en-IN')}
+                          </p>
+                        </div>
+                      </div>
+                    )
+                  })()}
+
                   {/* Address */}
                   {order.addressSnapshot && (
                     <div className="mt-6 pt-6 border-t border-brand-linen">
@@ -248,6 +328,20 @@ export default function OrdersPage() {
 
                   {/* Multi-Shipment Tracking Details */}
                   <CustomerOrderTracking order={order} />
+                  {(!Array.isArray(order.shipments) || order.shipments.length === 0) &&
+                    !order.awbCode &&
+                    !order.trackingUrl &&
+                    (!order.shippingStatus || order.shippingStatus === 'NOT_CREATED') &&
+                    !isCancelled && (
+                      <div className="mt-5 pt-5 border-t border-brand-linen">
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-brand-charcoal/70 mb-1.5">
+                          Shipment Tracking
+                        </h3>
+                        <p className="text-sm text-brand-charcoal/60">
+                          Tracking details will appear here once your order is dispatched.
+                        </p>
+                      </div>
+                    )}
                 </div>
               )}
             </div>

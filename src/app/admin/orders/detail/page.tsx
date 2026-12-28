@@ -7,7 +7,13 @@ import OrderStatusSelector from './OrderStatusSelector'
 import OrderTrackingManager from './OrderTrackingManager'
 import OrderAdminNotes from './OrderAdminNotes'
 import OrderItemReviewShare from './OrderItemReviewShare'
-import { getCustomerFacingOrderStatus } from '@/lib/orders'
+import {
+  getOrderSourceLabel,
+  getPaymentMethodLabel,
+  getPaymentStatusLabel,
+  getPaymentTypeLabel,
+  isManualPaymentProvider,
+} from '@/lib/orders'
 import { computeInvoiceTaxBreakdown } from '@/lib/hsn-gst'
 import { buildOrderInvoicePdf, downloadPdfBytes } from '@/lib/pdf-export'
 
@@ -122,16 +128,21 @@ function AdminOrderDetailContent() {
           .join(', ')
       : 'No delivery address captured.'
 
+    const isManual = isManualPaymentProvider(payment?.provider)
     const bytes = buildOrderInvoicePdf({
       orderId: String(order.id),
       invoiceDate: new Date(order.createdAt).toLocaleDateString('en-IN', {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
+        timeZone: 'Asia/Kolkata',
       }),
       status: String(order.status),
       paymentId: payment?.razorpayPaymentId || null,
       razorpayOrderId: payment?.razorpayOrderId || order.razorpayOrderId || null,
+      paymentMethod: isManual || payment?.provider ? getPaymentMethodLabel(payment?.provider, order.pricingSnapshot) : null,
+      paymentType: isManual ? getPaymentTypeLabel(payment?.provider, order.pricingSnapshot) : null,
+      orderSource: getOrderSourceLabel(order.source),
       sellerGstin: process.env.NEXT_PUBLIC_SELLER_GSTIN || undefined,
       buyerName: customerName,
       buyerBusinessName: snap?.businessName || null,
@@ -197,12 +208,17 @@ function AdminOrderDetailContent() {
                     </span>
                   );
                 }
-                return (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
-                    STANDARD SHIPPING
-                  </span>
-                );
-              })()}
+                  return (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                      STANDARD SHIPPING
+                    </span>
+                  );
+                })()}
+              {String(order.source || '').toLowerCase() === 'whatsapp' && (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
+                  {getOrderSourceLabel(order.source).toUpperCase()}
+                </span>
+              )}
             </div>
             <p className="text-sm text-gray-500 mt-1">
               {new Date(order.createdAt).toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'medium' })}
@@ -427,36 +443,65 @@ function AdminOrderDetailContent() {
               <h2 className="font-semibold text-gray-900">Payment</h2>
             </div>
             <div className="p-4 text-sm space-y-3">
-              {payment ? (
-                <>
-                  <div>
-                    <div className="text-gray-400 text-xs uppercase tracking-wider mb-0.5">Status</div>
-                    <span className={'inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ' + orderStatusClass(payment.status)}>
-                      {payment.status}
-                    </span>
-                  </div>
-                  <div>
-                    <div className="text-gray-400 text-xs uppercase tracking-wider mb-0.5">Amount</div>
-                    <div className="font-medium">{formatPaise(payment.amount)} {payment.currency || ''}</div>
-                  </div>
-                  <div>
-                    <div className="text-gray-400 text-xs uppercase tracking-wider mb-0.5">Razorpay Order ID</div>
-                    <div className="font-mono text-xs text-gray-600 break-all">{payment.razorpayOrderId || 'N/A'}</div>
-                  </div>
-                  <div>
-                    <div className="text-gray-400 text-xs uppercase tracking-wider mb-0.5">Razorpay Payment ID</div>
-                    <div className="font-mono text-xs text-gray-600 break-all">{payment.razorpayPaymentId || 'N/A'}</div>
-                  </div>
-                  {payment.createdAt && (
+              {payment ? (() => {
+                const isManual = isManualPaymentProvider(payment.provider)
+                const paymentDateFormatted = payment.createdAt
+                  ? new Date(payment.createdAt).toLocaleString('en-IN', {
+                      dateStyle: isManual ? 'long' : 'medium',
+                      ...(isManual ? {} : { timeStyle: 'short' as const }),
+                      timeZone: 'Asia/Kolkata',
+                    })
+                  : null
+
+                return (
+                  <>
                     <div>
-                      <div className="text-gray-400 text-xs uppercase tracking-wider mb-0.5">Payment Time</div>
-                      <div className="text-gray-700">
-                        {new Date(payment.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
-                      </div>
+                      <div className="text-gray-400 text-xs uppercase tracking-wider mb-0.5">Status</div>
+                      <span className={'inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ' + orderStatusClass(payment.status)}>
+                        {getPaymentStatusLabel(payment.status, payment.provider)}
+                      </span>
                     </div>
-                  )}
-                </>
-              ) : (
+                    <div>
+                      <div className="text-gray-400 text-xs uppercase tracking-wider mb-0.5">Payment Method</div>
+                      <div className="font-medium text-gray-900">{getPaymentMethodLabel(payment.provider, order.pricingSnapshot)}</div>
+                    </div>
+                    {isManual && (
+                      <div>
+                        <div className="text-gray-400 text-xs uppercase tracking-wider mb-0.5">Payment Type</div>
+                        <div className="font-medium text-gray-900">{getPaymentTypeLabel(payment.provider, order.pricingSnapshot)}</div>
+                      </div>
+                    )}
+                    <div>
+                      <div className="text-gray-400 text-xs uppercase tracking-wider mb-0.5">Order Source</div>
+                      <div className="font-medium text-gray-900">{getOrderSourceLabel(order.source)}</div>
+                    </div>
+                    <div>
+                      <div className="text-gray-400 text-xs uppercase tracking-wider mb-0.5">Amount</div>
+                      <div className="font-medium">{formatPaise(payment.amount)} {payment.currency || ''}</div>
+                    </div>
+                    {(!isManual || payment.razorpayOrderId) && (
+                      <div>
+                        <div className="text-gray-400 text-xs uppercase tracking-wider mb-0.5">Razorpay Order ID</div>
+                        <div className="font-mono text-xs text-gray-600 break-all">{payment.razorpayOrderId || 'N/A'}</div>
+                      </div>
+                    )}
+                    {(!isManual || payment.razorpayPaymentId) && (
+                      <div>
+                        <div className="text-gray-400 text-xs uppercase tracking-wider mb-0.5">Razorpay Payment ID</div>
+                        <div className="font-mono text-xs text-gray-600 break-all">{payment.razorpayPaymentId || 'N/A'}</div>
+                      </div>
+                    )}
+                    {paymentDateFormatted && (
+                      <div>
+                        <div className="text-gray-400 text-xs uppercase tracking-wider mb-0.5">
+                          {isManual ? 'Payment Date' : 'Payment Time'}
+                        </div>
+                        <div className="text-gray-700">{paymentDateFormatted}</div>
+                      </div>
+                    )}
+                  </>
+                )
+              })() : (
                 <p className="text-gray-500">No payment record found.</p>
               )}
             </div>

@@ -712,6 +712,7 @@ export async function handleGetAdminOrders(req: NextRequest) {
           shipping: true,
           total: true,
           currency: true,
+          source: true,
           createdAt: true,
           addressSnapshot: true,
           pricingSnapshot: true,
@@ -725,6 +726,7 @@ export async function handleGetAdminOrders(req: NextRequest) {
             select: {
               id: true,
               status: true,
+              provider: true,
               amount: true,
               currency: true,
               razorpayOrderId: true,

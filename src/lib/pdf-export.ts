@@ -571,6 +571,9 @@ export interface PdfOrderInvoiceData {
   status: string;
   paymentId?: string | null;
   razorpayOrderId?: string | null;
+  paymentMethod?: string | null;
+  paymentType?: string | null;
+  orderSource?: string | null;
   sellerName?: string;
   sellerAddress?: string;
   sellerGstin?: string;
@@ -687,7 +690,18 @@ export function buildOrderInvoicePdf(inv: PdfOrderInvoiceData): Uint8Array {
   summaryRows.push({ label: 'Total GST Included', value: fmtInrPdf(inv.totalTaxPaise) });
   summaryRows.push({ label: 'Grand Total Paid', value: fmtInrPdf(inv.totalPaise) });
   summaryRows.push({ label: 'Order Status', value: inv.status });
-  summaryRows.push({ label: 'Razorpay Payment ID', value: inv.paymentId || 'N/A' });
+  if (inv.orderSource) {
+    summaryRows.push({ label: 'Order Source', value: inv.orderSource });
+  }
+  if (inv.paymentMethod) {
+    summaryRows.push({ label: 'Payment Method', value: inv.paymentMethod });
+  }
+  if (inv.paymentType) {
+    summaryRows.push({ label: 'Payment Type', value: inv.paymentType });
+  }
+  if (inv.paymentId || !inv.paymentType) {
+    summaryRows.push({ label: 'Razorpay Payment ID', value: inv.paymentId || 'N/A' });
+  }
 
   doc.drawKeyValueGrid(summaryRows);
 

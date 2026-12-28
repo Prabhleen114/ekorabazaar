@@ -14,7 +14,10 @@ export async function handleGetAccountOrders(_req: NextRequest) {
       },
       include: {
         items: true,
-        payments: { select: { status: true, type: true, amount: true } },
+        payments: {
+          orderBy: { createdAt: 'desc' },
+          select: { status: true, type: true, amount: true, provider: true, createdAt: true },
+        },
         statusHistory: { orderBy: { createdAt: 'desc' } },
         shipments: {
           orderBy: { createdAt: 'asc' },

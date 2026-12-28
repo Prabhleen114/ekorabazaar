@@ -15,6 +15,7 @@ import { sanitizeRedirectPath, getPublicOrigin } from '@/lib/redirect';
 import crypto from 'crypto';
 import { Resend } from 'resend';
 import { syncCustomerToCI } from '@/lib/ci-sync';
+import { linkUnclaimedOrdersForVerifiedEmail } from '@/lib/orders-server';
 
 export async function handleMe(_req: NextRequest) {
   try {
@@ -538,6 +539,16 @@ export async function handleGoogleCallback(req: NextRequest) {
     } catch (dbErr: any) {
       console.error('[Google OAuth Callback] Database operation failed during user sync:', dbErr);
       return NextResponse.redirect(new URL('/login?error=auth_db_error', origin));
+    }
+
+    // Link any unclaimed guest/manual orders matching Google's verified email address
+    try {
+      const linkedOrders = await linkUnclaimedOrdersForVerifiedEmail(user.id, email);
+      if (linkedOrders > 0) {
+        console.log(`[Google OAuth Callback] Linked ${linkedOrders} unclaimed order(s) to verified user ${user.id}`);
+      }
+    } catch (linkErr) {
+      console.error('[Google OAuth Callback] Failed to link unclaimed orders:', linkErr);
     }
 
     currentStage = 'session_generation';

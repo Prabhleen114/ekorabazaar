@@ -130,3 +130,61 @@ export async function restoreExpiredOrders(minutesThreshold = 30): Promise<numbe
     globalForRestore.__ekoraRestoreExpiredInflight = null;
   }
 }
+
+/**
+ * Automatically links unclaimed guest/manual orders matching a VERIFIED email address
+ * to the authenticated user's account.
+ *
+ * Security invariants:
+ * - Callers MUST only invoke this after cryptographic/provider verification of email ownership
+ *   (e.g., Google OAuth with `email_verified === true`). Never call on unverified password signup.
+ * - Only reassigns orders currently owned by a placeholder guest account
+ *   (`guest_%@guest.ekorabazaar.local`) whose `addressSnapshot.email` matches `verifiedEmail`
+ *   case-insensitively. Never moves an order owned by another real customer account.
+ */
+export async function linkUnclaimedOrdersForVerifiedEmail(
+  userId: string,
+  verifiedEmail: string
+): Promise<number> {
+  const normalizedEmail = String(verifiedEmail || '').trim().toLowerCase()
+  if (!userId || !normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    return 0
+  }
+  if (normalizedEmail.endsWith('@guest.ekorabazaar.local')) {
+    return 0
+  }
+
+  const unclaimedOrders = await prisma.$queryRaw<Array<{ id: string; customerId: string }>>`
+    SELECT o.id, o."customerId"
+    FROM "Order" o
+    INNER JOIN "User" u ON u.id = o."customerId"
+    WHERE o."customerId" <> ${userId}
+      AND LEFT(u.email, 6) = 'guest_'
+      AND LOWER(u.email) LIKE '%@guest.ekorabazaar.local'
+      AND LOWER(COALESCE(o."addressSnapshot"->>'email', '')) = ${normalizedEmail}
+  `
+
+  if (!Array.isArray(unclaimedOrders) || unclaimedOrders.length === 0) {
+    return 0
+  }
+
+  let linkedCount = 0
+  for (const row of unclaimedOrders) {
+    const moved = await prisma.$transaction(async (tx) => {
+      const updated = await tx.order.updateMany({
+        where: { id: row.id, customerId: row.customerId },
+        data: { customerId: userId },
+      })
+      if (updated.count === 0) return false
+
+      await tx.payment.updateMany({
+        where: { orderId: row.id, userId: row.customerId },
+        data: { userId },
+      })
+      return true
+    })
+    if (moved) linkedCount++
+  }
+
+  return linkedCount
+}

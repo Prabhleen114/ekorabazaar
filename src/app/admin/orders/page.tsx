@@ -2,7 +2,13 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { getCustomerFacingOrderStatus } from '@/lib/orders'
+import {
+  getCustomerFacingOrderStatus,
+  getOrderSourceLabel,
+  getPaymentMethodLabel,
+  getPaymentStatusLabel,
+  isManualPaymentProvider,
+} from '@/lib/orders'
 
 type TabStatus = 'ALL' | 'PAID' | 'PROCESSING' | 'SHIPPED' | 'IN_TRANSIT' | 'DELIVERED' | 'REFUND_INITIATED' | 'REFUNDED'
 type ShippingFilter = 'ALL' | 'EXPRESS' | 'STANDARD' | 'INTERNATIONAL'
@@ -332,6 +338,18 @@ export default function AdminOrdersPage() {
                     <td className="p-4">
                       <div className="text-sm font-medium text-gray-900">{displayName}</div>
                       {subEmail && <div className="text-xs text-gray-500">{subEmail}</div>}
+                      {String(order.source || '').toLowerCase() === 'whatsapp' && (
+                        <div className="mt-1 flex flex-wrap items-center gap-1">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            {getOrderSourceLabel(order.source)}
+                          </span>
+                          {order.payments?.[0] && isManualPaymentProvider(order.payments[0].provider) && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-800 border border-blue-200">
+                              {getPaymentMethodLabel(order.payments[0].provider, order.pricingSnapshot)} &middot; {getPaymentStatusLabel(order.payments[0].status, order.payments[0].provider)}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </td>
                     <td className="p-4 text-sm font-semibold text-gray-900 whitespace-nowrap">Rs. {totalINR}</td>
                     <td className="p-4 whitespace-nowrap">
