@@ -708,6 +708,19 @@ export async function releaseInventoryForOrderInTx(
 ): Promise<number> {
   if (!tx?.inventoryReservation?.findMany) return 0;
 
+  // Guard against schema lag (e.g. P2021) BEFORE querying so PostgreSQL does not abort the caller's transaction.
+  if (typeof tx.$queryRaw === "function") {
+    const regRows = await tx.$queryRaw<Array<{ reg: string | null }>>`
+      SELECT to_regclass('public."InventoryReservation"')::text AS reg
+    `;
+    if (Array.isArray(regRows) && !regRows[0]?.reg) {
+      console.warn(
+        `[inventory-ledger] Skipping reservation release for order ${params.orderId}: public."InventoryReservation" does not exist.`
+      );
+      return 0;
+    }
+  }
+
   const activeReservations: any[] = await tx.inventoryReservation.findMany({
     where: { orderId: params.orderId, status: "ACTIVE" },
     orderBy: { createdAt: "asc" },

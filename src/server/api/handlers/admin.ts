@@ -913,28 +913,35 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
   try {
     const admin = await requireAdmin();
     const { id } = await params;
-    const body = await req.json();
-    const { status } = body;
+    let body: any;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
+    }
+    const rawStatus = body?.status;
 
-    if (!status) {
+    if (!rawStatus || typeof rawStatus !== 'string') {
       return NextResponse.json({ error: 'Status is required' }, { status: 400 });
     }
 
-    const VALID_STATUSES = [
-      'PAYMENT_PENDING',
-      'PAID',
-      'PROCESSING',
-      'SHIPPED',
-      'IN_TRANSIT',
-      'DELIVERED',
-      'CANCELLED',
-      'REFUND_INITIATED',
-      'REFUNDED',
+    const VALID_STATUSES: OrderStatus[] = [
+      OrderStatus.PAYMENT_PENDING,
+      OrderStatus.PAID,
+      OrderStatus.PROCESSING,
+      OrderStatus.SHIPPED,
+      OrderStatus.IN_TRANSIT,
+      OrderStatus.DELIVERED,
+      OrderStatus.CANCELLED,
+      OrderStatus.REFUND_INITIATED,
+      OrderStatus.REFUNDED,
     ];
 
-    if (!VALID_STATUSES.includes(status)) {
+    if (!VALID_STATUSES.includes(rawStatus as OrderStatus)) {
       return NextResponse.json({ error: 'Invalid status' }, { status: 400 });
     }
+
+    const status = rawStatus as OrderStatus;
 
     const order = await prisma.order.findUnique({
       where: { id },
@@ -943,6 +950,22 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
     if (!order) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
+
+    // Idempotent no-op when the order is already in the requested status
+    if (order.status === status) {
+      return NextResponse.json({
+        order,
+        unchanged: true,
+        message: `Order is already marked as ${status}.`,
+      });
+    }
+
+    const hasVerifiedGatewayRefund =
+      order.paymentStatus === PaymentStatus.REFUNDED ||
+      order.payments.some((p) => p.status === PaymentStatus.REFUNDED);
+    const hasCapturedOrRefundedPayment =
+      order.paymentStatus === PaymentStatus.CAPTURED || hasVerifiedGatewayRefund ||
+      order.payments.some((p) => p.status === PaymentStatus.CAPTURED);
 
     if (
       (order.status === 'CANCELLED' || order.status === 'REFUNDED') &&
@@ -954,8 +977,32 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
       );
     }
 
+    if (
+      order.status === 'REFUNDED' &&
+      hasVerifiedGatewayRefund &&
+      (status === 'PAYMENT_PENDING' || status === 'PAID' || status === 'PROCESSING')
+    ) {
+      return NextResponse.json(
+        { error: `Cannot transition refunded order from ${order.status} to ${status}` },
+        { status: 400 }
+      );
+    }
+
+    if (
+      (status === 'REFUND_INITIATED' || status === 'REFUNDED') &&
+      !hasCapturedOrRefundedPayment
+    ) {
+      return NextResponse.json(
+        { error: `Cannot mark an unpaid order as ${status}` },
+        { status: 400 }
+      );
+    }
+
     const shouldRestoreStock = status === 'CANCELLED' && order.status !== 'CANCELLED';
+    const isTransitionToRefunded = status === 'REFUNDED' && order.status !== 'REFUNDED';
     let stockRestored = false;
+    let inventoryReleased = 0;
+    let historyWritten = false;
 
     const updated = await prisma.$transaction(async (tx) => {
       const orderUpdateData: any = { status };
@@ -969,9 +1016,18 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
         orderUpdateData.shippingStatus = ShippingStatus.DELIVERED;
       } else if (status === 'CANCELLED') {
         orderUpdateData.shippingStatus = ShippingStatus.CANCELLED;
-      } else if (status === 'REFUNDED' && order.paymentStatus === PaymentStatus.CAPTURED) {
+      } else if (status === 'REFUNDED' && hasVerifiedGatewayRefund) {
+        // Only mark order.paymentStatus REFUNDED when a gateway refund is actually confirmed;
+        // manual admin status updates must never falsely claim funds were returned via Razorpay.
         orderUpdateData.paymentStatus = PaymentStatus.REFUNDED;
       }
+
+      const historyNotes =
+        status === 'REFUNDED'
+          ? hasVerifiedGatewayRefund
+            ? 'Order status updated to REFUNDED by admin (Razorpay refund confirmed)'
+            : 'Order status updated to REFUNDED manually by admin (no Razorpay refund initiated or confirmed)'
+          : undefined;
 
       let updatedOrder;
       if (shouldRestoreStock) {
@@ -988,11 +1044,42 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
               data: { stock: { increment: item.quantity } },
             }).catch(() => {});
           }
-          await releaseInventoryForOrderInTx(tx, {
+          inventoryReleased = await releaseInventoryForOrderInTx(tx, {
             orderId: id,
             reason: 'ADMIN_ORDER_CANCELLED',
             actorId: admin.userId,
           });
+          await tx.orderStatusHistory.create({
+            data: {
+              orderId: id,
+              status,
+            },
+          });
+          historyWritten = true;
+        }
+        updatedOrder = (await tx.order.findUnique({ where: { id } })) || { ...order, ...orderUpdateData };
+      } else if (isTransitionToRefunded) {
+        // Atomic status lock prevents concurrent admin refund submissions from duplicating history or releases
+        const locked = await tx.order.updateMany({
+          where: { id, status: { not: OrderStatus.REFUNDED } },
+          data: orderUpdateData,
+        });
+        if (locked.count === 1) {
+          if (order.status !== 'CANCELLED') {
+            inventoryReleased = await releaseInventoryForOrderInTx(tx, {
+              orderId: id,
+              reason: 'ADMIN_ORDER_REFUNDED',
+              actorId: admin.userId,
+            });
+          }
+          await tx.orderStatusHistory.create({
+            data: {
+              orderId: id,
+              status,
+              notes: historyNotes,
+            },
+          });
+          historyWritten = true;
         }
         updatedOrder = (await tx.order.findUnique({ where: { id } })) || { ...order, ...orderUpdateData };
       } else {
@@ -1000,21 +1087,15 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
           where: { id },
           data: orderUpdateData,
         });
-        if (status === 'REFUNDED' && order.status !== 'CANCELLED') {
-          await releaseInventoryForOrderInTx(tx, {
+        await tx.orderStatusHistory.create({
+          data: {
             orderId: id,
-            reason: 'ADMIN_ORDER_REFUNDED',
-            actorId: admin.userId,
-          });
-        }
+            status,
+            ...(historyNotes ? { notes: historyNotes } : {}),
+          },
+        });
+        historyWritten = true;
       }
-
-      await tx.orderStatusHistory.create({
-        data: {
-          orderId: id,
-          status,
-        },
-      });
 
       return updatedOrder;
     });
@@ -1023,17 +1104,25 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
       invalidateCatalogCache();
     }
 
-    await logAudit(admin.userId!, 'ADMIN_UPDATE_ORDER_STATUS', id, {
-      previousStatus: order.status,
-      newStatus: status,
-      stockRestored: shouldRestoreStock,
-    });
+    if (historyWritten) {
+      await logAudit(admin.userId!, 'ADMIN_UPDATE_ORDER_STATUS', id, {
+        previousStatus: order.status,
+        newStatus: status,
+        previousPaymentStatus: order.paymentStatus,
+        newPaymentStatus: updated.paymentStatus,
+        paymentRefundConfirmed: status === 'REFUNDED' ? hasVerifiedGatewayRefund : undefined,
+        stockRestored,
+        inventoryReleased,
+      });
+    }
 
     // Keep Lead status synchronized when order is cancelled or confirmed
-    if (status === 'CANCELLED' || status === 'PAYMENT_PENDING') {
-      await upsertOrderLead(id).catch(() => {});
-    } else if (isConfirmedOrder({ status, paymentStatus: updated.paymentStatus, payments: order.payments })) {
-      await markCustomerLeadsConverted({ orderId: id, customerId: updated.customerId }).catch(() => {});
+    if (historyWritten) {
+      if (status === 'CANCELLED' || status === 'PAYMENT_PENDING') {
+        await upsertOrderLead(id).catch(() => {});
+      } else if (isConfirmedOrder({ status, paymentStatus: updated.paymentStatus, payments: order.payments })) {
+        await markCustomerLeadsConverted({ orderId: id, customerId: updated.customerId }).catch(() => {});
+      }
     }
 
     const ciEventMap: Record<string, 'order.paid' | 'order.dispatched' | 'order.delivered' | 'order.cancelled' | 'order.refunded'> = {
@@ -1043,7 +1132,7 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
       CANCELLED: 'order.cancelled',
       REFUNDED: 'order.refunded',
     };
-    const ciEventType = ciEventMap[status];
+    const ciEventType = historyWritten ? ciEventMap[status] : undefined;
     if (ciEventType) {
       const occurredAt = updated.updatedAt ? new Date(updated.updatedAt) : new Date();
       const createdAt = updated.createdAt ? new Date(updated.createdAt) : occurredAt;
@@ -1064,7 +1153,18 @@ export async function handlePatchAdminOrderById(req: NextRequest, { params }: Ro
       }).catch(() => {});
     }
 
-    return NextResponse.json({ order: updated });
+    const responseMessage = !historyWritten
+      ? `Order is already marked as ${updated.status}.`
+      : status === 'REFUNDED' && !hasVerifiedGatewayRefund
+      ? 'Order status updated to Refunded. No Razorpay refund was initiated; ensure any refund is processed in Razorpay.'
+      : `Order status updated to ${status}.`;
+
+    return NextResponse.json({
+      order: updated,
+      ...(status === 'REFUNDED' ? { paymentRefundConfirmed: hasVerifiedGatewayRefund } : {}),
+      ...(!historyWritten ? { unchanged: true } : {}),
+      message: responseMessage,
+    });
   } catch (error: any) {
     console.error('Admin order status update error:', error);
     const authRes = handleAuthError(error);

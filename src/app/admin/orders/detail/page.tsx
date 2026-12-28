@@ -216,7 +216,14 @@ function AdminOrderDetailContent() {
             >
               Export Bill (PDF)
             </button>
-            <OrderStatusSelector orderId={order.id} currentStatus={order.status} />
+            <OrderStatusSelector
+              orderId={order.id}
+              currentStatus={order.status}
+              paymentStatus={order.paymentStatus}
+              onStatusUpdated={(updatedOrder) =>
+                setOrder((prev: any) => (prev ? { ...prev, ...updatedOrder } : updatedOrder))
+              }
+            />
           </div>
         </div>
       </div>
