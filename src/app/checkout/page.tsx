@@ -707,6 +707,11 @@ export default function CheckoutPage() {
       })
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}))
+        if (res.status === 403) {
+          throw new Error(
+            'Unable to save delivery address for this session. Please refresh or sign in again.'
+          )
+        }
         throw new Error(errData.error || 'Unable to save address. Please check your entries.')
       }
       const data = await res.json()
@@ -859,7 +864,10 @@ export default function CheckoutPage() {
         email: cleanEmail || '',
         contact: cleanPhone || activeAddr?.phone || '',
       },
-      onError: (err: string) => setErrorMsg(err),
+      onError: (err: string) => {
+        paymentInitiatedRef.current = false
+        setErrorMsg(err)
+      },
       onSuccess: (data) => {
         if (typeof window !== 'undefined') {
           sessionStorage.removeItem('ekora_applied_coupon')

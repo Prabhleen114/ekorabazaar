@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache';
 import prisma from '@/lib/db';
 import { requireAuth, requireSeller, requireSellerOwnership } from '@/lib/auth';
 import { getSession } from '@/lib/session';
-import { razorpay, verifyRazorpaySignature } from '@/lib/razorpay';
+import * as razorpayLib from '@/lib/razorpay';
 import {
   PaymentType,
   PaymentStatus,
@@ -44,8 +44,24 @@ export async function handleSellerPaymentCreateOrder(_req: NextRequest) {
       return NextResponse.json({ error: 'Invalid application status for payment.' }, { status: 400 });
     }
 
-    if (!razorpay) {
-      throw new Error('Payment gateway is not configured.');
+    let getClient: (() => typeof razorpayLib.razorpay) | undefined;
+    let getKeyId: (() => string | null) | undefined;
+    try {
+      getClient = (razorpayLib as Record<string, unknown>).getRazorpayClient as typeof getClient;
+    } catch {}
+    try {
+      getKeyId = (razorpayLib as Record<string, unknown>).getRazorpayKeyId as typeof getKeyId;
+    } catch {}
+    const activeRazorpay = typeof getClient === 'function' ? getClient() : razorpayLib.razorpay;
+    const activeRazorpayKeyId =
+      typeof getKeyId === 'function' ? getKeyId() : process.env.RAZORPAY_KEY_ID?.trim() || null;
+
+    if (!activeRazorpay) {
+      console.error('[SELLER_PAYMENT] Payment gateway is not configured');
+      return NextResponse.json(
+        { error: 'Payment gateway is temporarily unavailable.' },
+        { status: 503 }
+      );
     }
 
     const options = {
@@ -54,7 +70,7 @@ export async function handleSellerPaymentCreateOrder(_req: NextRequest) {
       receipt: `seller_reg_${seller.id.substring(0, 10)}_${Date.now()}`,
     };
 
-    const order = await razorpay.orders.create(options);
+    const order = await activeRazorpay.orders.create(options);
     const rzpOrderId = order.id;
 
     const payment = await prisma.payment.create({
@@ -73,6 +89,8 @@ export async function handleSellerPaymentCreateOrder(_req: NextRequest) {
       success: true,
       paymentId: payment.id,
       razorpayOrderId: rzpOrderId,
+      ...(activeRazorpayKeyId ? { razorpayKeyId: activeRazorpayKeyId } : {}),
+      currency: 'INR',
       amount: SELLER_ONBOARDING_FEE,
     });
   } catch (error: any) {
@@ -95,7 +113,7 @@ export async function handleSellerPaymentConfirmPayment(req: NextRequest) {
       return NextResponse.json({ error: 'Missing Razorpay payment parameters.' }, { status: 400 });
     }
 
-    const isValid = verifyRazorpaySignature(razorpayOrderId, razorpayPaymentId, razorpaySignature);
+    const isValid = razorpayLib.verifyRazorpaySignature(razorpayOrderId, razorpayPaymentId, razorpaySignature);
 
     if (!isValid) {
       return NextResponse.json({ error: 'Invalid payment signature.' }, { status: 400 });

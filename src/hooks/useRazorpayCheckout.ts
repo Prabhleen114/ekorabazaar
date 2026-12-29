@@ -1,5 +1,4 @@
-
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 
 export interface CheckoutOptions {
   apiCreateRoute: string;
@@ -43,8 +42,44 @@ const preloadRazorpayScript = (): Promise<boolean> => {
   return scriptPromise;
 };
 
+async function safeParseJsonResponse(res: Response): Promise<Record<string, any>> {
+  const text = await res.text().catch(() => "");
+  if (!text) return {};
+  try {
+    const parsed = JSON.parse(text);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function formatSafeErrorMessage(
+  status: number,
+  data: Record<string, any>,
+  fallback: string
+): string {
+  const refSuffix =
+    typeof data.requestId === "string" && data.requestId.trim()
+      ? ` (Ref: ${data.requestId.trim().slice(0, 12)})`
+      : "";
+  if (typeof data.error === "string" && data.error.trim()) {
+    if (status === 403 && data.error.trim().toLowerCase() === "forbidden") {
+      return `Unable to authorize checkout for this session. Please refresh or sign in again.${refSuffix}`;
+    }
+    return `${data.error.trim()}${refSuffix}`;
+  }
+  if (status === 403) {
+    return `Unable to authorize checkout for this session. Please refresh or sign in again.${refSuffix}`;
+  }
+  if (status >= 500) {
+    return `${fallback}${refSuffix}`;
+  }
+  return fallback;
+}
+
 export function useRazorpayCheckout() {
   const [isProcessing, setIsProcessing] = useState(false);
+  const inFlightRef = useRef(false);
 
   // Eagerly preload the script when the hook is used (e.g. on mount of the checkout/cart page)
   if (typeof window !== "undefined") {
@@ -54,57 +89,74 @@ export function useRazorpayCheckout() {
   const loadRazorpayScript = preloadRazorpayScript;
 
   const checkout = useCallback(async (options: CheckoutOptions) => {
+    // Synchronous guard prevents double-click duplicate order creation before React re-renders
+    if (inFlightRef.current) {
+      return;
+    }
+    inFlightRef.current = true;
+
+    const releaseLock = () => {
+      inFlightRef.current = false;
+      setIsProcessing(false);
+    };
+
     try {
-      console.log("[CHECKOUT] click", performance.now());
       setIsProcessing(true);
 
       // Load SDK
-      const scriptLoadStart = performance.now();
       const scriptLoaded = await loadRazorpayScript();
-      console.log(`[CHECKOUT] Razorpay SDK ready. Took: ${performance.now() - scriptLoadStart}ms`);
       if (!scriptLoaded) {
-        throw new Error("Failed to load Razorpay SDK. Please check your connection.");
+        throw new Error("Failed to load Razorpay checkout. Please check your connection and try again.");
       }
 
-      // Step 1: Create Order
-      const createStart = performance.now();
-      console.log("[CHECKOUT] create-order request start");
+      // Step 1: Create Order on server
       const resCreate = await fetch(options.apiCreateRoute, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(options.createPayload),
       });
-      
-      const createData = await resCreate.json();
-      console.log(`[CHECKOUT] create-order response. Took: ${performance.now() - createStart}ms`, createData);
 
-      // Guest user ?" redirect to /login and return to this product page after sign-in
+      const createData = await safeParseJsonResponse(resCreate);
+
+      // Unauthenticated protected routes (e.g., seller onboarding fee) redirect to login
       if (resCreate.status === 401) {
-        setIsProcessing(false);
+        releaseLock();
         const returnUrl = encodeURIComponent(window.location.pathname);
         window.location.href = `/login?redirect=${returnUrl}`;
         return;
       }
 
       if (!resCreate.ok) {
-        throw new Error(createData.error || "Failed to create order");
+        throw new Error(
+          formatSafeErrorMessage(
+            resCreate.status,
+            createData,
+            "Unable to initiate checkout. Please try again."
+          )
+        );
       }
 
       // Both /api/checkout/create-order and /api/seller/payment/create-order return razorpayOrderId
-      const { razorpayOrderId, orderId, paymentId, amount, currency } = createData;
-      
+      const { razorpayOrderId, razorpayKeyId, orderId, paymentId, amount, currency } = createData;
       const rzpOrderId = razorpayOrderId || createData.id;
 
-      // Ensure public key is available
-      const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-      if (!keyId) {
-        throw new Error("Razorpay configuration is missing.");
+      if (!rzpOrderId || !Number.isFinite(Number(amount)) || Number(amount) < 100) {
+        throw new Error("Payment order response was incomplete. Please try again.");
       }
 
-      // Step 2: Open Modal
+      // Prefer the public Key ID returned by the server so Test/Live mode always matches the order
+      const keyId =
+        (typeof razorpayKeyId === "string" && razorpayKeyId.trim()) ||
+        process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim() ||
+        "";
+      if (!keyId) {
+        throw new Error("Payment gateway configuration is temporarily unavailable.");
+      }
+
+      // Step 2: Open Razorpay Modal
       const rzpOptions = {
         key: keyId,
-        amount: amount,
+        amount: Number(amount),
         currency: currency || "INR",
         name: options.name || "Ekora Bazaar",
         description: options.description || "Checkout Payment",
@@ -122,7 +174,6 @@ export function useRazorpayCheckout() {
           : {}),
         handler: async function (response: any) {
           try {
-            // Modal blocks the UI, but handler is async
             const resVerify = await fetch(options.apiVerifyRoute, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -130,55 +181,53 @@ export function useRazorpayCheckout() {
                 razorpayPaymentId: response.razorpay_payment_id,
                 razorpayOrderId: response.razorpay_order_id,
                 razorpaySignature: response.razorpay_signature,
-                orderId: orderId, // internal order/payment reference
-                paymentId: paymentId
+                orderId,
+                paymentId,
               }),
             });
-            
-            let verifyData;
-            try {
-              verifyData = await resVerify.json();
-            } catch (jsonErr) {
-              // If it's a 500 error or Vercel proxy error, it might not be JSON
-              throw new Error(`Server returned status ${resVerify.status} during verification. Please check your order history.`);
-            }
+
+            const verifyData = await safeParseJsonResponse(resVerify);
 
             if (!resVerify.ok) {
-              throw new Error(verifyData.error || "Payment verification failed.");
+              throw new Error(
+                formatSafeErrorMessage(
+                  resVerify.status,
+                  verifyData,
+                  "Payment verification failed. Please check your order history."
+                )
+              );
             }
 
-            // Step 4: Verification Success
-            setIsProcessing(false);
+            releaseLock();
             if (options.onSuccess) {
               options.onSuccess(verifyData);
             }
           } catch (err: any) {
-            console.error("Verification error:", err);
-            
-            let errorMsg = err.message || "Payment verification failed due to network error.";
-            // Specific Adblocker/Network drop check
+            console.error("[CHECKOUT] Payment verification error:", err?.message || err);
+
+            let errorMsg = err?.message || "Payment verification failed due to a network error.";
             if (errorMsg === "Failed to fetch") {
-              errorMsg = "Network error or request blocked by an extension. Your payment is safe and will be synced shortly. Please check your order history.";
+              errorMsg =
+                "Network error or request blocked by an extension. Your payment is safe and will be synced shortly. Please check your order history.";
             }
 
+            releaseLock();
             if (options.onError) {
               options.onError(errorMsg);
             }
-          } finally {
-            setIsProcessing(false);
           }
         },
         modal: {
           ondismiss: function () {
-            setIsProcessing(false);
+            releaseLock();
             if (options.onError) {
-              options.onError("Payment was cancelled.");
+              options.onError("Payment was cancelled. You can safely try again.");
             }
           },
         },
         theme: {
-          color: "#252525", // Ekora charcoal
-          backdrop_color: "#F8F6F2", // warm off-white
+          color: "#252525",
+          backdrop_color: "#F8F6F2",
         },
         config: {
           display: {
@@ -202,23 +251,23 @@ export function useRazorpayCheckout() {
 
       const rzp = new (window as any).Razorpay(rzpOptions);
       rzp.on("payment.failed", function (response: any) {
+        releaseLock();
         if (options.onError) {
-          options.onError(response.error.description || "Payment failed.");
+          options.onError(
+            response?.error?.description || "Payment failed. Please try another payment method."
+          );
         }
-        setIsProcessing(false);
       });
 
       rzp.open();
-
     } catch (error: any) {
-      console.error("Checkout process error:", error);
-      setIsProcessing(false);
+      console.error("[CHECKOUT] Initiation error:", error?.message || error);
+      releaseLock();
       if (options.onError) {
-        options.onError(error.message || "An unexpected error occurred.");
+        options.onError(error?.message || "Unable to initiate checkout. Please try again.");
       }
     }
   }, []);
 
   return { checkout, isProcessing };
 }
-

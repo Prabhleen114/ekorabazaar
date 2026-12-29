@@ -12,14 +12,18 @@ export async function requireAuth(): Promise<SessionPayload> {
   return session
 }
 
+const ALLOWED_SHOPPER_ROLES = new Set<Role>([Role.CUSTOMER, Role.SELLER, Role.ADMIN])
+
 /**
- * Ensures the user is a CUSTOMER (not a seller or admin).
- * Used for cart, address, and customer checkout routes.
+ * Ensures the user is authenticated with a valid storefront account
+ * (CUSTOMER, SELLER, or ADMIN) acting on their own cart, addresses, or orders.
+ * Strict role isolation for admin/seller management routes is enforced by
+ * requireAdmin(), requireSeller(), requireSellerOwnership(), and src/proxy.ts.
  */
 export async function requireCustomer(): Promise<SessionPayload> {
   const session = await requireAuth()
-  if (session.role !== Role.CUSTOMER) {
-    throw new Error("FORBIDDEN: Customer access required.")
+  if (!ALLOWED_SHOPPER_ROLES.has(session.role)) {
+    throw new Error("FORBIDDEN: Valid account access required.")
   }
   return session
 }

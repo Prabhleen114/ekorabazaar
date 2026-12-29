@@ -11,7 +11,7 @@ import {
   CART_VARIANTS_COOKIE,
   readCartVariantsCookie,
 } from '@/lib/cart-variants-cookie';
-import { razorpay, verifyRazorpaySignature } from '@/lib/razorpay';
+import * as razorpayLib from '@/lib/razorpay';
 import {
   PaymentType,
   PaymentStatus,
@@ -520,13 +520,71 @@ export async function handleRecommendations(req: Request) {
 // ---------------------------------------------------------------------------
 // 3. POST /api/checkout/create-order
 // ---------------------------------------------------------------------------
+function getRazorpayHelper<T>(key: string): T | undefined {
+  try {
+    return (razorpayLib as Record<string, unknown>)[key] as T | undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function getActiveRazorpay() {
+  const getClient = getRazorpayHelper<() => typeof razorpayLib.razorpay>('getRazorpayClient');
+  return typeof getClient === 'function' ? getClient() : razorpayLib.razorpay;
+}
+
+function getActiveRazorpayKeyId(): string | null {
+  const getKeyId = getRazorpayHelper<() => string | null>('getRazorpayKeyId');
+  return typeof getKeyId === 'function' ? getKeyId() : process.env.RAZORPAY_KEY_ID?.trim() || null;
+}
+
+function getActiveRazorpayMode(): string {
+  const getMode = getRazorpayHelper<() => string>('getRazorpayMode');
+  return typeof getMode === 'function' ? getMode() : 'unconfigured';
+}
+
+function getSafeRazorpayErrorInfo(error: any) {
+  const extractor = getRazorpayHelper<(err: unknown) => {
+    statusCode: number | null;
+    code: string | null;
+    description: string | null;
+    reason: string | null;
+    step: string | null;
+    field: string | null;
+  }>('extractRazorpayErrorInfo');
+  if (typeof extractor === 'function') {
+    return extractor(error);
+  }
+  return {
+    statusCode: typeof error?.statusCode === 'number' ? error.statusCode : null,
+    code: error?.error?.code || (typeof error?.code === 'string' ? error.code : null),
+    description: typeof error?.error?.description === 'string' ? error.error.description : null,
+    reason: typeof error?.error?.reason === 'string' ? error.error.reason : null,
+    step: null,
+    field: null,
+  };
+}
+
+function getCorrelationId(req: Request): string {
+  const headerId =
+    req.headers.get('x-request-id')?.trim() ||
+    req.headers.get('x-railway-request-id')?.trim();
+  if (headerId && /^[A-Za-z0-9._-]{4,80}$/.test(headerId)) {
+    return headerId;
+  }
+  return crypto.randomUUID();
+}
+
 export async function handleCreateOrder(req: Request) {
+  const requestId = getCorrelationId(req);
   if (IS_CHECKOUT_PAUSED) {
-    return NextResponse.json({ error: CHECKOUT_PAUSED_MESSAGE }, { status: 503 });
+    return NextResponse.json({ error: CHECKOUT_PAUSED_MESSAGE, requestId }, { status: 503 });
   }
 
   const startTime = Date.now();
   let userId: string | null = null;
+  let stage: 'validation' | 'db_lookup' | 'razorpay_create_order' | 'db_order_transaction' = 'validation';
+  let createdRzpOrderId: string | null = null;
   try {
     const ip = getClientIp(req);
     const limitResult = rateLimit(`create-order:${ip}`, { limit: 15, windowMs: 60000 });
@@ -654,6 +712,7 @@ export async function handleCreateOrder(req: Request) {
     }> = [];
     let materializedFromCatalog = false;
 
+    stage = 'db_lookup';
     const existingDbProducts = await prisma.product.findMany({
       where: { id: { in: sortedProductIds } },
       include: { seller: true },
@@ -906,21 +965,115 @@ export async function handleCreateOrder(req: Request) {
       );
     }
 
-    if (!razorpay) {
-      console.error('Checkout Create Order: Payment gateway is not configured');
-      return NextResponse.json({ error: 'Payment gateway is temporarily unavailable.' }, { status: 503 });
+    const activeRazorpay = getActiveRazorpay();
+    const activeRazorpayKeyId = getActiveRazorpayKeyId();
+
+    if (!activeRazorpay) {
+      console.error(
+        JSON.stringify({
+          tag: 'CHECKOUT_CREATE_ORDER_ERROR',
+          endpoint: '/api/checkout/create-order',
+          requestId,
+          httpStatus: 503,
+          stage: 'razorpay_config',
+          mode: getActiveRazorpayMode(),
+        })
+      );
+      return NextResponse.json(
+        { error: 'Payment gateway is temporarily unavailable. Please try again shortly.', requestId },
+        { status: 503 }
+      );
     }
 
+    // Deterministic idempotency fingerprint for accidental double-click / retry dedupe
+    const idempotencyKey = checkoutSessionKey
+      ? crypto
+          .createHash('sha256')
+          .update(
+            JSON.stringify({
+              sessionKey: checkoutSessionKey,
+              userId: userId || 'guest',
+              pincode: String(addressSnapshot?.pincode || '').trim(),
+              line1: String(addressSnapshot?.line1 || addressSnapshot?.addressLine1 || '').trim().toLowerCase(),
+              shippingMethod: resolvedShippingMethod,
+              couponCode: pricingQuote.couponApplied ? appliedCoupon?.code || null : null,
+              pointsRequested: userId ? pointsRequested : 0,
+              amountPaise: finalAmountPaise,
+              items: validOrderItems
+                .map((vi) => `${vi.productId}:${vi.selectedSize || ''}:${vi.quantity}:${vi.priceSnapshot}`)
+                .sort(),
+            })
+          )
+          .digest('hex')
+      : null;
+
+    if (idempotencyKey && typeof prisma.order?.findFirst === 'function') {
+      try {
+        const recentWindow = new Date(Date.now() - 10 * 60_000);
+        const existingPendingOrder = await prisma.order.findFirst({
+          where: {
+            ...(userId ? { customerId: userId } : {}),
+            status: OrderStatus.PAYMENT_PENDING,
+            paymentStatus: PaymentStatus.PENDING,
+            total: finalAmountPaise,
+            razorpayOrderId: { not: null },
+            createdAt: { gte: recentWindow },
+            addressSnapshot: {
+              path: ['idempotencyKey'],
+              equals: idempotencyKey,
+            },
+          },
+          orderBy: { createdAt: 'desc' },
+          include: {
+            payments: {
+              where: { status: PaymentStatus.PENDING },
+              orderBy: { createdAt: 'desc' },
+              take: 1,
+            },
+          },
+        });
+        const existingPendingPayment = existingPendingOrder?.payments?.[0];
+        if (existingPendingOrder?.razorpayOrderId && existingPendingPayment) {
+          const orderAccessToken = await signOrderAccessToken(existingPendingOrder.id);
+          return NextResponse.json({
+            success: true,
+            reused: true,
+            requestId,
+            orderId: existingPendingOrder.id,
+            orderAccessToken,
+            paymentId: existingPendingPayment.id,
+            razorpayOrderId: existingPendingOrder.razorpayOrderId,
+            ...(activeRazorpayKeyId ? { razorpayKeyId: activeRazorpayKeyId } : {}),
+            currency: 'INR',
+            amount: existingPendingOrder.total,
+            discount: existingPendingOrder.discount,
+            couponCode: existingPendingOrder.couponCode || null,
+            customer: {
+              name: (addressSnapshot as any)?.name || customer?.name || customerName,
+              email: customerEmail || customer?.email || '',
+              phone: (addressSnapshot as any)?.phone || customer?.phone || customerPhone,
+            },
+          });
+        }
+      } catch {
+        // Non-fatal fallback: continue with normal order creation
+      }
+    }
+
+    stage = 'razorpay_create_order';
     const receiptUserRef = (userId || 'guest').substring(0, 8);
-    const rzpOrder = await razorpay.orders.create({
+    const rzpOrder = await activeRazorpay.orders.create({
       amount: finalAmountPaise,
       currency: 'INR',
       receipt: `order_${receiptUserRef}_${Date.now()}`,
     });
     const rzpOrderId = rzpOrder.id;
+    createdRzpOrderId = rzpOrderId;
 
     const guestId = userId ? null : `guest_${crypto.randomUUID()}`;
     const finalUserId = userId || guestId!;
+
+    stage = 'db_order_transaction';
 
     const [createdOrder, createdPayment] = await prisma.$transaction(async (tx) => {
       for (const productId of sortedProductIds) {
@@ -991,8 +1144,15 @@ export async function handleCreateOrder(req: Request) {
           razorpayOrderId: rzpOrderId,
           addressId: addressId && userId ? addressId : null,
           addressSnapshot: addressSnapshot
-            ? { ...JSON.parse(JSON.stringify(addressSnapshot)), shippingMethod: resolvedShippingMethod }
-            : { shippingMethod: resolvedShippingMethod },
+            ? {
+                ...JSON.parse(JSON.stringify(addressSnapshot)),
+                shippingMethod: resolvedShippingMethod,
+                ...(idempotencyKey ? { idempotencyKey } : {}),
+              }
+            : {
+                shippingMethod: resolvedShippingMethod,
+                ...(idempotencyKey ? { idempotencyKey } : {}),
+              },
           items: {
             create: dbOrderItems,
           },
@@ -1106,10 +1266,13 @@ export async function handleCreateOrder(req: Request) {
 
     return NextResponse.json({
       success: true,
+      requestId,
       orderId: createdOrder.id,
       orderAccessToken,
       paymentId: createdPayment.id,
       razorpayOrderId: rzpOrderId,
+      ...(activeRazorpayKeyId ? { razorpayKeyId: activeRazorpayKeyId } : {}),
+      currency: 'INR',
       amount: finalAmountPaise,
       discount: totalDiscountPaise,
       couponCode: pricingQuote.couponApplied ? appliedCoupon?.code || null : null,
@@ -1120,38 +1283,89 @@ export async function handleCreateOrder(req: Request) {
       },
     });
   } catch (error: any) {
-    console.error('Create Checkout Order Error:', error);
     if (error instanceof InsufficientStockError || error instanceof InsufficientInventoryError) {
-      return NextResponse.json({ error: error.message }, { status: 409 });
+      return NextResponse.json({ error: error.message, requestId }, { status: 409 });
     }
     if (error instanceof CheckoutValidationError) {
-      return NextResponse.json({ error: error.message }, { status: error.status });
+      return NextResponse.json({ error: error.message, requestId }, { status: error.status });
     }
     if (error?.message === 'UNAUTHORIZED') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: 'Unauthorized', requestId }, { status: 401 });
     }
+
+    const rzpErr = getSafeRazorpayErrorInfo(error);
+    const prismaCode =
+      typeof error?.code === 'string' && /^P\d{4}$/.test(error.code) ? error.code : null;
+    const netCode =
+      typeof error?.code === 'string' &&
+      ['ECONNRESET', 'ETIMEDOUT', 'ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED'].includes(error.code)
+        ? error.code
+        : null;
+
+    let httpStatus = 500;
+    let clientMessage = 'Unable to initiate checkout. Please try again.';
+    if (prismaCode === 'P2021' || prismaCode === 'P2022') {
+      httpStatus = 503;
+      clientMessage = 'Checkout is temporarily unavailable due to a service update. Please try again shortly.';
+    } else if (stage === 'razorpay_create_order' && (rzpErr.statusCode === 401 || rzpErr.statusCode === 403)) {
+      httpStatus = 502;
+      clientMessage = 'Payment gateway authentication failed. Please try again shortly or contact support.';
+    } else if (stage === 'razorpay_create_order' && rzpErr.statusCode === 400) {
+      httpStatus = 502;
+      clientMessage = 'Payment gateway rejected this order request. Please review your details and try again.';
+    } else if (stage === 'razorpay_create_order' && ((rzpErr.statusCode && rzpErr.statusCode >= 500) || netCode)) {
+      httpStatus = 503;
+      clientMessage = 'Could not reach the payment gateway. Please try again in a moment.';
+    }
+
+    // Secret-safe structured diagnostic log (never logs API keys, secrets, passwords, or customer PII)
+    console.error(
+      JSON.stringify({
+        tag: 'CHECKOUT_CREATE_ORDER_ERROR',
+        endpoint: '/api/checkout/create-order',
+        requestId,
+        httpStatus,
+        stage,
+        orphanedRazorpayOrderId: createdRzpOrderId,
+        prismaCode,
+        netCode,
+        razorpayStatusCode: rzpErr.statusCode,
+        razorpayErrorCode: rzpErr.code,
+        razorpayDescription: rzpErr.description,
+        razorpayReason: rzpErr.reason,
+        latencyMs: Date.now() - startTime,
+      })
+    );
+
+    const safeErrorCode = prismaCode || rzpErr.code || netCode || 'ERR_500';
+    const safeErrorDetail =
+      rzpErr.description ||
+      (prismaCode ? `Prisma ${prismaCode}` : netCode ? `Network ${netCode}` : error?.message || 'Internal Server Error');
 
     logCheckoutEvent({
       event: 'checkout_server_error',
       userId,
       payload: {
         route: '/api/checkout/create-order',
-        code: error?.code || 'ERR_500',
-        message: error?.error?.description || error?.message || 'Internal Server Error',
+        requestId,
+        stage,
+        status: httpStatus,
+        code: safeErrorCode,
+        message: String(safeErrorDetail).slice(0, 300),
       },
     }).catch(() => {});
 
     logApiError({
       route: '/api/checkout/create-order',
-      status: 500,
+      status: httpStatus,
       latencyMs: Date.now() - startTime,
-      errorMessage: error?.error?.description || error?.message || 'Internal Server Error',
+      errorMessage: `${safeErrorCode}: ${String(safeErrorDetail).slice(0, 200)}`,
       customerId: userId,
     }).catch(() => {});
 
     return NextResponse.json(
-      { error: 'Unable to initiate checkout. Please try again.' },
-      { status: 500 }
+      { error: clientMessage, requestId },
+      { status: httpStatus }
     );
   }
 }
@@ -1160,6 +1374,7 @@ export async function handleCreateOrder(req: Request) {
 // 4. POST /api/checkout/confirm-payment
 // ---------------------------------------------------------------------------
 export async function handleConfirmPayment(req: Request) {
+  const requestId = getCorrelationId(req);
   try {
     let userId: string | null = null;
     try {
@@ -1174,19 +1389,28 @@ export async function handleConfirmPayment(req: Request) {
 
     if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
       return NextResponse.json(
-        { error: 'Missing Razorpay payment parameters.' },
+        { error: 'Missing Razorpay payment parameters.', requestId },
         { status: 400 }
       );
     }
 
-    const isValid = verifyRazorpaySignature(
+    const isValid = razorpayLib.verifyRazorpaySignature(
       razorpayOrderId,
       razorpayPaymentId,
       razorpaySignature
     );
 
     if (!isValid) {
-      return NextResponse.json({ error: 'Invalid payment signature.' }, { status: 400 });
+      console.warn(
+        JSON.stringify({
+          tag: 'CHECKOUT_CONFIRM_INVALID_SIGNATURE',
+          endpoint: '/api/checkout/confirm-payment',
+          requestId,
+          httpStatus: 400,
+          razorpayOrderId,
+        })
+      );
+      return NextResponse.json({ error: 'Invalid payment signature.', requestId }, { status: 400 });
     }
 
     const result = await prisma.$transaction((tx) =>
@@ -1199,7 +1423,7 @@ export async function handleConfirmPayment(req: Request) {
     );
 
     if (!result.found) {
-      return NextResponse.json({ error: 'Payment or Order record not found.' }, { status: 404 });
+      return NextResponse.json({ error: 'Payment or Order record not found.', requestId }, { status: 404 });
     }
 
     await runPostOrderCaptureSideEffects({
@@ -1215,6 +1439,7 @@ export async function handleConfirmPayment(req: Request) {
 
     const res = NextResponse.json({
       success: true,
+      requestId,
       message: 'Checkout payment verified.',
       orderId: result.orderId,
       orderAccessToken,
@@ -1227,21 +1452,38 @@ export async function handleConfirmPayment(req: Request) {
     });
     return res;
   } catch (error: any) {
-    console.error('Verify Checkout Payment Error:', error);
     if (
       error instanceof PaymentVerificationError ||
       error?.message === 'UNAUTHORIZED' ||
       error?.message === 'Unauthorized payment manipulation.'
     ) {
       const status = error instanceof PaymentVerificationError ? error.status : 401;
-      return NextResponse.json({ error: error.message || 'Unauthorized' }, { status });
+      console.warn(
+        JSON.stringify({
+          tag: 'CHECKOUT_CONFIRM_REJECTED',
+          endpoint: '/api/checkout/confirm-payment',
+          requestId,
+          httpStatus: status,
+          reason: error?.message || 'Unauthorized',
+        })
+      );
+      return NextResponse.json({ error: error.message || 'Unauthorized', requestId }, { status });
     }
+    console.error(
+      JSON.stringify({
+        tag: 'CHECKOUT_CONFIRM_ERROR',
+        endpoint: '/api/checkout/confirm-payment',
+        requestId,
+        httpStatus: 500,
+        prismaCode: typeof error?.code === 'string' && /^P\d{4}$/.test(error.code) ? error.code : null,
+      })
+    );
     logPaymentFail({
       errorCode: 'CONFIRM_PAYMENT_ERROR',
       customerId: null,
     }).catch(() => {});
     return NextResponse.json(
-      { error: 'Unable to verify payment. Please contact support if amount was debited.' },
+      { error: 'Unable to verify payment. Please contact support if amount was debited.', requestId },
       { status: 500 }
     );
   }
@@ -1265,7 +1507,7 @@ export async function handleCallback(req: Request) {
       );
     }
 
-    const isValid = verifyRazorpaySignature(
+    const isValid = razorpayLib.verifyRazorpaySignature(
       razorpayOrderId,
       razorpayPaymentId,
       razorpaySignature
