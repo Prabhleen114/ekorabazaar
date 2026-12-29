@@ -134,5 +134,21 @@ describe('Currency & Base Inventory Regression Suite (Step 2)', () => {
     expect(byId.get('8080')?.variants?.find((v: any) => v.size === '100 ml')?.price).toBe(450);
     expect(byId.get('8059')?.variants?.find((v: any) => v.size === '50 ml')?.price).toBe(250);
     expect(byId.get('8059')?.variants?.find((v: any) => v.size === '100 ml')?.price).toBe(385);
+    expect(byId.get('8059')?.variants?.find((v: any) => v.size === '250 ml')?.inStock).toBe(false);
+
+    // The 7 newly introduced fragrances in Reed & Car (14 SKUs) have all 5 variants available in stock
+    const newAllThreeIds = [
+      '8624', '8625', '8627', '8628', '8630', '8631',
+      '8633', '8634', '8636', '8637', '8639', '8640', '8642', '8643',
+    ];
+    for (const id of newAllThreeIds) {
+      const sku = byId.get(id);
+      expect(sku, `Missing SKU ${id}`).toBeDefined();
+      expect(sku.inStock).toBe(true);
+      expect((sku.variants || []).length).toBe(5);
+      for (const v of sku.variants || []) {
+        expect(v.inStock, `${sku.name} variant ${v.size} should be in stock`).toBe(true);
+      }
+    }
   });
 });

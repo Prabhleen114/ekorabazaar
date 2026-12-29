@@ -453,7 +453,14 @@ export default function BuyerNavbar() {
           <div className="flex items-center justify-between gap-3 md:gap-6">
             {/* Logo */}
             <div className="shrink-0">
-              <BrandLogo size="md" />
+              <Link
+                href="/"
+                aria-label="Ekora Bazaar home"
+                onClick={closeAllMenus}
+                className="inline-flex items-center hover:opacity-85 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A8520F] rounded-md"
+              >
+                <BrandLogo size="md" />
+              </Link>
             </div>
 
             {/* Desktop Prominent Search */}

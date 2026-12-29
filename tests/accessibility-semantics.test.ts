@@ -12,11 +12,17 @@ describe("Accessibility landmarks, heading hierarchy, skip links, and UI overlap
     expect(src).toContain('Make your own{" "}');
   });
 
-  it("provides Skip to main content links in BuyerNavbar and Navbar", () => {
+  it("provides Skip to main content links and home logo link in BuyerNavbar and Navbar", () => {
     const buyerNav = fs.readFileSync(path.join(root, "src", "components", "BuyerNavbar.tsx"), "utf8");
     const sellNav = fs.readFileSync(path.join(root, "src", "components", "Navbar.tsx"), "utf8");
     expect(buyerNav).toContain('href="#main-content"');
+    expect(buyerNav).toMatch(/<Link\s[^>]*href="\/"[\s\S]{0,350}<BrandLogo/);
     expect(sellNav).toContain('href="#main-content"');
+
+    const carouselSrc = fs.readFileSync(path.join(root, "src", "components", "HeroShowcaseCarousel.tsx"), "utf8");
+    expect(carouselSrc).toContain('aria-label="Previous slide"');
+    expect(carouselSrc).toContain('aria-label="Next slide"');
+    expect(carouselSrc).toContain('onEnded={goNext}');
   });
 
   it("avoids duplicate <header> landmark inside formulation article and <object> button-in-link in ShopClient", () => {

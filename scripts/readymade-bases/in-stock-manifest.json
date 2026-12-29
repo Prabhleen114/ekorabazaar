@@ -3102,8 +3102,8 @@
     "slug": "amalfi-coast-car-diffuser-base",
     "originalFamily": "Amalfi Coast",
     "formulaCode": "HOE-CAR-AMALFI-COAST",
-    "loggedMl": 0,
-    "stockUnits": 0,
+    "loggedMl": 5000,
+    "stockUnits": 500,
     "basePriceINR": 135,
     "topNote": "Sunlit Amalfi Lemon & Bergamot",
     "heartNote": "Coastal Neroli & Sea Spray",
@@ -3113,36 +3113,36 @@
       {
         "size": "10 ml",
         "price": 135,
-        "stock": 0,
-        "inStock": false,
+        "stock": 500,
+        "inStock": true,
         "weightKg": 0.01
       },
       {
         "size": "100 ml",
         "price": 450,
-        "stock": 0,
-        "inStock": false,
+        "stock": 50,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
         "size": "500 ml",
         "price": 1850,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "500 ml (5 × 100 ml Bundle)",
         "price": 1850,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
         "price": 3500,
-        "stock": 0,
-        "inStock": false,
+        "stock": 5,
+        "inStock": true,
         "weightKg": 1
       }
     ]
@@ -3160,8 +3160,8 @@
     "slug": "amalfi-coast-reed-diffuser-base",
     "originalFamily": "Amalfi Coast",
     "formulaCode": "HOE-REED-AMALFI-COAST",
-    "loggedMl": 0,
-    "stockUnits": 0,
+    "loggedMl": 5000,
+    "stockUnits": 100,
     "basePriceINR": 250,
     "topNote": "Sunlit Amalfi Lemon & Bergamot",
     "heartNote": "Coastal Neroli & Sea Spray",
@@ -3171,36 +3171,36 @@
       {
         "size": "50 ml",
         "price": 250,
-        "stock": 0,
-        "inStock": false,
+        "stock": 100,
+        "inStock": true,
         "weightKg": 0.05
       },
       {
         "size": "100 ml",
         "price": 385,
-        "stock": 0,
-        "inStock": false,
+        "stock": 50,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
         "size": "250 ml",
         "price": 950,
-        "stock": 0,
-        "inStock": false,
+        "stock": 20,
+        "inStock": true,
         "weightKg": 0.25
       },
       {
         "size": "500 ml",
         "price": 1730,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
         "price": 3130,
-        "stock": 0,
-        "inStock": false,
+        "stock": 5,
+        "inStock": true,
         "weightKg": 1
       }
     ]
@@ -3311,8 +3311,8 @@
     "slug": "golden-garden-car-diffuser-base",
     "originalFamily": "Golden Garden",
     "formulaCode": "HOE-CAR-GOLDEN-GARDEN",
-    "loggedMl": 0,
-    "stockUnits": 0,
+    "loggedMl": 5000,
+    "stockUnits": 500,
     "basePriceINR": 135,
     "topNote": "Dewy Green Blossom & Mandarin",
     "heartNote": "Sunlit Honeysuckle & Jasmine",
@@ -3322,36 +3322,36 @@
       {
         "size": "10 ml",
         "price": 135,
-        "stock": 0,
-        "inStock": false,
+        "stock": 500,
+        "inStock": true,
         "weightKg": 0.01
       },
       {
         "size": "100 ml",
         "price": 450,
-        "stock": 0,
-        "inStock": false,
+        "stock": 50,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
         "size": "500 ml",
         "price": 1850,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "500 ml (5 × 100 ml Bundle)",
         "price": 1850,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
         "price": 3500,
-        "stock": 0,
-        "inStock": false,
+        "stock": 5,
+        "inStock": true,
         "weightKg": 1
       }
     ]
@@ -3369,8 +3369,8 @@
     "slug": "golden-garden-reed-diffuser-base",
     "originalFamily": "Golden Garden",
     "formulaCode": "HOE-REED-GOLDEN-GARDEN",
-    "loggedMl": 0,
-    "stockUnits": 0,
+    "loggedMl": 5000,
+    "stockUnits": 100,
     "basePriceINR": 250,
     "topNote": "Dewy Green Blossom & Mandarin",
     "heartNote": "Sunlit Honeysuckle & Jasmine",
@@ -3380,36 +3380,36 @@
       {
         "size": "50 ml",
         "price": 250,
-        "stock": 0,
-        "inStock": false,
+        "stock": 100,
+        "inStock": true,
         "weightKg": 0.05
       },
       {
         "size": "100 ml",
         "price": 385,
-        "stock": 0,
-        "inStock": false,
+        "stock": 50,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
         "size": "250 ml",
         "price": 950,
-        "stock": 0,
-        "inStock": false,
+        "stock": 20,
+        "inStock": true,
         "weightKg": 0.25
       },
       {
         "size": "500 ml",
         "price": 1730,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
         "price": 3130,
-        "stock": 0,
-        "inStock": false,
+        "stock": 5,
+        "inStock": true,
         "weightKg": 1
       }
     ]
@@ -3520,8 +3520,8 @@
     "slug": "wild-flower-nectar-car-diffuser-base",
     "originalFamily": "Wild Flower Nectar",
     "formulaCode": "HOE-CAR-WILD-FLOWER-NECTAR",
-    "loggedMl": 0,
-    "stockUnits": 0,
+    "loggedMl": 5000,
+    "stockUnits": 500,
     "basePriceINR": 135,
     "topNote": "Crushed Wild Meadow Greens",
     "heartNote": "Golden Honeysuckle & Wildflower Honey",
@@ -3531,36 +3531,36 @@
       {
         "size": "10 ml",
         "price": 135,
-        "stock": 0,
-        "inStock": false,
+        "stock": 500,
+        "inStock": true,
         "weightKg": 0.01
       },
       {
         "size": "100 ml",
         "price": 450,
-        "stock": 0,
-        "inStock": false,
+        "stock": 50,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
         "size": "500 ml",
         "price": 1850,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "500 ml (5 × 100 ml Bundle)",
         "price": 1850,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
         "price": 3500,
-        "stock": 0,
-        "inStock": false,
+        "stock": 5,
+        "inStock": true,
         "weightKg": 1
       }
     ]
@@ -3578,8 +3578,8 @@
     "slug": "wild-flower-nectar-reed-diffuser-base",
     "originalFamily": "Wild Flower Nectar",
     "formulaCode": "HOE-REED-WILD-FLOWER-NECTAR",
-    "loggedMl": 0,
-    "stockUnits": 0,
+    "loggedMl": 5000,
+    "stockUnits": 100,
     "basePriceINR": 250,
     "topNote": "Crushed Wild Meadow Greens",
     "heartNote": "Golden Honeysuckle & Wildflower Honey",
@@ -3589,36 +3589,36 @@
       {
         "size": "50 ml",
         "price": 250,
-        "stock": 0,
-        "inStock": false,
+        "stock": 100,
+        "inStock": true,
         "weightKg": 0.05
       },
       {
         "size": "100 ml",
         "price": 385,
-        "stock": 0,
-        "inStock": false,
+        "stock": 50,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
         "size": "250 ml",
         "price": 950,
-        "stock": 0,
-        "inStock": false,
+        "stock": 20,
+        "inStock": true,
         "weightKg": 0.25
       },
       {
         "size": "500 ml",
         "price": 1730,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
         "price": 3130,
-        "stock": 0,
-        "inStock": false,
+        "stock": 5,
+        "inStock": true,
         "weightKg": 1
       }
     ]
@@ -3729,8 +3729,8 @@
     "slug": "frosted-berry-cupcake-car-diffuser-base",
     "originalFamily": "Frosted Berry Cupcake",
     "formulaCode": "HOE-CAR-FROSTED-BERRY-CUPCAKE",
-    "loggedMl": 0,
-    "stockUnits": 0,
+    "loggedMl": 5000,
+    "stockUnits": 500,
     "basePriceINR": 135,
     "topNote": "Sugared Blackberry & Red Berry",
     "heartNote": "Whipped Vanilla Buttercream",
@@ -3740,36 +3740,36 @@
       {
         "size": "10 ml",
         "price": 135,
-        "stock": 0,
-        "inStock": false,
+        "stock": 500,
+        "inStock": true,
         "weightKg": 0.01
       },
       {
         "size": "100 ml",
         "price": 450,
-        "stock": 0,
-        "inStock": false,
+        "stock": 50,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
         "size": "500 ml",
         "price": 1850,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "500 ml (5 × 100 ml Bundle)",
         "price": 1850,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
         "price": 3500,
-        "stock": 0,
-        "inStock": false,
+        "stock": 5,
+        "inStock": true,
         "weightKg": 1
       }
     ]
@@ -3787,8 +3787,8 @@
     "slug": "frosted-berry-cupcake-reed-diffuser-base",
     "originalFamily": "Frosted Berry Cupcake",
     "formulaCode": "HOE-REED-FROSTED-BERRY-CUPCAKE",
-    "loggedMl": 0,
-    "stockUnits": 0,
+    "loggedMl": 5000,
+    "stockUnits": 100,
     "basePriceINR": 250,
     "topNote": "Sugared Blackberry & Red Berry",
     "heartNote": "Whipped Vanilla Buttercream",
@@ -3798,36 +3798,36 @@
       {
         "size": "50 ml",
         "price": 250,
-        "stock": 0,
-        "inStock": false,
+        "stock": 100,
+        "inStock": true,
         "weightKg": 0.05
       },
       {
         "size": "100 ml",
         "price": 385,
-        "stock": 0,
-        "inStock": false,
+        "stock": 50,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
         "size": "250 ml",
         "price": 950,
-        "stock": 0,
-        "inStock": false,
+        "stock": 20,
+        "inStock": true,
         "weightKg": 0.25
       },
       {
         "size": "500 ml",
         "price": 1730,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
         "price": 3130,
-        "stock": 0,
-        "inStock": false,
+        "stock": 5,
+        "inStock": true,
         "weightKg": 1
       }
     ]
@@ -3938,8 +3938,8 @@
     "slug": "mixed-berry-tart-car-diffuser-base",
     "originalFamily": "Mixed Berry Tart",
     "formulaCode": "HOE-CAR-MIXED-BERRY-TART",
-    "loggedMl": 0,
-    "stockUnits": 0,
+    "loggedMl": 5000,
+    "stockUnits": 500,
     "basePriceINR": 135,
     "topNote": "Tangy Blackcurrant & Raspberry",
     "heartNote": "Jammy Forest Berries & Pastry Glaze",
@@ -3949,36 +3949,36 @@
       {
         "size": "10 ml",
         "price": 135,
-        "stock": 0,
-        "inStock": false,
+        "stock": 500,
+        "inStock": true,
         "weightKg": 0.01
       },
       {
         "size": "100 ml",
         "price": 450,
-        "stock": 0,
-        "inStock": false,
+        "stock": 50,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
         "size": "500 ml",
         "price": 1850,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "500 ml (5 × 100 ml Bundle)",
         "price": 1850,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
         "price": 3500,
-        "stock": 0,
-        "inStock": false,
+        "stock": 5,
+        "inStock": true,
         "weightKg": 1
       }
     ]
@@ -3996,8 +3996,8 @@
     "slug": "mixed-berry-tart-reed-diffuser-base",
     "originalFamily": "Mixed Berry Tart",
     "formulaCode": "HOE-REED-MIXED-BERRY-TART",
-    "loggedMl": 0,
-    "stockUnits": 0,
+    "loggedMl": 5000,
+    "stockUnits": 100,
     "basePriceINR": 250,
     "topNote": "Tangy Blackcurrant & Raspberry",
     "heartNote": "Jammy Forest Berries & Pastry Glaze",
@@ -4007,36 +4007,36 @@
       {
         "size": "50 ml",
         "price": 250,
-        "stock": 0,
-        "inStock": false,
+        "stock": 100,
+        "inStock": true,
         "weightKg": 0.05
       },
       {
         "size": "100 ml",
         "price": 385,
-        "stock": 0,
-        "inStock": false,
+        "stock": 50,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
         "size": "250 ml",
         "price": 950,
-        "stock": 0,
-        "inStock": false,
+        "stock": 20,
+        "inStock": true,
         "weightKg": 0.25
       },
       {
         "size": "500 ml",
         "price": 1730,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
         "price": 3130,
-        "stock": 0,
-        "inStock": false,
+        "stock": 5,
+        "inStock": true,
         "weightKg": 1
       }
     ]
@@ -4147,8 +4147,8 @@
     "slug": "wild-blackberry-galette-car-diffuser-base",
     "originalFamily": "Wild Blackberry Galette",
     "formulaCode": "HOE-CAR-WILD-BLACKBERRY-GALETTE",
-    "loggedMl": 0,
-    "stockUnits": 0,
+    "loggedMl": 5000,
+    "stockUnits": 500,
     "basePriceINR": 135,
     "topNote": "Crushed Wild Blackberry & Zest",
     "heartNote": "Spiced Berry Compote",
@@ -4158,36 +4158,36 @@
       {
         "size": "10 ml",
         "price": 135,
-        "stock": 0,
-        "inStock": false,
+        "stock": 500,
+        "inStock": true,
         "weightKg": 0.01
       },
       {
         "size": "100 ml",
         "price": 450,
-        "stock": 0,
-        "inStock": false,
+        "stock": 50,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
         "size": "500 ml",
         "price": 1850,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "500 ml (5 × 100 ml Bundle)",
         "price": 1850,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
         "price": 3500,
-        "stock": 0,
-        "inStock": false,
+        "stock": 5,
+        "inStock": true,
         "weightKg": 1
       }
     ]
@@ -4205,8 +4205,8 @@
     "slug": "wild-blackberry-galette-reed-diffuser-base",
     "originalFamily": "Wild Blackberry Galette",
     "formulaCode": "HOE-REED-WILD-BLACKBERRY-GALETTE",
-    "loggedMl": 0,
-    "stockUnits": 0,
+    "loggedMl": 5000,
+    "stockUnits": 100,
     "basePriceINR": 250,
     "topNote": "Crushed Wild Blackberry & Zest",
     "heartNote": "Spiced Berry Compote",
@@ -4216,36 +4216,36 @@
       {
         "size": "50 ml",
         "price": 250,
-        "stock": 0,
-        "inStock": false,
+        "stock": 100,
+        "inStock": true,
         "weightKg": 0.05
       },
       {
         "size": "100 ml",
         "price": 385,
-        "stock": 0,
-        "inStock": false,
+        "stock": 50,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
         "size": "250 ml",
         "price": 950,
-        "stock": 0,
-        "inStock": false,
+        "stock": 20,
+        "inStock": true,
         "weightKg": 0.25
       },
       {
         "size": "500 ml",
         "price": 1730,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
         "price": 3130,
-        "stock": 0,
-        "inStock": false,
+        "stock": 5,
+        "inStock": true,
         "weightKg": 1
       }
     ]
@@ -4356,8 +4356,8 @@
     "slug": "golden-hour-car-diffuser-base",
     "originalFamily": "Golden Hour",
     "formulaCode": "HOE-CAR-GOLDEN-HOUR",
-    "loggedMl": 0,
-    "stockUnits": 0,
+    "loggedMl": 5000,
+    "stockUnits": 500,
     "basePriceINR": 135,
     "topNote": "Warm Mandarin & Golden Saffron",
     "heartNote": "Luminous Jasmine & Peach Blossom",
@@ -4367,36 +4367,36 @@
       {
         "size": "10 ml",
         "price": 135,
-        "stock": 0,
-        "inStock": false,
+        "stock": 500,
+        "inStock": true,
         "weightKg": 0.01
       },
       {
         "size": "100 ml",
         "price": 450,
-        "stock": 0,
-        "inStock": false,
+        "stock": 50,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
         "size": "500 ml",
         "price": 1850,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "500 ml (5 × 100 ml Bundle)",
         "price": 1850,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
         "price": 3500,
-        "stock": 0,
-        "inStock": false,
+        "stock": 5,
+        "inStock": true,
         "weightKg": 1
       }
     ]
@@ -4414,8 +4414,8 @@
     "slug": "golden-hour-reed-diffuser-base",
     "originalFamily": "Golden Hour",
     "formulaCode": "HOE-REED-GOLDEN-HOUR",
-    "loggedMl": 0,
-    "stockUnits": 0,
+    "loggedMl": 5000,
+    "stockUnits": 100,
     "basePriceINR": 250,
     "topNote": "Warm Mandarin & Golden Saffron",
     "heartNote": "Luminous Jasmine & Peach Blossom",
@@ -4425,36 +4425,36 @@
       {
         "size": "50 ml",
         "price": 250,
-        "stock": 0,
-        "inStock": false,
+        "stock": 100,
+        "inStock": true,
         "weightKg": 0.05
       },
       {
         "size": "100 ml",
         "price": 385,
-        "stock": 0,
-        "inStock": false,
+        "stock": 50,
+        "inStock": true,
         "weightKg": 0.1
       },
       {
         "size": "250 ml",
         "price": 950,
-        "stock": 0,
-        "inStock": false,
+        "stock": 20,
+        "inStock": true,
         "weightKg": 0.25
       },
       {
         "size": "500 ml",
         "price": 1730,
-        "stock": 0,
-        "inStock": false,
+        "stock": 10,
+        "inStock": true,
         "weightKg": 0.5
       },
       {
         "size": "1 Litre",
         "price": 3130,
-        "stock": 0,
-        "inStock": false,
+        "stock": 5,
+        "inStock": true,
         "weightKg": 1
       }
     ]

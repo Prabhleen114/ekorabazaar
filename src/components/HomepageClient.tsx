@@ -13,6 +13,7 @@ import BestSellersSection, { type BestSellerProduct } from "@/components/BestSel
 import CampaignVideosSection from "@/components/CampaignVideosSection";
 import WhySourceFromEkora from "@/components/WhySourceFromEkora";
 import BuyerNavbar from "@/components/BuyerNavbar";
+import HeroShowcaseCarousel from "@/components/HeroShowcaseCarousel";
 import { X, Search, FlaskConical, BookOpen, Scale } from "lucide-react";
 
 const CRAFT_WORDS = ["Candles", "Skincare", "Soaps", "Perfumes", "Attars", "Resin art", "Chocolates"];
@@ -540,144 +541,8 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
           </div>
         </div>
 
-        {/* Pulse Stat Cards */}
-        <div
-          style={{
-            flex: "1 1 320px",
-            minWidth: 0,
-            display: "grid",
-            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-            gap: "16px",
-          }}
-        >
-          <Link
-            href="/shop?department=Precision%20Studio%20Moulds&sort=price_asc"
-            className="anim-pulse"
-            style={{
-              background: "#fff",
-              border: "1.5px solid #1A1613",
-              borderRadius: "18px",
-              padding: "22px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "4px",
-              textDecoration: "none",
-              color: "#1A1613",
-            }}
-          >
-            <span
-              style={{
-                fontFamily: "'Playfair Display', Georgia, serif",
-                fontSize: "clamp(40px, 5vw, 60px)",
-                fontWeight: 700,
-                color: "#A8520F",
-                lineHeight: 1,
-              }}
-            >
-              ₹38
-            </span>
-            <span style={{ fontSize: "15px", fontWeight: 700 }}>Moulds start here</span>
-            <span style={{ fontSize: "13px", color: "#6B625A", lineHeight: 1.4 }}>
-              All silicone moulds for candles, soap, resin &amp; more (Low to High)
-            </span>
-          </Link>
-
-          <Link
-            href="/shop?q=gypsum"
-            className="anim-pulse"
-            style={{
-              background: "#fff",
-              border: "1.5px solid #1A1613",
-              borderRadius: "18px",
-              padding: "22px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "4px",
-              textDecoration: "none",
-              color: "#1A1613",
-            }}
-          >
-            <span
-              style={{
-                fontFamily: "'Playfair Display', Georgia, serif",
-                fontSize: "clamp(40px, 5vw, 60px)",
-                fontWeight: 700,
-                color: "#A8520F",
-                lineHeight: 1,
-              }}
-            >
-              ₹110
-            </span>
-            <span style={{ fontSize: "15px", fontWeight: 700 }}>Per kg gypsum powder</span>
-            <span style={{ fontSize: "13px", color: "#6B625A", lineHeight: 1.4 }}>
-              Tested for safety, ready to pour
-            </span>
-          </Link>
-
-          <Link
-            href="/shop?category=Fragrance%20Oils&sort=price_asc"
-            className="anim-pulse"
-            style={{
-              background: "#fff",
-              border: "1.5px solid #E8E2D9",
-              borderRadius: "18px",
-              padding: "22px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "4px",
-              textDecoration: "none",
-              color: "#1A1613",
-            }}
-          >
-            <span
-              style={{
-                fontFamily: "'Playfair Display', Georgia, serif",
-                fontSize: "clamp(36px, 4.5vw, 52px)",
-                fontWeight: 700,
-                color: "#A8520F",
-                lineHeight: 1,
-              }}
-            >
-              ₹109
-            </span>
-            <span style={{ fontSize: "15px", fontWeight: 700 }}>Fragrance oils start here</span>
-            <span style={{ fontSize: "13px", color: "#6B625A", lineHeight: 1.4 }}>
-              IFRA skin &amp; candle-grade concentrated oils
-            </span>
-          </Link>
-
-          <Link
-            href="/shop?department=Vessels%20%26%20Packaging%20Studio&sort=price_asc"
-            className="anim-pulse"
-            style={{
-              background: "#fff",
-              border: "1.5px solid #E8E2D9",
-              borderRadius: "18px",
-              padding: "22px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "4px",
-              textDecoration: "none",
-              color: "#1A1613",
-            }}
-          >
-            <span
-              style={{
-                fontFamily: "'Playfair Display', Georgia, serif",
-                fontSize: "clamp(36px, 4.5vw, 52px)",
-                fontWeight: 700,
-                color: "#A8520F",
-                lineHeight: 1,
-              }}
-            >
-              ₹5
-            </span>
-            <span style={{ fontSize: "15px", fontWeight: 700 }}>Jars &amp; packing from</span>
-            <span style={{ fontSize: "13px", color: "#6B625A", lineHeight: 1.4 }}>
-              Candle jars, attar bottles, mailers &amp; boxes
-            </span>
-          </Link>
-        </div>
+        {/* Right-Half Media & Video Showcase Carousel */}
+        <HeroShowcaseCarousel />
       </section>
 
       {/* ── 5. Scrolling Ticker ── */}

@@ -669,7 +669,7 @@
     "id": "8640",
     "name": "Wild Blackberry Galette — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
     "category": "Scented Reed Diffuser Bases",
-    "description": "House of Ekora R&D Formulation — Rustic dark blackberry bake enriched with warm caramelized crust notes. House of Ekora R&D readymade scented reed diffuser base — no mixing or additional base required. Simply pour into a glass diffuser bottle and insert rattan or fibre reed sticks. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: None Out-of-Stock / On Request: 50 ml • 100 ml • 250 ml • 500 ml • 1 Litre Olfactory Notes: Top Notes: Crushed Wild Blackberry & Zest Heart Notes: Spiced Berry Compote Base Notes: Golden Flaky Pastry & Warm Amber Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
+    "description": "House of Ekora R&D Formulation — Rustic dark blackberry bake enriched with warm caramelized crust notes. House of Ekora R&D readymade scented reed diffuser base — no mixing or additional base required. Simply pour into a glass diffuser bottle and insert rattan or fibre reed sticks. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: 50 ml • 100 ml • 250 ml • 500 ml • 1 Litre Out-of-Stock / On Request: None Olfactory Notes: Top Notes: Crushed Wild Blackberry & Zest Heart Notes: Spiced Berry Compote Base Notes: Golden Flaky Pastry & Warm Amber Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
     "price": 250,
     "weightKg": 0.05,
     "bulkDiscountAvailable": false,
@@ -695,8 +695,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 100,
         "image": "/images/products/readymade-bases/reed/wild-blackberry-galette-reed-diffuser-base.webp",
         "weightKg": 0.05
       },
@@ -711,8 +711,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 50,
         "image": "/images/products/readymade-bases/reed/wild-blackberry-galette-reed-diffuser-base.webp",
         "weightKg": 0.1
       },
@@ -727,8 +727,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 20,
         "image": "/images/products/readymade-bases/reed/wild-blackberry-galette-reed-diffuser-base.webp",
         "weightKg": 0.25
       },
@@ -743,8 +743,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/reed/wild-blackberry-galette-reed-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -759,8 +759,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 5,
         "image": "/images/products/readymade-bases/reed/wild-blackberry-galette-reed-diffuser-base.webp",
         "weightKg": 1
       }
@@ -793,13 +793,13 @@
     "usageLevels": {
       "Brand": "House of Ekora (In-House R&D Formulation)",
       "Format": "Ready to use — just pour & insert reed sticks",
-      "Available Packs": "Out of Stock (Made to Order on Request)"
+      "Available Packs": "50 ml • 100 ml • 250 ml • 500 ml • 1 Litre"
     },
     "displayAlias": "Wild Blackberry Galette",
     "isQuoteOnly": false,
-    "inStock": false,
-    "availabilityStatus": "TEMPORARILY_UNAVAILABLE",
-    "availabilityReason": "Physical batch logged — awaiting QC release and packaging verification",
+    "inStock": true,
+    "availabilityStatus": "IN_STOCK",
+    "availabilityReason": "Ready to ship",
     "images": [
       "/images/products/readymade-bases/reed/wild-blackberry-galette-reed-diffuser-base.webp"
     ]
@@ -2532,7 +2532,7 @@
     "id": "8634",
     "name": "Frosted Berry Cupcake — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
     "category": "Scented Reed Diffuser Bases",
-    "description": "House of Ekora R&D Formulation — Playful patisserie gourmand blending ripe berries with velvety vanilla frosting. House of Ekora R&D readymade scented reed diffuser base — no mixing or additional base required. Simply pour into a glass diffuser bottle and insert rattan or fibre reed sticks. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: None Out-of-Stock / On Request: 50 ml • 100 ml • 250 ml • 500 ml • 1 Litre Olfactory Notes: Top Notes: Sugared Blackberry & Red Berry Heart Notes: Whipped Vanilla Buttercream Base Notes: Warm Baked Cake & Tonka Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
+    "description": "House of Ekora R&D Formulation — Playful patisserie gourmand blending ripe berries with velvety vanilla frosting. House of Ekora R&D readymade scented reed diffuser base — no mixing or additional base required. Simply pour into a glass diffuser bottle and insert rattan or fibre reed sticks. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: 50 ml • 100 ml • 250 ml • 500 ml • 1 Litre Out-of-Stock / On Request: None Olfactory Notes: Top Notes: Sugared Blackberry & Red Berry Heart Notes: Whipped Vanilla Buttercream Base Notes: Warm Baked Cake & Tonka Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
     "price": 250,
     "weightKg": 0.05,
     "bulkDiscountAvailable": false,
@@ -2558,8 +2558,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 100,
         "image": "/images/products/readymade-bases/reed/frosted-berry-cupcake-reed-diffuser-base.webp",
         "weightKg": 0.05
       },
@@ -2574,8 +2574,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 50,
         "image": "/images/products/readymade-bases/reed/frosted-berry-cupcake-reed-diffuser-base.webp",
         "weightKg": 0.1
       },
@@ -2590,8 +2590,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 20,
         "image": "/images/products/readymade-bases/reed/frosted-berry-cupcake-reed-diffuser-base.webp",
         "weightKg": 0.25
       },
@@ -2606,8 +2606,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/reed/frosted-berry-cupcake-reed-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -2622,8 +2622,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 5,
         "image": "/images/products/readymade-bases/reed/frosted-berry-cupcake-reed-diffuser-base.webp",
         "weightKg": 1
       }
@@ -2656,13 +2656,13 @@
     "usageLevels": {
       "Brand": "House of Ekora (In-House R&D Formulation)",
       "Format": "Ready to use — just pour & insert reed sticks",
-      "Available Packs": "Out of Stock (Made to Order on Request)"
+      "Available Packs": "50 ml • 100 ml • 250 ml • 500 ml • 1 Litre"
     },
     "displayAlias": "Frosted Berry Cupcake",
     "isQuoteOnly": false,
-    "inStock": false,
-    "availabilityStatus": "TEMPORARILY_UNAVAILABLE",
-    "availabilityReason": "Physical batch logged — awaiting QC release and packaging verification",
+    "inStock": true,
+    "availabilityStatus": "IN_STOCK",
+    "availabilityReason": "Ready to ship",
     "images": [
       "/images/products/readymade-bases/reed/frosted-berry-cupcake-reed-diffuser-base.webp"
     ]
@@ -4144,7 +4144,7 @@
     "id": "8643",
     "name": "Golden Hour — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
     "category": "Scented Reed Diffuser Bases",
-    "description": "House of Ekora R&D Formulation — Warm sunset radiance capturing late-afternoon amber glow over soft florals. House of Ekora R&D readymade scented reed diffuser base — no mixing or additional base required. Simply pour into a glass diffuser bottle and insert rattan or fibre reed sticks. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: None Out-of-Stock / On Request: 50 ml • 100 ml • 250 ml • 500 ml • 1 Litre Olfactory Notes: Top Notes: Warm Mandarin & Golden Saffron Heart Notes: Luminous Jasmine & Peach Blossom Base Notes: Velvet Amber & Sandalwood Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
+    "description": "House of Ekora R&D Formulation — Warm sunset radiance capturing late-afternoon amber glow over soft florals. House of Ekora R&D readymade scented reed diffuser base — no mixing or additional base required. Simply pour into a glass diffuser bottle and insert rattan or fibre reed sticks. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: 50 ml • 100 ml • 250 ml • 500 ml • 1 Litre Out-of-Stock / On Request: None Olfactory Notes: Top Notes: Warm Mandarin & Golden Saffron Heart Notes: Luminous Jasmine & Peach Blossom Base Notes: Velvet Amber & Sandalwood Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
     "price": 250,
     "weightKg": 0.05,
     "bulkDiscountAvailable": false,
@@ -4170,8 +4170,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 100,
         "image": "/images/products/readymade-bases/reed/golden-hour-reed-diffuser-base.webp",
         "weightKg": 0.05
       },
@@ -4186,8 +4186,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 50,
         "image": "/images/products/readymade-bases/reed/golden-hour-reed-diffuser-base.webp",
         "weightKg": 0.1
       },
@@ -4202,8 +4202,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 20,
         "image": "/images/products/readymade-bases/reed/golden-hour-reed-diffuser-base.webp",
         "weightKg": 0.25
       },
@@ -4218,8 +4218,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/reed/golden-hour-reed-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -4234,8 +4234,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 5,
         "image": "/images/products/readymade-bases/reed/golden-hour-reed-diffuser-base.webp",
         "weightKg": 1
       }
@@ -4268,13 +4268,13 @@
     "usageLevels": {
       "Brand": "House of Ekora (In-House R&D Formulation)",
       "Format": "Ready to use — just pour & insert reed sticks",
-      "Available Packs": "Out of Stock (Made to Order on Request)"
+      "Available Packs": "50 ml • 100 ml • 250 ml • 500 ml • 1 Litre"
     },
     "displayAlias": "Golden Hour",
     "isQuoteOnly": false,
-    "inStock": false,
-    "availabilityStatus": "TEMPORARILY_UNAVAILABLE",
-    "availabilityReason": "Physical batch logged — awaiting QC release and packaging verification",
+    "inStock": true,
+    "availabilityStatus": "IN_STOCK",
+    "availabilityReason": "Ready to ship",
     "images": [
       "/images/products/readymade-bases/reed/golden-hour-reed-diffuser-base.webp"
     ]
@@ -5736,7 +5736,7 @@
     "id": "8625",
     "name": "Amalfi Coast — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
     "category": "Scented Reed Diffuser Bases",
-    "description": "House of Ekora R&D Formulation — Crisp Mediterranean citrus breeze with sparkling lemon peel and sunlit coastal woods. House of Ekora R&D readymade scented reed diffuser base — no mixing or additional base required. Simply pour into a glass diffuser bottle and insert rattan or fibre reed sticks. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: None Out-of-Stock / On Request: 50 ml • 100 ml • 250 ml • 500 ml • 1 Litre Olfactory Notes: Top Notes: Sunlit Amalfi Lemon & Bergamot Heart Notes: Coastal Neroli & Sea Spray Base Notes: White Cedar & Clean Musk Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
+    "description": "House of Ekora R&D Formulation — Crisp Mediterranean citrus breeze with sparkling lemon peel and sunlit coastal woods. House of Ekora R&D readymade scented reed diffuser base — no mixing or additional base required. Simply pour into a glass diffuser bottle and insert rattan or fibre reed sticks. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: 50 ml • 100 ml • 250 ml • 500 ml • 1 Litre Out-of-Stock / On Request: None Olfactory Notes: Top Notes: Sunlit Amalfi Lemon & Bergamot Heart Notes: Coastal Neroli & Sea Spray Base Notes: White Cedar & Clean Musk Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
     "price": 250,
     "weightKg": 0.05,
     "bulkDiscountAvailable": false,
@@ -5762,8 +5762,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 100,
         "image": "/images/products/readymade-bases/reed/amalfi-coast-reed-diffuser-base.webp",
         "weightKg": 0.05
       },
@@ -5778,8 +5778,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 50,
         "image": "/images/products/readymade-bases/reed/amalfi-coast-reed-diffuser-base.webp",
         "weightKg": 0.1
       },
@@ -5794,8 +5794,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 20,
         "image": "/images/products/readymade-bases/reed/amalfi-coast-reed-diffuser-base.webp",
         "weightKg": 0.25
       },
@@ -5810,8 +5810,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/reed/amalfi-coast-reed-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -5826,8 +5826,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 5,
         "image": "/images/products/readymade-bases/reed/amalfi-coast-reed-diffuser-base.webp",
         "weightKg": 1
       }
@@ -5860,13 +5860,13 @@
     "usageLevels": {
       "Brand": "House of Ekora (In-House R&D Formulation)",
       "Format": "Ready to use — just pour & insert reed sticks",
-      "Available Packs": "Out of Stock (Made to Order on Request)"
+      "Available Packs": "50 ml • 100 ml • 250 ml • 500 ml • 1 Litre"
     },
     "displayAlias": "Amalfi Coast",
     "isQuoteOnly": false,
-    "inStock": false,
-    "availabilityStatus": "TEMPORARILY_UNAVAILABLE",
-    "availabilityReason": "Physical batch logged — awaiting QC release and packaging verification",
+    "inStock": true,
+    "availabilityStatus": "IN_STOCK",
+    "availabilityReason": "Ready to ship",
     "images": [
       "/images/products/readymade-bases/reed/amalfi-coast-reed-diffuser-base.webp"
     ]
@@ -7522,7 +7522,7 @@
     "id": "8624",
     "name": "Amalfi Coast — Car Diffuser Base by House of Ekora (Ready to Use)",
     "category": "Car Diffuser Bases",
-    "description": "House of Ekora R&D Formulation — Crisp Mediterranean citrus breeze with sparkling lemon peel and sunlit coastal woods. House of Ekora R&D readymade car hanging diffuser base — no mixing or dilution required. Fill directly into refillable wooden-cap glass car diffuser bottles. Available in 10 ml trial samples, 100 ml refills, 500 ml packs, and 5 × 100 ml bundles. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: None Out-of-Stock / On Request: 10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre Olfactory Notes: Top Notes: Sunlit Amalfi Lemon & Bergamot Heart Notes: Coastal Neroli & Sea Spray Base Notes: White Cedar & Clean Musk Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
+    "description": "House of Ekora R&D Formulation — Crisp Mediterranean citrus breeze with sparkling lemon peel and sunlit coastal woods. House of Ekora R&D readymade car hanging diffuser base — no mixing or dilution required. Fill directly into refillable wooden-cap glass car diffuser bottles. Available in 10 ml trial samples, 100 ml refills, 500 ml packs, and 5 × 100 ml bundles. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: 10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre Out-of-Stock / On Request: None Olfactory Notes: Top Notes: Sunlit Amalfi Lemon & Bergamot Heart Notes: Coastal Neroli & Sea Spray Base Notes: White Cedar & Clean Musk Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
     "price": 135,
     "weightKg": 0.01,
     "bulkDiscountAvailable": false,
@@ -7548,8 +7548,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 500,
         "image": "/images/products/readymade-bases/car/amalfi-coast-car-diffuser-base.webp",
         "weightKg": 0.01
       },
@@ -7564,8 +7564,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 50,
         "image": "/images/products/readymade-bases/car/amalfi-coast-car-diffuser-base.webp",
         "weightKg": 0.1
       },
@@ -7580,8 +7580,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/car/amalfi-coast-car-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -7596,8 +7596,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/car/amalfi-coast-car-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -7612,8 +7612,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 5,
         "image": "/images/products/readymade-bases/car/amalfi-coast-car-diffuser-base.webp",
         "weightKg": 1
       }
@@ -7648,13 +7648,13 @@
     "usageLevels": {
       "Brand": "House of Ekora (In-House R&D Formulation)",
       "Format": "Ready to use — fill car hanging diffuser",
-      "Available Packs": "Out of Stock (Made to Order on Request)"
+      "Available Packs": "10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre"
     },
     "displayAlias": "Amalfi Coast",
     "isQuoteOnly": false,
-    "inStock": false,
-    "availabilityStatus": "TEMPORARILY_UNAVAILABLE",
-    "availabilityReason": "Physical batch logged — awaiting QC release and packaging verification",
+    "inStock": true,
+    "availabilityStatus": "IN_STOCK",
+    "availabilityReason": "Ready to ship",
     "images": [
       "/images/products/readymade-bases/car/amalfi-coast-car-diffuser-base.webp"
     ]
@@ -8773,7 +8773,7 @@
     "id": "8633",
     "name": "Frosted Berry Cupcake — Car Diffuser Base by House of Ekora (Ready to Use)",
     "category": "Car Diffuser Bases",
-    "description": "House of Ekora R&D Formulation — Playful patisserie gourmand blending ripe berries with velvety vanilla frosting. House of Ekora R&D readymade car hanging diffuser base — no mixing or dilution required. Fill directly into refillable wooden-cap glass car diffuser bottles. Available in 10 ml trial samples, 100 ml refills, 500 ml packs, and 5 × 100 ml bundles. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: None Out-of-Stock / On Request: 10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre Olfactory Notes: Top Notes: Sugared Blackberry & Red Berry Heart Notes: Whipped Vanilla Buttercream Base Notes: Warm Baked Cake & Tonka Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
+    "description": "House of Ekora R&D Formulation — Playful patisserie gourmand blending ripe berries with velvety vanilla frosting. House of Ekora R&D readymade car hanging diffuser base — no mixing or dilution required. Fill directly into refillable wooden-cap glass car diffuser bottles. Available in 10 ml trial samples, 100 ml refills, 500 ml packs, and 5 × 100 ml bundles. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: 10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre Out-of-Stock / On Request: None Olfactory Notes: Top Notes: Sugared Blackberry & Red Berry Heart Notes: Whipped Vanilla Buttercream Base Notes: Warm Baked Cake & Tonka Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
     "price": 135,
     "weightKg": 0.01,
     "bulkDiscountAvailable": false,
@@ -8799,8 +8799,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 500,
         "image": "/images/products/readymade-bases/car/frosted-berry-cupcake-car-diffuser-base.webp",
         "weightKg": 0.01
       },
@@ -8815,8 +8815,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 50,
         "image": "/images/products/readymade-bases/car/frosted-berry-cupcake-car-diffuser-base.webp",
         "weightKg": 0.1
       },
@@ -8831,8 +8831,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/car/frosted-berry-cupcake-car-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -8847,8 +8847,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/car/frosted-berry-cupcake-car-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -8863,8 +8863,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 5,
         "image": "/images/products/readymade-bases/car/frosted-berry-cupcake-car-diffuser-base.webp",
         "weightKg": 1
       }
@@ -8899,13 +8899,13 @@
     "usageLevels": {
       "Brand": "House of Ekora (In-House R&D Formulation)",
       "Format": "Ready to use — fill car hanging diffuser",
-      "Available Packs": "Out of Stock (Made to Order on Request)"
+      "Available Packs": "10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre"
     },
     "displayAlias": "Frosted Berry Cupcake",
     "isQuoteOnly": false,
-    "inStock": false,
-    "availabilityStatus": "TEMPORARILY_UNAVAILABLE",
-    "availabilityReason": "Physical batch logged — awaiting QC release and packaging verification",
+    "inStock": true,
+    "availabilityStatus": "IN_STOCK",
+    "availabilityReason": "Ready to ship",
     "images": [
       "/images/products/readymade-bases/car/frosted-berry-cupcake-car-diffuser-base.webp"
     ]
@@ -8914,7 +8914,7 @@
     "id": "8642",
     "name": "Golden Hour — Car Diffuser Base by House of Ekora (Ready to Use)",
     "category": "Car Diffuser Bases",
-    "description": "House of Ekora R&D Formulation — Warm sunset radiance capturing late-afternoon amber glow over soft florals. House of Ekora R&D readymade car hanging diffuser base — no mixing or dilution required. Fill directly into refillable wooden-cap glass car diffuser bottles. Available in 10 ml trial samples, 100 ml refills, 500 ml packs, and 5 × 100 ml bundles. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: None Out-of-Stock / On Request: 10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre Olfactory Notes: Top Notes: Warm Mandarin & Golden Saffron Heart Notes: Luminous Jasmine & Peach Blossom Base Notes: Velvet Amber & Sandalwood Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
+    "description": "House of Ekora R&D Formulation — Warm sunset radiance capturing late-afternoon amber glow over soft florals. House of Ekora R&D readymade car hanging diffuser base — no mixing or dilution required. Fill directly into refillable wooden-cap glass car diffuser bottles. Available in 10 ml trial samples, 100 ml refills, 500 ml packs, and 5 × 100 ml bundles. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: 10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre Out-of-Stock / On Request: None Olfactory Notes: Top Notes: Warm Mandarin & Golden Saffron Heart Notes: Luminous Jasmine & Peach Blossom Base Notes: Velvet Amber & Sandalwood Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
     "price": 135,
     "weightKg": 0.01,
     "bulkDiscountAvailable": false,
@@ -8940,8 +8940,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 500,
         "image": "/images/products/readymade-bases/car/golden-hour-car-diffuser-base.webp",
         "weightKg": 0.01
       },
@@ -8956,8 +8956,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 50,
         "image": "/images/products/readymade-bases/car/golden-hour-car-diffuser-base.webp",
         "weightKg": 0.1
       },
@@ -8972,8 +8972,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/car/golden-hour-car-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -8988,8 +8988,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/car/golden-hour-car-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -9004,8 +9004,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 5,
         "image": "/images/products/readymade-bases/car/golden-hour-car-diffuser-base.webp",
         "weightKg": 1
       }
@@ -9040,13 +9040,13 @@
     "usageLevels": {
       "Brand": "House of Ekora (In-House R&D Formulation)",
       "Format": "Ready to use — fill car hanging diffuser",
-      "Available Packs": "Out of Stock (Made to Order on Request)"
+      "Available Packs": "10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre"
     },
     "displayAlias": "Golden Hour",
     "isQuoteOnly": false,
-    "inStock": false,
-    "availabilityStatus": "TEMPORARILY_UNAVAILABLE",
-    "availabilityReason": "Physical batch logged — awaiting QC release and packaging verification",
+    "inStock": true,
+    "availabilityStatus": "IN_STOCK",
+    "availabilityReason": "Ready to ship",
     "images": [
       "/images/products/readymade-bases/car/golden-hour-car-diffuser-base.webp"
     ]
@@ -9499,7 +9499,7 @@
     "id": "8639",
     "name": "Wild Blackberry Galette — Car Diffuser Base by House of Ekora (Ready to Use)",
     "category": "Car Diffuser Bases",
-    "description": "House of Ekora R&D Formulation — Rustic dark blackberry bake enriched with warm caramelized crust notes. House of Ekora R&D readymade car hanging diffuser base — no mixing or dilution required. Fill directly into refillable wooden-cap glass car diffuser bottles. Available in 10 ml trial samples, 100 ml refills, 500 ml packs, and 5 × 100 ml bundles. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: None Out-of-Stock / On Request: 10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre Olfactory Notes: Top Notes: Crushed Wild Blackberry & Zest Heart Notes: Spiced Berry Compote Base Notes: Golden Flaky Pastry & Warm Amber Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
+    "description": "House of Ekora R&D Formulation — Rustic dark blackberry bake enriched with warm caramelized crust notes. House of Ekora R&D readymade car hanging diffuser base — no mixing or dilution required. Fill directly into refillable wooden-cap glass car diffuser bottles. Available in 10 ml trial samples, 100 ml refills, 500 ml packs, and 5 × 100 ml bundles. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: 10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre Out-of-Stock / On Request: None Olfactory Notes: Top Notes: Crushed Wild Blackberry & Zest Heart Notes: Spiced Berry Compote Base Notes: Golden Flaky Pastry & Warm Amber Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
     "price": 135,
     "weightKg": 0.01,
     "bulkDiscountAvailable": false,
@@ -9525,8 +9525,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 500,
         "image": "/images/products/readymade-bases/car/wild-blackberry-galette-car-diffuser-base.webp",
         "weightKg": 0.01
       },
@@ -9541,8 +9541,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 50,
         "image": "/images/products/readymade-bases/car/wild-blackberry-galette-car-diffuser-base.webp",
         "weightKg": 0.1
       },
@@ -9557,8 +9557,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/car/wild-blackberry-galette-car-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -9573,8 +9573,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/car/wild-blackberry-galette-car-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -9589,8 +9589,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 5,
         "image": "/images/products/readymade-bases/car/wild-blackberry-galette-car-diffuser-base.webp",
         "weightKg": 1
       }
@@ -9625,13 +9625,13 @@
     "usageLevels": {
       "Brand": "House of Ekora (In-House R&D Formulation)",
       "Format": "Ready to use — fill car hanging diffuser",
-      "Available Packs": "Out of Stock (Made to Order on Request)"
+      "Available Packs": "10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre"
     },
     "displayAlias": "Wild Blackberry Galette",
     "isQuoteOnly": false,
-    "inStock": false,
-    "availabilityStatus": "TEMPORARILY_UNAVAILABLE",
-    "availabilityReason": "Physical batch logged — awaiting QC release and packaging verification",
+    "inStock": true,
+    "availabilityStatus": "IN_STOCK",
+    "availabilityReason": "Ready to ship",
     "images": [
       "/images/products/readymade-bases/car/wild-blackberry-galette-car-diffuser-base.webp"
     ]
@@ -9640,7 +9640,7 @@
     "id": "8637",
     "name": "Mixed Berry Tart — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
     "category": "Scented Reed Diffuser Bases",
-    "description": "House of Ekora R&D Formulation — Vibrant orchard berry compote nestled in warm buttery pastry crust. House of Ekora R&D readymade scented reed diffuser base — no mixing or additional base required. Simply pour into a glass diffuser bottle and insert rattan or fibre reed sticks. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: None Out-of-Stock / On Request: 50 ml • 100 ml • 250 ml • 500 ml • 1 Litre Olfactory Notes: Top Notes: Tangy Blackcurrant & Raspberry Heart Notes: Jammy Forest Berries & Pastry Glaze Base Notes: Toasted Almond & Vanilla Bean Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
+    "description": "House of Ekora R&D Formulation — Vibrant orchard berry compote nestled in warm buttery pastry crust. House of Ekora R&D readymade scented reed diffuser base — no mixing or additional base required. Simply pour into a glass diffuser bottle and insert rattan or fibre reed sticks. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: 50 ml • 100 ml • 250 ml • 500 ml • 1 Litre Out-of-Stock / On Request: None Olfactory Notes: Top Notes: Tangy Blackcurrant & Raspberry Heart Notes: Jammy Forest Berries & Pastry Glaze Base Notes: Toasted Almond & Vanilla Bean Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
     "price": 250,
     "weightKg": 0.05,
     "bulkDiscountAvailable": false,
@@ -9666,8 +9666,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 100,
         "image": "/images/products/readymade-bases/reed/mixed-berry-tart-reed-diffuser-base.webp",
         "weightKg": 0.05
       },
@@ -9682,8 +9682,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 50,
         "image": "/images/products/readymade-bases/reed/mixed-berry-tart-reed-diffuser-base.webp",
         "weightKg": 0.1
       },
@@ -9698,8 +9698,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 20,
         "image": "/images/products/readymade-bases/reed/mixed-berry-tart-reed-diffuser-base.webp",
         "weightKg": 0.25
       },
@@ -9714,8 +9714,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/reed/mixed-berry-tart-reed-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -9730,8 +9730,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 5,
         "image": "/images/products/readymade-bases/reed/mixed-berry-tart-reed-diffuser-base.webp",
         "weightKg": 1
       }
@@ -9764,13 +9764,13 @@
     "usageLevels": {
       "Brand": "House of Ekora (In-House R&D Formulation)",
       "Format": "Ready to use — just pour & insert reed sticks",
-      "Available Packs": "Out of Stock (Made to Order on Request)"
+      "Available Packs": "50 ml • 100 ml • 250 ml • 500 ml • 1 Litre"
     },
     "displayAlias": "Mixed Berry Tart",
     "isQuoteOnly": false,
-    "inStock": false,
-    "availabilityStatus": "TEMPORARILY_UNAVAILABLE",
-    "availabilityReason": "Physical batch logged — awaiting QC release and packaging verification",
+    "inStock": true,
+    "availabilityStatus": "IN_STOCK",
+    "availabilityReason": "Ready to ship",
     "images": [
       "/images/products/readymade-bases/reed/mixed-berry-tart-reed-diffuser-base.webp"
     ]
@@ -9779,7 +9779,7 @@
     "id": "8636",
     "name": "Mixed Berry Tart — Car Diffuser Base by House of Ekora (Ready to Use)",
     "category": "Car Diffuser Bases",
-    "description": "House of Ekora R&D Formulation — Vibrant orchard berry compote nestled in warm buttery pastry crust. House of Ekora R&D readymade car hanging diffuser base — no mixing or dilution required. Fill directly into refillable wooden-cap glass car diffuser bottles. Available in 10 ml trial samples, 100 ml refills, 500 ml packs, and 5 × 100 ml bundles. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: None Out-of-Stock / On Request: 10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre Olfactory Notes: Top Notes: Tangy Blackcurrant & Raspberry Heart Notes: Jammy Forest Berries & Pastry Glaze Base Notes: Toasted Almond & Vanilla Bean Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
+    "description": "House of Ekora R&D Formulation — Vibrant orchard berry compote nestled in warm buttery pastry crust. House of Ekora R&D readymade car hanging diffuser base — no mixing or dilution required. Fill directly into refillable wooden-cap glass car diffuser bottles. Available in 10 ml trial samples, 100 ml refills, 500 ml packs, and 5 × 100 ml bundles. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: 10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre Out-of-Stock / On Request: None Olfactory Notes: Top Notes: Tangy Blackcurrant & Raspberry Heart Notes: Jammy Forest Berries & Pastry Glaze Base Notes: Toasted Almond & Vanilla Bean Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
     "price": 135,
     "weightKg": 0.01,
     "bulkDiscountAvailable": false,
@@ -9805,8 +9805,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 500,
         "image": "/images/products/readymade-bases/car/mixed-berry-tart-car-diffuser-base.webp",
         "weightKg": 0.01
       },
@@ -9821,8 +9821,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 50,
         "image": "/images/products/readymade-bases/car/mixed-berry-tart-car-diffuser-base.webp",
         "weightKg": 0.1
       },
@@ -9837,8 +9837,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/car/mixed-berry-tart-car-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -9853,8 +9853,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/car/mixed-berry-tart-car-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -9869,8 +9869,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 5,
         "image": "/images/products/readymade-bases/car/mixed-berry-tart-car-diffuser-base.webp",
         "weightKg": 1
       }
@@ -9905,13 +9905,13 @@
     "usageLevels": {
       "Brand": "House of Ekora (In-House R&D Formulation)",
       "Format": "Ready to use — fill car hanging diffuser",
-      "Available Packs": "Out of Stock (Made to Order on Request)"
+      "Available Packs": "10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre"
     },
     "displayAlias": "Mixed Berry Tart",
     "isQuoteOnly": false,
-    "inStock": false,
-    "availabilityStatus": "TEMPORARILY_UNAVAILABLE",
-    "availabilityReason": "Physical batch logged — awaiting QC release and packaging verification",
+    "inStock": true,
+    "availabilityStatus": "IN_STOCK",
+    "availabilityReason": "Ready to ship",
     "images": [
       "/images/products/readymade-bases/car/mixed-berry-tart-car-diffuser-base.webp"
     ]
@@ -9920,7 +9920,7 @@
     "id": "8631",
     "name": "Wild Flower Nectar — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
     "category": "Scented Reed Diffuser Bases",
-    "description": "House of Ekora R&D Formulation — Sweet wildflower meadow nectar layered over warm sun-dried botanicals. House of Ekora R&D readymade scented reed diffuser base — no mixing or additional base required. Simply pour into a glass diffuser bottle and insert rattan or fibre reed sticks. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: None Out-of-Stock / On Request: 50 ml • 100 ml • 250 ml • 500 ml • 1 Litre Olfactory Notes: Top Notes: Crushed Wild Meadow Greens Heart Notes: Golden Honeysuckle & Wildflower Honey Base Notes: Soft Hay & Creamy Woods Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
+    "description": "House of Ekora R&D Formulation — Sweet wildflower meadow nectar layered over warm sun-dried botanicals. House of Ekora R&D readymade scented reed diffuser base — no mixing or additional base required. Simply pour into a glass diffuser bottle and insert rattan or fibre reed sticks. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: 50 ml • 100 ml • 250 ml • 500 ml • 1 Litre Out-of-Stock / On Request: None Olfactory Notes: Top Notes: Crushed Wild Meadow Greens Heart Notes: Golden Honeysuckle & Wildflower Honey Base Notes: Soft Hay & Creamy Woods Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
     "price": 250,
     "weightKg": 0.05,
     "bulkDiscountAvailable": false,
@@ -9946,8 +9946,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 100,
         "image": "/images/products/readymade-bases/reed/wild-flower-nectar-reed-diffuser-base.webp",
         "weightKg": 0.05
       },
@@ -9962,8 +9962,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 50,
         "image": "/images/products/readymade-bases/reed/wild-flower-nectar-reed-diffuser-base.webp",
         "weightKg": 0.1
       },
@@ -9978,8 +9978,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 20,
         "image": "/images/products/readymade-bases/reed/wild-flower-nectar-reed-diffuser-base.webp",
         "weightKg": 0.25
       },
@@ -9994,8 +9994,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/reed/wild-flower-nectar-reed-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -10010,8 +10010,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 5,
         "image": "/images/products/readymade-bases/reed/wild-flower-nectar-reed-diffuser-base.webp",
         "weightKg": 1
       }
@@ -10044,13 +10044,13 @@
     "usageLevels": {
       "Brand": "House of Ekora (In-House R&D Formulation)",
       "Format": "Ready to use — just pour & insert reed sticks",
-      "Available Packs": "Out of Stock (Made to Order on Request)"
+      "Available Packs": "50 ml • 100 ml • 250 ml • 500 ml • 1 Litre"
     },
     "displayAlias": "Wild Flower Nectar",
     "isQuoteOnly": false,
-    "inStock": false,
-    "availabilityStatus": "TEMPORARILY_UNAVAILABLE",
-    "availabilityReason": "Physical batch logged — awaiting QC release and packaging verification",
+    "inStock": true,
+    "availabilityStatus": "IN_STOCK",
+    "availabilityReason": "Ready to ship",
     "images": [
       "/images/products/readymade-bases/reed/wild-flower-nectar-reed-diffuser-base.webp"
     ]
@@ -10059,7 +10059,7 @@
     "id": "8630",
     "name": "Wild Flower Nectar — Car Diffuser Base by House of Ekora (Ready to Use)",
     "category": "Car Diffuser Bases",
-    "description": "House of Ekora R&D Formulation — Sweet wildflower meadow nectar layered over warm sun-dried botanicals. House of Ekora R&D readymade car hanging diffuser base — no mixing or dilution required. Fill directly into refillable wooden-cap glass car diffuser bottles. Available in 10 ml trial samples, 100 ml refills, 500 ml packs, and 5 × 100 ml bundles. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: None Out-of-Stock / On Request: 10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre Olfactory Notes: Top Notes: Crushed Wild Meadow Greens Heart Notes: Golden Honeysuckle & Wildflower Honey Base Notes: Soft Hay & Creamy Woods Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
+    "description": "House of Ekora R&D Formulation — Sweet wildflower meadow nectar layered over warm sun-dried botanicals. House of Ekora R&D readymade car hanging diffuser base — no mixing or dilution required. Fill directly into refillable wooden-cap glass car diffuser bottles. Available in 10 ml trial samples, 100 ml refills, 500 ml packs, and 5 × 100 ml bundles. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: 10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre Out-of-Stock / On Request: None Olfactory Notes: Top Notes: Crushed Wild Meadow Greens Heart Notes: Golden Honeysuckle & Wildflower Honey Base Notes: Soft Hay & Creamy Woods Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
     "price": 135,
     "weightKg": 0.01,
     "bulkDiscountAvailable": false,
@@ -10085,8 +10085,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 500,
         "image": "/images/products/readymade-bases/car/wild-flower-nectar-car-diffuser-base.webp",
         "weightKg": 0.01
       },
@@ -10101,8 +10101,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 50,
         "image": "/images/products/readymade-bases/car/wild-flower-nectar-car-diffuser-base.webp",
         "weightKg": 0.1
       },
@@ -10117,8 +10117,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/car/wild-flower-nectar-car-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -10133,8 +10133,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/car/wild-flower-nectar-car-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -10149,8 +10149,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 5,
         "image": "/images/products/readymade-bases/car/wild-flower-nectar-car-diffuser-base.webp",
         "weightKg": 1
       }
@@ -10185,13 +10185,13 @@
     "usageLevels": {
       "Brand": "House of Ekora (In-House R&D Formulation)",
       "Format": "Ready to use — fill car hanging diffuser",
-      "Available Packs": "Out of Stock (Made to Order on Request)"
+      "Available Packs": "10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre"
     },
     "displayAlias": "Wild Flower Nectar",
     "isQuoteOnly": false,
-    "inStock": false,
-    "availabilityStatus": "TEMPORARILY_UNAVAILABLE",
-    "availabilityReason": "Physical batch logged — awaiting QC release and packaging verification",
+    "inStock": true,
+    "availabilityStatus": "IN_STOCK",
+    "availabilityReason": "Ready to ship",
     "images": [
       "/images/products/readymade-bases/car/wild-flower-nectar-car-diffuser-base.webp"
     ]
@@ -10422,7 +10422,7 @@
     "id": "8628",
     "name": "Golden Garden — Scented Reed Diffuser Base by House of Ekora (Ready to Use)",
     "category": "Scented Reed Diffuser Bases",
-    "description": "House of Ekora R&D Formulation — Lush golden botanical garden alive with sweet nectar and sunlit florals. House of Ekora R&D readymade scented reed diffuser base — no mixing or additional base required. Simply pour into a glass diffuser bottle and insert rattan or fibre reed sticks. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: None Out-of-Stock / On Request: 50 ml • 100 ml • 250 ml • 500 ml • 1 Litre Olfactory Notes: Top Notes: Dewy Green Blossom & Mandarin Heart Notes: Sunlit Honeysuckle & Jasmine Base Notes: Warm Honeyed Woods Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
+    "description": "House of Ekora R&D Formulation — Lush golden botanical garden alive with sweet nectar and sunlit florals. House of Ekora R&D readymade scented reed diffuser base — no mixing or additional base required. Simply pour into a glass diffuser bottle and insert rattan or fibre reed sticks. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: 50 ml • 100 ml • 250 ml • 500 ml • 1 Litre Out-of-Stock / On Request: None Olfactory Notes: Top Notes: Dewy Green Blossom & Mandarin Heart Notes: Sunlit Honeysuckle & Jasmine Base Notes: Warm Honeyed Woods Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
     "price": 250,
     "weightKg": 0.05,
     "bulkDiscountAvailable": false,
@@ -10448,8 +10448,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 100,
         "image": "/images/products/readymade-bases/reed/golden-garden-reed-diffuser-base.webp",
         "weightKg": 0.05
       },
@@ -10464,8 +10464,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 50,
         "image": "/images/products/readymade-bases/reed/golden-garden-reed-diffuser-base.webp",
         "weightKg": 0.1
       },
@@ -10480,8 +10480,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 20,
         "image": "/images/products/readymade-bases/reed/golden-garden-reed-diffuser-base.webp",
         "weightKg": 0.25
       },
@@ -10496,8 +10496,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/reed/golden-garden-reed-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -10512,8 +10512,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 5,
         "image": "/images/products/readymade-bases/reed/golden-garden-reed-diffuser-base.webp",
         "weightKg": 1
       }
@@ -10546,13 +10546,13 @@
     "usageLevels": {
       "Brand": "House of Ekora (In-House R&D Formulation)",
       "Format": "Ready to use — just pour & insert reed sticks",
-      "Available Packs": "Out of Stock (Made to Order on Request)"
+      "Available Packs": "50 ml • 100 ml • 250 ml • 500 ml • 1 Litre"
     },
     "displayAlias": "Golden Garden",
     "isQuoteOnly": false,
-    "inStock": false,
-    "availabilityStatus": "TEMPORARILY_UNAVAILABLE",
-    "availabilityReason": "Physical batch logged — awaiting QC release and packaging verification",
+    "inStock": true,
+    "availabilityStatus": "IN_STOCK",
+    "availabilityReason": "Ready to ship",
     "images": [
       "/images/products/readymade-bases/reed/golden-garden-reed-diffuser-base.webp"
     ]
@@ -10561,7 +10561,7 @@
     "id": "8627",
     "name": "Golden Garden — Car Diffuser Base by House of Ekora (Ready to Use)",
     "category": "Car Diffuser Bases",
-    "description": "House of Ekora R&D Formulation — Lush golden botanical garden alive with sweet nectar and sunlit florals. House of Ekora R&D readymade car hanging diffuser base — no mixing or dilution required. Fill directly into refillable wooden-cap glass car diffuser bottles. Available in 10 ml trial samples, 100 ml refills, 500 ml packs, and 5 × 100 ml bundles. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: None Out-of-Stock / On Request: 10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre Olfactory Notes: Top Notes: Dewy Green Blossom & Mandarin Heart Notes: Sunlit Honeysuckle & Jasmine Base Notes: Warm Honeyed Woods Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
+    "description": "House of Ekora R&D Formulation — Lush golden botanical garden alive with sweet nectar and sunlit florals. House of Ekora R&D readymade car hanging diffuser base — no mixing or dilution required. Fill directly into refillable wooden-cap glass car diffuser bottles. Available in 10 ml trial samples, 100 ml refills, 500 ml packs, and 5 × 100 ml bundles. Formulation Segment: House of Ekora (In-House R&D) Available Pack Sizes: 10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre Out-of-Stock / On Request: None Olfactory Notes: Top Notes: Dewy Green Blossom & Mandarin Heart Notes: Sunlit Honeysuckle & Jasmine Base Notes: Warm Honeyed Woods Need a custom House of Ekora R&D scent, pop-up batch, or private-label formulation? Message us on WhatsApp (+91 9041500605).",
     "price": 135,
     "weightKg": 0.01,
     "bulkDiscountAvailable": false,
@@ -10587,8 +10587,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 500,
         "image": "/images/products/readymade-bases/car/golden-garden-car-diffuser-base.webp",
         "weightKg": 0.01
       },
@@ -10603,8 +10603,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 50,
         "image": "/images/products/readymade-bases/car/golden-garden-car-diffuser-base.webp",
         "weightKg": 0.1
       },
@@ -10619,8 +10619,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/car/golden-garden-car-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -10635,8 +10635,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 10,
         "image": "/images/products/readymade-bases/car/golden-garden-car-diffuser-base.webp",
         "weightKg": 0.5
       },
@@ -10651,8 +10651,8 @@
             "discountPct": 0
           }
         ],
-        "inStock": false,
-        "stock": 0,
+        "inStock": true,
+        "stock": 5,
         "image": "/images/products/readymade-bases/car/golden-garden-car-diffuser-base.webp",
         "weightKg": 1
       }
@@ -10687,13 +10687,13 @@
     "usageLevels": {
       "Brand": "House of Ekora (In-House R&D Formulation)",
       "Format": "Ready to use — fill car hanging diffuser",
-      "Available Packs": "Out of Stock (Made to Order on Request)"
+      "Available Packs": "10 ml • 100 ml • 500 ml • 500 ml (5 × 100 ml Bundle) • 1 Litre"
     },
     "displayAlias": "Golden Garden",
     "isQuoteOnly": false,
-    "inStock": false,
-    "availabilityStatus": "TEMPORARILY_UNAVAILABLE",
-    "availabilityReason": "Physical batch logged — awaiting QC release and packaging verification",
+    "inStock": true,
+    "availabilityStatus": "IN_STOCK",
+    "availabilityReason": "Ready to ship",
     "images": [
       "/images/products/readymade-bases/car/golden-garden-car-diffuser-base.webp"
     ]
@@ -57684,7 +57684,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "jute potli bags golden",
       "jute potli bags",
@@ -61148,7 +61147,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "jute potli bags golden size 12 cm 17 cm",
       "jute potli bags",
@@ -61731,7 +61729,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "shagun linen jute",
       "shagun linen",
@@ -75828,7 +75825,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "potli bags wedding",
       "potli bags",
@@ -81790,7 +81786,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "cherry blossom candle",
       "cherry blossom",
@@ -135003,7 +134998,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "natural loofah loofa",
       "natural loofah",
@@ -139177,7 +139171,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "epoxy clear resin and hardner ultra clear 2 1",
       "epoxy clear resin",
@@ -160434,7 +160427,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "sodium hydroxide lye flakes",
       "sodium hydroxide lye",
@@ -167525,7 +167517,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "jasmine sambac hydrosol organic",
       "jasmine sambac hydrosol",
@@ -193173,7 +193164,7 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
+    "packagingUnit": "100 g",
     "tags": [
       "turritella sea shells 2 to 3 inch 100gram",
       "turritella sea shells",
@@ -211395,7 +211386,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "glue gun 2 glue sticks included",
       "glue gun glue",
@@ -261455,7 +261445,7 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
+    "packagingUnit": "100 pcs",
     "tags": [
       "rubber buffer crash pads 100 pcs rbc",
       "rubber buffer crash",
@@ -268003,7 +267993,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "premium sunflower uv transfer stickers",
       "sunflower uv transfer",
@@ -268072,7 +268061,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "premium red poppy floral uv transfer stickers",
       "red poppy floral",
@@ -268141,7 +268129,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "premium pink petunia uv transfer stickers",
       "pink petunia uv",
@@ -268349,7 +268336,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "premium peacock feather uv transfer stickers",
       "peacock feather uv",
@@ -268418,7 +268404,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "premium peach sunflower uv transfer stickers",
       "peach sunflower uv",
@@ -268487,7 +268472,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "premium multicolor mixed floral uv transfer stickers",
       "multicolor mixed floral",
@@ -268556,7 +268540,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "premium maroon zinnia uv transfer stickers",
       "maroon zinnia uv",
@@ -268886,7 +268869,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "premium floral uv transfer stickers",
       "floral uv transfer",
@@ -269087,7 +269069,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "premium butterfly uv transfer stickers",
       "butterfly uv transfer",
@@ -276651,7 +276632,7 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
+    "packagingUnit": "100 g",
     "tags": [
       "natural spiral sea",
       "natural spiral",
@@ -276885,7 +276866,7 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
+    "packagingUnit": "100 g",
     "tags": [
       "natural decorative sea",
       "natural decorative",
@@ -277670,7 +277651,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "multi heart secret message beads",
       "multi heart secret",
@@ -288036,7 +288016,7 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
+    "packagingUnit": "500 g",
     "tags": [
       "domain:Formulation ingredients",
       "subdomain:Emollients",
@@ -295887,7 +295867,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "glue dots transparent wick stickers",
       "glue dots transparent",
@@ -298795,7 +298774,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "silicone & baking molds",
       "app:packaging-gifting",
@@ -316785,7 +316763,7 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
+    "packagingUnit": "Set of 16 pcs",
     "tags": [
       "candle colours liquid set of 16",
       "candle colours liquid",
@@ -344824,7 +344802,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "vedin",
       "candle",
@@ -345351,7 +345328,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "app:packaging-gifting",
       "domain:Botanicals & natural oils",
@@ -345531,7 +345507,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "app:skincare-cosmetics",
       "domain:Skin & lip care",
@@ -370612,7 +370587,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "disposable gloves",
       "gloves-10pc",
@@ -370771,7 +370745,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "wholesale",
       "b2b",
@@ -372179,7 +372152,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "app:home-fragrance",
       "app:perfumery",
@@ -376070,7 +376042,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "wholesale",
       "b2b",
@@ -376699,7 +376670,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "wholesale",
       "b2b",
@@ -378686,7 +378656,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "candle wick pre",
       "candle wick",
@@ -380682,7 +380651,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "app:home-fragrance",
       "domain:Home & car fragrance",
@@ -381355,7 +381323,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "jkb pharmacy pearlised",
       "jkb pharmacy",
@@ -381428,7 +381395,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "jkb pharmacy creamy",
       "jkb pharmacy",
@@ -382010,7 +381976,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "wholesale",
       "b2b",
@@ -388714,7 +388679,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "golden lotus urli",
       "golden lotus",
@@ -388868,7 +388832,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "black walnut car",
       "black walnut",
@@ -388937,7 +388900,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "wholesale",
       "b2b",
@@ -391371,7 +391333,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "inch round printed",
       "inch round",
@@ -402239,7 +402200,6 @@
         "discountPct": 0
       }
     ],
-    "packagingUnit": "Request pack size",
     "tags": [
       "1kg",
       "98% purity",

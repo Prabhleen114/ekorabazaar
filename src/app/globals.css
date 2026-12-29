@@ -292,6 +292,27 @@ html {
   animation: slideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes kenBurnsSlow {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
+}
+
+.anim-ken-burns {
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anim-ken-burns-active {
+    animation: kenBurnsSlow 6.5s ease-out forwards;
+    will-change: transform;
+  }
+
+  .anim-float-slow {
+    animation: floaty 5.5s ease-in-out infinite;
+    will-change: transform;
+  }
+}
+
 .anim-marquee {
   animation: marquee 32s linear infinite;
 }
