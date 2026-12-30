@@ -10,6 +10,7 @@ import ProductImageClient from "@/components/ProductImageClient";
 import QuickAddButton from "@/components/QuickAddButton";
 import HomepageFaqAccordion from "@/components/HomepageFaqAccordion";
 import BestSellersSection, { type BestSellerProduct } from "@/components/BestSellersSection";
+import CampaignVideosSection from "@/components/CampaignVideosSection";
 import WhySourceFromEkora from "@/components/WhySourceFromEkora";
 import BuyerNavbar from "@/components/BuyerNavbar";
 import { X, Search, FlaskConical, BookOpen, Scale } from "lucide-react";
@@ -741,6 +742,9 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
           </div>
         </div>
       </div>
+
+      {/* ── 5.05 Signature Fragrance Campaign Videos ── */}
+      <CampaignVideosSection />
 
       {/* ── 5.1 Best Sellers Section (Daily Category-Diversified & Sandwich-Spaced Showcase) ── */}
       <BestSellersSection initialItems={bestSellerProducts} />
