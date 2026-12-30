@@ -10950,8 +10950,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -10964,8 +10965,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -10981,9 +10983,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8522",
@@ -11015,8 +11017,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -11029,8 +11032,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -11046,9 +11050,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8549",
@@ -11080,8 +11084,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -11094,8 +11099,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -11111,9 +11117,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8536",
@@ -11145,8 +11151,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -11159,8 +11166,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -11176,9 +11184,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8569",
@@ -11211,8 +11219,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.03
+        "inStock": false,
+        "weightKg": 0.03,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -11225,8 +11234,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.35
+        "inStock": false,
+        "weightKg": 0.35,
+        "stock": 0
       }
     ],
     "tags": [
@@ -11242,9 +11252,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8561",
@@ -11277,8 +11287,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.03
+        "inStock": false,
+        "weightKg": 0.03,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -11291,8 +11302,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.35
+        "inStock": false,
+        "weightKg": 0.35,
+        "stock": 0
       }
     ],
     "tags": [
@@ -11308,9 +11320,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8524",
@@ -11342,8 +11354,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -11356,8 +11369,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -11373,9 +11387,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8547",
@@ -11407,8 +11421,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -11421,8 +11436,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -11438,9 +11454,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8542",
@@ -11472,8 +11488,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -11486,8 +11503,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -11503,9 +11521,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8537",
@@ -11537,8 +11555,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -11551,8 +11570,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -11568,9 +11588,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8532",
@@ -11602,8 +11622,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -11616,8 +11637,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -11633,9 +11655,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8523",
@@ -11667,8 +11689,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -11681,8 +11704,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -11698,9 +11722,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8529",
@@ -11732,8 +11756,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -11746,8 +11771,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -11763,9 +11789,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8559",
@@ -11797,8 +11823,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -11811,8 +11838,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -11828,9 +11856,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8571",
@@ -11863,8 +11891,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.03
+        "inStock": false,
+        "weightKg": 0.03,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -11877,8 +11906,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.35
+        "inStock": false,
+        "weightKg": 0.35,
+        "stock": 0
       }
     ],
     "tags": [
@@ -11894,9 +11924,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8548",
@@ -11928,8 +11958,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -11942,8 +11973,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -11959,9 +11991,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8565",
@@ -11994,8 +12026,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.03
+        "inStock": false,
+        "weightKg": 0.03,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -12008,8 +12041,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.35
+        "inStock": false,
+        "weightKg": 0.35,
+        "stock": 0
       }
     ],
     "tags": [
@@ -12025,9 +12059,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8555",
@@ -12059,8 +12093,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -12073,8 +12108,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -12090,9 +12126,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8530",
@@ -12124,8 +12160,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -12138,8 +12175,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -12155,9 +12193,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8520",
@@ -12189,8 +12227,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -12203,8 +12242,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -12220,9 +12260,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8550",
@@ -12254,8 +12294,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -12268,8 +12309,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -12285,9 +12327,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8563",
@@ -12320,8 +12362,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.03
+        "inStock": false,
+        "weightKg": 0.03,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -12334,8 +12377,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.35
+        "inStock": false,
+        "weightKg": 0.35,
+        "stock": 0
       }
     ],
     "tags": [
@@ -12351,9 +12395,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8552",
@@ -12385,8 +12429,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -12399,8 +12444,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -12416,9 +12462,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8539",
@@ -12450,8 +12496,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -12464,8 +12511,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -12481,9 +12529,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8567",
@@ -12516,8 +12564,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.03
+        "inStock": false,
+        "weightKg": 0.03,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -12530,8 +12579,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.35
+        "inStock": false,
+        "weightKg": 0.35,
+        "stock": 0
       }
     ],
     "tags": [
@@ -12547,9 +12597,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8554",
@@ -12581,8 +12631,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -12595,8 +12646,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -12612,9 +12664,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8564",
@@ -12647,8 +12699,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.03
+        "inStock": false,
+        "weightKg": 0.03,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -12661,8 +12714,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.35
+        "inStock": false,
+        "weightKg": 0.35,
+        "stock": 0
       }
     ],
     "tags": [
@@ -12678,9 +12732,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8560",
@@ -12712,8 +12766,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -12726,8 +12781,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -12743,9 +12799,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8556",
@@ -12777,8 +12833,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -12791,8 +12848,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -12808,9 +12866,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8570",
@@ -12843,8 +12901,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.03
+        "inStock": false,
+        "weightKg": 0.03,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -12857,8 +12916,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.35
+        "inStock": false,
+        "weightKg": 0.35,
+        "stock": 0
       }
     ],
     "tags": [
@@ -12874,9 +12934,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8544",
@@ -12908,8 +12968,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -12922,8 +12983,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -12939,9 +13001,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8543",
@@ -12973,8 +13035,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -12987,8 +13050,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -13004,9 +13068,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8557",
@@ -13038,8 +13102,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -13052,8 +13117,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -13069,9 +13135,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8538",
@@ -13103,8 +13169,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -13117,8 +13184,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -13134,9 +13202,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8540",
@@ -13168,8 +13236,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -13182,8 +13251,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -13199,9 +13269,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8533",
@@ -13233,8 +13303,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -13247,8 +13318,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -13264,9 +13336,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8518",
@@ -13298,8 +13370,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -13312,8 +13385,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -13329,9 +13403,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8535",
@@ -13363,8 +13437,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -13377,8 +13452,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -13394,9 +13470,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8566",
@@ -13429,8 +13505,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.03
+        "inStock": false,
+        "weightKg": 0.03,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -13443,8 +13520,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.35
+        "inStock": false,
+        "weightKg": 0.35,
+        "stock": 0
       }
     ],
     "tags": [
@@ -13460,9 +13538,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8528",
@@ -13494,8 +13572,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -13508,8 +13587,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -13525,9 +13605,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8525",
@@ -13559,8 +13639,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -13573,8 +13654,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -13590,9 +13672,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8562",
@@ -13625,8 +13707,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.03
+        "inStock": false,
+        "weightKg": 0.03,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -13639,8 +13722,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.35
+        "inStock": false,
+        "weightKg": 0.35,
+        "stock": 0
       }
     ],
     "tags": [
@@ -13656,9 +13740,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8546",
@@ -13690,8 +13774,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -13704,8 +13789,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -13721,9 +13807,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8534",
@@ -13755,8 +13841,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -13769,8 +13856,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -13786,9 +13874,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8553",
@@ -13820,8 +13908,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -13834,8 +13923,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -13851,9 +13941,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8541",
@@ -13885,8 +13975,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -13899,8 +13990,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -13916,9 +14008,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8531",
@@ -13950,8 +14042,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -13964,8 +14057,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -13981,9 +14075,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8527",
@@ -14015,8 +14109,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -14029,8 +14124,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -14046,9 +14142,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8526",
@@ -14080,8 +14176,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -14094,8 +14191,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -14111,9 +14209,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8521",
@@ -14145,8 +14243,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -14159,8 +14258,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -14176,9 +14276,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8519",
@@ -14210,8 +14310,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -14224,8 +14325,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -14241,9 +14343,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8545",
@@ -14275,8 +14377,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.05
+        "inStock": false,
+        "weightKg": 0.05,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -14289,8 +14392,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.55
+        "inStock": false,
+        "weightKg": 0.55,
+        "stock": 0
       }
     ],
     "tags": [
@@ -14306,9 +14410,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8568",
@@ -14341,8 +14445,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.03
+        "inStock": false,
+        "weightKg": 0.03,
+        "stock": 0
       },
       {
         "size": "Set of 12 pcs",
@@ -14355,8 +14460,9 @@
             "discountPct": 0
           }
         ],
-        "inStock": true,
-        "weightKg": 0.35
+        "inStock": false,
+        "weightKg": 0.35,
+        "stock": 0
       }
     ],
     "tags": [
@@ -14372,9 +14478,9 @@
       "Perfumery"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "8178",
@@ -182448,9 +182554,9 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "1051",
@@ -337730,9 +337836,9 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "3137",
@@ -390535,9 +390641,9 @@
       "soap-atelier"
     ],
     "isQuoteOnly": false,
-    "inStock": true,
-    "availabilityStatus": "IN_STOCK",
-    "availabilityReason": "Ready to ship"
+    "inStock": false,
+    "availabilityStatus": "OUT_OF_STOCK",
+    "availabilityReason": "Currently out of stock"
   },
   {
     "id": "2582",
