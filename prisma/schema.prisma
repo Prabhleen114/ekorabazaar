@@ -1107,103 +1107,7 @@ model AuditLog {
   @@index([action, createdAt(sort: Desc)])
 }
 
-// ─── Ekora Operations: Physical Stock, Formulations, Dynamic Capacity & Ledger ───
-
-model InventoryMaterial {
-  id               String   @id
-  name             String   @unique
-  materialType     String   @default("RAW_OIL")
-  stockUnit        String   @default("g")
-  isRunning        Boolean  @default(false)
-  costPerUnitINR   Float?
-  supplierRef      String?
-  identityStatus   String   @default("VERIFY")
-  freeQuantity     Float    @default(0)
-  reservedQuantity Float    @default(0)
-  safetyBuffer     Float    @default(0)
-  notes            String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-
-  lots       PhysicalLot[]
-  components FormulationComponent[]
-}
-
-model PhysicalLot {
-  id                 String   @id @default(uuid())
-  lotCode            String   @unique
-  lotClass           String
-  recordedItem       String
-  originalName       String?
-  nominalContainerMl Float?
-  densityGPerMl      Float?
-  toleranceMl        Float    @default(10)
-  formulaCode        String?
-  materialId         String?
-  loggedMl           Float?
-  recountMl          Float?
-  reservedMl         Float    @default(0)
-  crossDemandMl      Float    @default(0)
-  freeMl             Float    @default(0)
-  precision          String   @default("Exact")
-  releaseStatus      String   @default("HOLD")
-  isSellable         Boolean  @default(false)
-  actionNote         String?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
-
-  material InventoryMaterial? @relation(fields: [materialId], references: [id], onDelete: SetNull)
-
-  @@index([lotClass, releaseStatus])
-  @@index([formulaCode])
-}
-
-model Formulation {
-  id                String   @id @default(uuid())
-  code              String   @unique
-  series            String
-  commercialName    String
-  originalName      String?
-  applicationFormat String
-  carrierName       String?
-  activeLoadPct     Float?
-  batchSizeG        Float?
-  status            String   @default("ACTIVE")
-  collectionGroup   String?
-  topNote           String?
-  heartNote         String?
-  baseNote          String?
-  vibeNotes         String?
-  devNotes          String?
-  benchmarkScore    Float?
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-
-  components   FormulationComponent[]
-  variantLinks VariantFormulaLink[]
-
-  @@index([series, status])
-  @@index([applicationFormat])
-}
-
-model FormulationComponent {
-  id                String   @id @default(uuid())
-  formulationCode   String
-  materialName      String
-  materialId        String?
-  sourceFormulaCode String?
-  routeCode         String   @default("DEFAULT")
-  fraction          Float
-  gramsPerBatch     Float
-  createdAt         DateTime @default(now())
-
-  formulation Formulation        @relation(fields: [formulationCode], references: [code], onDelete: Cascade)
-  material    InventoryMaterial? @relation(fields: [materialId], references: [id], onDelete: SetNull)
-
-  @@unique([formulationCode, routeCode, materialName])
-  @@index([materialId])
-  @@index([formulationCode])
-}
+// ─── Ekora Operations: Packaging, Reservations, Stock Ledger & Analytics ───────
 
 model PackagingSpec {
   id                  String   @id @default(uuid())
@@ -1216,30 +1120,6 @@ model PackagingSpec {
   lossMlPerRun        Float    @default(0)
   notes               String?
   updatedAt           DateTime @updatedAt
-}
-
-model VariantFormulaLink {
-  id                   String   @id @default(uuid())
-  productId            String
-  variantSize          String
-  lotCode              String?
-  formulationCode      String?
-  conversionSourceCode String?
-  conversionMultiplier Float    @default(1)
-  packagingCode        String?
-  requiredMlPerUnit    Float
-  densityGPerMl        Float?
-  toleranceMl          Float    @default(10)
-  isPlanningOnly       Boolean  @default(false)
-  bazaarPriceINR       Float
-  isSellable           Boolean  @default(true)
-  updatedAt            DateTime @updatedAt
-
-  formulation Formulation? @relation(fields: [formulationCode], references: [code], onDelete: SetNull)
-
-  @@unique([productId, variantSize])
-  @@index([formulationCode])
-  @@index([lotCode])
 }
 
 model InventoryReservation {
@@ -1278,19 +1158,6 @@ model StockLedgerEntry {
 
   @@index([targetType, targetCode, createdAt(sort: Desc)])
   @@index([referenceId])
-}
-
-model ProductionBatch {
-  id              String    @id @default(uuid())
-  batchCode       String    @unique
-  formulationCode String
-  routeCode       String    @default("A")
-  orderId         String?
-  plannedGrams    Float
-  status          String    @default("PLANNED")
-  notes           String?
-  createdAt       DateTime  @default(now())
-  completedAt     DateTime?
 }
 
 model DailySiteMetric {

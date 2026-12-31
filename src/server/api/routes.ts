@@ -120,10 +120,7 @@ import {
 import {
   handleGetAdminCeoDashboard,
   handleGetAdminOperations,
-  handlePostAdminOperationsLotRelease,
   handlePostAdminOperationsPackagingUpdate,
-  handlePostAdminOperationsApproveProduct,
-  handlePostAdminOperationsBatchSimulate,
   handlePostAdminWholesaleEnquiry,
 } from './handlers/admin-operations';
 import {
@@ -260,9 +257,6 @@ export const allRoutes: RouteDefinition[] = [
   { method: 'POST', pattern: '/coupons/validate', handler: handleCouponsValidate },
   { method: 'GET', pattern: '/admin/ceo-dashboard', handler: handleGetAdminCeoDashboard },
   { method: 'GET', pattern: '/admin/operations', handler: handleGetAdminOperations },
-  { method: 'POST', pattern: '/admin/operations/lot-release', handler: handlePostAdminOperationsLotRelease },
   { method: 'POST', pattern: '/admin/operations/packaging-update', handler: handlePostAdminOperationsPackagingUpdate },
-  { method: 'POST', pattern: '/admin/operations/approve-product', handler: handlePostAdminOperationsApproveProduct },
-  { method: 'POST', pattern: '/admin/operations/batch-simulate', handler: handlePostAdminOperationsBatchSimulate },
   { method: 'POST', pattern: '/admin/wholesale-enquiries', handler: handlePostAdminWholesaleEnquiry },
 ];

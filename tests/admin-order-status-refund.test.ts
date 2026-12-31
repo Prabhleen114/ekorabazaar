@@ -6,7 +6,7 @@ const mockState = vi.hoisted(() => ({
   history: [] as any[],
   products: new Map<string, any>(),
   reservations: [] as any[],
-  lots: [] as any[],
+  packaging: [] as any[],
   ledger: [] as any[],
   hasInventoryReservationTable: false,
   isAdmin: true,
@@ -70,13 +70,12 @@ const makeTx = () => ({
       return { count };
     }),
   },
-  physicalLot: {
+  packagingSpec: {
     updateMany: vi.fn(async ({ where, data }: any) => {
       let count = 0;
-      for (const l of mockState.lots) {
-        if (l.lotCode === where.lotCode) {
-          if (data.freeMl?.increment) l.freeMl += data.freeMl.increment;
-          if (data.reservedMl?.decrement) l.reservedMl -= data.reservedMl.decrement;
+      for (const p of mockState.packaging) {
+        if (p.code === where.code) {
+          if (data.completeSetsCount?.increment) p.completeSetsCount += data.completeSetsCount.increment;
           count++;
         }
       }
@@ -88,10 +87,6 @@ const makeTx = () => ({
       mockState.ledger.push(data);
       return data;
     }),
-  },
-  variantFormulaLink: {
-    findFirst: vi.fn(async () => null),
-    findMany: vi.fn(async () => []),
   },
 });
 
@@ -185,7 +180,7 @@ describe('Admin order status update & Refunded fix', () => {
     mockState.products.set('prod-mold-1', { id: 'prod-mold-1', stock: 10 });
     mockState.products.set('prod-mold-2', { id: 'prod-mold-2', stock: 10 });
     mockState.reservations = [];
-    mockState.lots = [];
+    mockState.packaging = [];
     mockState.ledger = [];
     mockState.hasInventoryReservationTable = false;
     mockState.isAdmin = true;
@@ -249,17 +244,17 @@ describe('Admin order status update & Refunded fix', () => {
 
   it('releases active InventoryReservation rows exactly once when the table exists', async () => {
     mockState.hasInventoryReservationTable = true;
-    mockState.lots.push({ lotCode: 'INV-001', freeMl: 100, reservedMl: 100 });
+    mockState.packaging.push({ code: 'PKG-CAR-100', completeSetsCount: 1 });
     mockState.reservations.push({
       id: 'res-1',
       orderId: 'a886a7f1-ce60-4eb0-98d6-cadffb061bb6',
       productId: 'prod-mold-1',
       variantSize: '100 ml',
-      quantity: 1,
-      allocationKind: 'CUSTOMER_ORDER',
-      lotCode: 'INV-001',
-      amountReserved: 100,
-      unit: 'ml',
+      quantity: 2,
+      allocationKind: 'PACKAGING',
+      packagingCode: 'PKG-CAR-100',
+      amountReserved: 2,
+      unit: 'pcs',
       status: 'ACTIVE',
       createdAt: new Date(),
     });
@@ -271,8 +266,7 @@ describe('Admin order status update & Refunded fix', () => {
     );
     expect(first.status).toBe(200);
     expect(mockTx.current.inventoryReservation.findMany).toHaveBeenCalledTimes(1);
-    expect(mockState.lots[0].freeMl).toBe(200);
-    expect(mockState.lots[0].reservedMl).toBe(0);
+    expect(mockState.packaging[0].completeSetsCount).toBe(3);
     expect(mockState.reservations[0].status).toBe('RELEASED');
 
     // Second submission is an idempotent no-op with no duplicate history or release
@@ -284,7 +278,7 @@ describe('Admin order status update & Refunded fix', () => {
     expect(second.status).toBe(200);
     expect(secondJson.unchanged).toBe(true);
     expect(mockState.history).toHaveLength(1);
-    expect(mockState.lots[0].freeMl).toBe(200);
+    expect(mockState.packaging[0].completeSetsCount).toBe(3);
   });
 
   it('supports existing order statuses including CANCELLED even when InventoryReservation table is missing', async () => {

@@ -1,6 +1,6 @@
 # Ekorabazaar — Project State & Continuation Record
 
-Last Updated: 2026-12-28 (IST)
+Last Updated: 2026-12-31 (IST)
 Active Branch: `main`
 Latest Checkpoint Commit: `6458ce0` (`chore(checkpoint): preserve prior continuation WIP before audit and fixes`)
 Previous Work Commit: `b3434ee` (`chore: ship CTO analytics, checkout P2002, inventory ledger, CEO dashboard, and SEO upgrades`)
@@ -13,21 +13,21 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
 
 - **Checkpoint & Repository State (`6458ce0`)**:
   - Preserved all 45 prior WIP files cleanly on `main` (verified zero secrets, zero PII, zero temporary exports).
-  - Created scoped live PostgreSQL backups under `backups/checkpoint_2026-12-27/` (`pouch_0fe94d2f.json`, `bases_and_fine_fragrances.json`, `variant_formula_links.json`, `formulations.json`, `physical_lots.json`, `rec_rules_and_state.json`).
+  - Created scoped live PostgreSQL backups under `backups/checkpoint_2026-12-27/` (`pouch_0fe94d2f.json`, `bases_and_fine_fragrances.json`, `rec_rules_and_state.json`; recipe-related snapshots moved to offline local storage).
 - **TypeScript Baseline**:
   - `npx tsc --noEmit` passes with exit code `0`.
-- **Operations Ledger Seeded in Live PostgreSQL (`b3434ee` + prior sync)**:
-  - Verified live row counts: `28` `InventoryMaterial`, `40` `PhysicalLot` (`INV-001`..`INV-040`, `14` `RELEASED` & `isSellable = true`), `167` `Formulation`, `252` `FormulationComponent`, `6` `PackagingSpec`, `61` `VariantFormulaLink`, `13` `GscDailySnapshot`.
+- **Operations Dashboard Update**:
+  - Streamlined `/admin/operations` to Packaging Caps and Catalogue Audit views; retired legacy operations tables (`20261231082000_cleanup_unused_operations_tables`).
 - **Guest Checkout `P2002` & Consent-Safe Analytics (`b3434ee`)**:
   - `tests/checkout-guest-phone.test.ts` (2/2) and `tests/consent-analytics.test.ts` (4/4) pass.
 - **Readymade Base DB Sync (`64` SKUs — `8051..8113` + `8572`) & Step 2 Rupee/Paisa Reconciliation**:
-  - Audited all `6,284` active published products across PostgreSQL, `src/lib/data/products.json`, `export-catalog-json.ts`, `variants.ts`, `admin-products.ts`, `sync-readymade-bases.ts`, and `Ekora_Formulations_v6.xlsx` / `Ekora_Operations.xlsx`:
+  - Audited all `6,284` active published products across PostgreSQL, `src/lib/data/products.json`, `export-catalog-json.ts`, `variants.ts`, `admin-products.ts`, and `sync-readymade-bases.ts`:
     - Fixed `scripts/export-catalog-json.ts`: removed the destructive `/100` heuristic (`vp >= priceRupees * 50 && v?.price >= 5000`) that corrupted 7 bulk SKUs (`617`, `932`, `1283`, `2377`, `2382`, `2398`, `2404`), switched DB-variant resolution to normalize `resolveDbProductTiersToINR`, normalized `mrp` via `normalizeProductMrpToINR`, and preserved variant `id`, `stock`, and `inStock`.
     - Fixed `src/lib/variants.ts`: preserved variant-level `stock` and `inStock` on `ProductVariantNormalized` across both DB `wholesaleTiers.variants` and JSON fallback paths.
     - Fixed `src/server/api/handlers/admin-products.ts`: exported `buildStoredWholesaleTiersState` and enforced explicit `currency: isPaiseProductSource(source) ? 'PAISE' : 'INR'` whenever storing converted variant prices so admin edits can never mix `PAISE` prices with stale `currency: 'INR'`.
     - Repaired `6` `SELLER`/`SCRAPER` rows storing paise (`×100`) in live PostgreSQL: `2282` (65000->650), `5108` (28000->280 + `INR`), `768`/`769`/`772` (10900->109), `2939` (10900->109).
     - Tagged `wholesaleTiers` explicitly with `currency: 'PAISE'` & integer paise prices on `45`, `124`, `8047..8050`, and all `8051..8113, 8572`.
-    - Reconciled base inventory strictly to `Ekora_Formulations_v6.xlsx` (`Lots`: `Hold` / `Free ml = 0`, `Pack check` packaging blank -> `PackagingSpec.completeSetsCount = 0`, `Guide Step 05`: Reeds `isSellable = false`): restored the `48` deleted public `8051..8113` SKUs at `stock = 0` (`inStock: false`, `isQuoteOnly: true`) and synced `8054..8572` cleanly via `syncDependentProductStockInTx` (backup: `backups/checkpoint_2026-12-27/pre_step2_currency_bases_backup.json`; log: `backups/checkpoint_2026-12-27/step2_reconciliation_log.json`).
+    - Reconciled base inventory (`Lots` held at `stock = 0`, `PackagingSpec.completeSetsCount = 0`, Reeds non-sellable): restored the `48` deleted public `8051..8113` SKUs at `stock = 0` (`inStock: false`, `isQuoteOnly: true`) and synced `8054..8572`. (Prior reconciliation backup moved offline.)
   - Verified: `npx tsc --noEmit` exit `0`; `6` Vitest files / `84` tests pass (`currency-and-bases-regression.test.ts`, `admin-product-variants-and-status.test.ts`, `storewide-pricing-parity.test.ts`, `product-pricing-consistency.test.ts`, `inventory-ledger.test.ts`, `cart-pricing.test.ts`).
 - **Cart Loading & Update Performance Optimization**:
   - Measured before/after latency on live Railway PostgreSQL with zero added Redis/infrastructure cost (`-9.59 MB` RSS delta):
@@ -59,7 +59,7 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
 - **Specific Product `0fe94d2f-db91-4437-b2f1-e5bd6e6e6f5a`, V6 `(Inspired by ...)`, Transfer Price Removal, Catalogue Audit Batch 1 & Template Image Enforcement**:
   - Updated `0fe94d2f` in live PostgreSQL & re-exported `products.json`: title corrected to `"Jute & Cloth Drawstring Potli Pouch – 5 × 3 inch, perfect for car freshener and attar bottles"`, explicit `currency: "INR"` on all 6 variants (`₹20`, `₹220`, `₹800`, Natural & Cream studio `.webp` imagery verified at `97.9 KB` & `157.9 KB`). *(Note: warehouse physical stock count should be reconfirmed against locked `stock: 500`, as pre-`ef07c067` snapshot was `inStock: false`.)*
   - Standardized `271` `Fine Fragrances` in live PostgreSQL & `products.json` to `Fragrance Name (Inspired by [Reference Fragrance])` with verified V6 designer references (`Acqua Di Gio`, `Davidoff Cool Water Man`, `Versace Dylan Blue`, `Versace Eros`, `Tom Ford Tobacco Vanille`, `Versace Bright Crystal`) — zero invented references.
-  - Backed up `61` `VariantFormulaLink` rows (`backups/checkpoint_2026-12-27/pre_drop_house_transfer_inr.json`), added migration `prisma/migrations/20261227000000_drop_house_transfer_inr/migration.sql`, and dropped obsolete `VariantFormulaLink.houseTransferINR` from live PostgreSQL (`0` transfer/spread columns remain).
+  - Added migration `prisma/migrations/20261227000000_drop_house_transfer_inr/migration.sql` and dropped obsolete transfer-price columns (`0` transfer/spread columns remain). (Historical snapshots moved offline.)
   - Applied Catalogue Audit Batch 1 (`Ekora-Catalogue-Map.json`, backup + full rollback log in `backups/checkpoint_2026-12-27/step9_catalogue_audit_batch1_log.json`): archived `3` off-topic electronics scraped into Studio Equipment (`2753`, `2754`, `2755` -> `DRAFT`/`isActive: false`, `0` orders), normalized typo `"R O S E W a X"` -> `"Rose Wax"` (`845`), and flagged `218`, `3003`, `3034`, `4486`, `6179` as `NEEDS_REVIEW` without deleting legitimate items. Re-exported `6,281` active published products to `src/lib/data/products.json`.
   - Hardened `scripts/readymade-bases/generate_readymade_base_images.py` to enforce the single canonical master template (`template_1.jpg`) per category with output validation (`manifest count: 16`, `templates: [1]`); `fine-fragrances` already uses a single master template (`plate.png` + `label_blank.png`).
   - Fixed duplicate-lead reconciliation bug in `src/lib/leads-server.ts` where `checkout:anon_<sessionKey>` and `checkout:user_<customerId>` abandon keys were not matched on order creation/payment conversion. Aligned stale assertions in `tests/seo-fragrance-discoverability.test.ts`, `tests/streaming-metadata.test.ts`, and `tests/showcase-apriori-pouch.test.ts` with canonical `reports-09-to-19.test.ts` and `variants.ts` contracts.
@@ -87,7 +87,7 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
 - Updated `271` `Fine Fragrances` in PostgreSQL and `products.json` to `(Inspired by [Reference Fragrance])` using verified V6 references and existing supplier `(Inspired)` tags without inventing references.
 
 ### G. Transfer Price Removal (Resolved & Verified)
-- Dropped `VariantFormulaLink.houseTransferINR` from live PostgreSQL via `prisma/migrations/20261227000000_drop_house_transfer_inr/migration.sql` after backing up all 61 rows. Zero `transfer`/`spread` columns remain.
+- Dropped obsolete transfer-price columns via `prisma/migrations/20261227000000_drop_house_transfer_inr/migration.sql`. Zero `transfer`/`spread` columns remain.
 
 ### H. Catalogue Audit Implementation (Batch 1 Applied; Long-Tail Manual Queue Persisted)
 - Batch 1 (`9` high-confidence items: `2753`, `2754`, `2755` archived off-topic electronics; `845` title normalized; `218`, `3003`, `3034`, `4486`, `6179` flagged `NEEDS_REVIEW`) applied with full rollback log in `backups/checkpoint_2026-12-27/step9_catalogue_audit_batch1_log.json`. Remaining long-tail visual/document flags (`1,835` verify docs, `822` culinary title cue, `426` shape check from image, `28` similar titles, `20` design rights) are preserved for manual studio review without risky bulk guesses.
@@ -104,14 +104,12 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
 ## 3. Database Migrations & Schema Notes
 
 - Existing migrations in `prisma/migrations/` end at `20261204000000_perf_catalog_order_indexes`.
-- Subsequent schema additions (`InventoryMaterial`, `PhysicalLot`, `Formulation`, `FormulationComponent`, `PackagingSpec`, `VariantFormulaLink`, `InventoryReservation`, `StockLedgerEntry`, `ProductionBatch`, `DailySiteMetric`, `GscDailySnapshot`, `WholesaleEnquiry`, etc.) were pushed via `prisma db push` without creating matching migration folders.
-- Live DB drift resolved: `VariantFormulaLink.houseTransferINR` dropped via `prisma/migrations/20261227000000_drop_house_transfer_inr/migration.sql`.
+- Subsequent schema additions (`PackagingSpec`, `InventoryReservation`, `StockLedgerEntry`, `DailySiteMetric`, `GscDailySnapshot`, `WholesaleEnquiry`, etc.) were pushed via `prisma db push` without creating matching migration folders; retired operations tables were dropped in `20261231082000_cleanup_unused_operations_tables`.
+- Live DB drift resolved via `prisma/migrations/20261227000000_drop_house_transfer_inr/migration.sql`.
 
-### K. Live Base Inventory & Raw Material Reconciliation (`scripts/reconcile-live-bases-v6.ts`)
-- Full recoverable backup saved to `backups/checkpoint_2026-12-27/pre_reconcile_live_bases_2026-12-27.json` (`47` deleted + `17` kept base products, `28` `InventoryMaterial` rows, `61` `VariantFormulaLink` rows).
-- Merged `7` duplicate raw-oil `InventoryMaterial` rows (`MAT-017/018/024/025/026/027/028`) into canonical `MAT-001/002/003/005/007/013/015` (repointing `51` `FormulationComponent` FKs) and linked `INV-018..022` to distinct non-substitutable rows `MAT-019..023`. Result: `21` canonical rows (`3` running carriers + `12` physical raw oils totaling **940 g** under strict exact names + `6` unmatched exact-name oils at `0 g`), `12/12` raw oil `PhysicalLot` rows linked, `0` orphans.
-- Cleared all `9` prematurely sellable `VariantFormulaLink` rows (`61` total, `0` `isSellable: true` while physical lots remain `HOLD` / `freeMl: 0` and `PackagingSpec.completeSetsCount = 0`).
-- Hard-deleted `47` unmatched base SKUs (`15` Car, `17` Attar, `15` Reed — `0` ml finished lot, `0` Car-to-Reed source, `0 g` strict exact raw-oil capacity, `0` orders/carts) with `47` `ADMIN_DELETE_PRODUCT` tombstones in `AuditLog`. Kept `17` backed base SKUs (`6` Car, `6` Reed, `5` Attar, all `stock: 0` until QC release). `Fine Fragrances` (`404`), `Fragrance Oils` (`231`), and `Perfume Bases` (`617, 790, 8047..8050`) untouched.
+### K. Live Base Inventory Reconciliation (Archived)
+- Historical reconciliation scripts and snapshots were retired on 2026-12-31.
+- Hard-deleted `47` unmatched base SKUs (`15` Car, `17` Attar, `15` Reed — `0` orders/carts) with `47` `ADMIN_DELETE_PRODUCT` tombstones in `AuditLog`. Kept `17` backed base SKUs (`6` Car, `6` Reed, `5` Attar, all `stock: 0` until QC release). `Fine Fragrances` (`404`), `Fragrance Oils` (`231`), and `Perfume Bases` (`617, 790, 8047..8050`) untouched.
 - Re-exported `src/lib/data/products.json` (`6,234` active published products, `0` leaked deleted IDs).
 
 ### L. Performance-First Final SKU Audit, Client Bundle Trim, Facet Caching & Rec Hold Guards
@@ -126,19 +124,16 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
 
 ### M. P0 Inventory Reconciliation, Truthful Availability States & Image Completion
 - **Ledger hardening (`src/lib/inventory-ledger.ts`):**
-  - Deducted `crossDemandMl` on direct `lotCode` and `formulationCode` stock syncs (previously only `conversionSourceCode` subtracted cross-demand).
-  - Enforced strict packaging availability in `reserveInventoryForOrderInTx` (throws `InsufficientInventoryError` when `completeSetsCount < qty` instead of silently skipping decrement).
-  - Guarded `releaseInventoryForOrderInTx` to verify an `ORDER_PACKAGING_RESERVE` `StockLedgerEntry` exists before incrementing `PackagingSpec.completeSetsCount` (prevents fabricating packaging stock on cancel).
+  - Preserved `computeVariantPackCeiling` and idempotent `releaseInventoryForOrderInTx` for legacy `PACKAGING` `InventoryReservation` records while keeping `reserveInventoryForOrderInTx` a safe no-op.
 - **5-State Customer-Facing Availability (`src/lib/availability.ts`):**
   - Added single source of truth distinguishing `IN_STOCK`, `MADE_TO_ORDER`, `TEMPORARILY_UNAVAILABLE` (QC Hold), `QUOTE_ONLY` (Available on Quotation), and `OUT_OF_STOCK`.
   - Wired across `src/app/products/[id]/page.tsx`, `src/app/shop/ShopClient.tsx`, `src/components/PricingWidget.tsx`, `src/lib/seo.ts` (`schema.org`), and `scripts/export-catalog-json.ts` (stopped conflating `stock <= 0` with `isQuoteOnly: true` for QC-held readymade bases; emits `availabilityStatus` + `availabilityReason`).
-- **Live PostgreSQL P0 reconciliation (`scripts/reconcile-p0-inventory-and-images.ts`):**
+- **Live PostgreSQL P0 image reconciliation:**
   - Backup saved to `backups/checkpoint_2026-12-27/pre_p0_inventory_images_backup.json`.
-  - Wired missing `VariantFormulaLink` rows for **`8075`** (`Golden Hour Nectar — Car Diffuser Base`, `CAR-09` / `INV-009`, `3` rows: `100 ml` / `500 ml` / `1 Litre`, `isSellable: false` pending QC release & packaging count) → **`64`** total VFL rows covering **`17/17`** kept readymade bases.
   - Applied **`23`** approved image replacements directly in PostgreSQL: **`8075`** → `/images/products/readymade-bases/car/golden-hour-nectar-car-diffuser-base.webp` (primary, gallery & all 3 variants), **`e7132da1-8252-4cd1-9b08-c10cb035dc12`** (Palmarosa EO) → `/images/products/essential oils/ekora-bazaar-palmarosa-essential-oil.webp`, **`d75a338f-acad-40f4-8dca-5558917d59a0`** (Palmarosa Hydrosol, removed third-party `TheArtConnect` Jindeal image) → `/images/products/hydrosols/palmarosa-hydrosol.webp`, plus **`20`** local Wax `.jpg` → optimized `.webp` upgrades.
   - Locked `imageUrl` + `images` in `lockedFields` on **`537`** unlocked local-image products → **`979 / 979` (100%)** of active local `/images/` assets are now protected against scraper overwrite (`0` broken local refs).
   - Re-exported `src/lib/data/products.json` (`6,234` active products).
-  - Generated full SKU-level reports: `backups/checkpoint_2026-12-27/p0_base_inventory_report.json` (`17` `TEMPORARILY_UNAVAILABLE`, `9` `IN_STOCK`, `1` `OUT_OF_STOCK` = `2782`) and `backups/checkpoint_2026-12-27/p0_image_reconciliation_report.json` (`5,255` remaining external supplier images).
+  - Generated SKU-level image reconciliation report: `backups/checkpoint_2026-12-27/p0_image_reconciliation_report.json` (`5,255` remaining external supplier images). Base inventory report moved offline.
 - **Live production probe:** `https://ekorabazaar.in/products/8080` returned `200` with `readymade-bases/car/canopy-emerald-car-diffuser-base.webp` and `OutOfStock: true` (deploy required to ship the new `TEMPORARILY_UNAVAILABLE · QC Hold` UI & JSON-LD).
 
 ### N. Revenue Recovery, Migration Hygiene & Live Production Acceptance
@@ -168,44 +163,11 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
   - **`3997` (`Brass Lotus 3 Inches Metal Urli`):** `weightKg=0.15`, added `Star` & `Round` variants at `₹136`.
   - **`3675` (`Apple Green Agate`):** `weightKg=0.1`, added `100 gm` variant marked Out of Stock (`stock=0`, `supplierAvailable=false`, `inStock=false`).
 - Clarified **`10` brand-flagged SKUs** (`1178`, `2952`, `3051`, `3058`, `3065`, `3089`, `0f7d917b`, `ed45c97f`, `2674`, `ab6636e5`): all `10` are already `stock=50..500`, priced, weighted, and purchasable (Excel only flagged `vedini`/`jindeal` branding).
-- Clarified **`8111` (`INV-012`, `70 ml` logged, `14 ml` cross-demand = `56 ml` net) & `8112` (`INV-015`, `10 ml` logged, `2 ml` cross-demand = `8 ml` net < `10 ml` pack):** held solely because `Ekora_Formulations_v6.xlsx` `Lots` marks both `Hold / Free ml = 0` and `PackagingSpec` sets = `0`.
+- Clarified **`8111` & `8112`:** held pending offline QC/packaging confirmation (`PackagingSpec` sets = `0`).
 - Re-exported `src/lib/data/products.json` (`6,234` active products).
 
-### P. Final Ekora v6 Inventory & Formulation Architecture (`Ekora_v6_inventory_import_manifest.json`)
-- **Additive Prisma Migration (`20261228000000_v6_inventory_architecture`) + `20261227010000_add_missing_fk_indexes`:** Deployed cleanly to confirmed authoritative database **`splendid-prosperity`** (`145 MB`, `8,981` pre-import `Product` rows); Prisma Client v7.10.1 regenerated.
-  - Added `Product.displayAlias` (preserves original inventory names, sticker names, IDs, URLs, and order history).
-  - Added `PhysicalLot.originalName`, `nominalContainerMl`, `densityGPerMl`, `toleranceMl` (default `10`).
-  - Added `VariantFormulaLink.densityGPerMl`, `toleranceMl` (default `10`), `isPlanningOnly` (default `false`).
-  - Added `InventoryReservation.allocationKind` (`CUSTOMER_ORDER` / `CONVERSION_ORDER` / `PACKAGING`), `packagingCode`, and composite index `[orderId, productId, variantSize, status]`.
-- **Ledger Hardening (`src/lib/inventory-ledger.ts`):**
-  - `reserveInventoryForOrderInTx` now fetches ALL `VariantFormulaLink` rows for ordered products (blocking unmapped variants, `isSellable=false`, and `isPlanningOnly=true` with zero `DEFAULT` bypass).
-  - Atomically enforces `crossDemandMl` protection (`freeMl >= needed + crossDemandMl`) inside PostgreSQL conditional updates across direct lots AND multi-lot conversions, with pre-flight total net availability check to avoid partial locks on doomed orders.
-  - Persists dedicated `PACKAGING` allocation rows in `InventoryReservation` and restores both liquid & packaging allocations **exactly once** on cancel / payment fail / expiry.
-  - Added server-side-only `computeFeasibleFormulations` (BOM ratios and unit costs never leave the server).
-- **Live DB Import (`scripts/apply-v6-final-architecture.ts`, backup `backups/checkpoint_2026-12-28/pre_v6_final_arch_backup.json`):**
-  - Reconciled **`40/40`** independent `PhysicalLot` rows (repeated container names preserved separately; `total_cross_demand_ml = 112`).
-  - Populated `Product.displayAlias` on **`16`** matched live base/attar products without overwriting titles, IDs, or URLs.
-  - Upserted **`23`** additional attar concepts (`HE-ATTAR-TR-01..15`, `HE-ATTAR-DS-01..08`) as `DRAFT` / `isActive = false` / `stock = 0` with **`92`** workbook-priced `PAISE` variants (`50 ml` ₹300, `100 ml` ₹520, `500 ml` ₹2,270, `1 Litre` ₹4,200) and **`92`** `VariantFormulaLink` rows (`isPlanningOnly = true`, `isSellable = false`).
-  - Integrity verified: `total_lots=40`, `distinct_lot_codes=40`, `total_cross_demand_ml=112`, `orphan_components=0`, `total_vfl=156` (`92` planning-only, `0` sellable), `additional_attar_products=23`, `published_active_products=6,234`.
-  - Feasibility report (`backups/checkpoint_2026-12-28/v6_feasibility_and_integrity_report.json`): **`26 / 167`** formulations feasible from raw materials (`0` commercial-approved pending QC release).
-- **Tests:** Added `tests/v6-final-architecture.test.ts` (`4/4` pass: cross-demand protection, exact variant rejection, planning-only block, repeated-container mixed draw + simultaneous checkout + idempotent once-only release, BOM privacy). `4/4` files / `17/17` tests pass + `npx tsc --noEmit` exit `0`.
-
-### Q. CTO Review Closure: Atomic SQL Predicates, Real PostgreSQL Concurrency, `displayAlias`, Procurement Report & Vacuum Health
-- **Double `crossDemandMl` deduction bug fixed (`src/server/api/handlers/admin-operations.ts`):** `handlePostAdminOperationsLotRelease` previously subtracted `crossDemandMl` when writing `freeMl`, which would have double-deducted against `syncDependentProductStockInTx` and `reserveInventoryForOrderInTx`. Single invariant enforced everywhere: `freeMl = recountMl - reservedMl` (gross QC-released), net usable = `max(0, freeMl - crossDemandMl)`.
-- **Atomic PostgreSQL predicate (`src/lib/inventory-ledger.ts`):** Replaced `updateMany` on live DB with parameterized `$executeRaw` `UPDATE "PhysicalLot" ... WHERE "isSellable" = true AND "releaseStatus" = 'RELEASED' AND "lotClass" NOT IN ('Unknown','Sample') AND ("freeMl" - "crossDemandMl") >= needed` across both direct lots and multi-lot conversions.
-- **Shared packaging & lot fanout fixed:** Both `reserveInventoryForOrderInTx` and `releaseInventoryForOrderInTx` now fan out across `formulationCode`, `conversionSourceCode`, `lotCode`, **and** `packagingCode` so every SKU sharing a bottle/cap or lot syncs immediately.
-- **Running carriers modeled as replenishable stock (`src/lib/inventory-ledger.ts`):** `computeFormulationCapacity` now reports finite `usableFreeG = max(0, freeQuantity - reservedQuantity - safetyBuffer)` and `needsReplenishment` flag on running carriers (`DPG`, `FCO`, `Alcohol`, `Ethanol`) instead of `Infinity`.
-- **Storefront `displayAlias` & availability status propagation:** Wired `displayAlias`, `availabilityStatus`, and `availabilityReason` across `src/lib/product-types.ts`, `src/lib/product-filters.ts`, `src/lib/catalog.ts`, `scripts/export-catalog-json.ts` (`6,234` active products in `src/lib/data/products.json`), `src/app/products/[id]/page.tsx`, and `src/app/shop/ShopClient.tsx` without mutating original titles, IDs, URLs, or order history.
-- **Admin Operations API & UI (`src/server/api/handlers/admin-operations.ts`, `src/server/api/routes.ts`, `src/app/admin/operations/page.tsx`):** Added `procurementReport` (`computeProcurementUnlockReport`), `missingPackagingWarnings`, `netUsableMl`, inline packaging `POST /api/admin/operations/packaging-update` (`completeSetsCount`), and guarded batch approval `POST /api/admin/operations/approve-product` for the 23 attar concepts (rejecting unapproved/trial formulations).
-- **10 brand-flagged image replacements (`scripts/update-brand-flagged-10-images.ts`):** Replaced outdated/third-party images across `1178`, `2952`, `3051`, `3058`, `3065`, `3089`, `0f7d917b-a057-4472-af1c-60a5d9dd81d3`, `ed45c97f-46a7-4d0c-9d81-03b765c2808f`, `2674`, and `ab6636e5-0c6e-4e85-96ce-c019857e8fab` with verified `.webp` studio assets under `public/images/products/`, locked `['imageUrl','images']` in `lockedFields`, backed up prior state to `backups/checkpoint_2026-12-28/pre_10_brand_images_backup.json`, and re-exported `products.json`.
-- **Real PostgreSQL concurrency integration test (`scripts/verify-pg-concurrency-and-vacuum.ts`):** Verified `5/5` pass on live `splendid-prosperity` with isolated `__TEST_CONC_*` fixtures (cleaned up):
-  1. Simultaneous 2-order race → `1` win / `1` `InsufficientInventoryError` (`lot.freeMl=20`, `pkg.sets=0`, `prodA.stock=0`, `prodB.stock=0`).
-  2. Idempotent double-release → `rel1=1`, `rel2=0`, `lot.freeMl=120`, `pkg.sets=1`, `prodB.stock=1` (fanout restored).
-  3. Concurrent admin `crossDemandMl` raise (`10 -> 30`) → atomically blocks checkout (`120 - 30 = 90 < 100`).
-  4. Mid-flight payment crash rollback → `lot.freeMl=120`, `pkg.sets=1`.
-  5. Payment retry after release → cleanly re-acquires stock (`lot.freeMl=20`, `pkg.sets=0`).
-- **Vacuum & Backup Health (read-only):** `StagingChange` (`12.46%` dead, autovac `2026-12-08`), `Product` (`12.08%` dead, autovac `2026-12-26`); tiny ops tables below default autovacuum threshold — zero `VACUUM FULL` required. Backup `pre_v6_final_arch_backup.json` verified valid JSON (`21` mats, `40` lots, `167` formulations, `252` components, `6` packaging, `64` VFL, `30` base products).
-- **Regression, TypeScript & Production Build:** `19/19` Vitest suites (`105/105` tests) pass + `npx tsc --noEmit` exit `0` + `npm run build` (`339/339` static routes) exit `0`.
+### P. Former Operations & Inventory Architecture (Retired on 2026-12-31)
+- Legacy operations tables and scripts were removed in `20261231082000_cleanup_unused_operations_tables`. `/admin/operations` now focuses on Catalogue Audit & Packaging Caps.
 
 ### O. Post-Implementation Stability, Historical URL Recovery, Indexing, Metadata & Continuous SEO Protection (Phases 0–5)
 - **Phase 0 — Mandatory Stability Verification (`PASS` on local repo/DB integrity; `FAIL` P0 prod-vs-`.env` DB/deploy mismatch flagged):**
@@ -241,7 +203,7 @@ Scoped Backups: `backups/checkpoint_2026-12-27/` (git-ignored local snapshot bef
 1. **P0 before prod deploy:** Verify Railway web service `DATABASE_URL` / container cache explains the `5108`/`2753`/`845`/`617` live-vs-`.env` discrepancy, confirm `https://www.ekorabazaar.in/` root `301` redirect resolves without timeout, then push/deploy and run `npx prisma migrate deploy` (applies `20261227010000_add_missing_fk_indexes`).
 2. Confirm manual pricing on `617` drum + `8ec0b88e`, `bb4fb2af`, `c479fa90` (`5` vs `10` pack inversions), review the `5` missing-`categoryId` SKUs (`1735`, `1454`, `1051`, `1057`, `225`), `15` duplicate title groups, `2` Sept 7–8 `PENDING` delivered orders, and deactivate `EKO-TEST-1787201312739`.
 3. Re-submit `https://ekorabazaar.in/sitemap_index.xml` in GSC/Bing after deploy and selectively inspect priority URLs listed in `docs/seo/indexing-priorities.md` (do NOT use Google's Indexing API for ecommerce products).
-4. Confirm physical warehouse stock count for Potli Pouch `0fe94d2f-db91-4437-b2f1-e5bd6e6e6f5a` (currently locked at `stock: 500`) and Readymade Base physical lots (`Ekora_Formulations_v6.xlsx` currently holds `Free ml = 0` pending QC/packaging confirmation).
+4. Confirm physical warehouse stock count for Potli Pouch `0fe94d2f-db91-4437-b2f1-e5bd6e6e6f5a` (currently locked at `stock: 500`) and Readymade Base QC/packaging confirmation (tracked offline).
 5. Work through remaining long-tail manual studio review queues logged in `backups/checkpoint_2026-12-27/step9_catalogue_audit_batch1_log.json` and monitor `recommendationsFunnel30d` in Admin Operations.
 
 ---

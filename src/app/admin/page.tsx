@@ -344,7 +344,7 @@ export default function AdminOverviewPage() {
             href="/admin/operations"
             className="px-4 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold transition-colors"
           >
-            House of Ekora Ledger &amp; 167 Formulas &rarr;
+            Operations &amp; Catalogue Audit &rarr;
           </Link>
           <button
             type="button"

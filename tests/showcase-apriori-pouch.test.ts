@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import seedData from "@/lib/data/operations-seed-data.json";
 import { selectDiversifiedSandwichShowcase } from "@/lib/trending-showcase";
 
 describe("Trending Showcase, Inspired-by Naming, Clean Schema & 5x3 Potli Pouch", () => {
@@ -78,39 +77,9 @@ describe("Trending Showcase, Inspired-by Naming, Clean Schema & 5x3 Potli Pouch"
     expect(nextDay.map((i) => i.id)).not.toEqual(picked.map((i) => i.id));
   });
 
-  it("removes all houseTransferINR / transfer price fields from schema and seed data", () => {
+  it("removes all houseTransferINR / transfer price fields from Prisma schema", () => {
     const schemaSrc = fs.readFileSync(path.join(process.cwd(), "prisma/schema.prisma"), "utf8");
     expect(schemaSrc).not.toMatch(/houseTransferINR/i);
-
-    for (const vl of seedData.variantLinks as Array<Record<string, unknown>>) {
-      expect("houseTransferINR" in vl).toBe(false);
-    }
-    for (const ps of seedData.pricingSchedule as Array<Record<string, unknown>>) {
-      expect("houseTransferINR" in ps).toBe(false);
-      expect("spreadINR" in ps).toBe(false);
-      expect("spreadPct" in ps).toBe(false);
-    }
-  });
-
-  it("includes (Inspired by ...) on high-end perfume reference formulations DS-01..08 & FRM-086/087", () => {
-    const expected = [
-      ["DS-01", "Davidoff Cool Water Man"],
-      ["DS-02", "Davidoff Cool Water Man"],
-      ["DS-03", "Versace Dylan Blue"],
-      ["DS-04", "Versace Eros"],
-      ["DS-05", "Versace Bright Crystal"],
-      ["DS-06", "Burberry Weekend Men"],
-      ["DS-07", "Versace Bright Crystal"],
-      ["DS-08", "Acqua Di Gio"],
-      ["FRM-086", "Kayali Vanilla 28"],
-      ["FRM-087", "Tom Ford Tobacco Vanille"],
-    ];
-
-    for (const [code, brand] of expected) {
-      const f = seedData.formulations.find((row) => row.code === code);
-      expect(f, `Missing formulation ${code}`).toBeDefined();
-      expect(f?.commercialName).toContain(`(Inspired by ${brand})`);
-    }
   });
 
   it("exports product 0fe94d2f-db91-4437-b2f1-e5bd6e6e6f5a with 5x3 name, ₹20/₹220/₹800 Natural & Cream variants, and studio images", () => {
