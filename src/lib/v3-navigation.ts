@@ -463,7 +463,7 @@ export const V3_NAV_DEPARTMENTS: V3Department[] = [
             links: [
               live("sm-bc-salts", "Bath salts", "/shop?subdomain=Bath%20salts"),
               live("sm-bc-loofahs", "Loofahs", "/shop?subdomain=Bath%20accessories"),
-              live("sm-bc-saver-bags", "Soap saver bags", "/shop?subdomain=Soap%20saver%20bags"),
+              awaiting("sm-bc-saver-bags", "Soap saver bags", "/shop?subdomain=Soap%20saver%20bags", "Removed non-YK soap saver mesh bag listings during artisan-soap-bases cleanup"),
             ],
           },
         ],
@@ -1542,7 +1542,7 @@ export const V3_NAV_DEPARTMENTS: V3Department[] = [
             id: "tm-cm-soap",
             heading: "Soap tools",
             links: [
-              live("tm-cm-soap-cutters", "Soap cutters", "/shop?subdomain=Soap%20cutters"),
+              live("tm-cm-soap-cutters", "Soap cutters", "/wholesale/soap-making-tools"),
               live("tm-cm-multiwire", "Multi-wire cutters", "/shop?category=Soap%20Making%20Tools&q=wire"),
               live("tm-cm-crinkle", "Crinkle cutters", "/shop?category=Soap%20Making%20Tools&q=crinkle"),
             ],
