@@ -12,7 +12,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
           {/* Brand */}
           <div className="lg:col-span-1">
-            <Link href="/sell" aria-label="Ekora Bazaar home" className="inline-block mb-4 hover:opacity-85 transition-opacity">
+            <Link href="/" prefetch={true} aria-label="Ekora Bazaar home" className="inline-block mb-4 cursor-pointer hover:opacity-85 transition-opacity">
               <BrandLogo size="md" />
             </Link>
             <p className="text-sm text-brand-charcoal/60 mb-6 max-w-xs leading-relaxed">

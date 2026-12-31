@@ -266,6 +266,13 @@ export default function BuyerNavbar() {
     setMobileMenuOpen(false);
   };
 
+  const handleLogoClick = () => {
+    closeAllMenus();
+    if (pathname === "/") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  };
+
   const accountDisplayName =
     currentUser?.brandName || currentUser?.name?.split(" ")?.[0] || "Account";
 
@@ -455,9 +462,10 @@ export default function BuyerNavbar() {
             <div className="shrink-0">
               <Link
                 href="/"
+                prefetch={true}
                 aria-label="Ekora Bazaar home"
-                onClick={closeAllMenus}
-                className="inline-flex items-center hover:opacity-85 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A8520F] rounded-md"
+                onClick={handleLogoClick}
+                className="inline-flex items-center cursor-pointer hover:opacity-85 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A8520F] rounded-md"
               >
                 <BrandLogo size="md" />
               </Link>

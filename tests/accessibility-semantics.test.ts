@@ -26,6 +26,29 @@ describe("Accessibility landmarks, heading hierarchy, skip links, and UI overlap
     expect(carouselSrc).toContain('onEnded={goNext}');
   });
 
+  it("keeps every BrandLogo and auth/admin brand mark linked directly to the main homepage (/)", () => {
+    const brandTargets = [
+      "src/components/BuyerNavbar.tsx",
+      "src/components/Navbar.tsx",
+      "src/components/BuyerFooter.tsx",
+      "src/components/Footer.tsx",
+      "src/app/cart/page.tsx",
+      "src/app/checkout/page.tsx",
+    ];
+    for (const rel of brandTargets) {
+      const src = fs.readFileSync(path.join(root, rel), "utf8");
+      expect(src, `${rel} should wrap BrandLogo in <Link href="/">`).toMatch(
+        /<Link\s[^>]*href="\/"[\s\S]{0,400}<BrandLogo/,
+      );
+    }
+
+    const buyerNav = fs.readFileSync(path.join(root, "src/components/BuyerNavbar.tsx"), "utf8");
+    expect(buyerNav).toContain('window.scrollTo({ top: 0, behavior: "instant" })');
+
+    const adminLayout = fs.readFileSync(path.join(root, "src/app/admin/layout.tsx"), "utf8");
+    expect(adminLayout).toMatch(/<Link\s[^>]*href="\/"[^>]*>\s*Ekora Admin\s*<\/Link>/);
+  });
+
   it("avoids duplicate <header> landmark inside formulation article and <object> button-in-link in ShopClient", () => {
     const formulationSrc = fs.readFileSync(
       path.join(root, "src", "app", "formulations", "[slug]", "page.tsx"),

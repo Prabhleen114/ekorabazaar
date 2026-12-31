@@ -53,8 +53,9 @@ export default function Navbar() {
           <div className="flex-1 flex justify-start">
             <Link
               href="/"
+              prefetch={true}
               aria-label="Ekora Bazaar home"
-              className="flex items-center hover:opacity-85 transition-opacity"
+              className="flex items-center cursor-pointer hover:opacity-85 transition-opacity"
               onClick={() => setMobileMenuOpen(false)}
             >
               <BrandLogo size="md" />

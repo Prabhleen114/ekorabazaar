@@ -541,7 +541,7 @@ export default function CartPage() {
     <div className="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-6">
       {/* Brand Header */}
       <div className="flex items-center justify-between pb-3 mb-3 border-b border-stone-200">
-        <Link href="/" className="inline-flex items-center group hover:opacity-85 transition-opacity" aria-label="Ekora Bazaar Home">
+        <Link href="/" prefetch={true} className="inline-flex items-center group cursor-pointer hover:opacity-85 transition-opacity" aria-label="Ekora Bazaar Home">
           <BrandLogo size="sm" />
         </Link>
         <Link

@@ -20,7 +20,9 @@ export default function AdminDashboardLayout({ children }: { children: ReactNode
 
       {/* Mobile Top Bar */}
       <header className="md:hidden flex items-center justify-between px-4 py-3 bg-gray-800 border-b border-gray-700 sticky top-0 z-30">
-        <span className="text-lg font-bold text-white">Ekora Admin</span>
+        <Link href="/" prefetch={true} aria-label="Ekora Bazaar home" className="text-lg font-bold text-white hover:opacity-85 transition-opacity">
+          Ekora Admin
+        </Link>
         <label
           htmlFor="admin-nav-toggle"
           className="p-2 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white cursor-pointer"
@@ -39,7 +41,9 @@ export default function AdminDashboardLayout({ children }: { children: ReactNode
       {/* Sidebar */}
       <aside className="fixed md:static inset-y-0 left-0 z-40 w-64 bg-gray-800 border-r border-gray-700 flex flex-col transform -translate-x-full peer-checked:translate-x-0 md:translate-x-0 transition-transform duration-200 md:min-h-screen shrink-0">
         <div className="p-6 border-b border-gray-700 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-white">Ekora Admin</h2>
+          <Link href="/" prefetch={true} aria-label="Ekora Bazaar home" className="text-xl font-bold text-white hover:opacity-85 transition-opacity">
+            Ekora Admin
+          </Link>
           <label
             htmlFor="admin-nav-toggle"
             className="md:hidden p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700 cursor-pointer"

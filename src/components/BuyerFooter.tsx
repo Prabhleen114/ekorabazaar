@@ -11,7 +11,7 @@ export default function BuyerFooter() {
         <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-6 gap-6 md:gap-8 mb-8 md:mb-10">
           {/* Brand */}
           <div className="col-span-2 lg:col-span-2">
-            <Link href="/" aria-label="Ekora Bazaar home" className="inline-block mb-3 hover:opacity-85 transition-opacity">
+            <Link href="/" prefetch={true} aria-label="Ekora Bazaar home" className="inline-block mb-3 cursor-pointer hover:opacity-85 transition-opacity">
               <BrandLogo size="md" />
             </Link>
             <p className="text-xs sm:text-sm text-brand-charcoal/60 mb-4 max-w-xs leading-relaxed">

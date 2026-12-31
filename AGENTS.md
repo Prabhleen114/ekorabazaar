@@ -18,3 +18,10 @@ For shop, catalog, and e-commerce tasks:
 - Exclude `src/customer-intelligence` from grep, find, and git commands (e.g. `--glob '!src/customer-intelligence/**'`).
 - Do not include customer-intelligence in impact analysis or summaries.
 <!-- END:customer-intelligence-rules -->
+
+<!-- BEGIN:brand-logo-home-rule -->
+# Brand Logo Home Link Rule
+
+- Every `BrandLogo` and top-left brand wordmark across headers, footers, cart, checkout, auth, and admin layouts MUST be wrapped in `<Link href="/" prefetch={true}>` so clicking it always returns immediately to the main homepage (`/`) and jumps instantly to the top when already on `/`.
+- Enforce this invariant via `tests/accessibility-semantics.test.ts`.
+<!-- END:brand-logo-home-rule -->

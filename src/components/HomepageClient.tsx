@@ -1452,8 +1452,12 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts, h
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-8 lg:gap-10 pb-10 border-b border-[#332A22]">
             {/* Brand & Contact */}
             <div className="col-span-2 md:col-span-4 lg:col-span-4 flex flex-col gap-3">
-              <span
-                className="font-serif"
+              <Link
+                href="/"
+                prefetch={true}
+                aria-label="Ekora Bazaar home"
+                onClick={() => window.scrollTo({ top: 0, behavior: "instant" })}
+                className="font-serif self-start hover:opacity-85 transition-opacity no-underline cursor-pointer"
                 style={{
                   fontSize: "24px",
                   fontWeight: 400,
@@ -1463,7 +1467,7 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts, h
                 }}
               >
                 Ekora Bazaar
-              </span>
+              </Link>
               <p className="m-0 text-sm leading-relaxed text-[#D9D0C4] max-w-sm">
                 Factory-direct supplies for Indian craft makers. Batch-tested raw materials, low trial MOQs, and GST invoicing on every order.
               </p>

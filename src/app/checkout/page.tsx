@@ -1045,7 +1045,7 @@ export default function CheckoutPage() {
       {/* Compact Top Bar */}
       <header className="bg-white border-b border-stone-200/90 sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="inline-flex items-center group shrink-0 hover:opacity-85 transition-opacity" aria-label="Ekora Bazaar Home">
+          <Link href="/" prefetch={true} className="inline-flex items-center group shrink-0 cursor-pointer hover:opacity-85 transition-opacity" aria-label="Ekora Bazaar Home">
             <BrandLogo size="sm" />
           </Link>
 
