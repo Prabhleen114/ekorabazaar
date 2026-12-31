@@ -1,3 +1,4 @@
+import { getHomeOffer } from "@/lib/home-offer";
 import HomepageClient from "@/components/HomepageClient";
 import { getCatalogProductsByIds } from "@/lib/catalog";
 import { getDailyDiversifiedBestSellers } from "@/lib/trending-showcase";
@@ -43,9 +44,10 @@ export default async function BuyerHomePage() {
   const faqSchema = generateFaqSchema(HOMEPAGE_FAQS);
 
   const trendingProductIds = ["790", "904", "907", "905"];
-  const [resolvedTrending, bestSellerProducts] = await Promise.all([
+  const [resolvedTrending, bestSellerProducts, homeOffer] = await Promise.all([
     getCatalogProductsByIds(trendingProductIds),
     getDailyDiversifiedBestSellers(12),
+    getHomeOffer(),
   ]);
   const trendingProducts = trendingProductIds
     .map((id) => resolvedTrending.find((p) => String(p.id) === id))
@@ -69,7 +71,7 @@ export default async function BuyerHomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serialize(faqSchema, { isJSON: true }) }}
       />
-      <HomepageClient trendingProducts={trendingProducts} bestSellerProducts={bestSellerProducts} />
+      <HomepageClient homeOffer={homeOffer} trendingProducts={trendingProducts} bestSellerProducts={bestSellerProducts} />
     </>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -13,10 +13,8 @@ import BestSellersSection, { type BestSellerProduct } from "@/components/BestSel
 import CampaignVideosSection from "@/components/CampaignVideosSection";
 import WhySourceFromEkora from "@/components/WhySourceFromEkora";
 import BuyerNavbar from "@/components/BuyerNavbar";
-import HeroShowcaseCarousel from "@/components/HeroShowcaseCarousel";
-import { X, Search, FlaskConical, BookOpen, Scale } from "lucide-react";
-
-const CRAFT_WORDS = ["Candles", "Skincare", "Soaps", "Perfumes", "Attars", "Resin art", "Chocolates"];
+import MakerNavigator, { type PublicOffer } from "@/components/MakerNavigator";
+import { FlaskConical, BookOpen, Scale, Compass, Calculator, ClipboardList, Sparkles } from "lucide-react";
 
 interface TrendingProduct {
   id: string | number;
@@ -32,22 +30,14 @@ interface TrendingProduct {
 }
 
 interface HomepageClientProps {
+  homeOffer?: PublicOffer | null;
   trendingProducts: TrendingProduct[];
   bestSellerProducts?: BestSellerProduct[];
 }
 
-export default function HomepageClient({ trendingProducts, bestSellerProducts }: HomepageClientProps) {
+export default function HomepageClient({ trendingProducts, bestSellerProducts, homeOffer }: HomepageClientProps) {
   const router = useRouter();
   const coverTrackRef = useRef<HTMLDivElement>(null);
-  const [craftWordIndex, setCraftWordIndex] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCraftWordIndex((prev) => (prev + 1) % CRAFT_WORDS.length);
-    }, 2800);
-    return () => clearInterval(timer);
-  }, []);
-
   const scrollTrack = (dir: number) => {
     if (!coverTrackRef.current) return;
     const track = coverTrackRef.current;
@@ -61,30 +51,6 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
       el.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
     }
   };
-
-  const tickerItems = [
-    { label: "Candle wax", href: "/shop?category=Candle%20Waxes%20%26%20Additives" },
-    { label: "Soap bases", href: "/shop?category=Artisan%20Soap%20Bases" },
-    { label: "Perfume oils", href: "/shop?category=Fragrance%20Oils" },
-    { label: "Silicone moulds", href: "/shop?category=Eco-Resin%20%26%20Stone%20Moulds" },
-    { label: "Resin moulds", href: "/shop?category=Eco-Resin%20%26%20Stone%20Moulds" },
-    { label: "Colour powders", href: "/shop?category=Micas%20%26%20Pigments" },
-    { label: "Candle jars", href: "/shop?category=Candle%20Jars%20%26%20Containers" },
-    { label: "Attar bottles", href: "/shop?category=Attar%20%26%20Perfume%20Bottles" },
-    { label: "Gypsum powder", href: "/shop?q=gypsum" },
-    { label: "Essential oils", href: "/shop?category=Essential%20Oils" },
-    { label: "Chocolate moulds", href: "/shop?category=Culinary%20%26%20Fondant%20Moulds" },
-    { label: "Diffuser bottles & reeds", href: "/shop?category=Diffuser%20Bottles%20%26%20Reed%20Sticks" },
-    { label: "Car hanging diffusers", href: "/shop?category=Car%20Hanging%20Diffusers" },
-    { label: "Gift bags", href: "/shop?category=Gift%20Bags%20%26%20Pouches" },
-    { label: "Labels & stickers", href: "/shop?category=Stickers%20%26%20Labels" },
-    { label: "Body scrubs", href: "/shop?category=Body%20%26%20Facial%20Scrubs" },
-    { label: "Shea & cocoa butter", href: "/shop?category=Raw%20Butters%20%26%20Carrier%20Oils" },
-    { label: "Cosmetic Actives", href: "/wholesale/cosmetic-formulation-actives" },
-    { label: "Floral Hydrosols", href: "/wholesale/hydrosols-floral-waters" },
-    { label: "Metal Urlis & Decor", href: "/wholesale/decor-accessories" },
-    { label: "DIY Casting Kits", href: "/wholesale/diy-starter-kits" },
-  ];
 
   const slides = [
     {
@@ -322,10 +288,8 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
 
   return (
     <div
+      className="ek-home"
       style={{
-        fontFamily: "'Lato', system-ui, sans-serif",
-        color: "#1A1613",
-        background: "#FAF8F4",
         width: "100%",
         boxSizing: "border-box",
         overflowX: "hidden",
@@ -334,285 +298,15 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
       <BuyerNavbar />
 
       <main id="main-content">
-      {/* ── 3.1 Mobile Category Quick Navigation ── */}
-      <nav
-        className="flex md:hidden overflow-x-auto py-2.5 px-4 gap-2 bg-white border-b border-[#E8E2D9] no-scrollbar scroll-smooth"
-        aria-label="Mobile quick categories"
-        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-      >
-        <Link
-          href="/shop"
-          className="shrink-0 bg-[#1A1613] text-white text-xs font-bold px-3.5 py-2 rounded-full flex items-center gap-1.5 shadow-2xs"
-        >
-          All Shop
-        </Link>
-        <Link
-          href="/shop?category=Fragrance%20Oils"
-          className="shrink-0 bg-[#F5F2EC] text-[#1A1613] border border-[#E8E2D9] text-xs font-semibold px-3.5 py-2 rounded-full hover:border-[#1A1613]"
-        >
-          Fragrance Oils (from ₹109)
-        </Link>
-        <Link
-          href="/shop?department=Precision%20Studio%20Moulds&sort=price_asc"
-          className="shrink-0 bg-[#F5F2EC] text-[#1A1613] border border-[#E8E2D9] text-xs font-semibold px-3.5 py-2 rounded-full hover:border-[#1A1613]"
-        >
-          Silicone Moulds (from ₹38)
-        </Link>
-        <Link
-          href="/shop?discipline=candle-studio"
-          className="shrink-0 bg-[#F5F2EC] text-[#1A1613] border border-[#E8E2D9] text-xs font-semibold px-3.5 py-2 rounded-full hover:border-[#1A1613]"
-        >
-          Candle Wax &amp; Wicks
-        </Link>
-        <Link
-          href="/shop?discipline=soap-atelier"
-          className="shrink-0 bg-[#F5F2EC] text-[#1A1613] border border-[#E8E2D9] text-xs font-semibold px-3.5 py-2 rounded-full hover:border-[#1A1613]"
-        >
-          Soap Bases
-        </Link>
-        <Link
-          href="/shop?q=gypsum"
-          className="shrink-0 bg-[#F5F2EC] text-[#1A1613] border border-[#E8E2D9] text-xs font-semibold px-3.5 py-2 rounded-full hover:border-[#1A1613]"
-        >
-          Gypsum ₹110/kg
-        </Link>
-        <Link
-          href="/shop?department=Vessels%20%26%20Packaging%20Studio"
-          className="shrink-0 bg-[#F5F2EC] text-[#1A1613] border border-[#E8E2D9] text-xs font-semibold px-3.5 py-2 rounded-full hover:border-[#1A1613]"
-        >
-          Packaging (from ₹5)
-        </Link>
-      </nav>
+      <MakerNavigator items={bestSellerProducts} offer={homeOffer} />
 
-      {/* ── 4. Hero Section ── */}
-      <section
-        style={{
-          padding: "clamp(20px, 3.5vw, 38px) clamp(16px, 4vw, 40px) clamp(24px, 4vw, 40px)",
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "32px 56px",
-          alignItems: "center",
-          maxWidth: "1360px",
-          margin: "0 auto",
-          boxSizing: "border-box",
-        }}
-      >
-        <div style={{ flex: "1.4 1 380px", minWidth: 0, display: "flex", flexDirection: "column", gap: "18px" }}>
-          <span
-            className="anim-rise"
-            style={{
-              alignSelf: "flex-start",
-              fontSize: "12px",
-              fontWeight: 700,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              color: "#0B6B4E",
-              background: "#E3F5EE",
-              padding: "6px 12px",
-              borderRadius: "6px",
-            }}
-          >
-            Factory price · No middleman
-          </span>
-
-          <h1
-            aria-label="Make your own candles, soaps, perfumes, resin art and chocolates"
-            style={{
-              margin: 0,
-              fontFamily: "'Playfair Display', Georgia, serif",
-              fontWeight: 600,
-              fontSize: "clamp(36px, 5vw, 64px)",
-              lineHeight: 1.2,
-              letterSpacing: "-0.01em",
-            }}
-          >
-            <span aria-hidden="true" style={{ display: "block" }}>
-              Make your own{" "}
-            </span>
-            <span
-              aria-hidden="true"
-              style={{
-                display: "block",
-                minHeight: "1.25em",
-                color: "#A8520F",
-                position: "relative",
-                overflow: "hidden",
-              }}
-            >
-              <span
-                key={craftWordIndex}
-                className="inline-block whitespace-nowrap transition-opacity duration-300 motion-reduce:transition-none"
-              >
-                {CRAFT_WORDS[craftWordIndex]}
-              </span>
-            </span>
-          </h1>
-
-          <p style={{ margin: 0, fontSize: "18px", lineHeight: 1.55, color: "#4A423B", maxWidth: "560px" }}>
-            India&apos;s raw material &amp; formulation ingredient marketplace — candle waxes, skincare actives, hydrosols, silicone moulds, fine fragrance oils, and packaging straight from verified studio lots.
-          </p>
-
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
-            <a
-              href="#collection"
-              style={{
-                background: "#A8520F",
-                color: "#fff",
-                fontWeight: 700,
-                fontSize: "14px",
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-                padding: "16px 24px",
-                borderRadius: "8px",
-                display: "inline-flex",
-                alignItems: "center",
-                textDecoration: "none",
-              }}
-            >
-              See what you can make →
-            </a>
-            <Link
-              href="/classes"
-              style={{
-                background: "#fff",
-                color: "#1A1613",
-                border: "1.5px solid #1A1613",
-                fontWeight: 700,
-                fontSize: "14px",
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-                padding: "14px 24px",
-                borderRadius: "8px",
-                display: "inline-flex",
-                alignItems: "center",
-                textDecoration: "none",
-              }}
-            >
-              First time? Starter kits
-            </Link>
-          </div>
-
-          {/* Key Buyer Value Highlights */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-            <div className="px-3 py-2 rounded-xl bg-white/90 border border-[#E8E2D9] text-xs">
-              <strong className="block text-[#1A1613]">Low Trial MOQs</strong>
-              <span className="text-[11px] text-[#6B625A]">Test before bulk scaling</span>
-            </div>
-            <div className="px-3 py-2 rounded-xl bg-white/90 border border-[#E8E2D9] text-xs">
-              <strong className="block text-[#1A1613]">Lab &amp; IFRA Docs</strong>
-              <span className="text-[11px] text-[#6B625A]">COA, TDS &amp; purity specs</span>
-            </div>
-            <div className="px-3 py-2 rounded-xl bg-white/90 border border-[#E8E2D9] text-xs">
-              <strong className="block text-[#1A1613]">GST B2B Invoices</strong>
-              <span className="text-[11px] text-[#6B625A]">Instant tax credit slabs</span>
-            </div>
-            <div className="px-3 py-2 rounded-xl bg-white/90 border border-[#E8E2D9] text-xs">
-              <strong className="block text-[#1A1613]">Pan-India Dispatch</strong>
-              <span className="text-[11px] text-[#6B625A]">48-hr factory fulfilment</span>
-            </div>
-          </div>
-
-          {/* Quick Studio Tools Bar */}
-          <div className="pt-2 flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-[#5C534B]">
-            <span className="font-bold text-[#A8520F] uppercase tracking-wider text-[11px] shrink-0">
-              Free Maker Resources:
-            </span>
-            <Link
-              href="/formulations"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#D5CDBF] hover:border-[#A8520F] hover:text-[#A8520F] transition-all shadow-xs"
-            >
-              <FlaskConical className="w-3.5 h-3.5 text-[#A8520F]" aria-hidden="true" />
-              <span>Formulations</span>
-            </Link>
-            <Link
-              href="/guides"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#D5CDBF] hover:border-[#A8520F] hover:text-[#A8520F] transition-all shadow-xs"
-            >
-              <BookOpen className="w-3.5 h-3.5 text-[#A8520F]" aria-hidden="true" />
-              <span>Sourcing Guides</span>
-            </Link>
-            <Link
-              href="/tools/fragrance-load-calculator"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-300/80 hover:bg-amber-100/80 text-amber-950 font-semibold transition-all shadow-xs"
-            >
-              <Scale className="w-3.5 h-3.5 text-[#A8520F]" aria-hidden="true" />
-              <span>Fragrance Calculator</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Right-Half Media & Video Showcase Carousel */}
-        <HeroShowcaseCarousel />
-      </section>
-
-      {/* ── 5. Scrolling Ticker ── */}
-      <div
-        className="ticker-container"
-        role="marquee"
-        aria-label="A few of the things we sell"
-        style={{
-          background: "#A8520F",
-          color: "#fff",
-          overflow: "hidden",
-          whiteSpace: "nowrap",
-          padding: "14px 0",
-        }}
-      >
-        <div className="anim-marquee" style={{ display: "inline-flex", width: "max-content" }}>
-          <div style={{ display: "inline-flex" }}>
-            {tickerItems.map((item, idx) => (
-              <Link
-                key={idx}
-                href={item.href}
-                style={{
-                  fontSize: "15px",
-                  fontWeight: 700,
-                  letterSpacing: "0.06em",
-                  textTransform: "uppercase",
-                  padding: "0 22px",
-                  color: "#fff",
-                  textDecoration: "none",
-                  display: "inline-flex",
-                  alignItems: "center",
-                }}
-              >
-                {item.label}{" "}
-                <span aria-hidden="true" style={{ opacity: 0.55, paddingLeft: "22px" }}>
-                  ✦
-                </span>
-              </Link>
-            ))}
-          </div>
-          <div aria-hidden="true" style={{ display: "inline-flex" }}>
-            {tickerItems.map((item, idx) => (
-              <Link
-                key={`dup-${idx}`}
-                href={item.href}
-                style={{
-                  fontSize: "15px",
-                  fontWeight: 700,
-                  letterSpacing: "0.06em",
-                  textTransform: "uppercase",
-                  padding: "0 22px",
-                  color: "#fff",
-                  textDecoration: "none",
-                  display: "inline-flex",
-                  alignItems: "center",
-                }}
-              >
-                {item.label}{" "}
-                <span style={{ opacity: 0.55, paddingLeft: "22px" }}>✦</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ── 5.05 Signature Fragrance Campaign Videos ── */}
+      {/* ── 5.05 Signature Fragrance Campaign Videos (retained directly below Shop by Category) ── */}
       <CampaignVideosSection />
 
-      {/* ── 5.1 Best Sellers Section (Daily Category-Diversified & Sandwich-Spaced Showcase) ── */}
-      <BestSellersSection initialItems={bestSellerProducts} />
+      {/* ── 5.1 Best Sellers Section (original image style & product names) ── */}
+      <div id="bestsellers" style={{ scrollMarginTop: 170 }}>
+        <BestSellersSection initialItems={bestSellerProducts} />
+      </div>
 
       {/* ── 5.2 Why Source from Ekora? ── */}
       <WhySourceFromEkora />
@@ -656,10 +350,12 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
             <h2
               style={{
                 margin: 0,
-                fontFamily: "'Playfair Display', Georgia, serif",
-                fontWeight: 600,
+                fontFamily: "var(--font-playfair), Georgia, serif",
+                fontWeight: 400,
                 fontSize: "clamp(28px, 3.4vw, 42px)",
-                lineHeight: 1.15,
+                lineHeight: 1.12,
+                letterSpacing: "-0.03em",
+                color: "#291E17",
               }}
             >
               Swipe through everything
@@ -795,7 +491,7 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
         <div
           id="cover-track"
           ref={coverTrackRef}
-          className="no-scrollbar"
+          className="no-scrollbar ek-track"
           style={{
             display: "flex",
             gap: "20px",
@@ -1248,7 +944,7 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
           </p>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: "20px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: "20px" }}>
           {departments.map((dept, dIdx) => (
             <div
               key={dIdx}
@@ -1509,16 +1205,16 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
       <section
         id="academy-tools"
         style={{
-          background: "#FAF8F4",
-          borderTop: "1px solid #E8E2D9",
-          borderBottom: "1px solid #E8E2D9",
+          background: "#FCF9F4",
+          borderTop: "1px solid #E5DAD0",
+          borderBottom: "1px solid #E5DAD0",
         }}
       >
         <div
           style={{
-            maxWidth: "1360px",
+            maxWidth: "1440px",
             margin: "0 auto",
-            padding: "clamp(40px, 6vw, 72px) clamp(16px, 4vw, 40px)",
+            padding: "clamp(40px, 6vw, 72px) clamp(20px, 4.7vw, 72px)",
             boxSizing: "border-box",
             display: "flex",
             flexDirection: "column",
@@ -1528,11 +1224,11 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
           <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
             <span
               style={{
-                fontSize: "12px",
-                fontWeight: 700,
-                letterSpacing: "0.12em",
+                fontSize: "11px",
+                fontWeight: 600,
+                letterSpacing: "0.16em",
                 textTransform: "uppercase",
-                color: "#A8520F",
+                color: "#9F481C",
               }}
             >
               The Maker Academy &bull; Free Studio Resources
@@ -1542,53 +1238,54 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
                 <h2
                   style={{
                     margin: 0,
-                    fontFamily: "'Playfair Display', Georgia, serif",
-                    fontWeight: 600,
-                    fontSize: "clamp(26px, 3.5vw, 42px)",
-                    lineHeight: 1.15,
-                    color: "#1A1613",
+                    fontFamily: "var(--font-playfair), Georgia, serif",
+                    fontWeight: 400,
+                    fontSize: "clamp(28px, 3.5vw, 42px)",
+                    lineHeight: 1.12,
+                    letterSpacing: "-0.03em",
+                    color: "#291E17",
                   }}
                 >
                   Master recipes, testing guides &amp; free studio calculators
                 </h2>
-                <p style={{ margin: "8px 0 0", fontSize: "16px", color: "#5C534B", maxWidth: "680px", lineHeight: 1.55 }}>
-                  Everything you need to formulate, calculate, and batch-produce candles, soaps, and perfumes with professional consistency.
+                <p style={{ margin: "8px 0 0", fontSize: "16px", color: "#66584F", maxWidth: "700px", lineHeight: 1.55 }}>
+                  Everything you need to formulate, calculate, build custom starter kits with Scent Quest, and batch-produce with consistency.
                 </p>
               </div>
               <Link
                 href="/formulations"
-                className="hidden md:inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#A8520F] hover:text-[#8f440b] shrink-0"
+                className="hidden md:inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#9F481C] hover:underline shrink-0"
               >
                 <span>View all formulations &rarr;</span>
               </Link>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
             {/* Card 1: Master Formulations */}
-            <div className="bg-white border border-[#E8E2D9] rounded-2xl p-6 sm:p-7 flex flex-col justify-between hover:shadow-md transition-shadow group">
+            <div className="bg-white border border-[#E5DAD0] rounded-2xl p-6 flex flex-col justify-between hover:border-[#291E17] hover:shadow-md transition-all group">
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="w-12 h-12 rounded-xl bg-amber-50 text-[#A8520F] flex items-center justify-center font-bold group-hover:bg-[#A8520F] group-hover:text-white transition-colors">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-11 h-11 rounded-xl bg-[#F5EEE5] text-[#9F481C] flex items-center justify-center group-hover:bg-[#9F481C] group-hover:text-white transition-colors">
                     <FlaskConical className="w-5 h-5" aria-hidden="true" />
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#A8520F] bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200/60">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9F481C] bg-[#FCF9F4] px-2.5 py-1 rounded-full border border-[#E5DAD0]">
                     20+ Formulations
                   </span>
                 </div>
                 <div>
-                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-900 mb-2 group-hover:text-[#A8520F] transition-colors">
+                  <h3 className="font-serif text-[22px] font-normal tracking-[-0.02em] text-[#291E17] mb-2 group-hover:text-[#9F481C] transition-colors">
                     Master Formulations
                   </h3>
-                  <p className="text-sm text-stone-600 leading-relaxed m-0">
-                    Production-grade, batch-tested recipes for soy candles, melt &amp; pour soaps, hair serums, and fine fragrances with exact percentage breakdowns and pour temperatures.
+                  <p className="text-sm text-[#66584F] leading-relaxed m-0">
+                    Batch-tested recipes for soy candles, melt &amp; pour soaps, hair serums, and fine fragrances with exact percentages and pour temperatures.
                   </p>
                 </div>
               </div>
-              <div className="pt-6 mt-6 border-t border-stone-100">
+              <div className="pt-5 mt-5 border-t border-[#F0E8DE]">
                 <Link
                   href="/formulations"
-                  className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#A8520F] hover:underline"
+                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#9F481C] hover:underline"
                 >
                   <span>Explore Master Recipes &rarr;</span>
                 </Link>
@@ -1596,29 +1293,29 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
             </div>
 
             {/* Card 2: Sourcing & Quality Guides */}
-            <div className="bg-white border border-[#E8E2D9] rounded-2xl p-6 sm:p-7 flex flex-col justify-between hover:shadow-md transition-shadow group">
+            <div className="bg-white border border-[#E5DAD0] rounded-2xl p-6 flex flex-col justify-between hover:border-[#291E17] hover:shadow-md transition-all group">
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="w-12 h-12 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center font-bold group-hover:bg-[#1A1613] group-hover:text-white transition-colors">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-11 h-11 rounded-xl bg-[#F5EEE5] text-[#291E17] flex items-center justify-center group-hover:bg-[#291E17] group-hover:text-white transition-colors">
                     <BookOpen className="w-5 h-5" aria-hidden="true" />
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-stone-600 bg-stone-100 px-2.5 py-1 rounded-full border border-stone-200">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#66584F] bg-[#FCF9F4] px-2.5 py-1 rounded-full border border-[#E5DAD0]">
                     Quality Specs
                   </span>
                 </div>
                 <div>
-                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-900 mb-2 group-hover:text-[#A8520F] transition-colors">
+                  <h3 className="font-serif text-[22px] font-normal tracking-[-0.02em] text-[#291E17] mb-2 group-hover:text-[#9F481C] transition-colors">
                     Sourcing &amp; Quality Guides
                   </h3>
-                  <p className="text-sm text-stone-600 leading-relaxed m-0">
-                    Critical specifications and test benchmarks: 99% heavy metal test certificates for gypsum, IFRA compliance standards, and wax melt point comparisons.
+                  <p className="text-sm text-[#66584F] leading-relaxed m-0">
+                    Critical specs and test benchmarks: heavy metal test certificates for gypsum, IFRA compliance limits, and wax melt point comparisons.
                   </p>
                 </div>
               </div>
-              <div className="pt-6 mt-6 border-t border-stone-100">
+              <div className="pt-5 mt-5 border-t border-[#F0E8DE]">
                 <Link
                   href="/guides"
-                  className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#A8520F] hover:underline"
+                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#9F481C] hover:underline"
                 >
                   <span>Read Sourcing Guides &rarr;</span>
                 </Link>
@@ -1626,48 +1323,106 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
             </div>
 
             {/* Card 3: Fragrance Load Calculator */}
-            <div className="bg-white border border-[#E8E2D9] rounded-2xl p-6 sm:p-7 flex flex-col justify-between hover:shadow-md transition-shadow group relative overflow-hidden">
+            <div className="bg-white border border-[#E5DAD0] rounded-2xl p-6 flex flex-col justify-between hover:border-[#291E17] hover:shadow-md transition-all group">
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold group-hover:bg-emerald-700 group-hover:text-white transition-colors">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-11 h-11 rounded-xl bg-[#E3F5EE] text-[#0B6B4E] flex items-center justify-center group-hover:bg-[#0B6B4E] group-hover:text-white transition-colors">
                     <Scale className="w-5 h-5" aria-hidden="true" />
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0B6B4E] bg-[#E3F5EE] px-2.5 py-1 rounded-full border border-[#BCE3D4]">
                     100% Free Tool
                   </span>
                 </div>
                 <div>
-                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-stone-900 mb-2 group-hover:text-emerald-700 transition-colors">
+                  <h3 className="font-serif text-[22px] font-normal tracking-[-0.02em] text-[#291E17] mb-2 group-hover:text-[#0B6B4E] transition-colors">
                     Fragrance Load Calculator
                   </h3>
-                  <p className="text-sm text-stone-600 leading-relaxed m-0">
-                    Never guess your fragrance grams again. Enter your target batch weight and desired fragrance percentage (6%–12%) for instant, precise wax and oil grams.
+                  <p className="text-sm text-[#66584F] leading-relaxed m-0">
+                    Never guess fragrance grams again. Enter your batch weight and desired load (6%–12%) for instant, exact wax and oil weights.
                   </p>
                 </div>
               </div>
-              <div className="pt-6 mt-6 border-t border-stone-100">
+              <div className="pt-5 mt-5 border-t border-[#F0E8DE]">
                 <Link
                   href="/tools/fragrance-load-calculator"
-                  className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-800 hover:underline"
+                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#0B6B4E] hover:underline"
                 >
                   <span>Launch Free Calculator &rarr;</span>
                 </Link>
               </div>
             </div>
+
+            {/* Card 4: Scent Quest Custom Workbench */}
+            <div className="bg-[#291E17] border border-[#291E17] rounded-2xl p-6 flex flex-col justify-between hover:shadow-lg transition-all group text-[#FCF9F4]">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-11 h-11 rounded-xl bg-[#9F481C] text-white flex items-center justify-center group-hover:bg-[#F3C48F] group-hover:text-[#291E17] transition-colors">
+                    <Compass className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F3C48F] bg-white/10 px-2.5 py-1 rounded-full border border-white/15">
+                    Interactive Builder
+                  </span>
+                </div>
+                <div>
+                  <h3 className="font-serif text-[22px] font-normal tracking-[-0.02em] text-white mb-2">
+                    Scent Quest
+                  </h3>
+                  <p className="text-sm text-[#E5DAD0] leading-relaxed m-0">
+                    Build your custom candle, soap, or perfume kit step by step — pick your base, scent, colour &amp; vessel from live in-stock SKUs.
+                  </p>
+                </div>
+              </div>
+              <div className="pt-5 mt-5 border-t border-white/15">
+                <Link
+                  href="/classes#scent-quest"
+                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#F3C48F] hover:text-white hover:underline"
+                >
+                  <span>Launch Scent Quest &rarr;</span>
+                </Link>
+              </div>
+            </div>
           </div>
 
-          <div className="bg-white border border-[#E8E2D9] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          {/* Extra Studio Tools Strip */}
+          <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-[#66584F]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9F481C] mr-1">
+              More Free Tools:
+            </span>
+            <Link
+              href="/tools/soap-lye-calculator"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#E5DAD0] text-[#291E17] hover:border-[#9F481C] hover:text-[#9F481C] transition-colors no-underline"
+            >
+              <Calculator className="w-3.5 h-3.5 text-[#9F481C]" aria-hidden="true" />
+              <span>Soap Lye Calculator</span>
+            </Link>
+            <Link
+              href="/tools/batch-cost-and-test-log"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#E5DAD0] text-[#291E17] hover:border-[#9F481C] hover:text-[#9F481C] transition-colors no-underline"
+            >
+              <ClipboardList className="w-3.5 h-3.5 text-[#9F481C]" aria-hidden="true" />
+              <span>Batch Cost &amp; Test Log</span>
+            </Link>
+            <Link
+              href="/samples"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#E5DAD0] text-[#291E17] hover:border-[#9F481C] hover:text-[#9F481C] transition-colors no-underline"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#9F481C]" aria-hidden="true" />
+              <span>Fragrance Sample Packs</span>
+            </Link>
+          </div>
+
+          <div className="bg-white border border-[#E5DAD0] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#A8520F] block">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9F481C] block">
                 Maker Knowledge Base &bull; 125+ Tutorials
               </span>
-              <p className="text-sm sm:text-base font-serif font-bold text-stone-900 m-0">
+              <p className="text-base sm:text-lg font-serif font-normal text-[#291E17] m-0">
                 Explore step-by-step guides for candle making, soap crafting, perfumery, and shampoo bases
               </p>
             </div>
             <Link
               href="/blog"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1A1613] hover:bg-[#A8520F] text-white text-xs font-bold uppercase tracking-wider transition-colors shrink-0 no-underline"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#291E17] hover:bg-[#9F481C] text-white text-xs font-semibold uppercase tracking-[0.1em] transition-colors shrink-0 no-underline"
             >
               <span>Read Maker Blog &rarr;</span>
             </Link>
@@ -1676,92 +1431,240 @@ export default function HomepageClient({ trendingProducts, bestSellerProducts }:
       </section>
 
       {/* ── 11. SEO & FAQ Accordion ── */}
-      <section className="max-w-6xl mx-auto px-4 md:px-6 py-12" aria-labelledby="aeo-faq-heading">
+      <section className="max-w-6xl mx-auto px-5 sm:px-6 py-12 sm:py-16" aria-labelledby="aeo-faq-heading">
         <h2 id="aeo-faq-heading" className="sr-only">
-          About Ekora Bazaar Wholesale & Raw Materials
+          About Ekora Bazaar Wholesale &amp; Raw Materials
         </h2>
         <HomepageFaqAccordion />
       </section>
       </main>
 
-      {/* ── 12. Footer ── */}
-      <footer style={{ background: "#1A1613", color: "#D9D0C4" }}>
+      {/* ── 12. Consolidated Dark Footer ── */}
+      <footer className="ek-footer bg-[#1A1613] text-[#D9D0C4] font-sans">
         <div
           style={{
-            maxWidth: "1360px",
+            maxWidth: "1440px",
             margin: "0 auto",
-            padding: "40px clamp(16px, 4vw, 40px)",
+            padding: "48px clamp(20px, 4.7vw, 72px) 32px",
             boxSizing: "border-box",
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "32px 64px",
-            justifyContent: "space-between",
           }}
         >
-          <div style={{ flex: "1 1 260px", display: "flex", flexDirection: "column", gap: "10px" }}>
-            <span
-              style={{
-                fontFamily: "'Playfair Display', Georgia, serif",
-                fontSize: "22px",
-                fontWeight: 600,
-                letterSpacing: "0.04em",
-                textTransform: "uppercase",
-                color: "#fff",
-              }}
-            >
-              Ekora Bazaar
-            </span>
-            <span style={{ fontSize: "14px", lineHeight: 1.55 }}>
-              Factory-direct supplies for Indian craft makers.
-            </span>
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-8 lg:gap-10 pb-10 border-b border-[#332A22]">
+            {/* Brand & Contact */}
+            <div className="col-span-2 md:col-span-4 lg:col-span-4 flex flex-col gap-3">
+              <span
+                className="font-serif"
+                style={{
+                  fontSize: "24px",
+                  fontWeight: 400,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  color: "#FCF9F4",
+                }}
+              >
+                Ekora Bazaar
+              </span>
+              <p className="m-0 text-sm leading-relaxed text-[#D9D0C4] max-w-sm">
+                Factory-direct supplies for Indian craft makers. Batch-tested raw materials, low trial MOQs, and GST invoicing on every order.
+              </p>
+              <div className="pt-2 space-y-1 text-xs sm:text-sm text-[#C4B8AA] leading-relaxed">
+                <p className="m-0">
+                  Near Shyam Mandir Marg, Sutapatti, Muzaffarpur, Bihar - 842001
+                </p>
+                <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1 pt-1">
+                  <a href="tel:+919041500605" className="text-[#FCF9F4] hover:text-[#F3C48F] transition-colors no-underline">
+                    +91 9041500605
+                  </a>
+                  <a href="mailto:ekorabazaar@gmail.com" className="text-[#FCF9F4] hover:text-[#F3C48F] transition-colors no-underline">
+                    ekorabazaar@gmail.com
+                  </a>
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-4 pt-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#C4B8AA]">
+                <a href="https://www.instagram.com/ekorabazaar" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors no-underline">
+                  Instagram
+                </a>
+                <a href="https://www.facebook.com/ekorabazaar" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors no-underline">
+                  Facebook
+                </a>
+                <a href="https://twitter.com/ekorabazaar" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors no-underline">
+                  Twitter
+                </a>
+                <a href="https://www.linkedin.com/company/ekorabazaar" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors no-underline">
+                  LinkedIn
+                </a>
+              </div>
+            </div>
+
+            {/* Shop */}
+            <div className="lg:col-span-2 flex flex-col gap-1.5 text-sm">
+              <strong className="text-[#FCF9F4] mb-1.5 text-xs uppercase tracking-[0.14em]">Shop</strong>
+              <Link href="/shop" className="py-0.5 hover:text-white transition-colors no-underline">
+                All products
+              </Link>
+              <Link href="/classes" className="py-0.5 hover:text-white transition-colors no-underline">
+                Starter kits
+              </Link>
+              <Link href="/shop?sort=new" className="py-0.5 hover:text-white transition-colors no-underline">
+                New arrivals
+              </Link>
+              <Link href="/samples" className="py-0.5 hover:text-white transition-colors no-underline">
+                Sample packs
+              </Link>
+              <Link href="/sell/categories" className="py-0.5 hover:text-white transition-colors no-underline">
+                All wholesale categories
+              </Link>
+              <Link href="/wholesale/fragrance-oils" className="py-0.5 hover:text-white transition-colors no-underline">
+                Fragrance oils
+              </Link>
+              <Link href="/wholesale/essential-oils" className="py-0.5 hover:text-white transition-colors no-underline">
+                Essential oils
+              </Link>
+              <Link href="/wholesale/candle-waxes-additives" className="py-0.5 hover:text-white transition-colors no-underline">
+                Candle waxes &amp; additives
+              </Link>
+              <Link href="/wholesale/artisan-soap-bases" className="py-0.5 hover:text-white transition-colors no-underline">
+                Artisan soap bases
+              </Link>
+              <Link href="/shop?department=Precision%20Studio%20Moulds" className="py-0.5 hover:text-white transition-colors no-underline">
+                Silicone moulds
+              </Link>
+              <Link href="/shop?department=Vessels%20%26%20Packaging%20Studio" className="py-0.5 hover:text-white transition-colors no-underline">
+                Jars, bottles &amp; packing
+              </Link>
+            </div>
+
+            {/* The Academy & Tools */}
+            <div className="lg:col-span-3 flex flex-col gap-1.5 text-sm">
+              <strong className="text-[#FCF9F4] mb-1.5 text-xs uppercase tracking-[0.14em]">The Academy &amp; Tools</strong>
+              <Link href="/formulations" className="py-0.5 hover:text-white transition-colors no-underline">
+                Master Formulations
+              </Link>
+              <Link href="/guides" className="py-0.5 hover:text-white transition-colors no-underline">
+                Sourcing &amp; Quality Guides
+              </Link>
+              <Link href="/blog" className="py-0.5 hover:text-white transition-colors no-underline">
+                Maker Tutorial Blog
+              </Link>
+              <Link href="/tools/fragrance-load-calculator" className="py-0.5 hover:text-white transition-colors no-underline">
+                Fragrance Load Calculator
+              </Link>
+              <Link href="/tools/soap-lye-calculator" className="py-0.5 hover:text-white transition-colors no-underline">
+                Soap Lye Calculator
+              </Link>
+              <Link href="/tools/batch-cost-and-test-log" className="py-0.5 hover:text-white transition-colors no-underline">
+                Batch Cost &amp; Test Log
+              </Link>
+              <Link href="/classes#scent-quest" className="py-0.5 text-[#F3C48F] hover:text-white transition-colors no-underline">
+                Scent Quest Workbench
+              </Link>
+              <Link href="/classes" className="py-0.5 hover:text-white transition-colors no-underline">
+                Workshops &amp; Classes
+              </Link>
+              <Link href="/faq" className="py-0.5 hover:text-white transition-colors no-underline">
+                Buyer FAQ
+              </Link>
+            </div>
+
+            {/* Partner, Company & Contact */}
+            <div className="col-span-2 md:col-span-2 lg:col-span-3 flex flex-col gap-1.5 text-sm">
+              <strong className="text-[#FCF9F4] mb-1.5 text-xs uppercase tracking-[0.14em]">Partner &amp; Company</strong>
+              <Link href="/about" className="py-0.5 hover:text-white transition-colors no-underline">
+                About Ekora
+              </Link>
+              <Link href="/contact" className="py-0.5 hover:text-white transition-colors no-underline">
+                Contact us
+              </Link>
+              <Link href="/reselling" className="py-0.5 text-[#F3C48F] hover:text-white font-semibold transition-colors no-underline">
+                Resell with us
+              </Link>
+              <Link href="/sell" className="py-0.5 hover:text-white transition-colors no-underline">
+                Become a supplier
+              </Link>
+              <Link href="/private-label" className="py-0.5 hover:text-white transition-colors no-underline">
+                Private Label
+              </Link>
+              <Link href="/export" className="py-0.5 hover:text-white transition-colors no-underline">
+                Global Export
+              </Link>
+              <Link href="/sell/platform" className="py-0.5 hover:text-white transition-colors no-underline">
+                Seller Tools
+              </Link>
+              <Link href="/sell/how-it-works" className="py-0.5 hover:text-white transition-colors no-underline">
+                How Selling Works
+              </Link>
+              <Link href="/sell/why-ekora" className="py-0.5 hover:text-white transition-colors no-underline">
+                Why Sell With Us
+              </Link>
+              <Link href="/sell/faq" className="py-0.5 hover:text-white transition-colors no-underline">
+                Supplier FAQ
+              </Link>
+              <Link href="/start-selling" className="py-0.5 hover:text-white transition-colors no-underline">
+                Start Selling
+              </Link>
+              <Link href="/creator-guidelines" className="py-0.5 hover:text-white transition-colors no-underline">
+                Creator Guidelines
+              </Link>
+              <a
+                href="https://wa.me/919041500605?text=Hi%20Ekora!%20I'm%20interested%20in%20becoming%20a%20supplier."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-0.5 hover:text-white transition-colors no-underline"
+              >
+                Supplier WhatsApp desk
+              </a>
+              <a
+                href="https://wa.me/919041500605"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-0.5 hover:text-white transition-colors no-underline"
+              >
+                Chat on WhatsApp
+              </a>
+            </div>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "14px" }}>
-            <strong style={{ color: "#fff", marginBottom: "6px" }}>Shop</strong>
-            <Link href="/shop" className="hover:text-white" style={{ padding: "6px 0", textDecoration: "none" }}>
-              All products
-            </Link>
-            <Link href="/classes" className="hover:text-white" style={{ padding: "6px 0", textDecoration: "none" }}>
-              Starter kits
-            </Link>
-            <Link href="/shop?sort=new" className="hover:text-white" style={{ padding: "6px 0", textDecoration: "none" }}>
-              New arrivals
-            </Link>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "14px" }}>
-            <strong style={{ color: "#fff", marginBottom: "6px" }}>The Academy &amp; Tools</strong>
-            <Link href="/formulations" className="hover:text-white" style={{ padding: "4px 0", textDecoration: "none" }}>
-              Master Formulations
-            </Link>
-            <Link href="/guides" className="hover:text-white" style={{ padding: "4px 0", textDecoration: "none" }}>
-              Sourcing &amp; Quality Guides
-            </Link>
-            <Link href="/blog" className="hover:text-white" style={{ padding: "4px 0", textDecoration: "none" }}>
-              Maker Tutorial Blog
-            </Link>
-            <Link href="/tools/fragrance-load-calculator" className="hover:text-white" style={{ padding: "4px 0", textDecoration: "none" }}>
-              Fragrance Load Calculator
-            </Link>
-            <Link href="/about" className="hover:text-white" style={{ padding: "4px 0", textDecoration: "none" }}>
-              About Ekora
-            </Link>
-            <a
-              href="https://wa.me/919041500605?text=Hi%20Ekora!%20I'm%20interested%20in%20becoming%20a%20supplier."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white"
-              style={{ padding: "4px 0", textDecoration: "none" }}
-            >
-              Become a supplier
-            </a>
-            <a
-              href="https://wa.me/919041500605"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white"
-              style={{ padding: "6px 0", textDecoration: "none" }}
-            >
-              Chat on WhatsApp
-            </a>
+
+          {/* Policies & Legal Bar */}
+          <div className="pt-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs text-[#B5A899]">
+            <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 list-none p-0 m-0">
+              <li>
+                <Link href="/terms" className="hover:text-white transition-colors no-underline">
+                  Terms &amp; Conditions
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy" className="hover:text-white transition-colors no-underline">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/refund-policy" className="hover:text-white transition-colors no-underline">
+                  Refund Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/shipping-policy" className="hover:text-white transition-colors no-underline">
+                  Shipping Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/seller-agreement" className="hover:text-white transition-colors no-underline">
+                  Seller Agreement
+                </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent("ekora:open-consent"))}
+                  className="bg-transparent border-0 p-0 text-inherit hover:text-white transition-colors cursor-pointer"
+                >
+                  Cookie Preferences
+                </button>
+              </li>
+            </ul>
+            <p className="m-0 leading-relaxed">
+              Ekora Technologies | MSME Registered Enterprise &middot; GST invoice provided on every order. &copy; {new Date().getFullYear()} Ekora Bazaar. All rights reserved. &middot; Made in India
+            </p>
           </div>
         </div>
       </footer>

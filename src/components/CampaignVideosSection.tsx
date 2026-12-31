@@ -221,7 +221,7 @@ function CampaignVideoCard({ item, prefersReducedMotion }: CampaignVideoCardProp
     >
       {/* 9:16 Campaign Film Frame */}
       <div
-        className="relative aspect-[9/16] w-full overflow-hidden rounded-[22px] border border-[#E8E2D9]/80 shadow-[0_14px_38px_-18px_rgba(26,22,19,0.22)] transition-shadow duration-500 motion-reduce:transition-none lg:group-hover:shadow-[0_22px_48px_-20px_rgba(26,22,19,0.28)]"
+        className="relative aspect-[9/16] w-full overflow-hidden rounded-[20px] border border-[#E5DAD0] shadow-[0_14px_38px_-18px_rgba(41,30,23,0.22)] transition-shadow duration-500 motion-reduce:transition-none lg:group-hover:shadow-[0_22px_48px_-20px_rgba(41,30,23,0.3)]"
         style={{ backgroundColor: item.backdropColor }}
       >
         {/* Crisp poster / fallback layer — prevents blank frames before decode or if reduced-motion/offline */}
@@ -272,8 +272,7 @@ function CampaignVideoCard({ item, prefersReducedMotion }: CampaignVideoCardProp
             type="button"
             onClick={handleTogglePlayback}
             aria-label={isPlaying ? `Pause ${item.title} video` : `Play ${item.title} video`}
-            aria-pressed={isPlaying}
-            className="absolute bottom-3.5 right-3.5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-[#181715]/45 text-white/95 backdrop-blur-sm transition-colors duration-200 hover:bg-[#181715]/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#181715] cursor-pointer"
+            className="absolute bottom-3.5 right-3.5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-[#291E17]/50 text-white/95 backdrop-blur-sm transition-colors duration-200 hover:bg-[#291E17]/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#291E17] cursor-pointer"
           >
             {isPlaying ? (
               <Pause className="h-3.5 w-3.5" aria-hidden="true" />
@@ -285,21 +284,21 @@ function CampaignVideoCard({ item, prefersReducedMotion }: CampaignVideoCardProp
       </div>
 
       {/* Editorial Product Copy */}
-      <div className="flex flex-1 flex-col items-center px-1.5 pt-4 text-center">
-        <span className="mb-1 text-[11px] font-semibold uppercase tracking-[0.09em] text-[#8C734B] whitespace-nowrap">
+      <div className="flex flex-1 flex-col items-center px-1.5 pt-4 text-center font-sans">
+        <span className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9F481C] whitespace-nowrap">
           {item.subtitle}
         </span>
-        <h3 className="m-0 font-serif text-[21px] sm:text-[23px] font-semibold leading-tight tracking-[-0.01em] text-[#1A1613]">
+        <h3 className="m-0 font-serif text-[22px] sm:text-[25px] font-normal leading-tight tracking-[-0.025em] text-[#291E17]">
           {item.title}
         </h3>
-        <p className="mt-1.5 mb-0 max-w-[30ch] text-[14px] leading-[1.55] text-[#5C534B] text-balance">
+        <p className="mt-1.5 mb-0 max-w-[30ch] text-[14px] leading-[1.5] text-[#66584F] text-balance">
           {item.description}
         </p>
 
         <div className="mt-auto pt-3.5">
           <Link
             href={item.ctaHref}
-            className="inline-flex items-center gap-1.5 border-b border-[#1A1613]/30 pb-1 text-[12px] font-bold uppercase tracking-[0.14em] text-[#1A1613] transition-colors duration-200 hover:border-[#A8520F] hover:text-[#A8520F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A8520F] focus-visible:ring-offset-4 rounded-[2px] no-underline"
+            className="inline-flex items-center gap-1.5 border-b border-[#291E17]/30 pb-1 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#291E17] transition-colors duration-200 hover:border-[#9F481C] hover:text-[#9F481C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9F481C] focus-visible:ring-offset-4 rounded-[2px] no-underline"
           >
             <span>{item.ctaLabel}</span>
             <ArrowRight
@@ -364,28 +363,28 @@ export default function CampaignVideosSection() {
     <section
       id="signature-films"
       aria-labelledby="campaign-videos-heading"
-      className="w-full overflow-x-clip border-b border-[#E8E2D9] bg-white py-10 sm:py-12 lg:py-14"
+      className="w-full overflow-x-clip border-y border-[#E5DAD0] bg-[#FCF9F4] py-10 sm:py-12 lg:py-14 font-sans"
     >
-      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8" style={{ maxWidth: "1000px" }}>
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8" style={{ maxWidth: "1060px" }}>
         {/* Centered Editorial Header */}
         <div className="mx-auto mb-7 max-w-2xl text-center sm:mb-9">
           <div className="mb-2.5 inline-flex items-center gap-3">
-            <span className="h-px w-7 bg-[#8C734B]/45" aria-hidden="true" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#8C734B]">
+            <span className="h-px w-8 bg-[#9F481C]/70" aria-hidden="true" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9F481C]">
               House of Ekora
             </span>
-            <span className="h-px w-7 bg-[#8C734B]/45" aria-hidden="true" />
+            <span className="h-px w-8 bg-[#9F481C]/70" aria-hidden="true" />
           </div>
 
           <h2
             id="campaign-videos-heading"
-            className="m-0 font-serif text-[30px] sm:text-[34px] lg:text-[38px] font-semibold leading-[1.15] tracking-[-0.015em] text-[#1A1613] text-balance"
+            className="m-0 font-serif text-[32px] sm:text-[38px] lg:text-[42px] font-normal leading-[1.12] tracking-[-0.03em] text-[#291E17] text-balance"
           >
             A Little Luxury
             <br className="sm:hidden" /> in Every Drop
           </h2>
 
-          <p className="mx-auto mt-2.5 mb-0 max-w-[52ch] text-[15px] sm:text-[16px] leading-[1.55] text-[#5C534B] text-balance">
+          <p className="mx-auto mt-2.5 mb-0 max-w-[52ch] text-[15px] sm:text-[16px] leading-[1.5] text-[#66584F] text-balance">
             Discover fragrances and thoughtful creations that make everyday moments special.
           </p>
         </div>
@@ -397,7 +396,7 @@ export default function CampaignVideosSection() {
             onClick={() => scrollToSlide(activeIndex - 1)}
             disabled={activeIndex === 0}
             aria-label="Previous campaign video"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D9D1C3] bg-[#FAF8F4] text-[#1A1613] transition-colors hover:bg-[#1A1613] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#D9CBBF] bg-white text-[#291E17] transition-colors hover:bg-[#291E17] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -406,7 +405,7 @@ export default function CampaignVideosSection() {
             onClick={() => scrollToSlide(activeIndex + 1)}
             disabled={activeIndex >= CAMPAIGN_VIDEOS.length - 1}
             aria-label="Next campaign video"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D9D1C3] bg-[#FAF8F4] text-[#1A1613] transition-colors hover:bg-[#1A1613] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#D9CBBF] bg-white text-[#291E17] transition-colors hover:bg-[#291E17] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -417,7 +416,7 @@ export default function CampaignVideosSection() {
           ref={trackRef}
           role="region"
           aria-label="Featured fragrance campaign videos"
-          className="-mx-4 flex gap-4 overflow-x-auto px-4 scroll-px-4 pt-1 pb-4 snap-x snap-mandatory no-scrollbar sm:-mx-6 sm:gap-6 sm:px-6 sm:scroll-px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-7 xl:gap-8 lg:overflow-visible lg:px-0 lg:pt-0 lg:pb-0"
+          className="ek-track -mx-4 flex gap-4 overflow-x-auto px-4 scroll-px-4 pt-1 pb-4 snap-x snap-mandatory no-scrollbar sm:-mx-6 sm:gap-6 sm:px-6 sm:scroll-px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-7 xl:gap-8 lg:overflow-visible lg:px-0 lg:pt-0 lg:pb-0"
           style={{ WebkitOverflowScrolling: "touch" }}
         >
           {CAMPAIGN_VIDEOS.map((item) => (
@@ -430,7 +429,7 @@ export default function CampaignVideosSection() {
         </div>
 
         {/* Mobile/Tablet Swipe Indicator Dots */}
-        <div className="mt-2 flex items-center justify-center gap-2 lg:hidden" aria-label="Campaign video navigation">
+        <div className="mt-2 flex items-center justify-center gap-1 lg:hidden" aria-label="Campaign video navigation">
           {CAMPAIGN_VIDEOS.map((item, idx) => (
             <button
               key={item.id}
@@ -438,10 +437,14 @@ export default function CampaignVideosSection() {
               onClick={() => scrollToSlide(idx)}
               aria-label={`View ${item.title} video`}
               aria-current={activeIndex === idx ? "true" : undefined}
-              className={`h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none cursor-pointer ${
-                activeIndex === idx ? "w-6 bg-[#1A1613]" : "w-1.5 bg-[#D5CDBF] hover:bg-[#8C734B]"
-              }`}
-            />
+              className="inline-flex h-6 min-w-6 items-center justify-center cursor-pointer"
+            >
+              <span
+                className={`block h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none ${
+                  activeIndex === idx ? "w-6 bg-[#9F481C]" : "w-1.5 bg-[#D5C7BA] hover:bg-[#9F481C]/70"
+                }`}
+              />
+            </button>
           ))}
         </div>
       </div>

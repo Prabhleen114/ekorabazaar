@@ -5,11 +5,12 @@ import { describe, expect, it } from "vitest";
 describe("Accessibility landmarks, heading hierarchy, skip links, and UI overlap prevention", () => {
   const root = process.cwd();
 
-  it("wraps HomepageClient in <main id='main-content'> and preserves space inside hero H1 text", () => {
+  it("wraps HomepageClient in <main id='main-content'> and renders MakerNavigator H1 cleanly", () => {
     const src = fs.readFileSync(path.join(root, "src", "components", "HomepageClient.tsx"), "utf8");
+    const makerSrc = fs.readFileSync(path.join(root, "src", "components", "MakerNavigator.tsx"), "utf8");
     expect(src).toContain('<main id="main-content">');
     expect(src).toContain("</main>");
-    expect(src).toContain('Make your own{" "}');
+    expect(makerSrc).toContain("<h1>What are you <em>making today?</em></h1>");
   });
 
   it("provides Skip to main content links and home logo link in BuyerNavbar and Navbar", () => {

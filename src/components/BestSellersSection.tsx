@@ -97,7 +97,7 @@ export default function BestSellersSection({
   initialItems?: BestSellerProduct[];
 }) {
   const items =
-    initialItems && initialItems.length >= 10
+    initialItems && initialItems.length > 0
       ? initialItems.slice(0, 15)
       : BEST_SELLERS_CATALOG;
   const [activeTab, setActiveTab] = useState<"all" | "fragrance" | "moulds" | "studio">("all");
@@ -119,9 +119,12 @@ export default function BestSellersSection({
   const slideIndexRef = useRef(0);
   slideIndexRef.current = currentSlideIndex;
 
-  // 3. Auto-rotation timer (cycles every 4.5 seconds, pauses when touched/hovered)
+  // 3. Auto-rotation timer (cycles every 4.5 seconds, pauses when touched/hovered or reduced-motion)
   useEffect(() => {
     if (isPaused || displayedItems.length <= 1) return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
 
     autoRotateTimerRef.current = setInterval(() => {
       const nextIndex = (slideIndexRef.current + 1) % displayedItems.length;
@@ -156,41 +159,41 @@ export default function BestSellersSection({
   return (
     <section
       aria-label="Best Sellers — Most Loved Supplies, Fragrances and Moulds"
-      className="py-10 sm:py-14 bg-[#FAF7F2] border-b border-[#E8E2D9] w-full overflow-hidden"
+      className="py-10 sm:py-14 bg-white border-b border-[#E5DAD0] w-full overflow-hidden font-sans"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={() => setIsPaused(true)}
       onTouchEnd={() => setIsPaused(false)}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-[72px]">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 sm:mb-8 gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-[0.14em] text-[#A8520F] mb-1.5">
-              <Flame className="w-4 h-4 text-amber-600 shrink-0" />
+            <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[#9F481C] mb-1.5">
+              <Flame className="w-4 h-4 text-[#9F481C] shrink-0" aria-hidden="true" />
               <span>Best Sellers · Trending Across the Studio</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#1A1613] tracking-tight">
+            <h2 className="text-[28px] sm:text-[34px] lg:text-[40px] font-serif font-normal text-[#291E17] tracking-[-0.03em] leading-[1.12]">
               Most Loved Fragrances, Moulds &amp; Essentials
             </h2>
-            <p className="text-sm sm:text-base text-[#5C534B] mt-1.5 max-w-2xl leading-relaxed">
-              Refreshed daily from real maker orders — curated across fragrances, precision moulds, packaging &amp; studio tools.
+            <p className="text-sm sm:text-base text-[#66584F] mt-1.5 max-w-2xl leading-relaxed">
+              Explore fragrances, moulds and studio supplies. Select a product to compare pack sizes.
             </p>
           </div>
 
           {/* Controls: Category Filter Tabs & Navigation Arrows */}
           <div className="flex items-center justify-between sm:justify-end gap-3 flex-wrap">
-            <div className="inline-flex items-center p-1 bg-[#ECE7DC] rounded-xl border border-[#DFD8CC]">
+            <div className="inline-flex items-center p-1 bg-[#F5EEE5] rounded-xl border border-[#E5DAD0]">
               <button
                 type="button"
                 onClick={() => {
                   setActiveTab("all");
                   setCurrentSlideIndex(0);
                 }}
-                className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all min-h-[40px] flex items-center gap-1.5 ${
+                className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all min-h-[40px] flex items-center gap-1.5 cursor-pointer ${
                   activeTab === "all"
-                    ? "bg-[#1A1613] text-[#FAF8F4] shadow-xs"
-                    : "text-[#5C534B] hover:text-[#1A1613]"
+                    ? "bg-[#291E17] text-[#FCF9F4] shadow-xs"
+                    : "text-[#66584F] hover:text-[#291E17]"
                 }`}
               >
                 <span>All Best Sellers</span>
@@ -201,13 +204,13 @@ export default function BestSellersSection({
                   setActiveTab("fragrance");
                   setCurrentSlideIndex(0);
                 }}
-                className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all min-h-[40px] flex items-center gap-1.5 ${
+                className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all min-h-[40px] flex items-center gap-1.5 cursor-pointer ${
                   activeTab === "fragrance"
-                    ? "bg-[#1A1613] text-[#FAF8F4] shadow-xs"
-                    : "text-[#5C534B] hover:text-[#1A1613]"
+                    ? "bg-[#291E17] text-[#FCF9F4] shadow-xs"
+                    : "text-[#66584F] hover:text-[#291E17]"
                 }`}
               >
-                <Droplet className="w-3.5 h-3.5 text-amber-600" />
+                <Droplet className="w-3.5 h-3.5 text-[#9F481C]" aria-hidden="true" />
                 <span>Fragrance Oils</span>
               </button>
               <button
@@ -216,13 +219,13 @@ export default function BestSellersSection({
                   setActiveTab("moulds");
                   setCurrentSlideIndex(0);
                 }}
-                className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all min-h-[40px] flex items-center gap-1.5 ${
+                className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all min-h-[40px] flex items-center gap-1.5 cursor-pointer ${
                   activeTab === "moulds"
-                    ? "bg-[#1A1613] text-[#FAF8F4] shadow-xs"
-                    : "text-[#5C534B] hover:text-[#1A1613]"
+                    ? "bg-[#291E17] text-[#FCF9F4] shadow-xs"
+                    : "text-[#66584F] hover:text-[#291E17]"
                 }`}
               >
-                <Layers className="w-3.5 h-3.5 text-blue-600" />
+                <Layers className="w-3.5 h-3.5 text-[#9F481C]" aria-hidden="true" />
                 <span>Moulds</span>
               </button>
               {hasStudioItems && (
@@ -232,10 +235,10 @@ export default function BestSellersSection({
                     setActiveTab("studio");
                     setCurrentSlideIndex(0);
                   }}
-                  className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all min-h-[40px] flex items-center gap-1.5 ${
+                  className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all min-h-[40px] flex items-center gap-1.5 cursor-pointer ${
                     activeTab === "studio"
-                      ? "bg-[#1A1613] text-[#FAF8F4] shadow-xs"
-                      : "text-[#5C534B] hover:text-[#1A1613]"
+                      ? "bg-[#291E17] text-[#FCF9F4] shadow-xs"
+                      : "text-[#66584F] hover:text-[#291E17]"
                   }`}
                 >
                   <span>Essentials</span>
@@ -249,17 +252,17 @@ export default function BestSellersSection({
                 type="button"
                 onClick={handlePrev}
                 aria-label="Previous best seller"
-                className="w-10 h-10 rounded-full border border-[#D9D1C3] bg-white text-[#1A1613] hover:bg-[#1A1613] hover:text-white transition-colors flex items-center justify-center shadow-xs"
+                className="w-10 h-10 rounded-full border border-[#D9CBBF] bg-white text-[#291E17] hover:bg-[#291E17] hover:text-white transition-colors flex items-center justify-center shadow-xs cursor-pointer"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-5 h-5" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={handleNext}
                 aria-label="Next best seller"
-                className="w-10 h-10 rounded-full border border-[#D9D1C3] bg-white text-[#1A1613] hover:bg-[#1A1613] hover:text-white transition-colors flex items-center justify-center shadow-xs"
+                className="w-10 h-10 rounded-full border border-[#D9CBBF] bg-white text-[#291E17] hover:bg-[#291E17] hover:text-white transition-colors flex items-center justify-center shadow-xs cursor-pointer"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -268,13 +271,13 @@ export default function BestSellersSection({
         {/* Scrollable / Auto-Rotating Products Track */}
         <div
           ref={sliderRef}
-          className="flex gap-4 sm:gap-6 overflow-x-auto pb-4 pt-1 scroll-smooth snap-x snap-mandatory no-scrollbar"
+          className="ek-track flex gap-4 sm:gap-6 overflow-x-auto pb-4 pt-1 scroll-smooth snap-x snap-mandatory no-scrollbar"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {displayedItems.map((item, idx) => (
             <div
               key={item.id}
-              className="w-[240px] sm:w-[260px] md:w-[280px] shrink-0 snap-start bg-white border border-[#E8E2D9] rounded-2xl overflow-hidden hover:border-[#1A1613] hover:shadow-md transition-all duration-300 flex flex-col justify-between group"
+              className="w-[240px] sm:w-[260px] md:w-[280px] shrink-0 snap-start bg-white border border-[#E5DAD0] rounded-2xl overflow-hidden hover:border-[#291E17] hover:shadow-md transition-all duration-300 flex flex-col justify-between group"
             >
               {/* Product Image & Badges */}
               <Link href={`/products/${item.id}`} className="block relative aspect-square w-full bg-[#FAF8F5] overflow-hidden">

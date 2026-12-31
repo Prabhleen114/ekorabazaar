@@ -41,19 +41,19 @@ export default function WhySourceFromEkora() {
   return (
     <section
       aria-label="Why source from Ekora"
-      className="py-12 sm:py-16 md:py-20 bg-white border-y border-[#E8E2D9] w-full"
+      className="py-12 sm:py-16 md:py-20 bg-[#FCF9F4] border-b border-[#E5DAD0] w-full font-sans"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-[72px]">
         {/* Section Heading */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
-          <div className="inline-flex items-center gap-2 bg-[#F3EDE2] text-[#8C734B] text-xs sm:text-sm font-bold uppercase tracking-[0.16em] px-3.5 py-1.5 rounded-full mb-3">
-            <ShieldCheck className="w-4 h-4 text-[#8C734B]" />
+          <div className="inline-flex items-center gap-2 bg-[#F5EEE5] text-[#9F481C] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] px-3.5 py-1.5 rounded-full mb-3 border border-[#E5DAD0]">
+            <ShieldCheck className="w-4 h-4 text-[#9F481C]" aria-hidden="true" />
             <span>Built for Modern Makers &amp; Studios</span>
           </div>
-          <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#1A1613] tracking-tight">
+          <h2 className="text-[30px] sm:text-[38px] lg:text-[42px] font-serif font-normal text-[#291E17] tracking-[-0.03em] leading-[1.12]">
             Why Source from Ekora?
           </h2>
-          <p className="text-sm sm:text-base text-[#5C534B] mt-2.5 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#66584F] mt-2.5 leading-relaxed">
             We bridge the gap between heavy industrial chemical factories and independent makers, providing tested, small-batch raw materials with complete transparency.
           </p>
         </div>
@@ -65,37 +65,37 @@ export default function WhySourceFromEkora() {
             return (
               <div
                 key={idx}
-                className="bg-[#FAF8F5] border border-[#E8E2D9] rounded-2xl p-6 sm:p-8 flex flex-col justify-between hover:border-[#1A1613] hover:shadow-lg transition-all duration-300 group"
+                className="bg-white border border-[#E5DAD0] rounded-2xl p-6 sm:p-8 flex flex-col justify-between hover:border-[#291E17] hover:shadow-lg transition-all duration-300 group"
               >
                 <div>
                   {/* Icon & Pill */}
                   <div className="flex items-center justify-between mb-5">
-                    <div className="w-12 h-12 rounded-xl bg-white border border-[#E8E2D9] flex items-center justify-center text-[#1A1613] shadow-2xs group-hover:bg-[#1A1613] group-hover:text-white transition-colors">
-                      <Icon className="w-6 h-6" />
+                    <div className="w-12 h-12 rounded-xl bg-[#F5EEE5] border border-[#E5DAD0] flex items-center justify-center text-[#9F481C] shadow-2xs group-hover:bg-[#291E17] group-hover:text-white transition-colors">
+                      <Icon className="w-6 h-6" aria-hidden="true" />
                     </div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#A8520F] bg-white border border-[#E8E2D9] px-2.5 py-1 rounded-full">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9F481C] bg-[#FCF9F4] border border-[#E5DAD0] px-2.5 py-1 rounded-full">
                       Pillar 0{idx + 1}
                     </span>
                   </div>
 
                   {/* Title & Tagline */}
-                  <h3 className="text-xl font-serif font-bold text-[#1A1613] mb-1">
+                  <h3 className="text-[22px] font-serif font-normal text-[#291E17] tracking-[-0.02em] mb-1">
                     {pillar.title}
                   </h3>
-                  <p className="text-xs sm:text-sm font-semibold text-[#8C734B] mb-3">
+                  <p className="text-xs sm:text-sm font-semibold text-[#9F481C] mb-3">
                     {pillar.tagline}
                   </p>
 
                   {/* Description */}
-                  <p className="text-sm text-[#5C534B] leading-relaxed mb-5">
+                  <p className="text-sm text-[#66584F] leading-relaxed mb-5">
                     {pillar.description}
                   </p>
 
                   {/* Bullet points */}
                   <ul className="space-y-2 mb-6">
                     {pillar.points.map((pt, pIdx) => (
-                      <li key={pIdx} className="flex items-center gap-2 text-xs sm:text-sm text-[#38332E]">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                      <li key={pIdx} className="flex items-center gap-2 text-xs sm:text-sm text-[#3A2F28]">
+                        <CheckCircle2 className="w-4 h-4 text-[#0B6B4E] shrink-0" aria-hidden="true" />
                         <span>{pt}</span>
                       </li>
                     ))}
@@ -103,24 +103,24 @@ export default function WhySourceFromEkora() {
                 </div>
 
                 {/* CTA Link */}
-                <div className="pt-4 border-t border-[#E8E2D9]">
+                <div className="pt-4 border-t border-[#E5DAD0]">
                   {pillar.isExternal ? (
                     <a
                       href={pillar.ctaHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1A1613] hover:text-[#A8520F] transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#291E17] hover:text-[#9F481C] transition-colors"
                     >
                       <span>{pillar.ctaText}</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </a>
                   ) : (
                     <Link
                       href={pillar.ctaHref}
-                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1A1613] hover:text-[#A8520F] transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#291E17] hover:text-[#9F481C] transition-colors"
                     >
                       <span>{pillar.ctaText}</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Link>
                   )}
                 </div>
